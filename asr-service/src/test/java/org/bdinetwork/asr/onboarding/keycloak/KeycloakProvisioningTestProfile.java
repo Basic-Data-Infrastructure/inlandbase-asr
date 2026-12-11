@@ -132,27 +132,13 @@ public class KeycloakProvisioningTestProfile implements QuarkusTestProfile {
             if (properties.getProperty(HTTP_TEST_PORT_PROPERTY) != null) {
                 return;
             }
-            var port = reserveFreePort();
+            var port = E2EPorts.reserveFreePort();
             var callbackHost = detectCallbackHost();
             var rewrittenRealmPath = rewriteMapperCallbackPort(Path.of(keycloakDir, "asr-participant-realm.json"),
                     callbackHost,
                     port);
             properties.setProperty(HTTP_TEST_PORT_PROPERTY, String.valueOf(port));
             properties.setProperty(REWRITTEN_REALM_PATH_PROPERTY, rewrittenRealmPath);
-        }
-    }
-
-    /// Reserves a free localhost port by binding a throwaway [ServerSocket] on port `0`, reading the OS-assigned port
-    /// and releasing the socket so Quarkus can bind it later — same reserve-then-release approach as
-    /// [EHerkenningBrowserE2EProfile], with the same small, accepted reserve→bind race window.
-    private static int reserveFreePort() {
-        try (var socket = new ServerSocket()) {
-            socket.setReuseAddress(true);
-            socket.bind(new InetSocketAddress("localhost", 0));
-            return socket.getLocalPort();
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot reserve a free localhost port for the Keycloak-backed test profile",
-                    e);
         }
     }
 

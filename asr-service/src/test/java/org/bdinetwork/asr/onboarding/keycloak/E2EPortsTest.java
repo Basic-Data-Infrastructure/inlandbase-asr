@@ -32,6 +32,15 @@ class E2EPortsTest {
     }
 
     @Test
+    @DisplayName("reserveFreePort stays below the ephemeral ranges the OS and Docker hand ports out from")
+    void reservedPortIsBelowTheEphemeralRange() {
+        for (int i = 0; i < 50; i++) {
+            assertThat(E2EPorts.reserveFreePort()).isBetween(E2EPorts.FIRST_PORT, E2EPorts.LAST_PORT)
+                    .isLessThan(32768);
+        }
+    }
+
+    @Test
     @DisplayName("repeated reservations yield distinct ports (no reserve-then-reserve collision)")
     void repeatedReservationsAreDistinct() {
         var ports = new HashSet<Integer>();
