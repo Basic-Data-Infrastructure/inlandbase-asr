@@ -57,11 +57,19 @@ jobs:
           path: ~/.m2/wrapper
           key: maven-wrapper-${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
 
-      # The wrapper fetches Maven with a single wget and no retry; one dropped connection to Maven Central
-      # failed whole runs. Fetched here, with retries, before any step needs it (a cache hit skips it).
+      # The wrapper fetches Maven with a single quiet wget and no retry, and Maven Central refuses runners now and
+      # then for a minute or more. Fetched here before any step needs it (a cache hit skips it): verbose, so a
+      # refusal shows its reason, with Maven Central's status line printed after a failure, and backing off.
       - name: Fetch Maven
         working-directory: inlandbase-asr
-        run: for attempt in 1 2 3; do ./mvnw -B -q --version && exit 0; sleep 20; done; exit 1
+        run: |
+          url="$(sed -n 's/^distributionUrl=//p' .mvn/wrapper/maven-wrapper.properties)"
+          for attempt in 1 2 3 4 5; do
+            MVNW_VERBOSE=true ./mvnw -B -q --version && exit 0
+            curl -sSI --max-time 20 "$url" | head -1 || true
+            [ "$attempt" -lt 5 ] && sleep $((attempt * 20))
+          done
+          exit 1
 
       - uses: actions/setup-node@v4
         with:
