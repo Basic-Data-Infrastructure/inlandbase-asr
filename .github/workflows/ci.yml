@@ -1,4 +1,4 @@
-# Builds and tests the BDI Demonstrator on every pull request and every push to main: both portals with
+# Builds and tests Inlandbase ASR on every pull request and every push to main: both portals with
 # their vitest suites, and asr-service with its unit and integration tests and the Spotless check. Publishes nothing.
 #
 # The application builds against BDI Core and BDI Marketplace checked out beside it, at their main:
@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: bdi-demonstrator
+          path: inlandbase-asr
 
       - uses: actions/checkout@v4
         with:
@@ -51,7 +51,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version-file: bdi-demonstrator/.nvmrc
+          node-version-file: inlandbase-asr/.nvmrc
 
       - name: Install BDI Core
         working-directory: bdi-core
@@ -63,11 +63,11 @@ jobs:
 
       # The application reads Core and Marketplace at ./bdi-core and ./bdi-marketplace, as on a laptop.
       - name: Link the library checkouts
-        working-directory: bdi-demonstrator
+        working-directory: inlandbase-asr
         run: ln -s ../bdi-core bdi-core && ln -s ../bdi-marketplace bdi-marketplace
 
       - name: Build, test and check formatting
-        working-directory: bdi-demonstrator
+        working-directory: inlandbase-asr
         run: ./mvnw -B -ntp verify
 
       - name: Keep the test reports
@@ -76,7 +76,7 @@ jobs:
         with:
           name: test-reports
           path: |
-            bdi-demonstrator/*/target/surefire-reports/
-            bdi-demonstrator/*/target/vitest-reports/
+            inlandbase-asr/*/target/surefire-reports/
+            inlandbase-asr/*/target/vitest-reports/
           if-no-files-found: ignore
           retention-days: 7
