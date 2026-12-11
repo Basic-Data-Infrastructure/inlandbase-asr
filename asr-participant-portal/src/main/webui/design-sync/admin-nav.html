@@ -1,0 +1,58 @@
+<!-- @dsCard group="Components" name="Admin sidebar" subtitle="216px dark nav: active row, badge, parked entries, account footer (AdminNav.vue)" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin sidebar</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="flex items-start gap-8">
+    <nav class="flex h-[560px] w-[216px] flex-col bg-sidebar px-[14px] py-[22px]">
+      <div class="flex items-center gap-[9px] px-[10px] pb-[22px]">
+        <div class="h-[18px] w-[18px] rotate-45 rounded-[3px] bg-accent"></div>
+        <span class="text-[14px] font-semibold text-sidebar-ink-active">Admin portal</span>
+      </div>
+
+      <a href="#" class="mb-[3px] flex items-center gap-[11px] rounded-[9px] px-[12px] py-[10px] text-[13.5px] font-medium text-sidebar-ink">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" /><rect x="14" y="3" width="7" height="5" /><rect x="14" y="12" width="7" height="9" /><rect x="3" y="16" width="7" height="5" /></svg>
+        Dashboard
+      </a>
+
+      <a href="#" aria-current="page" class="mb-[3px] flex items-center gap-[11px] rounded-[9px] bg-sidebar-raised px-[12px] py-[10px] text-[13.5px] font-medium text-white">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+        Onboarding
+        <span class="ml-auto rounded-[20px] bg-accent px-[6px] py-px font-mono text-[10px] text-white">5</span>
+      </a>
+
+      <span aria-disabled="true" class="mb-[3px] flex cursor-default items-center gap-[11px] rounded-[9px] px-[12px] py-[10px] text-[13.5px] font-medium text-sidebar-ink-faint">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /></svg>
+        Participants
+      </span>
+
+      <span aria-disabled="true" class="mb-[3px] flex cursor-default items-center gap-[11px] rounded-[9px] px-[12px] py-[10px] text-[13.5px] font-medium text-sidebar-ink-faint">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+        Users
+      </span>
+
+      <div class="mt-auto flex items-center gap-[10px] px-[12px] py-[10px]">
+        <div class="flex h-[28px] w-[28px] items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">AS</div>
+        <div class="min-w-0 flex-1 leading-[1.2]">
+          <div class="truncate text-[12.5px] font-medium text-sidebar-ink-active">A. Smit</div>
+          <div class="text-[10.5px] text-sidebar-ink-dim">Register admin</div>
+        </div>
+        <a href="#" title="Sign out" class="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-[8px] text-sidebar-ink">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></svg>
+        </a>
+      </div>
+    </nav>
+
+    <div class="max-w-[300px] pt-2 text-[12px] leading-normal text-ink-muted">
+      <p class="mb-2">Fixed 216px sidebar, full viewport height, no collapse. Active row = sidebar-raised + white ink; the badge shows the open-request count.</p>
+      <p class="mb-2">Participants and Users are parked (visible, disabled) until their screens have a backing API.</p>
+      <p>The account footer shows the real logged-in user and a sign-out control — an ADR-00027 requirement the export lacked.</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:#0f1015;color:#14161c;-webkit-font-smoothing:antialiased;}
+  ::selection{background:#d6dbfe;}
+  input,button,textarea,select{font-family:inherit;}
+  input:focus-visible,button:focus-visible{outline:2px solid var(--accent,#2f3ee0);outline-offset:1px;}
+  @keyframes skwave{0%{background-position:-300px 0;}100%{background-position:300px 0;}}
+</style>
+</helmet>
+<div onClick="{{ onNav }}" style="min-height:100vh;background:#0f1015;display:flex;flex-direction:column;{{ themeVars }}">
+
+  <!-- ===== PROTOTYPE CHROME ===== -->
+  <div style="flex-shrink:0;background:#0f1015;border-bottom:1px solid #23252e;padding:0 22px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:24px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:22px;height:22px;background:var(--accent,#2f3ee0);transform:rotate(45deg);border-radius:calc(4px * var(--rf,1));"></div>
+      <div style="display:flex;flex-direction:column;line-height:1.15;">
+        <span style="color:#f4f5f8;font-weight:600;font-size:14px;letter-spacing:-0.01em;">Connected Trade Network</span>
+        <span style="color:#7c8091;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.04em;">ASSOCIATIEREGISTER · EPIC 1 · ONBOARDING</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;background:#191b23;border:1px solid #262933;border-radius:calc(10px * var(--rf,1));padding:4px;">
+      <button data-go="product:website" style="{{ tabWebsite }}">Website</button>
+      <button data-go="product:mails" style="{{ tabMails }}">Mails</button>
+      <button data-go="product:member" style="{{ tabMember }}">Member portal</button>
+      <button data-go="product:admin" style="{{ tabAdmin }}">Admin portal</button>
+    </div>
+    <button data-go="reset" style="background:transparent;border:1px solid #2b2e38;color:#9599a8;font-size:12px;font-weight:500;padding:8px 14px;border-radius:calc(8px * var(--rf,1));cursor:pointer;">Reset</button>
+  </div>
+
+  <!-- ===== SCREEN PILLS ===== -->
+  <div style="flex-shrink:0;background:#15161d;border-bottom:1px solid #23252e;padding:9px 22px;display:flex;align-items:center;gap:8px;overflow-x:auto;">
+    <span style="color:#5d6070;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;margin-right:4px;white-space:nowrap;">Screens</span>
+    <sc-for list="{{ pills }}" as="pill" hint-placeholder-count="4">
+      <button data-go="{{ pill.id }}" style="{{ pill.style }}">{{ pill.label }}</button>
+    </sc-for>
+  </div>
+
+  <!-- ===== STAGE ===== -->
+  <div style="flex:1;background:#0f1015;padding:34px 24px 48px;display:flex;justify-content:center;overflow:auto;">
+
+    <!-- BROWSER FRAME -->
+    <sc-if value="{{ isBrowser }}" hint-placeholder-val="{{ true }}">
+    <div style="width:100%;max-width:1120px;background:#ffffff;border-radius:calc(14px * var(--rf,1));box-shadow:0 30px 80px -20px rgba(0,0,0,0.55);overflow:hidden;align-self:flex-start;border:1px solid #23252e;">
+      <div style="height:44px;background:#e9ebef;border-bottom:1px solid #d7dae1;display:flex;align-items:center;gap:14px;padding:0 16px;">
+        <div style="display:flex;gap:7px;">
+          <span style="width:11px;height:11px;border-radius:50%;background:#f0625a;"></span>
+          <span style="width:11px;height:11px;border-radius:50%;background:#f5bb42;"></span>
+          <span style="width:11px;height:11px;border-radius:50%;background:#5bc86b;"></span>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid #d7dae1;border-radius:calc(7px * var(--rf,1));height:26px;padding:0 12px;gap:8px;max-width:520px;margin:0 auto;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7c8296" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#5b6070;">{{ url }}</span>
+        </div>
+        <div style="width:52px;"></div>
+      </div>
+      <div style="background:#ffffff;min-height:640px;">
+
+        <!-- ============ WEBSITE: REGISTRATION ============ -->
+        <sc-if value="{{ s.reg }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:1.05fr 0.95fr;min-height:640px;">
+          <div style="padding:64px 56px;display:flex;flex-direction:column;justify-content:center;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent,#2f3ee0);font-weight:500;">Connected Trade Network</span>
+            <h1 style="font-size:44px;line-height:1.05;letter-spacing:-0.025em;margin:18px 0 0;font-weight:700;max-width:9ch;">Join the association register</h1>
+            <p style="font-size:16px;line-height:1.55;color:#4a4f5c;margin:20px 0 0;max-width:42ch;">Register your organisation to securely share and access trade data with verified partners across the network.</p>
+            <ul style="list-style:none;padding:0;margin:32px 0 0;display:flex;flex-direction:column;gap:14px;">
+              <li style="display:flex;align-items:center;gap:12px;font-size:14.5px;color:#2b2f3a;"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Verified participants only</li>
+              <li style="display:flex;align-items:center;gap:12px;font-size:14.5px;color:#2b2f3a;"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Secure, auditable data exchange</li>
+              <li style="display:flex;align-items:center;gap:12px;font-size:14.5px;color:#2b2f3a;"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Free onboarding for eligible organisations</li>
+            </ul>
+          </div>
+          <div style="background:var(--surface,#f7f8fa);border-left:1px solid #eceef2;padding:52px 48px;display:flex;flex-direction:column;justify-content:center;">
+            <h2 style="font-size:20px;font-weight:600;margin:0 0 4px;letter-spacing:-0.01em;">Register your organisation</h2>
+            <p style="font-size:13px;color:#667085;margin:0 0 26px;">Takes about 5 minutes.</p>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Organisation name<input placeholder="e.g. Rotterdam Trade B.V." style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;background:#fff;"></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Country<select value="{{ regCountry }}" onChange="{{ onCountry }}" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 10px;font-size:14px;background:#fff;color:#14161c;"><option>Netherlands</option><option>Belgium</option><option>Germany</option><option>France</option></select></label>
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">{{ regIdLabel }}<input placeholder="{{ regIdPlaceholder }}" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;background:#fff;"></label>
+              </div>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Contact email<input placeholder="name@organisation.com" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;background:#fff;"><span style="font-size:11.5px;font-weight:400;color:#8a8f9c;line-height:1.45;">Use a business email of the person who will manage this organisation in the register. This becomes your company's admin account, so avoid personal or shared inboxes.</span></label>
+              <button data-go="reg_sent" style="margin-top:8px;height:46px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">Register now<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              <p style="font-size:11.5px;color:#8a8f9c;text-align:center;margin:2px 0 0;">Already registered? <span data-go="login" style="color:var(--accent,#2f3ee0);font-weight:500;cursor:pointer;">Log in</span></p>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ WEBSITE: LOGIN ============ -->
+        <sc-if value="{{ s.login }}" hint-placeholder-val="{{ false }}">
+        <div style="min-height:640px;display:flex;align-items:center;justify-content:center;padding:48px;background:var(--surface,#f7f8fa);">
+          <div style="width:100%;max-width:400px;background:#fff;border:1px solid #eceef2;border-radius:calc(16px * var(--rf,1));padding:40px 38px;box-shadow:0 12px 40px -18px rgba(20,22,28,0.25);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:26px;"><div style="width:20px;height:20px;background:var(--accent,#2f3ee0);transform:rotate(45deg);border-radius:calc(3px * var(--rf,1));"></div><span style="font-weight:600;font-size:15px;">Connected Trade Network</span></div>
+            <h1 style="font-size:23px;font-weight:700;letter-spacing:-0.02em;margin:0 0 4px;">Log in</h1>
+            <p style="font-size:13px;color:#667085;margin:0 0 26px;">Association register</p>
+            <div style="display:flex;flex-direction:column;gap:15px;">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Email<input value="contact@rotterdamtrade.nl" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Password<input type="password" value="············" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              <span style="font-size:12px;color:var(--accent,#2f3ee0);font-weight:500;cursor:pointer;align-self:flex-start;">I forgot my password</span>
+              <button data-go="m_dash" style="margin-top:6px;height:46px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14.5px;font-weight:600;cursor:pointer;">Log in</button>
+              <p style="font-size:11.5px;color:#8a8f9c;text-align:center;margin:6px 0 0;">New to the register? <span data-go="reg" style="color:var(--accent,#2f3ee0);font-weight:500;cursor:pointer;">Register your organisation</span></p>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ WEBSITE: REGISTRATION CONFIRMATION ============ -->
+        <sc-if value="{{ s.reg_sent }}" hint-placeholder-val="{{ false }}">
+        <div style="min-height:640px;display:flex;align-items:center;justify-content:center;padding:48px;background:var(--surface,#f7f8fa);">
+          <div style="width:100%;max-width:460px;background:#fff;border:1px solid #eceef2;border-radius:calc(16px * var(--rf,1));padding:44px 40px;box-shadow:0 12px 40px -18px rgba(20,22,28,0.25);text-align:center;">
+            <div data-go="mail1" title="Open the confirmation email" style="width:56px;height:56px;border-radius:calc(14px * var(--rf,1));background:#e7f5ee;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;cursor:pointer;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:#17864f;">Registration received</span>
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:12px 0 10px;">Check your email</h1>
+            <p style="font-size:14px;line-height:1.6;color:#5a5f6c;margin:0 0 24px;">We’ve sent a confirmation email to your contact address. Open it and follow the activation link to set your password and complete your registration.</p>
+            <p style="font-size:12px;color:#8a8f9c;margin:0;">Didn’t get it? Check your spam folder or <span style="color:var(--accent,#2f3ee0);font-weight:500;cursor:pointer;">resend the email</span>.</p>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ MEMBER: ACTIVATE ACCOUNT ============ -->
+        <sc-if value="{{ s.m_activate }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;align-items:center;justify-content:center;padding:48px;background:var(--surface,#f7f8fa);">
+          <div style="width:100%;max-width:440px;background:#fff;border:1px solid #eceef2;border-radius:calc(16px * var(--rf,1));padding:44px 40px;box-shadow:0 12px 40px -18px rgba(20,22,28,0.25);text-align:center;">
+            <div style="width:56px;height:56px;border-radius:calc(14px * var(--rf,1));background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;margin:0 auto 22px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent,#2f3ee0);">Registration received</span>
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:12px 0 10px;">Activate your account</h1>
+            <p style="font-size:14px;line-height:1.55;color:#5a5f6c;margin:0 0 28px;">We sent an activation link to your contact email. Set a password to complete your registration and access the member portal.</p>
+            <div style="display:flex;flex-direction:column;gap:14px;text-align:left;">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">New password<input type="password" value="············" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Confirm password<input type="password" value="············" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              <button data-go="mail2" style="margin-top:6px;height:46px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14.5px;font-weight:600;cursor:pointer;">Activate account</button>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ MEMBER: DASHBOARD ============ -->
+        <sc-if value="{{ dashScreen }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;background:var(--surface,#f7f8fa);">
+          <div style="height:60px;background:#fff;border-bottom:1px solid #eceef2;display:flex;align-items:center;justify-content:space-between;padding:0 32px;">
+            <div style="display:flex;align-items:center;gap:10px;"><div style="width:20px;height:20px;background:var(--accent,#2f3ee0);transform:rotate(45deg);border-radius:calc(3px * var(--rf,1));"></div><span style="font-weight:600;font-size:15px;">Member portal</span></div>
+            <div style="display:flex;align-items:center;gap:16px;"><span style="font-size:13px;color:#667085;">Rotterdam Trade B.V.</span><div style="width:32px;height:32px;border-radius:50%;background:var(--accent-soft,#eef0fe);color:var(--accent,#2f3ee0);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;">RT</div></div>
+          </div>
+          <div style="max-width:720px;margin:0 auto;padding:48px 32px;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent,#2f3ee0);">Welcome back</span>
+            <h1 style="font-size:32px;font-weight:700;letter-spacing:-0.025em;margin:10px 0 6px;">Welcome to your personal space</h1>
+            <p style="font-size:15px;color:#5a5f6c;margin:0 0 24px;">{{ dashLead }}</p>
+
+            <!-- DASHBOARD: IN PROGRESS -->
+            <sc-if value="{{ dashDraft }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(14px * var(--rf,1));padding:28px;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:10px;"><h2 style="font-size:18px;font-weight:600;margin:0;">My application</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#fdf1dd;color:#a86400;font-weight:500;">OPEN</span></div>
+                  <p style="font-size:13.5px;color:#667085;margin:6px 0 0;">In progress · 0 of 3 steps complete</p>
+                </div>
+                <button data-go="m_step1" style="height:42px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 20px;cursor:pointer;white-space:nowrap;">Continue application</button>
+              </div>
+              <div style="height:8px;background:#eef0f3;border-radius:calc(20px * var(--rf,1));margin:22px 0 20px;overflow:hidden;"><div style="width:18%;height:100%;background:var(--accent,#2f3ee0);border-radius:calc(20px * var(--rf,1));"></div></div>
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f2f5;"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--accent,#2f3ee0);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:700;color:var(--accent,#2f3ee0);">1</span><span style="font-size:14px;font-weight:500;">Company details</span><span style="font-size:12.5px;color:#a86400;margin-left:auto;font-weight:500;">In progress</span></div>
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f2f5;"><span style="width:22px;height:22px;border-radius:50%;border:2px solid #d8dbe2;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:700;color:#b6bac4;">2</span><span style="font-size:14px;font-weight:500;color:#8a8f9c;">Verification</span><span style="font-size:12.5px;color:#8a8f9c;margin-left:auto;">Not started</span></div>
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 0;"><span style="width:22px;height:22px;border-radius:50%;border:2px solid #d8dbe2;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:700;color:#b6bac4;">3</span><span style="font-size:14px;font-weight:500;color:#8a8f9c;">Accept terms &amp; conditions</span><span style="font-size:12.5px;color:#8a8f9c;margin-left:auto;">Not started</span></div>
+              </div>
+            </div>
+            </sc-if>
+
+            <!-- DASHBOARD: UNDER REVIEW -->
+            <sc-if value="{{ dashReview }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(14px * var(--rf,1));padding:28px;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:10px;"><h2 style="font-size:18px;font-weight:600;margin:0;">My application</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#fdf1dd;color:#a86400;font-weight:500;">UNDER REVIEW</span></div>
+                  <p style="font-size:13.5px;color:#667085;margin:6px 0 0;">Submitted 2 Jul 2026 · Ref #328049328</p>
+                </div>
+                <button data-go="m_pending" style="height:42px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:500;padding:0 20px;cursor:pointer;white-space:nowrap;">View status</button>
+              </div>
+              <div style="height:8px;background:#eef0f3;border-radius:calc(20px * var(--rf,1));margin:22px 0 20px;overflow:hidden;"><div style="width:100%;height:100%;background:#a86400;border-radius:calc(20px * var(--rf,1));"></div></div>
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f2f5;"><span style="width:22px;height:22px;border-radius:50%;background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span style="font-size:14px;font-weight:500;">Company details</span><span style="font-size:12.5px;color:#17864f;margin-left:auto;font-weight:500;">Complete</span></div>
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f2f5;"><span style="width:22px;height:22px;border-radius:50%;background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span style="font-size:14px;font-weight:500;">Verification</span><span style="font-size:12.5px;color:#17864f;margin-left:auto;font-weight:500;">Complete</span></div>
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 0;"><span style="width:22px;height:22px;border-radius:50%;background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span style="font-size:14px;font-weight:500;">Accept terms &amp; conditions</span><span style="font-size:12.5px;color:#17864f;margin-left:auto;font-weight:500;">Complete</span></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:11px;background:#fdf1dd;border-radius:calc(11px * var(--rf,1));padding:14px 16px;margin-top:18px;"><span style="width:8px;height:8px;border-radius:50%;background:#a86400;flex-shrink:0;"></span><span style="font-size:13px;color:#7a5a12;line-height:1.5;">Your application is with the register team. We'll email you as soon as there's an update — no action needed right now.</span></div>
+            </div>
+            </sc-if>
+
+            <!-- DASHBOARD: ACCEPTED -->
+            <sc-if value="{{ dashAccepted }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(14px * var(--rf,1));padding:28px;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:10px;"><h2 style="font-size:18px;font-weight:600;margin:0;">My application</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#e7f5ee;color:#17864f;font-weight:500;">ACTIVE PARTICIPANT</span></div>
+                  <p style="font-size:13.5px;color:#667085;margin:6px 0 0;">Approved 3 Jul 2026 · Ref #328049328</p>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:14px;background:#e7f5ee;border-radius:calc(12px * var(--rf,1));padding:18px 20px;margin:22px 0 4px;"><span style="width:38px;height:38px;border-radius:calc(10px * var(--rf,1));background:#17864f;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></span><div><div style="font-size:15px;font-weight:600;color:#0f5c36;">You're an active participant</div><p style="font-size:13px;color:#2f6b4c;line-height:1.55;margin:4px 0 0;">Rotterdam Trade B.V. can now securely share and access trade data with verified partners across the network.</p></div></div>
+              <div style="display:flex;gap:10px;margin-top:20px;"><button style="height:42px;background:#17864f;color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 22px;cursor:pointer;">Go to portal</button><button style="height:42px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:500;padding:0 20px;cursor:pointer;">Download certificate</button></div>
+            </div>
+            </sc-if>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ MEMBER: STEP 1 — DETAILS ============ -->
+        <sc-if value="{{ s.m_step1 }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;background:var(--surface,#f7f8fa);">
+          <div style="height:60px;background:#fff;border-bottom:1px solid #eceef2;display:flex;align-items:center;justify-content:space-between;padding:0 32px;"><div style="display:flex;align-items:center;gap:10px;"><div style="width:20px;height:20px;background:var(--accent,#2f3ee0);transform:rotate(45deg);border-radius:calc(3px * var(--rf,1));"></div><span style="font-weight:600;font-size:15px;">Member portal</span></div><span style="font-size:13px;color:#667085;">Application for the association register</span></div>
+          <div style="max-width:640px;margin:0 auto;padding:40px 32px;">
+            <div style="display:flex;gap:8px;margin-bottom:28px;"><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:var(--accent,#2f3ee0);"></div><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:#d8dbe2;"></div><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:#d8dbe2;"></div></div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent,#2f3ee0);">Step 1 of 3</span>
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:8px 0 4px;">Your details</h1>
+            <p style="font-size:14px;color:#5a5f6c;margin:0 0 28px;">Tell us about the organisation you're registering.</p>
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(14px * var(--rf,1));padding:28px;display:flex;flex-direction:column;gap:16px;">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Legal organisation name<input value="Rotterdam Trade B.V." style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Country<select style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 10px;font-size:14px;background:#fff;"><option>Netherlands</option></select></label>
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">KvK number<input value="24398210" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              </div>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Registered address<input value="Wilhelminakade 909, 3072 AP Rotterdam" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Authorised representative<input value="J. van den Berg" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;"><span style="display:flex;justify-content:space-between;align-items:center;">Role <span style="font-weight:400;color:#8a8f9c;">(optional)</span></span><input placeholder="e.g. Managing Director" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;"><span style="display:flex;justify-content:space-between;align-items:center;">Phone number <span style="font-weight:400;color:#8a8f9c;">(optional)</span></span><input placeholder="+31 6 1234 5678" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+              </div>
+              <span style="font-size:11.5px;color:#8a8f9c;line-height:1.45;margin-top:-2px;">We only use these details to contact the representative if there are questions about the registration.</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:24px;"><button data-go="m_dash" style="height:44px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:500;padding:0 22px;cursor:pointer;">Cancel</button><button data-go="m_step2" style="height:44px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 22px;cursor:pointer;display:flex;align-items:center;gap:8px;">Next step<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ MEMBER: STEP 2 — VERIFICATION ============ -->
+        <sc-if value="{{ s.m_step2 }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;background:var(--surface,#f7f8fa);position:relative;">
+          <div style="height:60px;background:#fff;border-bottom:1px solid #eceef2;display:flex;align-items:center;justify-content:space-between;padding:0 32px;"><div style="display:flex;align-items:center;gap:10px;"><div style="width:20px;height:20px;background:var(--accent,#2f3ee0);transform:rotate(45deg);border-radius:calc(3px * var(--rf,1));"></div><span style="font-weight:600;font-size:15px;">Member portal</span></div><span style="font-size:13px;color:#667085;">Application for the association register</span></div>
+          <div style="max-width:640px;margin:0 auto;padding:40px 32px;">
+            <div style="display:flex;gap:8px;margin-bottom:28px;"><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:var(--accent,#2f3ee0);"></div><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:var(--accent,#2f3ee0);"></div><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:#d8dbe2;"></div></div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent,#2f3ee0);">Step 2 of 3</span>
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:8px 0 4px;">Verification</h1>
+            <p style="font-size:14px;color:#5a5f6c;margin:0 0 22px;">Choose how you'd like to verify your organisation.</p>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px;">
+              <div data-go="verify:eherkenning" style="{{ vmEherkenning }}">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="width:34px;height:34px;border-radius:calc(9px * var(--rf,1));background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;padding:3px 8px;border-radius:calc(20px * var(--rf,1));background:var(--accent-soft,#eef0fe);color:var(--accent,#2f3ee0);font-weight:500;">RECOMMENDED</span></div>
+                <div style="font-size:15px;font-weight:600;">Verify with eHerkenning</div>
+                <div style="font-size:12.5px;color:#8a8f9c;line-height:1.5;margin-top:4px;">Log in with your organisation's eHerkenning to verify instantly — no documents needed.</div>
+              </div>
+              <div data-go="verify:manual" style="{{ vmManual }}">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="width:34px;height:34px;border-radius:calc(9px * var(--rf,1));background:#f1f2f5;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span></div>
+                <div style="font-size:15px;font-weight:600;">Upload documents</div>
+                <div style="font-size:12.5px;color:#8a8f9c;line-height:1.5;margin-top:4px;">Upload your registration extract and proof of representation for manual review.</div>
+              </div>
+            </div>
+
+            <sc-if value="{{ verifyEherkenning }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ eherkPrompt }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));padding:26px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+              <span style="width:48px;height:48px;border-radius:calc(12px * var(--rf,1));background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;margin-bottom:16px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <h2 style="font-size:17px;font-weight:600;margin:0 0 6px;">Verify with eHerkenning</h2>
+              <p style="font-size:13.5px;color:#5a5f6c;line-height:1.6;max-width:42ch;margin:0 0 20px;">You'll be redirected to your eHerkenning provider to confirm your identity and authorisation. This verifies your organisation and representative in one step.</p>
+              <button data-go="m_eherk" style="height:46px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14.5px;font-weight:600;padding:0 26px;cursor:pointer;display:flex;align-items:center;gap:9px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Continue to eHerkenning</button>
+            </div>
+            </sc-if>
+            <sc-if value="{{ eherkVerified }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff;border:1px solid #cfe9db;border-radius:calc(13px * var(--rf,1));padding:26px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+              <span style="width:48px;height:48px;border-radius:calc(12px * var(--rf,1));background:#e7f5ee;display:flex;align-items:center;justify-content:center;margin-bottom:16px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <h2 style="font-size:17px;font-weight:600;margin:0 0 6px;">Identity verified</h2>
+              <p style="font-size:13.5px;color:#5a5f6c;line-height:1.6;max-width:42ch;margin:0 0 12px;">Rotterdam Trade B.V. and its representative were confirmed via eHerkenning — no documents needed.</p>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:4px 11px;border-radius:calc(20px * var(--rf,1));background:#e7f5ee;color:#17864f;font-weight:500;">ASSURANCE LEVEL EH3</span>
+            </div>
+            </sc-if>
+            </sc-if>
+
+            <sc-if value="{{ verifyManual }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="background:var(--accent-soft,#eef0fe);border:1px solid #d4d9fb;border-radius:calc(12px * var(--rf,1));padding:16px 18px;">
+                <div style="font-size:13px;font-weight:600;color:#2b3470;margin-bottom:6px;">Which documents do we need?</div>
+                <p style="font-size:12.5px;line-height:1.55;color:#3a4270;margin:0 0 10px;">To verify your organisation and its representative, please provide a recent Chamber of Commerce extract (no older than 3 months) and a proof of authorised representation (volmacht). Documents are handled confidentially and used only to assess this application.</p>
+                <span style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--accent,#2f3ee0);cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download volmacht template (PDF)</span>
+              </div>
+              <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(12px * var(--rf,1));padding:18px 20px;display:flex;align-items:center;gap:14px;"><span style="width:36px;height:36px;border-radius:calc(9px * var(--rf,1));background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></span><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Chamber of Commerce extract</div><div style="font-size:12.5px;color:#8a8f9c;">kvk-uittreksel.pdf · 240 KB</div></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><button data-go="preview:kvk" title="Preview" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#f4f5f7;border:1px solid #e2e5ea;border-radius:calc(8px * var(--rf,1));cursor:pointer;color:#3a3f4b;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button title="Delete" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #f0cdc8;border-radius:calc(8px * var(--rf,1));cursor:pointer;color:#c33a2e;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></div>
+              <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(12px * var(--rf,1));padding:18px 20px;display:flex;align-items:center;gap:14px;"><span style="width:36px;height:36px;border-radius:calc(9px * var(--rf,1));background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></span><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Proof of authorised representation</div><div style="font-size:12.5px;color:#8a8f9c;">volmacht.pdf · 118 KB</div></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><button data-go="preview:volmacht" title="Preview" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#f4f5f7;border:1px solid #e2e5ea;border-radius:calc(8px * var(--rf,1));cursor:pointer;color:#3a3f4b;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><button title="Delete" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #f0cdc8;border-radius:calc(8px * var(--rf,1));cursor:pointer;color:#c33a2e;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></div>
+              <div style="background:#fff;border:2px dashed #cdd2db;border-radius:calc(12px * var(--rf,1));padding:22px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;"><span style="width:36px;height:36px;border-radius:calc(9px * var(--rf,1));background:#f1f2f5;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8a8f9c" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Recent proof of business activity</div><div style="font-size:12.5px;color:#8a8f9c;">Drag a file here or click to upload · optional</div></div></div>
+            </div>
+            </sc-if>
+            <div style="display:flex;justify-content:space-between;margin-top:24px;"><button data-go="m_step1" style="height:44px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:500;padding:0 22px;cursor:pointer;">Previous step</button><button data-go="m_step3" style="height:44px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 22px;cursor:pointer;display:flex;align-items:center;gap:8px;">Next step<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          </div>
+
+          <!-- DOCUMENT PREVIEW MODAL -->
+          <sc-if value="{{ modalPreview }}" hint-placeholder-val="{{ false }}">
+          <div data-go="closeModal" style="position:absolute;inset:0;background:rgba(15,16,21,0.5);display:flex;align-items:center;justify-content:center;padding:32px;z-index:10;">
+            <div onClick="{{ stop }}" style="width:100%;max-width:520px;max-height:86%;background:#fff;border-radius:calc(16px * var(--rf,1));box-shadow:0 30px 80px -20px rgba(0,0,0,0.5);display:flex;flex-direction:column;overflow:hidden;">
+              <div style="padding:15px 22px;border-bottom:1px solid #f1f2f5;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:11px;"><span style="width:32px;height:40px;border-radius:calc(5px * var(--rf,1));background:#fbebe9;color:#c33a2e;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;">PDF</span><div style="line-height:1.3;"><div style="font-size:14px;font-weight:600;">{{ previewName }}</div><div style="font-size:12px;color:#8a8f9c;">{{ previewMeta }}</div></div></div>
+                <span data-go="closeModal" style="width:30px;height:30px;border-radius:calc(8px * var(--rf,1));background:#f1f2f5;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+              </div>
+              <div style="flex:1;overflow-y:auto;background:#e9ecf1;padding:26px;display:flex;justify-content:center;">
+                <div style="width:100%;max-width:400px;background:#fff;box-shadow:0 6px 24px -8px rgba(0,0,0,0.25);padding:38px 34px;min-height:520px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #14161c;padding-bottom:12px;margin-bottom:20px;"><span style="font-size:14px;font-weight:700;letter-spacing:-0.01em;">{{ previewTitle }}</span><span style="width:40px;height:40px;background:#f1f2f5;border-radius:calc(6px * var(--rf,1));"></span></div>
+                  <sc-if value="{{ previewIsKvk }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Company name</span><span style="font-weight:600;">Rotterdam Trade B.V.</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">KvK number</span><span style="font-weight:600;">24398210</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Legal form</span><span style="font-weight:600;">Besloten vennootschap</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Registered seat</span><span style="font-weight:600;">Rotterdam</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Address</span><span style="font-weight:600;">Wilhelminakade 909</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Date of issue</span><span style="font-weight:600;">2 Jul 2026</span></div>
+                  </div>
+                  </sc-if>
+                  <sc-if value="{{ previewIsVolmacht }}" hint-placeholder-val="{{ false }}">
+                  <p style="font-size:12px;line-height:1.7;color:#3a3f4b;margin:0 0 14px;">The undersigned, Rotterdam Trade B.V., hereby authorises J. van den Berg to represent the organisation in all matters concerning registration in the association register of the Connected Trade Network.</p>
+                  <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;"><div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Represented by</span><span style="font-weight:600;">J. van den Berg</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Role</span><span style="font-weight:600;">Managing director</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Date</span><span style="font-weight:600;">2 Jul 2026</span></div></div>
+                  </sc-if>
+                  <div style="margin-top:26px;display:flex;flex-direction:column;gap:9px;">
+                    <div style="height:9px;background:#f1f2f5;border-radius:calc(3px * var(--rf,1));"></div>
+                    <div style="height:9px;background:#f1f2f5;border-radius:calc(3px * var(--rf,1));width:92%;"></div>
+                    <div style="height:9px;background:#f1f2f5;border-radius:calc(3px * var(--rf,1));width:70%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:13px 22px;border-top:1px solid #f1f2f5;display:flex;align-items:center;justify-content:space-between;"><span style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--accent,#2f3ee0);cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</span><button data-go="closeModal" style="height:40px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 20px;cursor:pointer;">Close</button></div>
+            </div>
+          </div>
+          </sc-if>
+        </div>
+        </sc-if>
+
+        <!-- ============ MEMBER: eHERKENNING BROKER (mock) ============ -->
+        <sc-if value="{{ s.m_eherk }}" hint-placeholder-val="{{ false }}">
+        <div style="min-height:640px;background:repeating-linear-gradient(135deg,#e7e8ec 0 1px,#f3f4f6 1px 9px);display:flex;justify-content:center;padding:0;">
+          <div style="width:100%;max-width:560px;background:#fff;box-shadow:0 10px 40px -18px rgba(20,30,60,0.25);padding:26px 56px 40px;">
+            <!-- language -->
+            <div style="text-align:right;margin-bottom:14px;"><span style="font-size:13.5px;color:#163a72;font-weight:600;cursor:pointer;">Nederlands</span></div>
+
+            <!-- wordmark -->
+            <div style="text-align:center;font-weight:800;font-size:44px;letter-spacing:-0.02em;line-height:1;margin:6px 0 30px;"><span style="color:#163a72;">E</span><span style="color:#d6006e;">Herkenning</span></div>
+
+            <!-- banner -->
+            <div style="background:#f0f0f2;padding:22px;text-align:center;margin-bottom:30px;"><h1 style="font-size:26px;font-weight:700;color:#163a72;margin:0;letter-spacing:-0.01em;">Choose how to log in</h1></div>
+
+            <!-- service context -->
+            <p style="text-align:center;font-size:15px;line-height:1.6;color:#163a72;margin:0 auto 26px;max-width:40ch;">You wish to log in to <strong>Connected Trade Network</strong> for <strong>Association register</strong>. To do this you need an authentication method of at least <strong>level of assurance EH3</strong>.</p>
+
+            <!-- assurance badge -->
+            <div style="display:flex;justify-content:center;margin-bottom:26px;">
+              <div style="display:inline-flex;align-items:stretch;height:38px;font-weight:800;font-size:17px;overflow:hidden;">
+                <span style="background:#163a72;color:#fff;display:flex;align-items:center;padding:0 12px;">E<span style="color:#d6006e;">H</span></span>
+                <span style="background:#d6006e;color:#fff;display:flex;align-items:center;padding:0 15px;transform:skewX(-12deg);margin-left:-6px;"><span style="transform:skewX(12deg);">3</span></span>
+                <span style="background:#163a72;color:#fff;display:flex;align-items:center;padding:0 15px;transform:skewX(-12deg);margin-left:-6px;"><span style="transform:skewX(12deg);">4</span></span>
+              </div>
+            </div>
+
+            <!-- dropdown -->
+            <div style="position:relative;margin-bottom:16px;">
+              <select style="width:100%;height:44px;border:1px solid #767676;border-radius:calc(2px * var(--rf,1));padding:0 40px 0 12px;font-size:15px;background:#fff;color:#14161c;appearance:none;-webkit-appearance:none;cursor:pointer;">
+                <option>Please make your choice</option>
+                <option>TradeKey ID</option>
+                <option>SecureKey Zakelijk</option>
+                <option>DigiTrust Business</option>
+                <option>Reconi eHerkenning</option>
+                <option>Z-login Zakelijk</option>
+              </select>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3a3f4b" stroke-width="2" style="position:absolute;right:14px;top:14px;pointer-events:none;"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+
+            <!-- remember -->
+            <label style="display:flex;align-items:center;gap:9px;font-size:15px;color:#163a72;cursor:pointer;margin-bottom:28px;"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#0b5fd0;">Remember my choice</label>
+
+            <!-- continue -->
+            <div style="display:flex;justify-content:center;margin-bottom:22px;"><button data-go="eherk_done" style="height:52px;background:#163a72;color:#fff;border:none;border-radius:calc(2px * var(--rf,1));font-size:16px;font-weight:700;padding:0 34px;cursor:pointer;">Continue</button></div>
+
+            <!-- cancel -->
+            <div style="text-align:center;margin-bottom:26px;"><span data-go="m_step2" style="font-size:15px;color:#163a72;text-decoration:underline;cursor:pointer;">Cancel</span></div>
+
+            <!-- help -->
+            <p style="text-align:center;font-size:15px;line-height:1.6;color:#163a72;margin:0 auto 24px;max-width:42ch;">If you don't have an authentication method yet, please go to the eHerkenning <span style="text-decoration:underline;cursor:pointer;">website</span> for more information.</p>
+
+            <!-- footer -->
+            <p style="text-align:center;font-size:13px;font-style:italic;color:#163a72;margin:0;">Made possible by a <span style="text-decoration:underline;cursor:pointer;">recognized provider</span> of eHerkenning.</p>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ MEMBER: STEP 3 — TERMS & SUBMIT ============ -->
+        <sc-if value="{{ s.m_step3 }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;background:var(--surface,#f7f8fa);position:relative;">
+          <div style="height:60px;background:#fff;border-bottom:1px solid #eceef2;display:flex;align-items:center;justify-content:space-between;padding:0 32px;"><div style="display:flex;align-items:center;gap:10px;"><div style="width:20px;height:20px;background:var(--accent,#2f3ee0);transform:rotate(45deg);border-radius:calc(3px * var(--rf,1));"></div><span style="font-weight:600;font-size:15px;">Member portal</span></div><span style="font-size:13px;color:#667085;">Application for the association register</span></div>
+          <div style="max-width:640px;margin:0 auto;padding:40px 32px;">
+            <div style="display:flex;gap:8px;margin-bottom:28px;"><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:var(--accent,#2f3ee0);"></div><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:var(--accent,#2f3ee0);"></div><div style="flex:1;height:4px;border-radius:calc(20px * var(--rf,1));background:var(--accent,#2f3ee0);"></div></div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent,#2f3ee0);">Step 3 of 3</span>
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:8px 0 4px;">Complete your application</h1>
+            <p style="font-size:14px;color:#5a5f6c;margin:0 0 28px;">Review the summary and agree to the terms to submit.</p>
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(14px * var(--rf,1));padding:24px 26px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;">
+                <h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;margin:0;font-weight:500;">Organisation details</h3>
+                <button data-go="m_step1" style="display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:2px 0;cursor:pointer;color:#8a8f9c;font-size:12.5px;font-weight:500;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0;">
+                <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:14px;"><span style="color:#667085;">Organisation</span><span style="font-weight:500;">Rotterdam Trade B.V.</span></div>
+                <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:14px;"><span style="color:#667085;">Country</span><span style="font-weight:500;">Netherlands</span></div>
+                <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:14px;"><span style="color:#667085;">KvK number</span><span style="font-weight:500;">24398210</span></div>
+                <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:14px;"><span style="color:#667085;">Registered address</span><span style="font-weight:500;">Wilhelminakade 909, Rotterdam</span></div>
+                <div style="display:flex;justify-content:space-between;padding:11px 0;font-size:14px;"><span style="color:#667085;">Representative</span><span style="font-weight:500;">J. van den Berg</span></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin:22px 0 6px;padding-top:20px;border-top:1px solid #f1f2f5;">
+                <h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;margin:0;font-weight:500;">Verification &amp; documents</h3>
+                <button data-go="m_step2" style="display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:2px 0;cursor:pointer;color:#8a8f9c;font-size:12.5px;font-weight:500;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0;">
+                <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:14px;"><span style="color:#667085;">Verification</span><span style="font-weight:500;">{{ verifyLabel }}</span></div>
+                <div style="display:flex;justify-content:space-between;padding:11px 0;font-size:14px;"><span style="color:#667085;">Documents</span><span style="font-weight:500;">{{ docsSummary }}</span></div>
+              </div>
+            </div>
+            <label style="display:flex;align-items:flex-start;gap:11px;margin:22px 2px;font-size:13.5px;color:#3a3f4b;line-height:1.5;cursor:pointer;"><input type="checkbox" checked="{{ termsAccepted }}" onChange="{{ onToggleTerms }}" style="width:17px;height:17px;margin-top:1px;accent-color:var(--accent,#2f3ee0);">I have read and accept the <span data-go="openTerms" style="color:var(--accent,#2f3ee0);font-weight:500;cursor:pointer;text-decoration:underline;">terms &amp; conditions</span> of the association register.</label>
+            <div style="display:flex;justify-content:space-between;"><button data-go="m_step2" style="height:44px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:500;padding:0 22px;cursor:pointer;">Previous step</button><button data-go="submitApp" style="height:44px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 26px;cursor:pointer;">Submit application</button></div>
+          </div>
+
+          <!-- TERMS & CONDITIONS MODAL -->
+          <sc-if value="{{ modalTerms }}" hint-placeholder-val="{{ false }}">
+          <div data-go="closeModal" style="position:absolute;inset:0;background:rgba(15,16,21,0.5);display:flex;align-items:center;justify-content:center;padding:32px;z-index:10;">
+            <div onClick="{{ stop }}" style="width:100%;max-width:560px;max-height:82%;background:#fff;border-radius:calc(16px * var(--rf,1));box-shadow:0 30px 80px -20px rgba(0,0,0,0.5);display:flex;flex-direction:column;overflow:hidden;">
+              <div style="padding:22px 28px;border-bottom:1px solid #f1f2f5;display:flex;align-items:center;justify-content:space-between;"><h2 style="font-size:18px;font-weight:700;letter-spacing:-0.01em;margin:0;">Terms &amp; conditions</h2><span data-go="closeModal" style="width:30px;height:30px;border-radius:calc(8px * var(--rf,1));background:#f1f2f5;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+              <div style="padding:24px 28px;overflow-y:auto;font-size:13px;line-height:1.65;color:#3a3f4b;">
+                <p style="margin:0 0 6px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;">Association register · Version 2.1 · January 2026</p>
+                <h4 style="font-size:14px;font-weight:600;margin:16px 0 4px;">1. Participation</h4>
+                <p style="margin:0 0 12px;">By submitting this application, the organisation requests to become a participant in the association register of the Connected Trade Network. Participation is granted only after verification and approval by the register team.</p>
+                <h4 style="font-size:14px;font-weight:600;margin:16px 0 4px;">2. Accuracy of information</h4>
+                <p style="margin:0 0 12px;">The organisation warrants that all information and documents provided are accurate, current and complete, and undertakes to notify the register of any material changes without undue delay.</p>
+                <h4 style="font-size:14px;font-weight:600;margin:16px 0 4px;">3. Authorised representation</h4>
+                <p style="margin:0 0 12px;">The person submitting this application confirms they are authorised to represent the organisation and to accept these terms on its behalf, and that this authority can be evidenced on request (e.g. by a volmacht).</p>
+                <h4 style="font-size:14px;font-weight:600;margin:16px 0 4px;">4. Data &amp; confidentiality</h4>
+                <p style="margin:0 0 12px;">Documents and personal data are processed solely to assess and administer participation, in accordance with applicable data-protection law. Data is retained only as long as necessary and shared with verified partners on a need-to-know basis.</p>
+                <h4 style="font-size:14px;font-weight:600;margin:16px 0 4px;">5. Suspension &amp; termination</h4>
+                <p style="margin:0;">The register may suspend or terminate participation where information proves inaccurate, where authorisation lapses, or where the organisation no longer meets the acceptance criteria.</p>
+              </div>
+              <div style="padding:16px 28px;border-top:1px solid #f1f2f5;display:flex;justify-content:flex-end;gap:10px;"><button data-go="closeModal" style="height:42px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:500;padding:0 20px;cursor:pointer;">Close</button><button data-go="acceptTerms" style="height:42px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 22px;cursor:pointer;">I accept</button></div>
+            </div>
+          </div>
+          </sc-if>
+        </div>
+        </sc-if>
+
+        <!-- ============ MEMBER: APPLICATION STATUS ============ -->
+        <sc-if value="{{ s.m_pending }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;background:var(--surface,#f7f8fa);position:relative;">
+          <div style="height:60px;background:#fff;border-bottom:1px solid #eceef2;display:flex;align-items:center;justify-content:space-between;padding:0 32px;"><div style="display:flex;align-items:center;gap:10px;"><div style="width:20px;height:20px;background:var(--accent,#2f3ee0);transform:rotate(45deg);border-radius:calc(3px * var(--rf,1));"></div><span style="font-weight:600;font-size:15px;">Member portal</span></div><div style="width:32px;height:32px;border-radius:50%;background:var(--accent-soft,#eef0fe);color:var(--accent,#2f3ee0);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;">RT</div></div>
+          <div style="max-width:600px;margin:0 auto;padding:32px 32px 56px;">
+            <button data-go="m_dash_review" style="display:inline-flex;align-items:center;gap:7px;background:none;border:none;color:#667085;font-size:13.5px;font-weight:500;cursor:pointer;padding:0;margin-bottom:22px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to dashboard</button>
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(16px * var(--rf,1));padding:40px;text-align:center;box-shadow:0 12px 40px -20px rgba(20,22,28,0.2);">
+              <div style="width:60px;height:60px;border-radius:calc(16px * var(--rf,1));background:{{ pend.soft }};display:flex;align-items:center;justify-content:center;margin:0 auto 22px;"><span style="width:16px;height:16px;border-radius:50%;background:{{ pend.accent }};"></span></div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:{{ pend.accent }};font-weight:500;">{{ pend.badge }}</span>
+              <h1 style="font-size:27px;font-weight:700;letter-spacing:-0.02em;margin:12px 0 12px;">{{ pend.title }}</h1>
+              <p style="font-size:14.5px;line-height:1.6;color:#5a5f6c;margin:0 auto 28px;max-width:44ch;">{{ pend.text }}</p>
+              <div style="border-top:1px solid #f1f2f5;padding-top:22px;text-align:left;">
+                <h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;margin:0 0 14px;font-weight:500;">Application</h3>
+                <div style="display:flex;justify-content:space-between;padding:9px 0;font-size:13.5px;"><span style="color:#667085;">Reference</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;">#328049328</span></div>
+                <div style="display:flex;justify-content:space-between;padding:9px 0;font-size:13.5px;"><span style="color:#667085;">Submitted</span><span style="font-weight:500;">2 Jul 2026</span></div>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(16px * var(--rf,1));margin-top:16px;overflow:hidden;box-shadow:0 12px 40px -20px rgba(20,22,28,0.2);">
+              <div data-go="toggleDetails" style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;cursor:pointer;">
+                <div><div style="font-size:15px;font-weight:600;">Your submitted details</div><div style="font-size:12.5px;color:#8a8f9c;margin-top:2px;">Organisation, verification and documents</div></div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a8f9c" stroke-width="2" style="transform:{{ detailsChevron }};transition:transform .2s;flex-shrink:0;"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+              <sc-if value="{{ detailsOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:0 24px 22px;">
+                <div style="border-top:1px solid #f1f2f5;display:flex;flex-direction:column;">
+                  <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:13.5px;"><span style="color:#667085;">Organisation</span><span style="font-weight:500;">Rotterdam Trade B.V.</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:13.5px;"><span style="color:#667085;">Country</span><span style="font-weight:500;">Netherlands</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:13.5px;"><span style="color:#667085;">KvK number</span><span style="font-weight:500;">24398210</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:13.5px;"><span style="color:#667085;">Registered address</span><span style="font-weight:500;">Wilhelminakade 909, Rotterdam</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f1f2f5;font-size:13.5px;"><span style="color:#667085;">Representative</span><span style="font-weight:500;">J. van den Berg</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:11px 0;font-size:13.5px;"><span style="color:#667085;">Verification</span><span style="font-weight:500;">{{ verifyLabel }}</span></div>
+                </div>
+                <h3 style="font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;margin:18px 0 10px;font-weight:500;">Documents</h3>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(11px * var(--rf,1));padding:13px 15px;display:flex;align-items:center;gap:12px;"><span style="width:32px;height:32px;border-radius:calc(8px * var(--rf,1));background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></span><div style="flex:1;"><div style="font-size:13.5px;font-weight:600;">Chamber of Commerce extract</div><div style="font-size:12px;color:#8a8f9c;">kvk-uittreksel.pdf · 240 KB</div></div><button data-go="preview:kvk" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:#f4f5f7;border:1px solid #e2e5ea;border-radius:calc(8px * var(--rf,1));cursor:pointer;font-size:12.5px;font-weight:500;color:#3a3f4b;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button></div>
+                  <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(11px * var(--rf,1));padding:13px 15px;display:flex;align-items:center;gap:12px;"><span style="width:32px;height:32px;border-radius:calc(8px * var(--rf,1));background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></span><div style="flex:1;"><div style="font-size:13.5px;font-weight:600;">Proof of authorised representation</div><div style="font-size:12px;color:#8a8f9c;">volmacht.pdf · 118 KB</div></div><button data-go="preview:volmacht" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:#f4f5f7;border:1px solid #e2e5ea;border-radius:calc(8px * var(--rf,1));cursor:pointer;font-size:12.5px;font-weight:500;color:#3a3f4b;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button></div>
+                </div>
+              </div>
+              </sc-if>
+            </div>
+            <p style="text-align:center;font-size:12.5px;color:#8a8f9c;margin:22px 0 0;">Got questions? <span style="color:var(--accent,#2f3ee0);font-weight:500;cursor:pointer;">Contact the register team</span></p>
+          </div>
+
+          <!-- DOCUMENT PREVIEW MODAL -->
+          <sc-if value="{{ modalPreview }}" hint-placeholder-val="{{ false }}">
+          <div data-go="closeModal" style="position:absolute;inset:0;background:rgba(15,16,21,0.5);display:flex;align-items:center;justify-content:center;padding:32px;z-index:10;">
+            <div onClick="{{ stop }}" style="width:100%;max-width:520px;max-height:86%;background:#fff;border-radius:calc(16px * var(--rf,1));box-shadow:0 30px 80px -20px rgba(0,0,0,0.5);display:flex;flex-direction:column;overflow:hidden;">
+              <div style="padding:15px 22px;border-bottom:1px solid #f1f2f5;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:11px;"><span style="width:32px;height:40px;border-radius:calc(5px * var(--rf,1));background:#fbebe9;color:#c33a2e;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;">PDF</span><div style="line-height:1.3;"><div style="font-size:14px;font-weight:600;">{{ previewName }}</div><div style="font-size:12px;color:#8a8f9c;">{{ previewMeta }}</div></div></div>
+                <span data-go="closeModal" style="width:30px;height:30px;border-radius:calc(8px * var(--rf,1));background:#f1f2f5;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+              </div>
+              <div style="flex:1;overflow-y:auto;background:#e9ecf1;padding:26px;display:flex;justify-content:center;">
+                <div style="width:100%;max-width:400px;background:#fff;box-shadow:0 6px 24px -8px rgba(0,0,0,0.25);padding:38px 34px;min-height:520px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #14161c;padding-bottom:12px;margin-bottom:20px;"><span style="font-size:14px;font-weight:700;letter-spacing:-0.01em;">{{ previewTitle }}</span><span style="width:40px;height:40px;background:#f1f2f5;border-radius:calc(6px * var(--rf,1));"></span></div>
+                  <sc-if value="{{ previewIsKvk }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Company name</span><span style="font-weight:600;">Rotterdam Trade B.V.</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">KvK number</span><span style="font-weight:600;">24398210</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Legal form</span><span style="font-weight:600;">Besloten vennootschap</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Registered seat</span><span style="font-weight:600;">Rotterdam</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Address</span><span style="font-weight:600;">Wilhelminakade 909</span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Date of issue</span><span style="font-weight:600;">2 Jul 2026</span></div>
+                  </div>
+                  </sc-if>
+                  <sc-if value="{{ previewIsVolmacht }}" hint-placeholder-val="{{ false }}">
+                  <p style="font-size:12px;line-height:1.7;color:#3a3f4b;margin:0 0 14px;">The undersigned, Rotterdam Trade B.V., hereby authorises J. van den Berg to represent the organisation in all matters concerning registration in the association register of the Connected Trade Network.</p>
+                  <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;"><div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Represented by</span><span style="font-weight:600;">J. van den Berg</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Role</span><span style="font-weight:600;">Managing director</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#8a8f9c;">Date</span><span style="font-weight:600;">2 Jul 2026</span></div></div>
+                  </sc-if>
+                  <div style="margin-top:26px;display:flex;flex-direction:column;gap:9px;">
+                    <div style="height:9px;background:#f1f2f5;border-radius:calc(3px * var(--rf,1));"></div>
+                    <div style="height:9px;background:#f1f2f5;border-radius:calc(3px * var(--rf,1));width:92%;"></div>
+                    <div style="height:9px;background:#f1f2f5;border-radius:calc(3px * var(--rf,1));width:70%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:13px 22px;border-top:1px solid #f1f2f5;display:flex;align-items:center;justify-content:space-between;"><span style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--accent,#2f3ee0);cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</span><button data-go="closeModal" style="height:40px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 20px;cursor:pointer;">Close</button></div>
+            </div>
+          </div>
+          </sc-if>
+        </div>
+        </sc-if>
+        <!-- ============ ADMIN: LOGIN ============ -->
+        <sc-if value="{{ s.a_login }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;align-items:center;justify-content:center;padding:48px;background:#14161c;">
+          <div style="width:100%;max-width:400px;background:#1c1e26;border:1px solid #2a2d38;border-radius:calc(16px * var(--rf,1));padding:40px 38px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:26px;"><div style="width:20px;height:20px;background:var(--accent,#2f3ee0);transform:rotate(45deg);border-radius:calc(3px * var(--rf,1));"></div><span style="font-weight:600;font-size:15px;color:#f4f5f8;">Admin portal</span></div>
+            <h1 style="font-size:23px;font-weight:700;letter-spacing:-0.02em;margin:0 0 4px;color:#f4f5f8;">Log in</h1>
+            <p style="font-size:13px;color:#7c8091;margin:0 0 26px;">Association register</p>
+            <div style="display:flex;flex-direction:column;gap:15px;">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#b6bac4;">Email<input value="admin@inlandbase.com" style="height:42px;border:1px solid #2f323d;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;background:#14161c;color:#f4f5f8;"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#b6bac4;">Password<input type="password" value="············" style="height:42px;border:1px solid #2f323d;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;background:#14161c;color:#f4f5f8;"></label>
+              <span style="font-size:12px;color:#7d8bf5;font-weight:500;cursor:pointer;align-self:flex-start;">I forgot my password</span>
+              <button data-go="a_dash" style="margin-top:6px;height:46px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14.5px;font-weight:600;cursor:pointer;">Log in</button>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ ADMIN: DASHBOARD ============ -->
+        <sc-if value="{{ s.a_dash }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;">
+          <div style="width:216px;flex-shrink:0;display:flex;">
+            <dc-import name="AdminNav" active="dash" hint-size="216px,100%"></dc-import>
+          </div>
+          <div style="flex:1;background:var(--surface,#f7f8fa);padding:36px 40px;">
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:0 0 4px;">Dashboard</h1>
+            <p style="font-size:14px;color:#667085;margin:0 0 26px;">Monitor onboarding and manage incoming participant applications across the register.</p>
+
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start;">
+
+              <!-- LEFT COLUMN -->
+              <div style="display:flex;flex-direction:column;gap:16px;">
+
+                <!-- Open tasks -->
+                <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));padding:22px 24px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><div style="display:flex;align-items:center;gap:9px;"><span style="width:8px;height:8px;border-radius:50%;background:#a86400;"></span><h2 style="font-size:15px;font-weight:600;margin:0;">Open tasks</h2></div><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;background:#fdf1dd;color:#a86400;padding:2px 8px;border-radius:calc(20px * var(--rf,1));font-weight:600;">2 OPEN</span></div>
+                  <div style="display:flex;flex-direction:column;">
+                    <div data-go="a_list" style="display:flex;align-items:center;gap:14px;padding:13px 0;cursor:pointer;"><span style="width:32px;height:32px;border-radius:calc(8px * var(--rf,1));background:#fdf1dd;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a86400" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><div style="flex:1;"><div style="font-size:13.5px;font-weight:600;">2 onboarding requests need review</div><div style="font-size:12.5px;color:#8a8f9c;">Applications flagged for manual assessment</div></div><span style="font-size:12.5px;color:var(--accent,#2f3ee0);font-weight:600;">Review →</span></div>
+                    <!-- future task types: skeleton -->
+                    <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #f1f2f5;"><span style="width:32px;height:32px;border-radius:calc(8px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;flex-shrink:0;"></span><div style="flex:1;display:flex;flex-direction:column;gap:7px;"><span style="height:11px;width:62%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:9px;width:44%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span></div></div>
+                    <div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #f1f2f5;"><span style="width:32px;height:32px;border-radius:calc(8px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;flex-shrink:0;"></span><div style="flex:1;display:flex;flex-direction:column;gap:7px;"><span style="height:11px;width:54%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:9px;width:38%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span></div></div>
+                  </div>
+                </div>
+
+                <!-- Recent activity -->
+                <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));padding:22px 24px;">
+                  <h2 style="font-size:15px;font-weight:600;margin:0 0 14px;">Recent activity</h2>
+                  <div style="display:flex;flex-direction:column;">
+                    <div data-go="a_list" style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f2f5;cursor:pointer;"><span style="width:8px;height:8px;border-radius:50%;background:#a86400;flex-shrink:0;"></span><span style="font-size:13.5px;font-weight:500;">Rotterdam Trade B.V.</span><span style="font-size:13px;color:#667085;">submitted an application</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a0a4b0;margin-left:auto;">2m ago</span></div>
+                    <div data-go="a_list" style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f2f5;cursor:pointer;"><span style="width:8px;height:8px;border-radius:50%;background:#a86400;flex-shrink:0;"></span><span style="font-size:13.5px;font-weight:500;">Basel Rhine Cargo AG</span><span style="font-size:13px;color:#667085;">submitted an application</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a0a4b0;margin-left:auto;">5h ago</span></div>
+                    <div data-go="a_list" style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f2f5;cursor:pointer;"><span style="width:8px;height:8px;border-radius:50%;background:#17864f;flex-shrink:0;"></span><span style="font-size:13.5px;font-weight:500;">Antwerp Logistics NV</span><span style="font-size:13px;color:#667085;">was approved by A. Smit</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a0a4b0;margin-left:auto;">2d ago</span></div>
+                    <div data-go="a_list" style="display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;"><span style="width:8px;height:8px;border-radius:50%;background:#c33a2e;flex-shrink:0;"></span><span style="font-size:13.5px;font-weight:500;">Gdańsk Maritime Sp.</span><span style="font-size:13px;color:#667085;">was declined by A. Smit</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a0a4b0;margin-left:auto;">6d ago</span></div>
+                    <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #f1f2f5;"><span style="width:8px;height:8px;border-radius:50%;background:#e6e8ec;flex-shrink:0;"></span><span style="height:11px;width:34%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:11px;width:40%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:9px;width:34px;border-radius:calc(5px * var(--rf,1));margin-left:auto;background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span></div>
+                      <div style="display:flex;align-items:center;gap:12px;padding:11px 0;"><span style="width:8px;height:8px;border-radius:50%;background:#e6e8ec;flex-shrink:0;"></span><span style="height:11px;width:30%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:11px;width:46%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:9px;width:34px;border-radius:calc(5px * var(--rf,1));margin-left:auto;background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span></div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- RIGHT COLUMN: Actions / taken -->
+              <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));padding:22px 24px;">
+                <h2 style="font-size:15px;font-weight:600;margin:0 0 14px;">Actions</h2>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <button data-go="a_new_form" style="display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(10px * var(--rf,1));padding:13px 15px;cursor:pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg><span style="font-size:13.5px;font-weight:600;">New request</span></button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+                  <div style="display:flex;align-items:center;gap:11px;width:100%;background:#fbfbfc;border:1px solid #ecedf1;border-radius:calc(10px * var(--rf,1));padding:13px 15px;"><span style="width:17px;height:17px;border-radius:calc(4px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:11px;width:52%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span></div>
+                  <div style="display:flex;align-items:center;gap:11px;width:100%;background:#fbfbfc;border:1px solid #ecedf1;border-radius:calc(10px * var(--rf,1));padding:13px 15px;"><span style="width:17px;height:17px;border-radius:calc(4px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:11px;width:44%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span></div>
+                  <div style="display:flex;align-items:center;gap:11px;width:100%;background:#fbfbfc;border:1px solid #ecedf1;border-radius:calc(10px * var(--rf,1));padding:13px 15px;"><span style="width:17px;height:17px;border-radius:calc(4px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span><span style="height:11px;width:58%;border-radius:calc(5px * var(--rf,1));background:linear-gradient(90deg,#edeef1 25%,#f6f7f9 37%,#edeef1 63%);background-size:600px 100%;animation:skwave 1.4s linear infinite;"></span></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ ADMIN: PARTICIPANTS ============ -->
+        <sc-if value="{{ s.a_participants }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;">
+          <div style="width:216px;flex-shrink:0;display:flex;">
+            <dc-import name="AdminNav" active="participants" hint-size="216px,100%"></dc-import>
+          </div>
+          <div style="flex:1;background:var(--surface,#f7f8fa);padding:36px 40px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;">
+              <div><h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:0 0 4px;">Participants</h1><p style="font-size:14px;color:#667085;margin:0;">Organisations registered in the association register — monitor status, applications and documents.</p></div>
+              <button style="height:40px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:500;padding:0 16px;cursor:pointer;display:flex;align-items:center;gap:7px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg>Export</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;">
+              <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(12px * var(--rf,1));padding:16px 18px;"><div style="font-size:12.5px;color:#667085;margin-bottom:6px;">Active</div><div style="font-size:24px;font-weight:700;">128</div></div>
+              <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(12px * var(--rf,1));padding:16px 18px;"><div style="font-size:12.5px;color:#667085;margin-bottom:6px;">Archived</div><div style="font-size:24px;font-weight:700;color:#8a8f9c;">14</div></div>
+              <div style="background:#fff;border:1px solid #f0dcb4;border-radius:calc(12px * var(--rf,1));padding:16px 18px;"><div style="font-size:12.5px;color:#a86400;margin-bottom:6px;">Expiring soon</div><div style="font-size:24px;font-weight:700;color:#a86400;">5</div></div>
+              <div style="background:#fff;border:1px solid #f0cdc8;border-radius:calc(12px * var(--rf,1));padding:16px 18px;"><div style="font-size:12.5px;color:#c33a2e;margin-bottom:6px;">Re-evaluation due</div><div style="font-size:24px;font-weight:700;color:#c33a2e;">3</div></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid #e5e8ed;">
+              <span style="padding:9px 4px;margin-right:14px;font-size:13.5px;font-weight:600;color:#14161c;border-bottom:2px solid var(--accent,#2f3ee0);cursor:pointer;">Active <span style="color:#a0a4b0;font-weight:400;">128</span></span>
+              <span style="padding:9px 4px;margin-right:14px;font-size:13.5px;font-weight:500;color:#667085;cursor:pointer;">Re-evaluation due <span style="color:#a0a4b0;">3</span></span>
+              <span style="padding:9px 4px;font-size:13.5px;font-weight:500;color:#667085;cursor:pointer;">Archived <span style="color:#a0a4b0;">14</span></span>
+            </div>
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));overflow:hidden;">
+              <div style="display:grid;grid-template-columns:2fr 1fr 0.8fr 0.7fr 1.3fr 1fr;gap:12px;padding:12px 20px;background:var(--surface,#f7f8fa);border-bottom:1px solid #eceef2;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:#8a8f9c;font-weight:500;"><span>Organisation</span><span>Country</span><span>Apps</span><span>Users</span><span>Documents</span><span>Status</span></div>
+              <div style="display:grid;grid-template-columns:2fr 1fr 0.8fr 0.7fr 1.3fr 1fr;gap:12px;padding:15px 20px;border-bottom:1px solid #f4f5f7;align-items:center;"><span style="font-size:14px;font-weight:600;">Antwerp Logistics NV</span><span style="font-size:13.5px;color:#4a4f5c;">Belgium</span><span style="font-size:13.5px;color:#4a4f5c;">3</span><span style="font-size:13.5px;color:#4a4f5c;">12</span><span><span style="display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#fbebe9;color:#c33a2e;font-weight:500;">OUTDATED</span></span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#e7f5ee;color:#17864f;font-weight:500;">ACTIVE</span></span></div>
+              <div style="display:grid;grid-template-columns:2fr 1fr 0.8fr 0.7fr 1.3fr 1fr;gap:12px;padding:15px 20px;border-bottom:1px solid #f4f5f7;align-items:center;"><span style="font-size:14px;font-weight:600;">Rotterdam Trade B.V.</span><span style="font-size:13.5px;color:#4a4f5c;">Netherlands</span><span style="font-size:13.5px;color:#4a4f5c;">2</span><span style="font-size:13.5px;color:#4a4f5c;">8</span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#fdf1dd;color:#a86400;font-weight:500;">EXPIRES 24D</span></span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#e7f5ee;color:#17864f;font-weight:500;">ACTIVE</span></span></div>
+              <div style="display:grid;grid-template-columns:2fr 1fr 0.8fr 0.7fr 1.3fr 1fr;gap:12px;padding:15px 20px;border-bottom:1px solid #f4f5f7;align-items:center;"><span style="font-size:14px;font-weight:600;">Hamburg Freight GmbH</span><span style="font-size:13.5px;color:#4a4f5c;">Germany</span><span style="font-size:13.5px;color:#4a4f5c;">5</span><span style="font-size:13.5px;color:#4a4f5c;">21</span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#e7f5ee;color:#17864f;font-weight:500;">VALID</span></span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#e7f5ee;color:#17864f;font-weight:500;">ACTIVE</span></span></div>
+              <div style="display:grid;grid-template-columns:2fr 1fr 0.8fr 0.7fr 1.3fr 1fr;gap:12px;padding:15px 20px;border-bottom:1px solid #f4f5f7;align-items:center;"><span style="font-size:14px;font-weight:600;">Lyon Négoce SARL</span><span style="font-size:13.5px;color:#4a4f5c;">France</span><span style="font-size:13.5px;color:#4a4f5c;">1</span><span style="font-size:13.5px;color:#4a4f5c;">4</span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#e7f5ee;color:#17864f;font-weight:500;">VALID</span></span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#e7f5ee;color:#17864f;font-weight:500;">ACTIVE</span></span></div>
+              <div style="display:grid;grid-template-columns:2fr 1fr 0.8fr 0.7fr 1.3fr 1fr;gap:12px;padding:15px 20px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#8a8f9c;">Gdańsk Maritime Sp.</span><span style="font-size:13.5px;color:#8a8f9c;">Poland</span><span style="font-size:13.5px;color:#8a8f9c;">0</span><span style="font-size:13.5px;color:#8a8f9c;">2</span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#eef0f3;color:#8a8f9c;font-weight:500;">—</span></span><span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:#eef0f3;color:#667085;font-weight:500;">ARCHIVED</span></span></div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ ADMIN: USERS (placeholder) ============ -->
+        <sc-if value="{{ s.a_users }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;">
+          <div style="width:216px;flex-shrink:0;display:flex;">
+            <dc-import name="AdminNav" active="users" hint-size="216px,100%"></dc-import>
+          </div>
+          <div style="flex:1;background:var(--surface,#f7f8fa);padding:36px 40px;">
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:0 0 4px;">Users</h1>
+            <p style="font-size:14px;color:#667085;margin:0 0 26px;">Manage register-team members and their access.</p>
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(14px * var(--rf,1));padding:56px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+              <span style="width:54px;height:54px;border-radius:calc(14px * var(--rf,1));background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;margin-bottom:16px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <h2 style="font-size:17px;font-weight:600;margin:0 0 6px;">User management is coming soon</h2>
+              <p style="font-size:13.5px;color:#8a8f9c;line-height:1.55;max-width:360px;margin:0;">Inviting colleagues, assigning roles and managing permissions will be added in a later phase of the project.</p>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ ADMIN: REQUESTS LIST ============ -->
+        <sc-if value="{{ s.a_list }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;">
+          <div style="width:216px;flex-shrink:0;display:flex;">
+            <dc-import name="AdminNav" active="onboarding" hint-size="216px,100%"></dc-import>
+          </div>
+          <div style="flex:1;background:var(--surface,#f7f8fa);padding:36px 40px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;"><div><h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:0 0 4px;">Onboarding requests</h1><p style="font-size:14px;color:#667085;margin:0;">Review and process incoming participant applications.</p></div><button data-go="a_new_form" style="height:40px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 18px;cursor:pointer;display:flex;align-items:center;gap:7px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>New request</button></div>
+            <div style="display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid #e5e8ed;">
+              <sc-for list="{{ reqTabs }}" as="tab" hint-placeholder-count="5">
+                <span data-go="{{ tab.go }}" style="{{ tab.labelStyle }}">{{ tab.label }} <span style="color:#a0a4b0;font-weight:400;">{{ tab.count }}</span></span>
+              </sc-for>
+            </div>
+            <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));overflow:hidden;">
+              <div style="display:grid;grid-template-columns:1.8fr 1fr 1.1fr 1fr 1.1fr 90px;gap:12px;padding:12px 20px;background:var(--surface,#f7f8fa);border-bottom:1px solid #eceef2;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:#8a8f9c;font-weight:500;"><span>Organisation</span><span>Country</span><span>Reference</span><span>Status</span><span>Last activity</span><span></span></div>
+              <sc-for list="{{ reqRows }}" as="row" hint-placeholder-count="9">
+                <div data-go="a_details" style="display:grid;grid-template-columns:1.8fr 1fr 1.1fr 1fr 1.1fr 90px;gap:12px;padding:16px 20px;border-bottom:1px solid #f4f5f7;align-items:center;cursor:pointer;"><span style="font-size:14px;font-weight:600;">{{ row.org }}</span><span style="font-size:13.5px;color:#4a4f5c;">{{ row.country }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#667085;">{{ row.ref }}</span><span><span style="{{ row.tagStyle }}">{{ row.tagLabel }}</span></span><span style="{{ row.activityStyle }}" title="{{ row.activityTitle }}">{{ row.activityLabel }}</span><span style="{{ row.actionStyle }}">{{ row.actionText }}</span></div>
+              </sc-for>
+            </div>
+            <p style="font-size:12px;color:#8a8f9c;margin:12px 2px 0;">Approved requests stay in this overview for 7 days after approval, then move to Participants.</p>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ ADMIN: NEW REQUEST — FORM ============ -->
+        <sc-if value="{{ s.a_new_form }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;">
+          <div style="width:216px;flex-shrink:0;display:flex;">
+            <dc-import name="AdminNav" active="onboarding" hint-size="216px,100%"></dc-import>
+          </div>
+          <div style="flex:1;background:var(--surface,#f7f8fa);padding:36px 40px;">
+            <span style="font-size:12.5px;color:#667085;cursor:pointer;" data-go="a_list">← Onboarding requests</span>
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:10px 0 4px;">New onboarding request</h1>
+            <p style="font-size:14px;color:#667085;margin:0 0 24px;">Register one or more organisations on their behalf.</p>
+            <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start;">
+              <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));overflow:hidden;">
+                <div style="display:flex;border-bottom:1px solid #eceef2;">
+                  <span style="flex:1;text-align:center;padding:14px;font-size:13.5px;font-weight:600;color:var(--accent,#2f3ee0);border-bottom:2px solid var(--accent,#2f3ee0);cursor:pointer;">Single form</span>
+                  <span data-go="a_new_bulk" style="flex:1;text-align:center;padding:14px;font-size:13.5px;font-weight:500;color:#667085;cursor:pointer;">Bulk upload</span>
+                </div>
+                <div style="padding:26px;display:flex;flex-direction:column;gap:16px;">
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Organisation name<input placeholder="Legal name" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Country<select value="{{ adminCountry }}" onChange="{{ onAdminCountry }}" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 10px;font-size:14px;background:#fff;color:#14161c;"><option>Netherlands</option><option>Belgium</option><option>Germany</option><option>France</option></select></label>
+                    <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">{{ adminIdLabel }}<input placeholder="{{ adminIdPlaceholder }}" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+                  </div>
+                  <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Contact email<input placeholder="contact@organisation.com" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 13px;font-size:14px;"></label>
+                  <button data-go="a_list" style="margin-top:8px;height:44px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;cursor:pointer;">Submit request</button>
+                </div>
+              </div>
+              <div style="background:var(--accent-soft,#eef0fe);border:1px solid #d4d9fb;border-radius:calc(13px * var(--rf,1));padding:22px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span style="font-size:13px;font-weight:600;color:var(--accent,#2f3ee0);">Helpful information</span></div>
+                <p style="font-size:13px;line-height:1.55;color:#3a4270;margin:0 0 12px;">The set of required fields depends on the organisation's country. Once submitted, the contact person receives an email to activate their account and complete the application.</p>
+                <p style="font-size:13px;line-height:1.55;color:#3a4270;margin:0;">Need to onboard many organisations at once? Use <span data-go="a_new_bulk" style="font-weight:600;cursor:pointer;text-decoration:underline;">bulk upload</span> to import an Excel sheet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ ADMIN: NEW REQUEST — BULK ============ -->
+        <sc-if value="{{ s.a_new_bulk }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;">
+          <div style="width:216px;flex-shrink:0;display:flex;">
+            <dc-import name="AdminNav" active="onboarding" hint-size="216px,100%"></dc-import>
+          </div>
+          <div style="flex:1;background:var(--surface,#f7f8fa);padding:36px 40px;">
+            <span style="font-size:12.5px;color:#667085;cursor:pointer;" data-go="a_list">← Onboarding requests</span>
+            <h1 style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin:10px 0 4px;">New onboarding request</h1>
+            <p style="font-size:14px;color:#667085;margin:0 0 24px;">Register one or more organisations on their behalf.</p>
+            <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start;">
+              <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));overflow:hidden;">
+                <div style="display:flex;border-bottom:1px solid #eceef2;">
+                  <span data-go="a_new_form" style="flex:1;text-align:center;padding:14px;font-size:13.5px;font-weight:500;color:#667085;cursor:pointer;">Single form</span>
+                  <span style="flex:1;text-align:center;padding:14px;font-size:13.5px;font-weight:600;color:var(--accent,#2f3ee0);border-bottom:2px solid var(--accent,#2f3ee0);cursor:pointer;">Bulk upload</span>
+                </div>
+                <div style="padding:26px;display:flex;flex-direction:column;gap:22px;">
+
+                  <!-- Step 1 · Select country -->
+                  <div>
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:11px;"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent,#2f3ee0);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</span><span style="font-size:13.5px;font-weight:600;">Select country</span></div>
+                    <label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;color:#3a3f4b;">Country<select value="{{ bulkCountry }}" onChange="{{ onBulkCountry }}" style="height:42px;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));padding:0 12px;font-size:14px;background:#fff;"><option value="">Select a country…</option><option value="Netherlands">Netherlands</option><option value="Belgium">Belgium</option><option value="Germany">Germany</option><option value="France">France</option></select></label>
+                    <p style="font-size:12px;line-height:1.5;color:#8a8f9c;margin:8px 0 0;">The template and required columns depend on the organisation's country.</p>
+                  </div>
+
+                  <div style="height:1px;background:#eceef2;"></div>
+
+                  <!-- Step 2 · Template + upload -->
+                  <div>
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:13px;opacity:{{ bulkStep2Opacity }};"><span style="width:22px;height:22px;border-radius:50%;background:{{ bulkStep2Dot }};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span><span style="font-size:13.5px;font-weight:600;">Download template &amp; upload sheet</span></div>
+
+                    <!-- Locked: no country yet -->
+                    <sc-if value="{{ bulkNoCountry }}" hint-placeholder-val="{{ true }}">
+                      <div style="border:2px dashed #e3e6ec;border-radius:calc(12px * var(--rf,1));padding:40px 24px;text-align:center;background:#fafbfc;"><div style="width:52px;height:52px;border-radius:calc(14px * var(--rf,1));background:#f0f1f5;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b6bcc8" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div style="font-size:14.5px;font-weight:600;color:#8a8f9c;margin-bottom:4px;">Select a country to continue</div><div style="font-size:13px;color:#a6abb6;">Choose the country above to download the matching template and upload your sheet.</div></div>
+                    </sc-if>
+
+                    <!-- Active, no file yet -->
+                    <sc-if value="{{ bulkAwaitFile }}" hint-placeholder-val="{{ false }}">
+                      <div style="border:2px dashed #cdd2db;border-radius:calc(12px * var(--rf,1));padding:36px 24px;text-align:center;">
+                        <div style="width:52px;height:52px;border-radius:calc(14px * var(--rf,1));background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
+                        <div style="font-size:16px;font-weight:700;letter-spacing:-0.01em;margin-bottom:4px;">Drop your Excel file here</div>
+                        <div style="font-size:13.5px;color:#8a8f9c;margin-bottom:20px;">Or click below to choose a file.</div>
+                        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                          <button data-go="bulk_pick" style="height:44px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 22px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Choose file</button>
+                          <button data-go="bulk_template" style="height:44px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 22px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download template</button>
+                        </div>
+                      </div>
+                    </sc-if>
+
+                    <!-- File chosen -->
+                    <sc-if value="{{ bulkReady }}" hint-placeholder-val="{{ false }}">
+                      <div style="border:1px solid #e2e5ec;background:#fafbfc;border-radius:calc(12px * var(--rf,1));padding:16px 18px;display:flex;align-items:center;gap:14px;">
+                        <span style="width:40px;height:40px;border-radius:calc(10px * var(--rf,1));background:var(--accent-soft,#eef0fe);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+                        <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;color:#1a1c22;">{{ bulkFile }}</div><div style="font-size:12.5px;color:#8a8f9c;">{{ bulkTotalText }} · checked just now</div></div>
+                        <span data-go="bulk_clear" style="font-size:12.5px;font-weight:600;color:#667085;cursor:pointer;flex-shrink:0;">Remove</span>
+                      </div>
+
+                      <!-- Validation: rows that passed -->
+                      <div style="margin-top:12px;border:1px solid #cbe6d5;background:#f2faf5;border-radius:calc(12px * var(--rf,1));padding:13px 16px;display:flex;align-items:center;gap:11px;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="2.4" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg>
+                        <span style="font-size:13px;color:#1a5c37;font-weight:500;">{{ bulkValidText }}</span>
+                      </div>
+
+                      <!-- Validation: rows that need attention -->
+                      <sc-if value="{{ bulkHasIssues }}" hint-placeholder-val="{{ false }}">
+                      <div style="margin-top:12px;border:1px solid #f0d79a;background:#fdf6e7;border-radius:calc(12px * var(--rf,1));overflow:hidden;">
+                        <div style="display:flex;align-items:center;gap:11px;padding:13px 16px;border-bottom:1px solid #f2e3bd;">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a86400" stroke-width="2.2" style="flex-shrink:0;"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                          <span style="font-size:13px;font-weight:600;color:#8a5a00;">{{ bulkIssueHeadline }}</span>
+                        </div>
+                        <sc-for list="{{ bulkIssues }}" as="issue" hint-placeholder-count="2">
+                          <div style="display:grid;grid-template-columns:58px 1fr;gap:12px;padding:12px 16px;border-bottom:1px solid #f6ecd0;align-items:baseline;">
+                            <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;color:#a86400;">Row {{ issue.row }}</span>
+                            <div><div style="font-size:13px;font-weight:600;color:#3a3f4b;margin-bottom:1px;">{{ issue.org }}</div><div style="font-size:12.5px;color:#8a5a00;">{{ issue.msg }}</div></div>
+                          </div>
+                        </sc-for>
+                        <div style="padding:11px 16px;font-size:12px;color:#8a5a00;background:#fdf1d6;">Fix these rows in your sheet and upload again to include them.</div>
+                      </div>
+                      </sc-if>
+
+                      <div style="margin-top:14px;"><span data-go="bulk_template" style="font-size:12.5px;color:var(--accent,#2f3ee0);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download template again</span></div>
+                    </sc-if>
+                  </div>
+
+                  <div style="height:1px;background:#eceef2;"></div>
+
+                  <!-- Step 3 · Submit (separate action) -->
+                  <div>
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:13px;opacity:{{ bulkStep3Opacity }};"><span style="width:22px;height:22px;border-radius:50%;background:{{ bulkStep3Dot }};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</span><span style="font-size:13.5px;font-weight:600;">Submit onboarding requests</span></div>
+                    <sc-if value="{{ bulkReady }}" hint-placeholder-val="{{ false }}">
+                      <button data-go="bulk_submit" style="width:100%;height:46px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14.5px;font-weight:600;cursor:pointer;">{{ bulkSubmitText }}</button>
+                      <p style="font-size:12px;color:#8a8f9c;text-align:center;margin:9px 0 0;">{{ bulkSubmitNote }}</p>
+                    </sc-if>
+                    <sc-if value="{{ bulkNotReady }}" hint-placeholder-val="{{ true }}">
+                      <button disabled style="width:100%;height:46px;background:#f0f1f5;color:#a6abb6;border:none;border-radius:calc(9px * var(--rf,1));font-size:14.5px;font-weight:600;cursor:not-allowed;">Submit requests</button>
+                      <p style="font-size:12px;color:#a6abb6;text-align:center;margin:9px 0 0;">Upload a sheet to enable submission.</p>
+                    </sc-if>
+                  </div>
+
+                </div>
+              </div>
+              <div style="background:var(--accent-soft,#eef0fe);border:1px solid #d4d9fb;border-radius:calc(13px * var(--rf,1));padding:22px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent,#2f3ee0)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span style="font-size:13px;font-weight:600;color:var(--accent,#2f3ee0);">Helpful information</span></div>
+                <p style="font-size:13px;line-height:1.55;color:#3a4270;margin:0 0 12px;">Use the provided template so columns map correctly. Each row becomes a separate onboarding request.</p>
+                <p style="font-size:13px;line-height:1.55;color:#3a4270;margin:0;">Every contact person receives their own activation email after import.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ============ ADMIN: REQUEST DETAILS ============ -->
+        <sc-if value="{{ s.a_details }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:640px;display:flex;position:relative;">
+          <div style="width:216px;flex-shrink:0;display:flex;">
+            <dc-import name="AdminNav" active="onboarding" hint-size="216px,100%"></dc-import>
+          </div>
+          <div style="flex:1;background:var(--surface,#f7f8fa);padding:32px 40px;">
+            <span style="font-size:12.5px;color:#667085;cursor:pointer;" data-go="a_list">← Onboarding requests</span>
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin:12px 0 22px;">
+              <div><div style="display:flex;align-items:center;gap:12px;"><h1 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;margin:0;">Rotterdam Trade B.V.</h1><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8f9c;">#328049328</span></div><p style="font-size:13.5px;color:#667085;margin:6px 0 0;">Netherlands · KvK 24398210 · Submitted 2 Jul 2026</p></div>
+              <sc-if value="{{ adminActionable }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;gap:8px;flex-shrink:0;"><button data-go="sendback" style="height:40px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:13.5px;font-weight:500;padding:0 16px;cursor:pointer;">Send back</button><button data-go="decline" style="height:40px;background:#fff;color:#c33a2e;border:1px solid #f0cdc8;border-radius:calc(9px * var(--rf,1));font-size:13.5px;font-weight:600;padding:0 16px;cursor:pointer;">Decline</button><button data-go="askApprove" style="height:40px;background:var(--accent,#2f3ee0);color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:13.5px;font-weight:600;padding:0 18px;cursor:pointer;">Approve</button></div>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{ adminBanner.show }}" hint-placeholder-val="{{ false }}">
+            <div style="background:{{ adminBanner.soft }};border:1px solid {{ adminBanner.line }};border-radius:calc(11px * var(--rf,1));padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:22px;"><span style="width:9px;height:9px;border-radius:50%;background:{{ adminBanner.accent }};flex-shrink:0;"></span><span style="font-size:13.5px;font-weight:600;color:{{ adminBanner.accent }};">{{ adminBanner.title }}</span><span style="font-size:13px;color:#4a4f5c;">{{ adminBanner.text }}</span></div>
+            </sc-if>
+
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start;">
+              <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));overflow:hidden;">
+                <div style="display:flex;gap:0;border-bottom:1px solid #eceef2;padding:0 20px;">
+                  <span style="padding:15px 4px;margin-right:20px;font-size:13.5px;font-weight:600;color:#14161c;border-bottom:2px solid var(--accent,#2f3ee0);cursor:pointer;">Documents</span>
+                  <span style="padding:15px 4px;margin-right:20px;font-size:13.5px;font-weight:500;color:#667085;cursor:pointer;">Activities</span>
+                  <span style="padding:15px 4px;font-size:13.5px;font-weight:500;color:#667085;cursor:pointer;">Acceptance criteria</span>
+                </div>
+                <div style="padding:20px;display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:13px;border:1px solid #eceef2;border-radius:calc(11px * var(--rf,1));padding:14px 16px;"><span style="width:34px;height:34px;border-radius:calc(8px * var(--rf,1));background:#fbebe9;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c33a2e" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><div style="flex:1;"><div style="font-size:13.5px;font-weight:600;">Chamber of Commerce extract</div><div style="font-size:12px;color:#8a8f9c;">kvk-uittreksel.pdf</div></div><span style="display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#17864f;font-weight:500;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>VERIFIED</span></div>
+                  <div style="display:flex;align-items:center;gap:13px;border:1px solid #eceef2;border-radius:calc(11px * var(--rf,1));padding:14px 16px;"><span style="width:34px;height:34px;border-radius:calc(8px * var(--rf,1));background:#fbebe9;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c33a2e" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><div style="flex:1;"><div style="font-size:13.5px;font-weight:600;">Proof of authorised representation</div><div style="font-size:12px;color:#8a8f9c;">volmacht.pdf</div></div><span style="display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#17864f;font-weight:500;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>VERIFIED</span></div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));padding:20px;">
+                  <h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;margin:0 0 14px;font-weight:500;">Acceptance criteria</h3>
+                  <div style="display:flex;flex-direction:column;gap:11px;">
+                    <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;"><span style="width:20px;height:20px;border-radius:50%;background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Valid legal registration</div>
+                    <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;"><span style="width:20px;height:20px;border-radius:50%;background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Authorised representative confirmed</div>
+                    <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;"><span style="width:20px;height:20px;border-radius:50%;background:#e7f5ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Terms &amp; conditions accepted</div>
+                    <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#8a8f9c;"><span style="width:20px;height:20px;border-radius:50%;border:2px solid #d8dbe2;flex-shrink:0;"></span>No sanctions match (pending)</div>
+                  </div>
+                </div>
+                <div style="background:#fff;border:1px solid #eceef2;border-radius:calc(13px * var(--rf,1));padding:20px;">
+                  <h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;margin:0 0 14px;font-weight:500;">Recent activity</h3>
+                  <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div style="display:flex;gap:10px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent,#2f3ee0);margin-top:5px;flex-shrink:0;"></span><div><div style="font-size:13px;">Application submitted by <b>J. van den Berg</b></div><div style="font-size:11.5px;color:#a0a4b0;font-family:'IBM Plex Mono',monospace;">2 Jul 2026 · 09:14</div></div></div>
+                    <div style="display:flex;gap:10px;"><span style="width:7px;height:7px;border-radius:50%;background:#17864f;margin-top:5px;flex-shrink:0;"></span><div><div style="font-size:13px;">Documents auto-verified</div><div style="font-size:11.5px;color:#a0a4b0;font-family:'IBM Plex Mono',monospace;">2 Jul 2026 · 09:15</div></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- APPROVE CONFIRM MODAL -->
+          <sc-if value="{{ modalApprove }}" hint-placeholder-val="{{ false }}">
+          <div data-go="closeModal" style="position:absolute;inset:0;background:rgba(15,16,21,0.5);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10;">
+            <div style="width:100%;max-width:420px;background:#fff;border-radius:calc(16px * var(--rf,1));padding:30px;box-shadow:0 30px 80px -20px rgba(0,0,0,0.5);">
+              <div style="width:48px;height:48px;border-radius:calc(12px * var(--rf,1));background:#e7f5ee;display:flex;align-items:center;justify-content:center;margin-bottom:18px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></div>
+              <h2 style="font-size:19px;font-weight:700;letter-spacing:-0.01em;margin:0 0 8px;">Approve onboarding request</h2>
+              <p style="font-size:14px;line-height:1.55;color:#5a5f6c;margin:0 0 24px;">Rotterdam Trade B.V. will be activated as a participant and notified by email. This action is logged.</p>
+              <div style="display:flex;justify-content:flex-end;gap:10px;"><button data-go="closeModal" style="height:42px;background:#fff;color:#3a3f4b;border:1px solid #d8dbe2;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:500;padding:0 18px;cursor:pointer;">Cancel</button><button data-go="approve" style="height:42px;background:#17864f;color:#fff;border:none;border-radius:calc(9px * var(--rf,1));font-size:14px;font-weight:600;padding:0 20px;cursor:pointer;">Confirm approval</button></div>
+            </div>
+          </div>
+          </sc-if>
+        </div>
+        </sc-if>
+
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- MAILS -->
+    <sc-if value="{{ isMails }}" hint-placeholder-val="{{ true }}">
+    <div style="width:100%;max-width:600px;align-self:flex-start;margin:0 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#7d8bf5;">Email {{ mail.num }} / 8</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:calc(20px * var(--rf,1));background:{{ mail.tagBg }};color:{{ mail.tagColor }};">{{ mail.tag }}</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button data-go="{{ mail.prev }}" style="width:30px;height:30px;border-radius:calc(8px * var(--rf,1));background:#1c1e26;border:1px solid #2a2d38;color:#9599a8;cursor:pointer;display:flex;align-items:center;justify-content:center;">‹</button>
+          <button data-go="{{ mail.next }}" style="width:30px;height:30px;border-radius:calc(8px * var(--rf,1));background:#1c1e26;border:1px solid #2a2d38;color:#9599a8;cursor:pointer;display:flex;align-items:center;justify-content:center;">›</button>
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:calc(14px * var(--rf,1));overflow:hidden;box-shadow:0 22px 60px -24px rgba(0,0,0,0.6);">
+        <div style="padding:20px 26px;border-bottom:1px solid #f1f2f5;display:flex;align-items:center;gap:13px;">
+          <div style="width:40px;height:40px;border-radius:calc(10px * var(--rf,1));background:{{ mail.avatarBg }};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">CTN</div>
+          <div style="flex:1;line-height:1.35;">
+            <div style="font-size:14px;font-weight:600;">Connected Trade Network</div>
+            <div style="font-size:12px;color:#8a8f9c;">noreply@inlandbase.com</div>
+          </div>
+          <div style="text-align:right;line-height:1.35;">
+            <div style="font-size:11.5px;color:#8a8f9c;">to J. van den Berg</div>
+            <div style="font-size:11.5px;color:#a0a4b0;font-family:'IBM Plex Mono',monospace;">2 Jul 2026</div>
+          </div>
+        </div>
+        <div style="padding:32px 40px 40px;">
+          <h1 style="font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:0 0 20px;line-height:1.25;">{{ mail.subject }}</h1>
+          <p style="font-size:15px;line-height:1.65;color:#3a3f4b;margin:0 0 16px;">Hi J. van den Berg,</p>
+          <p style="font-size:15px;line-height:1.65;color:#3a3f4b;margin:0 0 28px;">{{ mail.body }}</p>
+          <span data-go="{{ mail.ctaGo }}" style="display:inline-block;background:{{ mail.ctaBg }};color:{{ mail.ctaColor }};font-size:14px;font-weight:600;padding:12px 24px;border-radius:calc(9px * var(--rf,1));cursor:pointer;">{{ mail.cta }}</span>
+          <p style="font-size:14px;line-height:1.65;color:#3a3f4b;margin:28px 0 0;">{{ mail.signoff }}</p>
+          <p style="font-size:14px;line-height:1.65;color:#3a3f4b;margin:2px 0 0;font-weight:500;">The association register team</p>
+        </div>
+        <div style="padding:18px 40px;border-top:1px solid #f1f2f5;background:#fafbfc;">
+          <p style="font-size:11.5px;line-height:1.5;color:#a0a4b0;margin:0;">Connected Trade Network · Association register · You received this email because your organisation is registering as a participant. <span style="text-decoration:underline;cursor:pointer;">Manage preferences</span></p>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 1200, &quot;height&quot;: 820 },
+  &quot;accent&quot;: {
+    &quot;editor&quot;: &quot;enum&quot;,
+    &quot;options&quot;: [&quot;Indigo&quot;, &quot;Emerald&quot;, &quot;Sunset&quot;, &quot;Graphite&quot;, &quot;Magenta&quot;],
+    &quot;default&quot;: &quot;Indigo&quot;,
+    &quot;tsType&quot;: &quot;string&quot;,
+    &quot;section&quot;: &quot;Feel&quot;
+  },
+  &quot;corners&quot;: {
+    &quot;editor&quot;: &quot;enum&quot;,
+    &quot;options&quot;: [&quot;Sharp&quot;, &quot;Rounded&quot;, &quot;Soft&quot;],
+    &quot;default&quot;: &quot;Rounded&quot;,
+    &quot;tsType&quot;: &quot;string&quot;,
+    &quot;section&quot;: &quot;Feel&quot;
+  },
+  &quot;surface&quot;: {
+    &quot;editor&quot;: &quot;enum&quot;,
+    &quot;options&quot;: [&quot;Cool grey&quot;, &quot;Warm sand&quot;, &quot;Crisp white&quot;],
+    &quot;default&quot;: &quot;Cool grey&quot;,
+    &quot;tsType&quot;: &quot;string&quot;,
+    &quot;section&quot;: &quot;Feel&quot;
+  }
+}">
+class Component extends DCLogic {
+  state = { product: 'website', screen: 'reg', appStatus: 'draft', step: 1, modal: null, verifyMethod: 'eherkenning', eherkVerified: false, termsAccepted: false, previewDoc: null, detailsOpen: false, regCountry: 'Netherlands', adminCountry: 'Netherlands', bulkCountry: '', bulkFile: '' };
+
+  countryId = {
+    Netherlands: { label:'KvK number', placeholder:'12345678' },
+    Belgium:     { label:'Ondernemingsnummer', placeholder:'0123.456.789' },
+    Germany:     { label:'Handelsregisternummer', placeholder:'HRB 12345' },
+    France:      { label:'SIREN number', placeholder:'123 456 789' },
+  };
+
+  onCountry = (e) => { this.setState({ regCountry: e.target.value }); };
+  onBulkCountry = (e) => { this.setState({ bulkCountry: e.target.value, bulkFile: '' }); };
+  onAdminCountry = (e) => { this.setState({ adminCountry: e.target.value }); };
+  onToggleTerms = (e) => { this.setState({ termsAccepted: e.target.checked }); };
+
+  first(p){ return { website:'reg', member:'m_dash', admin:'a_login', mails:'mail1' }[p]; }
+  productOf(id){
+    if(id==='m_activate') return 'website';
+    if(id.startsWith('mail')) return 'mails';
+    if(id.startsWith('m_')) return 'member';
+    if(id.startsWith('a_')) return 'admin';
+    return 'website';
+  }
+  go(t){
+    if(t.startsWith('reqtab:')){ this.setState({ reqTab: t.split(':')[1] }); return; }
+    if(t==='reset'){ this.setState({ product:'website', screen:'reg', appStatus:'draft', step:1, modal:null, verifyMethod:'eherkenning', eherkVerified:false, termsAccepted:false, previewDoc:null }); return; }
+    if(t.startsWith('product:')){ const p=t.split(':')[1]; this.setState({ product:p, screen:this.first(p) }); return; }
+    if(t.startsWith('verify:')){ this.setState({ verifyMethod: t.split(':')[1] }); return; }
+    if(t.startsWith('preview:')){ this.setState({ previewDoc: t.split(':')[1], modal:'preview' }); return; }
+    if(t==='eherk_done'){ this.setState({ eherkVerified:true, screen:'m_step2' }); return; }
+    if(t==='acceptTerms'){ this.setState({ termsAccepted:true, modal:null }); return; }
+    if(t==='toggleDetails'){ this.setState(s => ({ detailsOpen: !s.detailsOpen })); return; }
+    if(t==='reg_submit'){ this.setState({ product:'website', screen:'m_activate' }); return; }
+    if(t==='bulk_pick'){ if(this.state.bulkCountry) this.setState({ bulkFile:'onboarding-'+this.state.bulkCountry.toLowerCase()+'.xlsx' }); return; }
+    if(t==='bulk_clear'){ this.setState({ bulkFile:'' }); return; }
+    if(t==='bulk_template'){ return; }
+    if(t==='bulk_submit'){ this.setState({ screen:'a_list', bulkFile:'', bulkCountry:'' }); return; }
+    if(t==='submitApp'){ this.setState({ appStatus:'submitted', screen:'m_pending' }); return; }
+    if(t==='askApprove'){ this.setState({ modal:'approve' }); return; }
+    if(t==='openTerms'){ this.setState({ modal:'terms' }); return; }
+    if(t==='closeModal'){ this.setState({ modal:null }); return; }
+    if(t==='approve'){ this.setState({ appStatus:'approved', screen:'a_details', modal:null }); return; }
+    if(t==='decline'){ this.setState({ appStatus:'declined', screen:'a_details', modal:null }); return; }
+    if(t==='sendback'){ this.setState({ appStatus:'needs_info', screen:'a_details', modal:null }); return; }
+    // plain screen id
+    const p = this.productOf(t);
+    this.setState({ product:p, screen:t });
+  }
+
+  onNav = (e) => {
+    const el = e.target.closest('[data-go]');
+    if(!el) return;
+    e.preventDefault();
+    this.go(el.dataset.go);
+  };
+
+  tab(name, active){
+    return {
+      border:'none', borderRadius:'calc(7px * var(--rf,1))', padding:'8px 14px', fontSize:'13px',
+      fontWeight:500, cursor:'pointer', transition:'all .12s', whiteSpace:'nowrap',
+      background: active ? 'var(--accent,#2f3ee0)' : 'transparent',
+      color: active ? '#fff' : '#9599a8',
+    };
+  }
+  pill(active){
+    return {
+      borderRadius:'calc(7px * var(--rf,1))', padding:'6px 12px', fontSize:'12px', fontWeight:500,
+      cursor:'pointer', whiteSpace:'nowrap', transition:'all .12s',
+      fontFamily:"'IBM Plex Sans',sans-serif",
+      background: active ? 'var(--accent-soft,#eef0fe)' : '#1c1e26',
+      color: active ? 'var(--accent,#2f3ee0)' : '#8b8f9e',
+      border: active ? '1px solid #c9cffa' : '1px solid #2a2d38',
+    };
+  }
+
+  authTab(active){
+    return {
+      flex:1, border:'none', borderRadius:'calc(8px * var(--rf,1))', padding:'9px 0', fontSize:'13.5px',
+      fontWeight:600, cursor:'pointer', transition:'all .12s',
+      background: active ? '#fff' : 'transparent',
+      color: active ? '#14161c' : '#667085',
+      boxShadow: active ? '0 1px 3px rgba(20,22,28,0.12)' : 'none',
+    };
+  }
+
+  methodCard(active){
+    return {
+      background:'#fff', borderRadius:'calc(13px * var(--rf,1))', padding:'18px 20px', cursor:'pointer',
+      transition:'all .12s', textAlign:'left',
+      border: active ? '2px solid var(--accent,#2f3ee0)' : '1px solid #e2e5ea',
+      boxShadow: active ? '0 0 0 3px var(--accent-ring,rgba(47,62,224,0.08))' : 'none',
+    };
+  }
+
+  renderVals(){
+    const { product, screen } = this.state;
+    const s = {}; s[screen] = true;
+
+    // ---- Tweakable theme ----
+    const accentMap = {
+      Indigo:   { a:'#2f3ee0', soft:'#eef0fe', ring:'rgba(47,62,224,0.08)' },
+      Emerald:  { a:'#0f7a55', soft:'#e3f2ea', ring:'rgba(15,122,85,0.10)' },
+      Sunset:   { a:'#cf5028', soft:'#fbe9df', ring:'rgba(207,80,40,0.10)' },
+      Graphite: { a:'#3a3f4b', soft:'#edeff2', ring:'rgba(58,63,75,0.10)' },
+      Magenta:  { a:'#bd2c7b', soft:'#fbe5f0', ring:'rgba(189,44,123,0.10)' },
+    };
+    const cornerMap  = { Sharp:0.12, Rounded:1, Soft:1.8 };
+    const surfaceMap = { 'Cool grey':'#f7f8fa', 'Warm sand':'#f5f2ec', 'Crisp white':'#fbfbfc' };
+    const ac  = accentMap[this.props.accent] || accentMap.Indigo;
+    const rf  = cornerMap[this.props.corners] ?? 1;
+    const sf  = surfaceMap[this.props.surface] || surfaceMap['Cool grey'];
+    const themeVars = `--accent:${ac.a};--accent-soft:${ac.soft};--accent-ring:${ac.ring};--rf:${rf};--surface:${sf};`;
+
+    // ---- Onboarding requests: single source of truth ----
+    const statusMeta = {
+      open:      { label:'OPEN',        bg:ac.soft,    color:ac.a,       action:'Open →', actionColor:ac.a },
+      review:    { label:'NEEDS REVIEW', bg:'#fdf1dd', color:'#a86400',  action:'Open →', actionColor:ac.a },
+      approved:  { label:'APPROVED',    bg:'#e7f5ee',  color:'#17864f',  action:'View',   actionColor:'#a0a4b0' },
+      sentback:  { label:'SENT BACK',   bg:'#eef0f3',  color:'#667085',  action:'View',   actionColor:'#a0a4b0' },
+      declined:  { label:'DECLINED',    bg:'#fbebe9',  color:'#c33a2e',  action:'View',   actionColor:'#a0a4b0' },
+    };
+    const allRequests = [
+      { org:'Rotterdam Trade B.V.',    country:'Netherlands', ref:'#328049328', status:'review',   days:1 },
+      { org:'Antwerp Logistics NV',    country:'Belgium',     ref:'#328049104', status:'approved',  days:2 },
+      { org:'Hamburg Freight GmbH',    country:'Germany',     ref:'#328048991', status:'sentback',  days:3 },
+      { org:'Lyon Négoce SARL',        country:'France',      ref:'#328048847', status:'open',      days:4 },
+      { org:'Gdańsk Maritime Sp.',     country:'Poland',      ref:'#328048612', status:'declined',  days:6 },
+      { org:'Duisburg Port Services',  country:'Germany',     ref:'#328048590', status:'open',      days:2 },
+      { org:'Basel Rhine Cargo AG',    country:'Switzerland', ref:'#328048421', status:'review',    days:0 },
+      { org:'Rouen Maritime SA',       country:'France',      ref:'#328048399', status:'approved',  days:12 },
+      { org:'Genk Inland Terminal',    country:'Belgium',     ref:'#328048201', status:'open',      days:8 },
+    ];
+    // Approved requests drop out of the overview after this many days
+    const APPROVED_TTL = 7;
+    // Timestamp display rule: relative for recent (<7d), absolute date once older
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const NOW = new Date(2026, 6, 14); // demo "today": 14 Jul 2026
+    const absDate = (d) => { const x = new Date(NOW); x.setDate(x.getDate() - d); return x.getDate() + ' ' + MONTHS[x.getMonth()] + ' ' + x.getFullYear(); };
+    const relTime = (d) => d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? d + ' days ago' : absDate(d);
+    const visibleRequests = allRequests.filter(r => !(r.status === 'approved' && r.days > APPROVED_TTL));
+    const reqTab = this.state.reqTab || 'all';
+    const reqTabs = [
+      { key:'all',      label:'All' },
+      { key:'open',     label:'Open' },
+      { key:'review',   label:'Needs review' },
+      { key:'approved', label:'Approved' },
+      { key:'declined', label:'Declined' },
+    ].map(t => ({
+      ...t,
+      go: 'reqtab:' + t.key,
+      count: t.key === 'all' ? visibleRequests.length : visibleRequests.filter(r => r.status === t.key).length,
+      labelStyle: {
+        padding:'9px 4px', marginRight:'14px', fontSize:'13.5px', cursor:'pointer',
+        fontWeight: reqTab === t.key ? 600 : 500,
+        color: reqTab === t.key ? '#14161c' : '#667085',
+        borderBottom: reqTab === t.key ? '2px solid ' + ac.a : '2px solid transparent',
+      },
+    }));
+    const reqRows = (reqTab === 'all' ? visibleRequests : visibleRequests.filter(r => r.status === reqTab)).map(r => {
+      const m = statusMeta[r.status];
+      return {
+        ...r,
+        tagLabel: m.label, tagBg: m.bg, tagColor: m.color,
+        actionText: m.action, actionColor: m.actionColor,
+        activityLabel: relTime(r.days),
+        activityTitle: absDate(r.days),
+        activityStyle: { fontSize:'13px', color: r.days < 2 ? '#3a3f4b' : '#8a8f9c', fontWeight: r.days < 2 ? 500 : 400 },
+        tagStyle: { fontFamily:"'IBM Plex Mono',monospace", fontSize:'10px', padding:'3px 9px', borderRadius:'calc(20px * var(--rf,1))', background:m.bg, color:m.color, fontWeight:500 },
+        actionStyle: { fontSize:'12.5px', color:m.actionColor, fontWeight: m.action==='Open →' ? 600 : 500, textAlign:'right' },
+      };
+    });
+
+    const pendMap = {
+      submitted: { badge:'Under review', accent:'#a86400', soft:'#fdf1dd', title:'We have received your application', text:'Your request is now under review by the register team. We\u2019ll email you as soon as there\u2019s an update \u2014 no action is needed from you right now.' },
+      approved: { badge:'Approved', accent:'#17864f', soft:'#e7f5ee', title:'Good news \u2014 your application has been approved!', text:'Your organisation is now an active participant in the association register. You can start sharing and accessing trade data with verified partners.' },
+      declined: { badge:'Declined', accent:'#c33a2e', soft:'#fbebe9', title:'Your application has been declined', text:'Unfortunately your application did not meet the acceptance criteria. See the email for details, or contact the register team if you\u2019d like to discuss.' },
+      needs_info: { badge:'More details needed', accent:'#a86400', soft:'#fdf1dd', title:'We need a few more details', text:'We couldn\u2019t fully verify your application yet. Please check your email and add the requested information so we can continue the review.' },
+    };
+    const pend = pendMap[this.state.appStatus] || pendMap.submitted;
+
+    const st = this.state.appStatus;
+    const bannerMap = {
+      approved: { show:true, accent:'#17864f', soft:'#e7f5ee', line:'#bfe3cd', title:'Approved', text:'Rotterdam Trade B.V. is now an active participant and has been notified.' },
+      declined: { show:true, accent:'#c33a2e', soft:'#fbebe9', line:'#f0cdc8', title:'Declined', text:'The applicant has been notified this request did not meet the criteria.' },
+      needs_info: { show:true, accent:'#a86400', soft:'#fdf1dd', line:'#f0dcb4', title:'Sent back', text:'The applicant has been asked to provide additional information.' },
+    };
+    const adminBanner = bannerMap[st] || { show:false };
+    const adminActionable = !(st==='approved' || st==='declined');
+
+    const mailList = [
+      { id:'mail1', ctaGo:'m_activate', num:1, tag:'REGISTER', tagBg:'var(--accent-soft,#eef0fe)', tagColor:'var(--accent,#2f3ee0)', avatarBg:'var(--accent,#2f3ee0)', subject:'Activate your account', body:'Thanks for registering your organisation with the Connected Trade Network. To continue, set a password to activate your account and complete your application.', cta:'Activate account', ctaBg:'var(--accent,#2f3ee0)', ctaColor:'#fff', signoff:'Kind regards,' },
+      { id:'mail_invite', ctaGo:'m_activate', num:2, tag:'INVITED', tagBg:'var(--accent-soft,#eef0fe)', tagColor:'var(--accent,#2f3ee0)', avatarBg:'var(--accent,#2f3ee0)', subject:'You\u2019ve been invited to register in the association register', body:'Inland Terminal Rotterdam has added your organisation to the Connected Trade Network so you can take part in the Rhine\u2013Alpine Corridor project. To get started, activate your account, set a password and complete your registration as a participant.', cta:'Activate account', ctaBg:'var(--accent,#2f3ee0)', ctaColor:'#fff', signoff:'Kind regards,' },
+      { id:'mail2', ctaGo:'login', num:3, tag:'CONFIRM', tagBg:'#e7f5ee', tagColor:'#17864f', avatarBg:'var(--accent,#2f3ee0)', subject:'Your account is created', body:'Welcome! Your account is now active. Log in to the member portal to complete your application and provide the details we need to assess your participation.', cta:'Complete application', ctaBg:'var(--accent,#2f3ee0)', ctaColor:'#fff', signoff:'Kind regards,' },
+      { id:'mail3', num:4, tag:'REMINDER', tagBg:'#fdf1dd', tagColor:'#a86400', avatarBg:'var(--accent,#2f3ee0)', subject:'You haven\u2019t finished your application yet', body:'A friendly reminder that your application is still incomplete. Pick up right where you left off \u2014 it only takes a few minutes to finish and submit.', cta:'Finish application', ctaBg:'var(--accent,#2f3ee0)', ctaColor:'#fff', signoff:'Kind regards,' },
+      { id:'mail4', num:5, tag:'RECEIVED', tagBg:'var(--accent-soft,#eef0fe)', tagColor:'var(--accent,#2f3ee0)', avatarBg:'var(--accent,#2f3ee0)', subject:'We have received your application', body:'Your application is now under review by the register team. We\u2019ll email you as soon as there\u2019s an update \u2014 no action is needed from you right now.', cta:'View status', ctaBg:'#f1f2f5', ctaColor:'#3a3f4b', signoff:'Kind regards,' },
+      { id:'mail5', num:6, tag:'APPROVED', tagBg:'#e7f5ee', tagColor:'#17864f', avatarBg:'#17864f', subject:'Good news \u2014 your application has been approved!', body:'Your organisation is now an active participant in the association register. You can start securely sharing and accessing trade data with verified partners across the network.', cta:'Go to portal', ctaBg:'#17864f', ctaColor:'#fff', signoff:'Welcome aboard,' },
+      { id:'mail6', num:7, tag:'DECLINED', tagBg:'#fbebe9', tagColor:'#c33a2e', avatarBg:'#c33a2e', subject:'Your application has been declined', body:'Unfortunately your application did not meet the acceptance criteria for the association register. If you\u2019d like to understand the decision or discuss next steps, simply reply to this email.', cta:'Contact the team', ctaBg:'#f1f2f5', ctaColor:'#3a3f4b', signoff:'Kind regards,' },
+      { id:'mail7', num:8, tag:'MORE DETAILS', tagBg:'#fdf1dd', tagColor:'#a86400', avatarBg:'#a86400', subject:'We need a few more details', body:'We couldn\u2019t fully review your application yet. Please log in and add the requested information so we can continue \u2014 we\u2019ve noted exactly what\u2019s missing on your application page.', cta:'Complete your application', ctaBg:'var(--accent,#2f3ee0)', ctaColor:'#fff', signoff:'Kind regards,' },
+    ];
+    const mIdx = Math.max(0, mailList.findIndex(m => m.id === screen));
+    const mail = { ...mailList[mIdx], prev: mailList[(mIdx + mailList.length - 1) % mailList.length].id, next: mailList[(mIdx + 1) % mailList.length].id };
+
+    const pillDefs = {
+      website: [['reg','Registration form'],['reg_sent','Confirmation'],['m_activate','Activate account'],['login','Login']],
+      member: [['m_dash','Dashboard'],['m_step1','Details'],['m_step2','Verification'],['m_eherk','eHerkenning'],['m_step3','Terms & submit'],['m_pending','Application status'],['m_dash_review','Dashboard · review']],
+      admin: [['a_login','Login'],['a_dash','Dashboard'],['a_list','Requests'],['a_participants','Participants'],['a_users','Users'],['a_new_form','New request'],['a_new_bulk','Bulk upload'],['a_details','Request details']],
+      mails: [['mail1','1 · Activate account'],['mail_invite','2 · Activate (invited)'],['mail2','3 · Account created'],['mail3','4 · Reminder'],['mail4','5 · Received'],['mail5','6 · Approved'],['mail6','7 · Declined'],['mail7','8 · More details']],
+    };
+    const pills = (pillDefs[product]||[]).map(([id,label]) => ({ id, label, style: this.pill(id===screen) }));
+
+    const urls = {
+      reg:'inlandbase.com/register', login:'inlandbase.com/login',
+      reg_sent:'inlandbase.com/register/confirm',
+      m_activate:'inlandbase.com/activate',
+      m_dash:'member.inlandbase.com/dashboard',
+      m_eherk:'login.eherkenning.nl',
+      m_dash_review:'member.inlandbase.com/dashboard', m_dash_accepted:'member.inlandbase.com/dashboard',
+      m_step1:'member.inlandbase.com/application', m_step2:'member.inlandbase.com/application',
+      m_step3:'member.inlandbase.com/application', m_pending:'member.inlandbase.com/application',
+      a_login:'admin.inlandbase.com/login', a_dash:'admin.inlandbase.com',
+      a_list:'admin.inlandbase.com/requests', a_new_form:'admin.inlandbase.com/requests/new',
+      a_new_bulk:'admin.inlandbase.com/requests/new', a_details:'admin.inlandbase.com/requests/328049328',
+      a_participants:'admin.inlandbase.com/participants',
+      a_users:'admin.inlandbase.com/users',
+    };
+
+    const cid = this.countryId[this.state.regCountry] || this.countryId.Netherlands;
+
+    const docMeta = {
+      kvk:      { name:'kvk-uittreksel.pdf', meta:'PDF · 240 KB', title:'Chamber of Commerce extract' },
+      volmacht: { name:'volmacht.pdf', meta:'PDF · 118 KB', title:'Proof of authorised representation' },
+    };
+    const pv = docMeta[this.state.previewDoc] || {};
+
+    const scr = screen;
+    const dashReview = scr === 'm_dash_review';
+    const dashAccepted = scr === 'm_dash_accepted';
+    const dashDraft = scr === 'm_dash';
+    const dashScreen = dashDraft || dashReview || dashAccepted;
+    const dashLead = dashAccepted
+      ? "You're now an active participant in the association register."
+      : dashReview
+        ? 'Your application has been submitted and is being reviewed by the register team.'
+        : 'Complete your application to become an active participant in the association register.';
+
+    return {
+      onNav: this.onNav,
+      dashDraft, dashReview, dashAccepted, dashScreen, dashLead,
+      onCountry: this.onCountry,
+      regCountry: this.state.regCountry,
+      onBulkCountry: this.onBulkCountry,
+      bulkCountry: this.state.bulkCountry,
+      onAdminCountry: this.onAdminCountry,
+      adminCountry: this.state.adminCountry,
+      adminIdLabel: (this.countryId[this.state.adminCountry] || this.countryId.Netherlands).label,
+      adminIdPlaceholder: (this.countryId[this.state.adminCountry] || this.countryId.Netherlands).placeholder,
+      bulkFile: this.state.bulkFile,
+      bulkNoCountry: !this.state.bulkCountry,
+      bulkAwaitFile: !!this.state.bulkCountry && !this.state.bulkFile,
+      bulkReady: !!this.state.bulkCountry && !!this.state.bulkFile,
+      bulkNotReady: !(this.state.bulkCountry && this.state.bulkFile),
+      bulkRowText: '8 onboarding requests',
+      bulkTotalText: '8 rows found',
+      bulkHasIssues: this.state.bulkCountry !== 'Netherlands',
+      bulkValidText: this.state.bulkCountry === 'Netherlands'
+        ? 'All 8 rows passed validation and are ready to submit.'
+        : '6 rows passed validation and are ready to submit.',
+      bulkIssueHeadline: '2 of 8 rows need attention',
+      bulkIssues: this.state.bulkCountry === 'Netherlands' ? [] : [
+        { row: '4', org: 'Antwerp Freight NV', msg: 'Missing company identifier (Ondernemingsnummer).' },
+        { row: '7', org: 'Gent Cargo BV', msg: 'Contact email address is not valid.' },
+      ],
+      bulkSubmitText: this.state.bulkCountry === 'Netherlands' ? 'Submit 8 requests' : 'Submit 6 valid requests',
+      bulkSubmitNote: this.state.bulkCountry === 'Netherlands' ? 'All rows passed validation.' : '2 rows with errors will be skipped.',
+      bulkStep2Opacity: this.state.bulkCountry ? 1 : 0.45,
+      bulkStep2Dot: this.state.bulkCountry ? 'var(--accent,#2f3ee0)' : '#c2c7d0',
+      bulkStep3Opacity: (this.state.bulkCountry && this.state.bulkFile) ? 1 : 0.45,
+      bulkStep3Dot: (this.state.bulkCountry && this.state.bulkFile) ? 'var(--accent,#2f3ee0)' : '#c2c7d0',
+      regIdLabel: cid.label,
+      regIdPlaceholder: cid.placeholder,
+      pills,
+      s,
+      themeVars,
+      reqTabs,
+      reqRows,
+      url: urls[screen] || 'inlandbase.com',
+      isBrowser: product !== 'mails',
+      isMails: product === 'mails',
+      tabWebsite: this.tab('website', product==='website'),
+      tabMails: this.tab('mails', product==='mails'),
+      tabMember: this.tab('member', product==='member'),
+      tabAdmin: this.tab('admin', product==='admin'),
+      appStatus: this.state.appStatus,
+      pend,
+      adminBanner,
+      adminActionable,
+      modalApprove: this.state.modal === 'approve',
+      modalTerms: this.state.modal === 'terms',
+      modalPreview: this.state.modal === 'preview',
+      eherkPrompt: !this.state.eherkVerified,
+      eherkVerified: this.state.eherkVerified,
+      termsAccepted: this.state.termsAccepted,
+      onToggleTerms: this.onToggleTerms,
+      previewName: pv.name,
+      previewMeta: pv.meta,
+      previewTitle: pv.title,
+      previewIsKvk: this.state.previewDoc === 'kvk',
+      previewIsVolmacht: this.state.previewDoc === 'volmacht',
+      detailsOpen: this.state.detailsOpen,
+      detailsChevron: this.state.detailsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      stop: (e) => { const go = e.target.closest('[data-go]'); if (!(go && e.currentTarget.contains(go))) e.stopPropagation(); },
+      verifyLabel: this.state.verifyMethod === 'manual' ? 'Uploaded documents' : 'eHerkenning',
+      docsSummary: this.state.verifyMethod === 'manual' ? '2 uploaded' : 'Verified via eHerkenning',
+      mail,
+      verifyEherkenning: this.state.verifyMethod === 'eherkenning',
+      verifyManual: this.state.verifyMethod === 'manual',
+      vmEherkenning: this.methodCard(this.state.verifyMethod === 'eherkenning'),
+      vmManual: this.methodCard(this.state.verifyMethod === 'manual'),
+    };
+  }
+}
+</script>
+</body>
+</html>

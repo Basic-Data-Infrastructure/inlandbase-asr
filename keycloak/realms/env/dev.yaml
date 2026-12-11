@@ -1,0 +1,11 @@
+# Non-secret values of the dev environment for the environment variables of the realm files (TDR-INLANDBASE-0090).
+# Secrets (client secrets, SMTP credentials) come from the secret store, never from this file.
+# devOnlyRealms selects the files under dev-only/; it is not a keycloak-config-cli variable.
+devOnlyRealms: true
+ASR_PORTAL_HOST: asr.dev.preview.inlandbase.com
+ASR_ADMIN_PORTAL_HOST: asr-admin.dev.preview.inlandbase.com
+KEYCLOAK_PUBLIC_HOST: id.dev.preview.inlandbase.com
+CTN_ASR_API_HOST: ctn-asr-api.asr-dev.svc
+SMTP_HOST: mailpit.mailpit-dev.svc
+ASR_MAIL_FROM_ADDRESS: noreply@inlandbase.com
+ASR_MAIL_FROM_NAME: Connected Trade Network

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The portal brand mark (topbar/sidebar: rounded-mark bg-accent). #2f3ee0 is --color-accent in
+       bdi-core/portal-shared/src/theme/tokens.css; a static file cannot read the token, so keep them equal.
+       favicon.ico and apple-touch-icon.png are rasterised from this same shape. -->
+  <rect x="5.5" y="5.5" width="21" height="21" rx="4.5" fill="#2f3ee0" transform="rotate(45 16 16)"/>
+</svg>

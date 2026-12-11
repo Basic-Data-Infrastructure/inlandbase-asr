@@ -1,0 +1,1068 @@
+{
+ "_comment": "Snapshot of Jira project=COMP, label=milestone-1.0, issuetype=Story. Refreshed manually (not live-fetched by CI, which has no Jira credentials) — keep it close to Jira by re-running the same JQL and updating this file when the story list changes.",
+ "generatedAt": "2026-11-18T11:28:15Z",
+ "jql": "project = COMP AND labels = \"milestone-1.0\" AND issuetype = Story",
+ "jiraBrowseUrl": "https://topsectorlogistiek.atlassian.net/browse/",
+ "stories": [
+  {
+   "key": "COMP-15",
+   "title": "Record and validate organisation details during public registration",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given the public registration form, when an applicant selects NL, BE or DE and enters a valid organisation name, identifier and contact email and presses Register now, then the registration is accepted (access code requested) and the request records exactly the entered name, country, identifier and email; switching country shows that country's identifier fields."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given the registration form, when a mandatory field is empty and Register now is pressed, then nothing is submitted, the field shows \"This field is required.\" and the summary \"Some details still need attention:\" lists it."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given the registration form, when a value has the wrong format (KvK not 8 digits, email without domain, organisation name over 127 characters, BE enterprise number not 10 digits or failing mod 97, DE register number not digits), then a format message is shown on leaving the field, Register now does not submit, and the intake service refuses the same value with 400 naming the field."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given a registered applicant, when the registered address or the authorised representative's name is missing, then Next does not leave Step 1 and Submit application is refused with \"Please fix the following:\" naming each missing detail and linking to Step 1; the service refuses the submit with 409."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given an organisation that is an active participant, when someone registers its KvK number, then the registration is refused with \"KvK number <n> is already registered as an active participant.\" and no request is created; given a KvK number with only open requests, a further registration is accepted (status Created)."
+    }
+   ]
+  },
+  {
+   "key": "COMP-16",
+   "title": "Demonstrate authority to represent the organisation through eHerkenning",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given an applicant of a Dutch organisation, when a representative completes eHerkenning for the organisation's KvK number, then the eHerkenning evidence is recorded with the acting person's pseudonymous id and the association admin can see it on the request."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given an application with KvK number X, when eHerkenning proves KvK number X (also when the acting person is not the applicant), then the evidence is Approved and the request shows the check as matched; when eHerkenning proves another KvK number, then the outcome is a flagged mismatch recorded as Rejected evidence. Only the request's own applicant can start or complete the step-up for it."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given eHerkenning at level EH2 or lower, when the step-up completes, then it is not accepted as evidence and the request is not verified; EH3 or EH4 is accepted and recorded with its assurance level."
+    }
+   ]
+  },
+  {
+   "key": "COMP-17",
+   "title": "Accept or sign the participation terms on behalf of the organisation",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given a current T&C version is published, when the applicant opens step 3 of the application, then the version number and the terms document are shown and can be downloaded."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given an application with step 1 and 2 complete, when the applicant submits without accepting the current terms, then submission is refused with \"The consortium terms must be accepted.\" and the request stays open; when the applicant accepts and submits, then the request becomes Submitted."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given the applicant accepted the terms, when an admin reads the request, then the acceptance names the organisation (its register identifier), the signer, the timestamp and the T&C version, and links the T&C document stored as a PDF."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given a request with accepted terms, when the association admin opens it, then the T&C attribute shows its review status (Pending) and the Documents card lists one \"Terms & conditions signature\" evidence row."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given an application owned by one applicant, when another signed-in user tries to accept the terms on it, then the call is refused and no acceptance is stored."
+    }
+   ]
+  },
+  {
+   "key": "COMP-18",
+   "title": "Support organisation details that cannot be verified automatically with evidence documents",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "Required documents are shown per situation, based on country, legal form and outstanding checks."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "Upload and replacement are possible before the decision; afterwards they are locked, respecting the lifecycle."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "Version, uploader and date/time are retained, using versions rather than overwriting."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "Each attribute can be linked to Evidence (type and category), with status Pending → Approved / Rejected / Expired."
+    },
+    {
+     "id": "AC-5",
+     "inferredId": true,
+     "text": "Document validation checks authenticity, currency, completeness and consistency.",
+     "dropped": true
+    },
+    {
+     "id": "AC-6",
+     "inferredId": true,
+     "text": "Submitted evidence affects the identity assurance level (IAL) where applicable.",
+     "dropped": true
+    },
+    {
+     "id": "AC-7",
+     "inferredId": true,
+     "text": "Access is restricted (need-to-know) and all actions are auditable; personal data is handled in compliance with GDPR."
+    },
+    {
+     "id": "AC-8",
+     "inferredId": true,
+     "text": "Incomplete or rejected documents trigger a resubmission workflow, following the onboarding request lifecycle."
+    }
+   ]
+  },
+  {
+   "key": "COMP-19",
+   "title": "Automatically verify and enrich organisation identifiers",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "Every check shows source, result, timestamp and status (VALID/INVALID/PENDING/EXPIRED/NOT_VERIFIABLE)."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "Applicable checks differ by country (NL/BE/DE flows plus global LEI/EUID/Peppol/VAT)."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "Failed checks create work items for the admin."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "Discovered identifiers are recorded at legal-entity level."
+    },
+    {
+     "id": "AC-5",
+     "inferredId": true,
+     "text": "Identifiers are recorded with provenance, reproducible from the raw register response."
+    },
+    {
+     "id": "AC-6",
+     "inferredId": true,
+     "text": "Enrichment respects the guards (same-country, name guard, conflict guard)."
+    },
+    {
+     "id": "AC-7",
+     "inferredId": true,
+     "text": "Known valid outcomes (VAT group, sole proprietorship, DE VAT) are not treated as errors."
+    },
+    {
+     "id": "AC-8",
+     "inferredId": true,
+     "text": "Automatic checking supports but does not replace admin review."
+    }
+   ]
+  },
+  {
+   "key": "COMP-20",
+   "title": "Apply country-specific onboarding checks and evidence requirements",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "Requirements are configurable per country (country profile: automatic checks, required/optional documents, manual steps, derivation rules, achievable IAL).",
+     "children": [
+      {
+       "text": "New countries can be added without code changes (configuration, not hard-coded)."
+      },
+      {
+       "text": "This refers to the data model; programming will still be needed for new flows and adapters, which must be defined as plugins."
+      }
+     ]
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "Missing required evidence or checks block approval."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "Manual assessments include a reason and are auditable."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "The participant sees outstanding actions in a work queue until the route is complete."
+    },
+    {
+     "id": "AC-5",
+     "inferredId": true,
+     "text": "The country profile determines which https://topsectorlogistiek.atlassian.net/browse/COMP-19 checks are mandatory and which https://topsectorlogistiek.atlassian.net/browse/COMP-18 documents are required."
+    },
+    {
+     "id": "AC-6",
+     "inferredId": true,
+     "text": "The German route is supported as an explicit example of a mostly manual route."
+    }
+   ]
+  },
+  {
+   "key": "COMP-21",
+   "title": "Review onboarding applications and record decisions",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Work queue. Given I am signed in as an association admin, when I open Onboarding, then I see every onboarding request in exactly one of the tabs Needs action, Open, Recently closed or Archive, each row shows its created date, I can search by organisation, contact or reference, I can sort by column, and priority tiles (Newly added, Needs review, Overdue, Flagged) show counts."
+    },
+    {
+     "id": "AC-2",
+     "text": "Request details. Given a request in Needs review, when I open it, then I see its company details, register identifier, the acceptance decisions with their checks, the uploaded evidence, the activity history, and the buttons Approve, Send back and Decline."
+    },
+    {
+     "id": "AC-3",
+     "text": "Decisions. Given a request in Needs review, when I approve, send it back or decline it with a reason, then its status becomes Approved, Sent back or Declined."
+    },
+    {
+     "id": "AC-4",
+     "text": "Logging. Given I took a decision, then the request's activity records the decision, me as the actor and my reason, and the applicant receives the matching email."
+    },
+    {
+     "id": "AC-5",
+     "text": "Access. Given I am not an association admin (requestor or anonymous), when I request the review queue, then I am refused (403/401)."
+    }
+   ]
+  },
+  {
+   "key": "COMP-22",
+   "title": "Provide requested additions to the onboarding application",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given an admin sends a NeedsReview request back with a note, when the applicant opens the request, then the note and every item the review rejected (based on the validator/evidence verdicts) are shown, and the applicant receives an email with a link to edit the request."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given a SentBack request, when the applicant corrects the permitted details and resubmits, then the same request (same id; protected identifier and email unchanged) returns to NeedsReview, a repeated resubmit creates no duplicate, Save for later keeps it SentBack, and a failed resubmit shows an error without losing the correction."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given a request is sent back and resubmitted more than once, then the complete dialogue (every admin note and every applicant reply, entered in a free-text reply field) remains with the request."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given an uploaded document was rejected or expired, when the applicant uploads a replacement, then the document is flagged until it is replaced and the evidence history keeps the old document, marked as superseded by the new one."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given the applicant resubmits, then the request appears on the admin's Needs action queue with status Needs review, so the admin can find and filter it."
+    }
+   ]
+  },
+  {
+   "key": "COMP-23",
+   "title": "Receive the decision and activation instructions",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Status and next action. Given an onboarding status change (account activated, submitted, approved, sent back, declined), when it happens, then the applicant receives an email that shows the status and the next action (complete the application, nothing needed, go to the portal, open your application), in the language they applied in."
+    },
+    {
+     "id": "AC-2",
+     "text": "Reason on decline. Given an application is declined, by an admin or automatically because another application for the same organisation was approved, then the decline email shows the reason word for word."
+    },
+    {
+     "id": "AC-3",
+     "text": "Access. Given the application is approved, when the applicant signs in, then they land in the participant area of the new organisation. Given it is declined, then they stay on My requests and get no participant access."
+    }
+   ]
+  },
+  {
+   "key": "COMP-24",
+   "title": "Register organisations on behalf of applicants, including bulk import",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given I am signed in to the admin portal as an association admin, when I submit the Single form with organisation name, country, register identifier, contact person and contact email, then an onboarding request is created with status Created and listed in the queue."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given I am on New request > Bulk upload and have selected a country, when I download the template, fill in rows and submit it, then one onboarding request per row is created and the portal reports how many were created."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given a mandatory field (country, official name, register identifier, contact name or contact email) is empty or malformed, when I submit the Single form or upload a sheet, then nothing is created and each affected field or row is named with its error."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given the uploaded file is not an .xlsx, does not have the template's columns, has more than 500 data rows or is larger than 5 MB, when I submit it, then the whole file is refused with a message stating the reason (including the limit) and nothing is created."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given requests were created on behalf of applicants, then each contact person receives an activation email with a link to set their password."
+    },
+    {
+     "id": "AC-6",
+     "text": "Given I am signed in without the association-admin role, when I open the single or bulk intake screens, then I cannot sign in to the admin portal and the screens are not shown."
+    },
+    {
+     "id": "AC-7",
+     "text": "Given I registered an organisation on behalf of an applicant, when the audit trail is read, then it records the intake (Added) with me as actor in the association-admin role, and the request names the applicant contact it was registered for."
+    },
+    {
+     "id": "AC-8",
+     "text": "Given an open onboarding request already exists for an identifier, when I import a row with the same identifier, then the request is created and the import shows a warning naming the row."
+    }
+   ]
+  },
+  {
+   "key": "COMP-25",
+   "title": "View the organisation's own profile",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given I am a participant admin of an approved organisation, when I open My organisation, then I see the basic details (legal name, website, nature of organisation, participant id, address) as read-only text."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given I open my profile, when the page loads, then the summary strip shows the organisation's current status with a plain-language description."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given I open the Identifiers tab, then each identifier and the Terms & Conditions show their validation status, and no raw check or evaluation outcome is shown."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given I open the Contacts tab, then every recorded contact is shown with all its recorded details, and when none are recorded a clear empty-state message is shown."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given my organisation has systems, when I open My systems, then its linked systems are listed with their status."
+    },
+    {
+     "id": "AC-6",
+     "text": "Given I view my profile (UI or API), then no GDPR-protected personal data or internal account identifiers (owner user id, Keycloak organisation id, legal-entity id) are shown or returned."
+    },
+    {
+     "id": "AC-7",
+     "text": "Given I am not a user of organisation X (another organisation, or no organisation at all), when I open X's profile directly, then I get a not-found or refusal that does not reveal X's data, and no edit, suspend or reactivate control is ever offered on the profile."
+    }
+   ]
+  },
+  {
+   "key": "COMP-30",
+   "title": "Suspend a participant",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given an Active participant and I am signed in as an association admin, When I choose Suspend participant and confirm with a reason, Then the participant's status is Suspended, persisted, and shown as Suspended in the Participants list."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given the suspend form, When the reason is empty or only spaces, Then I cannot confirm (and the API returns 400), and the status, activity log and mailbox stay unchanged."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given a suspended participant, Then the effective date (the moment of suspension), the reason and the deciding admin are recorded and shown on the participant detail."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given the participant has own (1:1) systems, When it is suspended, Then each system and its Keycloak client is suspended with reason \"participant suspended\", its credentials are refused at the token endpoint, and the participant cannot create or reactivate systems while suspended."
+    },
+    {
+     "id": "AC-5",
+     "text": "When a participant is suspended, Then its primary contact receives one email \"{legalName} has been suspended\" stating the reason, in the contact's language."
+    },
+    {
+     "id": "AC-6",
+     "text": "When a participant is suspended, Then a \"Participant suspended\" entry (and one \"System suspended\" entry per cascaded system) is added to the activity log / audit trail, and all earlier entries remain available and unchanged."
+    },
+    {
+     "id": "AC-7",
+     "text": "Given I am not an association admin (participant user, requestor or anonymous), Then I cannot suspend a participant (no UI action; API 403/401)."
+    },
+    {
+     "id": "AC-8",
+     "text": "Given a participant that is not Active, Then Suspend is not offered and a suspension attempt is refused (API 409) without a second log entry or email."
+    }
+   ]
+  },
+  {
+   "key": "COMP-31",
+   "title": "Reactivate a participant",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given a Suspended participant and I am signed in as an association admin, When I choose Reactivate participant and confirm with a reason and a motivation, Then the status changes to Active without a page reload, is persisted, and the Participants list shows Active."
+    },
+    {
+     "id": "AC-2",
+     "text": "When a participant is reactivated, Then the reason, the motivation and my admin identity (name, role) are recorded in the participant's activity log and the audit trail."
+    },
+    {
+     "id": "AC-3",
+     "text": "When a participant is reactivated, Then its primary contact receives one email \"{legalName} has been reactivated\" in the contact's language, noting that connected systems are not reactivated automatically."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given the reactivate form, When the reason or motivation is empty or only spaces, Then the reactivation is refused (confirm disabled; API 400 naming the missing field), the status stays Suspended, and no notification is sent."
+    },
+    {
+     "id": "AC-5",
+     "text": "When a participant is reactivated, Then its systems stay Suspended; the participant can reactivate each system individually in My systems."
+    },
+    {
+     "id": "AC-6",
+     "text": "When a participant is reactivated, Then \"Active participant since\" shows the reactivation date in both the admin and participant portals."
+    },
+    {
+     "id": "AC-7",
+     "text": "Given a participant that is not Suspended, or a caller who is not an association admin, Then Reactivate is not offered and a reactivation is refused (API 409 / 403 / 401) without a log entry or email."
+    }
+   ]
+  },
+  {
+   "key": "COMP-39",
+   "title": "Register an organisation's own IT system",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given I am an IT admin of an approved, non-suspended participant, when I add a system with a name (and optional note), then the system is created and linked to my organisation only."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given I created a system, then its detail page and the My systems list show its status."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given a system is created, then exactly one Keycloak confidential client exists for it with client ID system-<internal id>; the create response does not contain the secret, and I can reveal and copy the client secret on the detail page."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given I submit a blank or whitespace-only name, or no participant id, then the request is rejected with a validation error and no system is created."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given I am not a user of organisation X (another organisation, or no organisation), when I try to register a system for X, then I am refused (404, no existence leak) and no system is created; an association admin can register a system for any participant."
+    }
+   ]
+  },
+  {
+   "key": "COMP-42",
+   "title": "View and update an organisation's own IT systems",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given I am an IT admin, when I open My systems, then every system of my organisation is listed with its name, client ID and status (Active, Suspended, Archived); the detail page shows the same plus registration (and archive) dates."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given an active system, when I edit its name (or note) and save, then the change persists after reload and in the list; client ID, internal id, status and dates stay read-only; a blank name is not saved and Cancel discards the edit."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given a system, when its name changes or it is archived, then a dated entry is added to Recent activity, earlier entries remain unchanged, and the history stays visible after archiving."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given a system is archived (also while another tab is still in edit mode), when a save is attempted, then nothing is saved and the page shows the archived state without an Edit option."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given a system belongs to another organisation, when I open or try to rename it, then I get a not-found result and nothing about the system is revealed or changed."
+    }
+   ]
+  },
+  {
+   "key": "COMP-43",
+   "title": "Withdraw or suspend an organisation's own IT system",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "The reason and effective date are recorded."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "Active permissions are affected according to policy."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "The status change is visible and logged."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "Restoration is controlled."
+    }
+   ]
+  },
+  {
+   "key": "COMP-71",
+   "title": "Audit changes and decisions",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given any audited change, Then its audit entry records the actor (Keycloak sub), the actor's role, the action, the object (entity type and key), the timestamp, the reason, and where relevant the old and new values."
+    },
+    {
+     "id": "AC-2",
+     "text": "When an organisation is admitted, suspended or reactivated, or a system is added, renamed, suspended, unsuspended or archived, Then exactly one matching audit entry is recorded per change. (Users: see note.)"
+    },
+    {
+     "id": "AC-3",
+     "text": "Given I am an association admin, Then I can read the audit trail (GET /v1/audit-records); a regular user gets 403 and an anonymous caller 401."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given any role, Then no endpoint lets me modify or delete an audit entry (405 on the collection, 404 on a single record) and existing entries stay unchanged."
+    }
+   ]
+  },
+  {
+   "key": "COMP-73",
+   "title": "Show authority relationships between organisations and their own IT systems",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "The overview shows relationship type, status, validity and a reference to evidence/history."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "Access follows the management role."
+    }
+   ]
+  },
+  {
+   "key": "COMP-119",
+   "title": "Validate basic details for Excel upload",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given a sheet in the template format with only valid rows, when the admin uploads it, then one onboarding request per row is created (NL KvK, BE KBO, DE HRB) and each contact receives the invitation email."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given a sheet in which any row has a missing mandatory value or a value of the wrong type or format, when it is uploaded, then the whole upload is refused, every failing row is listed with its column and message, and no request is created."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given a file that is not a readable .xlsx, has more than one sheet, or whose header row does not match the template (missing, renamed, reordered or extra columns), when it is uploaded, then it is refused with a file-level message and nothing is created; a sheet with only the header row creates nothing and shows no error."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given a valid sheet with a KvK number the KvK register does not know, when it is uploaded, then the request is created and its register check is not met, so the admin must act before approval."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given a row whose KvK number belongs to an ACTIVE participant, when the sheet is uploaded, then the upload is refused with a row error saying an active participant with that identifier already exists."
+    },
+    {
+     "id": "AC-6",
+     "text": "Given a row whose identifier already has an open onboarding request, when the sheet is uploaded, then the request is created and the import shows a warning for that row."
+    },
+    {
+     "id": "AC-7",
+     "text": "Given a row without any KvK/KBO/HRB identifier, a Belgian row with an invalid enterprise number, or a German HRB row with a blank or unknown Registergericht, when the sheet is uploaded, then the upload is refused with a row error per row."
+    }
+   ]
+  },
+  {
+   "key": "COMP-126",
+   "title": "Include the Poort8 visibility app in the stack",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "be able to run the app as a Java Quarkus app",
+     "children": [
+      {
+       "text": "see visibility-dashboard directory in the root of the mono repo"
+      }
+     ]
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "a participant (e.g. DHL) should be register this app as an ‘IT System’ (e.g. ‘Visibility app’"
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "the app should then use the client id and secret as given to fetch a token"
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "the api’s for portbase & inland port’s should have mocks that accept the token and deliver realistic mock data"
+    },
+    {
+     "id": "AC-5",
+     "inferredId": true,
+     "text": "call the mocks to fetch data"
+    },
+    {
+     "id": "AC-6",
+     "inferredId": true,
+     "text": "(in a later stage, we will swap out those mocks for actual api’s)"
+    },
+    {
+     "id": "AC-7",
+     "inferredId": true,
+     "text": "deploy it on the preview environment"
+    }
+   ]
+  },
+  {
+   "key": "COMP-140",
+   "title": "Make an onboarding decision as an ASR admin",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Assessment. Given a request in Needs review, when the admin opens it, then every acceptance decision shows a traffic light (green, attention, waiting, red) with the checks and evidence behind it."
+    },
+    {
+     "id": "AC-2",
+     "text": "ACK/NACK filter. Given the onboarding queue, when the admin filters on ACK or NACK, then only requests whose required checks are all accepted (ACK), or with at least one not accepted (NACK), are shown."
+    },
+    {
+     "id": "AC-3",
+     "text": "Decision with reason. Given a request in Needs review, when the admin chooses Approve, Send back or Decline, then the dialog lets them enter a reason, and a decline cannot be confirmed without one."
+    },
+    {
+     "id": "AC-4",
+     "text": "Participant. Given an approved request, then an Active participant exists for the organisation, a Keycloak organization is created, and the applicant belongs to it as the participant admin (can manage its systems)."
+    },
+    {
+     "id": "AC-5",
+     "text": "Rival requests. Given two open requests for the same KvK number, when the admin approves one, then the other is declined automatically with a reason naming the identifier."
+    },
+    {
+     "id": "AC-6",
+     "text": "Terms signature. Given the applicant signed the terms without eHerkenning, then the admin sees the signature as evidence awaiting judgement and can accept it manually, after which the request can be approved."
+    },
+    {
+     "id": "AC-7",
+     "text": "Access. Given a requestor or anonymous caller, when they try to approve, decline or send back a request, then they are refused (403/401)."
+    }
+   ]
+  },
+  {
+   "key": "COMP-225",
+   "title": "Implement Onboarding Design",
+   "meta": true,
+   "acceptanceCriteria": []
+  },
+  {
+   "key": "COMP-310",
+   "title": "Add 'de' as language",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given a (prospective) participant on the portal, when they choose Deutsch in the language menu, then the site is displayed in German."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given a participant whose account language is German, when the system sends them an email (for example the submission confirmation), then the email subject and body are in German."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given any visitor, when they open the language menu, then exactly three languages are offered: English (default), Nederlands and Deutsch."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given a visitor whose browser language is not supported (for example French), when they open the portal, then it is shown in English; given a browser set to German, then it is shown in German without choosing a language."
+    }
+   ]
+  },
+  {
+   "key": "COMP-340",
+   "title": "Use an authorised service on behalf of an organisation through its own IT system",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "Use is only possible with an active participant, an active mandate…",
+     "children": [
+      {
+       "text": "… and the applicable permission. (split to milestone 2 Story 1818)"
+      }
+     ]
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "Access is limited to the authorised service/action. (split to milestone 2 Story 1818)"
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "Refusal can be explained."
+    }
+   ]
+  },
+  {
+   "key": "COMP-406",
+   "title": "Recreating test scenarios",
+   "meta": true,
+   "acceptanceCriteria": []
+  },
+  {
+   "key": "COMP-448",
+   "title": "Close the test coverage gaps blocking milestone 1: approval, enrichment, and a deployment smoke suite",
+   "meta": true,
+   "acceptanceCriteria": []
+  },
+  {
+   "key": "COMP-451",
+   "title": "Intake accepts a KvK number that fails the check digit (no elfproef)",
+   "meta": false,
+   "acceptanceCriteria": []
+  },
+  {
+   "key": "COMP-452",
+   "title": "Decide whether a register name mismatch should block approval (register.name-match is ADVISORY)",
+   "meta": true,
+   "acceptanceCriteria": []
+  },
+  {
+   "key": "COMP-453",
+   "title": "Seed real CTN companies into the dev demo data, so demos show a realistic register",
+   "meta": true,
+   "acceptanceCriteria": []
+  },
+  {
+   "key": "COMP-457",
+   "title": "Record: the German court code T2210V is correct — the P8 review finding on this point is wrong",
+   "meta": true,
+   "acceptanceCriteria": []
+  },
+  {
+   "key": "COMP-730",
+   "title": "Register an onboarding request using someone else's email address",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "text": "Given an intake with an email address that is new to the system, when the request is filed, then it stays Created and is linked to the user only when the applicant confirms the email (user-email and request-user confirmed in one step); afterwards it is InProgress on the applicant's My applications."
+    },
+    {
+     "id": "AC-2",
+     "text": "Given an intake with the email address of an existing, claimed account, when the request is filed, then it is not silently linked to that account: it stays Created and awaits the account holder's confirmation."
+    },
+    {
+     "id": "AC-3",
+     "text": "Given a request awaiting holder confirmation, when the holder signs in, then the portal asks whether it belongs to them; Yes moves it to InProgress in their applications, No cancels it as not recognised by the account holder."
+    },
+    {
+     "id": "AC-4",
+     "text": "Given an intake with any email address, then the next screen the visitor sees does not reveal whether an account already exists for that address."
+    },
+    {
+     "id": "AC-5",
+     "text": "Given a user is signed in with email X, then the public intake does not let them file a request for a different email Y; they are sent on to their own applications."
+    }
+   ]
+  },
+  {
+   "key": "COMP-897",
+   "title": "Design drop — Participant Portal (2026-08-31)",
+   "meta": true,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "PR opened and this story linked to it as owner."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "All genuinely touched stories linked via Relates to."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "DESIGN-FEEDBACK.md / CONVENTIONS.md updated where the increment requires it."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "Ready-for-review after PO validation (where applicable); To Do → Done on merge."
+    }
+   ]
+  },
+  {
+   "key": "COMP-1013",
+   "title": "Design drop — Participant Portal (2026-09-08)",
+   "meta": true,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "PR opened and this story linked to it as owner."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "All genuinely touched stories linked via Relates to."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "DESIGN-FEEDBACK.md / CONVENTIONS.md / design-drop-log.md updated where the increment requires it."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "Ready-for-review after PO validation (where applicable); To Do → Done on merge."
+    }
+   ]
+  },
+  {
+   "key": "COMP-1108",
+   "title": "Change KvK number before submission",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "A requestor may change the register identifier on a request in SentBack, through the same field and the same server-side minting the intake wizard uses. NeedsReview and beyond still refuse with 409."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "The evidence case, proven end to end: changing the KvK on a SentBack request that already carries a register extract and an uploaded document succeeds — it does not raise a foreign-key violation, it removes the old identifier's evidence and its derived identifiers, and the following resubmit re-derives them against the new number. This AC exists because the obvious implementation (delete the guard) passes every existing test and fails here."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "The database migration is a new changeset; 001-base-schema.yaml is unmodified."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "The frontend renders the KvK input for a SentBack request, and identifierEditable and its v-if are gone rather than set to a constant."
+    },
+    {
+     "id": "AC-5",
+     "inferredId": true,
+     "text": "The mock adapter enforces the same rule as the backend, so the stubbed frontend tests exercise the new behaviour."
+    },
+    {
+     "id": "AC-6",
+     "inferredId": true,
+     "text": "The four prose contracts (DTO Javadoc, SPI Javadoc, OpenAPI description, and the 409 text) no longer describe a narrower identifier window."
+    }
+   ]
+  },
+  {
+   "key": "COMP-1134",
+   "title": "View signed terms and conditions",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "The details map for TermsAndConditionsSignature evidence contains documentId set to the signed Terms & Conditions document's id, and continues to carry the signed version, signer user id, and file name."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "When the referenced document is not stored, documentId is absent from the map, matching how the file name already degrades. Covered by its own test."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "A test proves a T&C signature row exposes a document to view — and is shown able to fail: remove the documentId entry, record the red, restore it, record the green, and put that output in the ticket."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "The uploaded-document provider's output is unchanged."
+    }
+   ]
+  },
+  {
+   "key": "COMP-1135",
+   "title": "View an uploaded document",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "The evidence-upload response's details map carries documentId (the stored document's id) and fileName; it no longer carries id."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "An integration test asserts the upload response's documentId is the id of the stored document, and that fetching the document endpoint with that value returns the uploaded bytes."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "The wizard's document-id resolution returns empty when the evidence carries no document id — no fallback to the evidence id — and the preview action is not offered in that case. Covered by a test."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "Uploading a document in the wizard and immediately previewing it opens that document. The test for this must be shown able to fail: record the red against the current behaviour and the green after the fix."
+    },
+    {
+     "id": "AC-5",
+     "inferredId": true,
+     "text": "No consumer is left reading the old id key; a search for readers of that key comes back empty."
+    }
+   ]
+  },
+  {
+   "key": "COMP-1305",
+   "title": "Show requested changes to the applicant",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "[ ] On My applications, a SENT BACK request's card opens the wizard, and the wizard shows the reviewer's note."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "[ ] A SentBack request's status page shows its details read-only, with no edit, no terms checkbox and no resubmit on that page, and \"Update your application\" (opening the wizard) as its only action; its body copy no longer says \"Check your email\"."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "[ ] While a request is SentBack, every wizard step shows the reviewer's note."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "[ ] A SentBack request whose terms signature is Rejected lists that item under the note, links it to Step 3, and marks Step 3's terms control until the applicant signs again."
+    },
+    {
+     "id": "AC-5",
+     "inferredId": true,
+     "text": "[ ] A SentBack request with no rejected item shows the note and no item list."
+    },
+    {
+     "id": "AC-6",
+     "inferredId": true,
+     "text": "[ ] The wizard's back link is labelled for where it goes."
+    },
+    {
+     "id": "AC-7",
+     "inferredId": true,
+     "text": "[ ] Copy follows the drop: callout title \"Note from the register administrator\"; status-page button \"Update your application\"."
+    },
+    {
+     "id": "AC-8",
+     "inferredId": true,
+     "text": "[ ] Tier 2 (vitest) covers each state above against a stubbed backend, using the seeded a43 shape as the fixture. No browser test: this is presentation."
+    }
+   ]
+  },
+  {
+   "key": "COMP-1310",
+   "title": "Separate admin and participant portals",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "Separate portals and login pages for admins and participants."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "Each portal clearly shows its role and relevant functions."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "Users with both roles have separate accounts."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "Existing functionality remains available in the correct portal."
+    }
+   ]
+  },
+  {
+   "key": "COMP-1311",
+   "title": "Confirm email with a one-time code",
+   "meta": false,
+   "acceptanceCriteria": [
+    {
+     "id": "AC-1",
+     "inferredId": true,
+     "text": "Applicant receives a code by email."
+    },
+    {
+     "id": "AC-2",
+     "inferredId": true,
+     "text": "A valid code confirms the email and continues the application."
+    },
+    {
+     "id": "AC-3",
+     "inferredId": true,
+     "text": "Invalid or expired codes show a clear message."
+    },
+    {
+     "id": "AC-4",
+     "inferredId": true,
+     "text": "Applicant can request a new code."
+    },
+    {
+     "id": "AC-5",
+     "inferredId": true,
+     "text": "Previously entered details are preserved."
+    }
+   ]
+  },
+  {
+   "key": "COMP-1317",
+   "title": "Refactor Automation Test Suite",
+   "meta": true,
+   "acceptanceCriteria": []
+  },
+  {
+   "key": "COMP-1510",
+   "title": "Decide how the holder modal reports errors and partial success",
+   "meta": true,
+   "acceptanceCriteria": []
+  }
+ ]
+}

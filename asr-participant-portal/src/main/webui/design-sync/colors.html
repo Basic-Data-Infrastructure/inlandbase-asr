@@ -1,0 +1,71 @@
+<!-- @dsCard group="Foundations" name="Colors" subtitle="Accent, content zone, sidebar zone, status pairs" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colors</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+<style>
+  .swatch { display: flex; flex-direction: column; gap: 6px; }
+  .chip { height: 44px; border-radius: 9px; border: 1px solid var(--color-line); }
+</style>
+</head>
+<body class="p-8">
+  <div class="flex max-w-[760px] flex-col gap-7">
+
+    <section>
+      <h2 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Accent</h2>
+      <div class="grid grid-cols-4 gap-3">
+        <div class="swatch"><div class="chip bg-accent"></div><span class="text-[12px] font-medium">accent</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-accent --></span></div>
+        <div class="swatch"><div class="chip bg-accent-soft"></div><span class="text-[12px] font-medium">accent-soft</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-accent-soft --></span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Content zone — canvas &amp; ink</h2>
+      <div class="grid grid-cols-4 gap-3">
+        <div class="swatch"><div class="chip bg-canvas"></div><span class="text-[12px] font-medium">canvas</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-canvas --></span></div>
+        <div class="swatch"><div class="chip bg-white"></div><span class="text-[12px] font-medium">card surface</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-surface --></span></div>
+        <div class="swatch"><div class="chip bg-ink"></div><span class="text-[12px] font-medium">ink</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-ink --></span></div>
+        <div class="swatch"><div class="chip bg-ink-secondary"></div><span class="text-[12px] font-medium">ink-secondary</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-ink-secondary --></span></div>
+        <div class="swatch"><div class="chip bg-ink-muted"></div><span class="text-[12px] font-medium">ink-muted</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-ink-muted --></span></div>
+        <div class="swatch"><div class="chip bg-ink-faint"></div><span class="text-[12px] font-medium">ink-faint</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-ink-faint --></span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Hairlines</h2>
+      <div class="grid grid-cols-4 gap-3">
+        <div class="swatch"><div class="chip bg-line-soft"></div><span class="text-[12px] font-medium">line-soft</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-line-soft --></span></div>
+        <div class="swatch"><div class="chip bg-line"></div><span class="text-[12px] font-medium">line</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-line --></span></div>
+        <div class="swatch"><div class="chip bg-line-strong"></div><span class="text-[12px] font-medium">line-strong</span><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-line-strong --></span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Sidebar zone (dark)</h2>
+      <div class="grid grid-cols-4 gap-3 rounded-[13px] bg-sidebar p-4">
+        <div class="swatch"><div class="chip border-sidebar-raised bg-sidebar"></div><span class="text-[12px] font-medium text-sidebar-ink-active">sidebar</span><span class="font-mono text-[11px] text-sidebar-ink-dim"><!-- @value color-sidebar --></span></div>
+        <div class="swatch"><div class="chip border-sidebar-raised bg-sidebar-raised"></div><span class="text-[12px] font-medium text-sidebar-ink-active">sidebar-raised</span><span class="font-mono text-[11px] text-sidebar-ink-dim"><!-- @value color-sidebar-raised --></span></div>
+        <div class="swatch"><div class="chip border-sidebar-raised bg-sidebar-ink"></div><span class="text-[12px] font-medium text-sidebar-ink-active">sidebar-ink</span><span class="font-mono text-[11px] text-sidebar-ink-dim"><!-- @value color-sidebar-ink --></span></div>
+        <div class="swatch"><div class="chip border-sidebar-raised bg-sidebar-ink-dim"></div><span class="text-[12px] font-medium text-sidebar-ink-active">sidebar-ink-dim</span><span class="font-mono text-[11px] text-sidebar-ink-dim"><!-- @value color-sidebar-ink-dim --></span></div>
+        <div class="swatch"><div class="chip border-sidebar-raised bg-sidebar-ink-faint"></div><span class="text-[12px] font-medium text-sidebar-ink-active">sidebar-ink-faint</span><span class="font-mono text-[11px] text-sidebar-ink-dim"><!-- @value color-sidebar-ink-faint --></span></div>
+        <div class="swatch"><div class="chip border-sidebar-raised bg-sidebar-ink-active"></div><span class="text-[12px] font-medium text-sidebar-ink-active">sidebar-ink-active</span><span class="font-mono text-[11px] text-sidebar-ink-dim"><!-- @value color-sidebar-ink-active --></span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Status pairs — strong on soft</h2>
+      <div class="grid grid-cols-4 gap-3">
+        <div class="swatch"><div class="chip flex items-center justify-center bg-accent-soft font-mono text-[10px] font-medium uppercase text-accent">Submitted</div><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-accent --> / <!-- @value color-accent-soft --></span></div>
+        <div class="swatch"><div class="chip flex items-center justify-center bg-status-review-soft font-mono text-[10px] font-medium uppercase text-status-review">Review</div><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-status-review --> / <!-- @value color-status-review-soft --></span></div>
+        <div class="swatch"><div class="chip flex items-center justify-center bg-status-approved-soft font-mono text-[10px] font-medium uppercase text-status-approved">Approved</div><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-status-approved --> / <!-- @value color-status-approved-soft --></span></div>
+        <div class="swatch"><div class="chip flex items-center justify-center bg-status-rejected-soft font-mono text-[10px] font-medium uppercase text-status-rejected">Rejected</div><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-status-rejected --> / <!-- @value color-status-rejected-soft --></span></div>
+        <div class="swatch"><div class="chip flex items-center justify-center bg-status-sentback-soft font-mono text-[10px] font-medium uppercase text-status-sentback">Sent back</div><span class="font-mono text-[11px] text-ink-muted"><!-- @value color-status-sentback --> / <!-- @value color-status-sentback-soft --></span></div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

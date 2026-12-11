@@ -1,0 +1,4 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml, it is deliberately
+# wrong, and the isolation rules must report a 'namespace' finding for it.
+# expect: namespace: asr-tst
+namespace: asr-tst   # another environment's namespace

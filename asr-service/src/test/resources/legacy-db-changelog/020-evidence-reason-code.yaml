@@ -1,0 +1,14 @@
+# reason_code is the machine-readable twin of evidence.reason: a stable code the portals translate, so the free-text
+# reason stays readable for every other reader of the row. NULL on rows written without the column and on evidence
+# whose reason, if any, has no code.
+databaseChangeLog:
+  - changeSet:
+      id: 020-evidence-reason-code
+      author: COMP-1119 # ticket-tag-ok: Liquibase changeset author, the convention every changeset here follows
+      changes:
+        - addColumn:
+            tableName: evidence
+            columns:
+              - column:
+                  name: reason_code
+                  type: TEXT

@@ -1,0 +1,8 @@
+# Layered over an environment's values to render the keycloak-master-users Job, which no
+# Application renders: the operator step ./release.sh --env ENV master-users (also run by
+# reset) renders the Application with this file, keeps the Job and creates it. The offline
+# checks (check-charts.sh, test-render.sh, parity-all.sh) render with it too, so the Job's
+# security context, image and KC_DB_URL stay checked. The chart's packaged copy carries none
+# of these files (.helmignore).
+masterUsers:
+  runJob: true

@@ -1,0 +1,13 @@
+# Realm files imported on startup (--import-realm).
+{{- /* The data comes from bdi-keycloak.realmsData in _helpers.tpl, which says what the pod
+template's checksum/realms hashes and why. */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-realms
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+{{- with (include "bdi-keycloak.realmsData" .) }}
+{{ . }}
+{{- end }}

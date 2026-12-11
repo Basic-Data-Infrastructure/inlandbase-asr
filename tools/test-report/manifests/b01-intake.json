@@ -1,0 +1,83 @@
+{
+  "_comment": "COMP-1341 batch b01-intake (COMP-15, COMP-451, COMP-1108): new BrowserStack cases created together with their Playwright tests under test-automation/tests/00_testAutomation/stories/. Each ref appears as [ref:<REF>] in the Playwright test title and is replaced by the TC number once the case exists.",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-15": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-15-N01",
+          "title": "The intake service itself refuses a malformed or missing identifier and email",
+          "preconditions": "The participant portal on Preview is available. You can send HTTP requests to its anonymous registration endpoints (/api/v1/onboarding/ctn-nl, ctn-be, ctn-de), for example with an API client, without signing in.",
+          "steps": [
+            {"step": "Post an NL registration with KvK number 1234567 (7 digits) and otherwise valid values.", "result": "The answer is 400 and its errors name kvkNumber. No request is created."},
+            {"step": "Post an NL registration with KvK number 1234ABCD.", "result": "The answer is 400 and its errors name kvkNumber."},
+            {"step": "Post an NL registration with an organisation name of 128 characters.", "result": "The answer is 400 and its errors name legalName."},
+            {"step": "Post an NL registration with an empty contact email.", "result": "The answer is 400 and its errors name applicantEmail."},
+            {"step": "Post a BE registration with enterprise number 0403170702 (wrong check digits).", "result": "The answer is 400 and its errors name enterpriseNumber."},
+            {"step": "Post a DE registration with register court München, register type HRB and register number 12A45.", "result": "The answer is 400 and its errors name registerNumber."}
+          ]
+        },
+        {
+          "ref": "COMP-15-N02",
+          "title": "The service refuses to submit an application without address and representative",
+          "preconditions": "The participant portal on Preview is available. You are signed in as an applicant who has just registered and activated the account, and has not filled in Step 1 (registered address and representative are empty).",
+          "steps": [
+            {"step": "Without filling in Step 1, submit the application directly through the portal's submit endpoint (POST /api/v1/onboarding-requests/{id}/submit, for example from the browser's developer tools).", "result": "The answer is 409. Its errors name the registered office address (address.line1-present) and the authorised representative's name (applicantName)."},
+            {"step": "Sign in to the admin portal and open the request.", "result": "The request is not in Needs review; it was not submitted."}
+          ]
+        }
+      ]
+    },
+    "COMP-451": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-451-N01",
+          "title": "The intake service refuses a KvK or enterprise number failing its check digit",
+          "preconditions": "The participant portal on Preview is available. You can send HTTP requests to its anonymous registration endpoints without signing in. Have an 8-digit KvK number that fails the elfproef (for example a valid number with its last digit changed by one), and one that passes it but belongs to no company.",
+          "steps": [
+            {"step": "Post an NL registration with the KvK number that fails the elfproef.", "result": "The answer is 400 and its errors name kvkNumber with a check-digit message. No request is created."},
+            {"step": "Post a BE registration with enterprise number 0403170702 (wrong mod-97 check digits).", "result": "The answer is 400 and its errors name enterpriseNumber."},
+            {"step": "Post an NL registration with the KvK number that passes the elfproef but belongs to no company.", "result": "The registration is accepted; an unknown number is only discovered later, during enrichment."}
+          ]
+        }
+      ]
+    },
+    "COMP-1108": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-1108-N01",
+          "title": "On a sent-back application the KvK number stays read-only while other details remain editable",
+          "preconditions": "The participant and admin portals on Preview are available. An applicant has submitted an NL application, and an association admin has sent it back with a note.",
+          "steps": [
+            {"step": "As the applicant, open the sent-back application in the wizard at Step 1.", "result": "The registry identifier shows the KvK number as read-only text; there is no KvK input."},
+            {"step": "Change the representative's full name and save.", "result": "The change is saved; the application stays Sent back."},
+            {"step": "Try to change the KvK number through the edit endpoint (PUT /api/v1/onboarding/ctn-nl/{id}, for example from the browser's developer tools).", "result": "The answer is 409. The application keeps its original KvK number."}
+          ]
+        },
+        {
+          "ref": "COMP-1108-N02",
+          "title": "A different KvK number after submission is registered as a new application",
+          "preconditions": "The participant and admin portals on Preview are available. An applicant has submitted an NL application (status Needs review) and has an unused test KvK number at hand.",
+          "steps": [
+            {"step": "Open the public registration form, enter an organisation name, the unused KvK number and the applicant's own email address, and click Register now.", "result": "The registration is accepted; the applicant is asked to sign in."},
+            {"step": "In the admin portal, open the new request.", "result": "It is a separate request with status Created and the new KvK number."},
+            {"step": "Open the original request.", "result": "It is still Needs review and still carries its original KvK number."}
+          ]
+        },
+        {
+          "ref": "COMP-1108-N03",
+          "title": "The admin cannot change the KvK number of a submitted application through the edit API",
+          "preconditions": "The admin portal on Preview is available. An applicant has submitted an NL application. You have an admin access token for the ASR API.",
+          "steps": [
+            {"step": "As the admin, call the requestor edit endpoint of the application (PUT /v1/onboarding/ctn-nl/{id}) with a different KvK number.", "result": "The call is refused (403 or 409)."},
+            {"step": "Open the application in the admin portal.", "result": "It still carries its original KvK number."}
+          ]
+        }
+      ]
+    }
+  }
+}

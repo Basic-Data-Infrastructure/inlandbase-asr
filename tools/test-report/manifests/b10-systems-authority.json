@@ -1,0 +1,129 @@
+{
+  "_comment": "COMP-1341 batch b10 (systems suspend, authority relationships, authorised service, Poort8 visibility dashboard): new BrowserStack cases created together with their Playwright tests under test-automation/tests/00_testAutomation/stories/<COMP-nn>/. Each ref appears as [ref:<REF>] in the test title and is replaced by the real TC number once created.",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-43": {
+      "area": "Participant portal",
+      "cases": [
+        {
+          "ref": "COMP-43-N01",
+          "title": "The suspend and reactivate reasons are recorded with their effective date",
+          "preconditions": "The seeded requestor is signed in to the API and owns an active participant.",
+          "steps": [
+            {"step": "Register a new system for the requestor's participant.", "result": "The system is created and active."},
+            {"step": "Suspend the system with the reason \"Secret may have leaked\" (with surrounding spaces).", "result": "The suspend call succeeds."},
+            {"step": "Reactivate the system with the reason \"Secret rotated\".", "result": "The unsuspend call succeeds."},
+            {"step": "Read the system's audit trail.", "result": "A Suspended entry carries the trimmed suspend reason and an Unsuspended entry carries the reactivate reason; each is dated at the moment of its action, the suspension before the reactivation."}
+          ]
+        },
+        {
+          "ref": "COMP-43-N02",
+          "title": "A suspended system can no longer obtain an access token until it is reactivated",
+          "preconditions": "The seeded requestor owns an active participant.",
+          "steps": [
+            {"step": "Register a new system and read its client id and secret.", "result": "The credentials are shown."},
+            {"step": "Request a client-credentials token at Keycloak with those credentials.", "result": "A token is issued (200)."},
+            {"step": "Suspend the system and request a token again.", "result": "The token request is refused (400 or 401)."},
+            {"step": "Reactivate the system and request a token again.", "result": "A token is issued again (200)."}
+          ]
+        },
+        {
+          "ref": "COMP-43-N03",
+          "title": "Reactivating a suspended system without a reason is refused and it stays suspended",
+          "preconditions": "The seeded requestor owns a suspended system.",
+          "steps": [
+            {"step": "Try to unsuspend the system with a blank reason.", "result": "The request is refused with 400."},
+            {"step": "Try to unsuspend the system without any reason.", "result": "The request is refused with 400."},
+            {"step": "Read the system and its audit trail.", "result": "The system is still suspended and no reactivation is recorded."}
+          ]
+        },
+        {
+          "ref": "COMP-43-N04",
+          "title": "A user without the requestor role cannot suspend or reactivate a system",
+          "preconditions": "The seeded requestor owns an active system; the seeded plain user has no requestor or admin role.",
+          "steps": [
+            {"step": "As the plain user, try to suspend the requestor's system.", "result": "The attempt is rejected (403 or 404) and the system stays active."},
+            {"step": "As the requestor, suspend the system. Then, as the plain user, try to unsuspend it.", "result": "The attempt is rejected (403 or 404) and the system stays suspended."}
+          ]
+        }
+      ]
+    },
+    "COMP-73": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-73-N01",
+          "title": "A suspended system shows as Suspended with its reason while its validity continues",
+          "preconditions": "A participant has a system that was suspended with a known reason.",
+          "steps": [
+            {"step": "As association admin, open Admin > Systems and choose the status filter Suspended.", "result": "The system is listed with status Suspended."},
+            {"step": "Look at its Valid until column.", "result": "It shows a dash: suspension does not end the authority to act."},
+            {"step": "Click Activity on its row.", "result": "The activity dialog shows a System suspended entry with the suspension reason."}
+          ]
+        },
+        {
+          "ref": "COMP-73-N02",
+          "title": "An archived system shows as Archived with the end date of its validity",
+          "preconditions": "A participant has a system that was just archived.",
+          "steps": [
+            {"step": "As association admin, open Admin > Systems with the default filter.", "result": "The archived system is not listed."},
+            {"step": "Choose the status filter Archived.", "result": "The system is listed with status Archived and a Valid until date."}
+          ]
+        },
+        {
+          "ref": "COMP-73-N03",
+          "title": "Users without the management role cannot read the authority overview",
+          "preconditions": "Another participant than the seeded requestor's own has a system.",
+          "steps": [
+            {"step": "As association admin, list every system.", "result": "The list includes the other participant's system."},
+            {"step": "As the seeded requestor, list every system, and list the other participant's systems.", "result": "Both are refused (400 and 404)."},
+            {"step": "As the seeded plain user, list every system.", "result": "The request is refused (403)."}
+          ]
+        }
+      ]
+    },
+    "COMP-340": {
+      "area": "Participant portal",
+      "cases": [
+        {
+          "ref": "COMP-340-N01",
+          "title": "A refused token request states why it was refused",
+          "preconditions": "North Sea Logistics B.V. has a fresh active system.",
+          "steps": [
+            {"step": "Request a client-credentials token with the system's client id and a wrong secret.", "result": "The request is refused (400 or 401) with an OAuth error code and an error description."},
+            {"step": "Archive the system and request a token with its former credentials.", "result": "The request is refused (400 or 401) with an OAuth error code and an error description."}
+          ]
+        },
+        {
+          "ref": "COMP-340-N02",
+          "title": "A system token names only its own organisation and only with the legal_identifiers permission",
+          "preconditions": "North Sea Logistics B.V. (KvK 49158372) has a fresh active system.",
+          "steps": [
+            {"step": "Request a client-credentials token with the scope legal_identifiers.", "result": "The legal_identifiers claim contains urn:iso6523:0106:49158372 and no other demo organisation's KvK."},
+            {"step": "Request a client-credentials token without that scope.", "result": "The token carries no legal identifier."}
+          ]
+        },
+        {
+          "ref": "COMP-340-N03",
+          "title": "A system of a suspended participant cannot use the authorised service",
+          "preconditions": "A disposable onboarded participant with an active system (not a shared seeded participant).",
+          "steps": [
+            {"step": "As association admin, suspend the participant.", "result": "The participant and its systems are suspended."},
+            {"step": "Request a token for the system.", "result": "The request is refused with an explanation."},
+            {"step": "Reactivate the participant and the system, then request a token again.", "result": "A token is issued again."}
+          ]
+        },
+        {
+          "ref": "COMP-340-N04",
+          "title": "The data service refuses a call outside the authorised service or organisation",
+          "preconditions": "A data service that checks the system token is available (the Preview mocks accept any bearer token).",
+          "steps": [
+            {"step": "With a valid system token, call the data service for another organisation's KvK.", "result": "The call is refused with an explanation."},
+            {"step": "With a valid system token, call an action the system is not granted.", "result": "The call is refused with an explanation."}
+          ]
+        }
+      ]
+    }
+  }
+}

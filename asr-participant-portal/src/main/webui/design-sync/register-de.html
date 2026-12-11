@@ -1,0 +1,103 @@
+<!-- @dsCard group="Screens" name="Public register — Germany" subtitle="DE variant of the register form: the register court / type / number triple flows into a 2×2 grid alongside Country (RegisterView.vue, /register/de)" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public register — Germany</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="bg-canvas p-8">
+  <div class="mx-auto max-w-[960px] overflow-hidden rounded-[16px] border border-line">
+    <div class="grid grid-cols-1 desktop:grid-cols-[1.05fr_0.95fr]">
+      <!-- LEFT: marketing panel (identical across countries) -->
+      <div class="flex flex-col justify-center bg-white px-8 py-16 desktop:px-14">
+        <span class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-accent">Connected Trade Network</span>
+        <h1 class="mt-[18px] max-w-[9ch] text-[44px] font-bold leading-[1.05] tracking-[-0.025em] text-ink">Join the association register</h1>
+        <p class="mt-5 max-w-[42ch] text-[16px] leading-[1.55] text-ink-secondary">Register your organisation to securely share and access trade data with verified partners across the network.</p>
+        <ul class="mt-8 flex flex-col gap-[14px]">
+          <li class="flex items-center gap-3 text-[14.5px] text-ink">
+            <span class="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            Verified participants only
+          </li>
+          <li class="flex items-center gap-3 text-[14.5px] text-ink">
+            <span class="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            Secure, auditable data exchange
+          </li>
+          <li class="flex items-center gap-3 text-[14.5px] text-ink">
+            <span class="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            Free onboarding for eligible organisations
+          </li>
+        </ul>
+      </div>
+
+      <!-- RIGHT: the German intake form — register court / type / number as a 2x2 -->
+      <div class="flex flex-col justify-center border-t border-line bg-canvas px-8 py-14 desktop:px-12 desktop:border-l desktop:border-t-0">
+        <h2 class="text-[20px] font-semibold tracking-[-0.01em] text-ink">Register your organisation</h2>
+        <p class="mt-1 text-[13px] text-ink-secondary">Takes about 5 minutes.</p>
+
+        <form class="mt-[26px] flex flex-col gap-4">
+          <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+            Organisation name
+            <input class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal text-ink" placeholder="Example B.V.">
+          </label>
+
+          <!-- Country + the DE register triple: Country + court + type + number = 2x2 -->
+          <div class="grid grid-cols-2 gap-[14px]">
+            <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+              Country
+              <select class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal text-ink">
+                <option>Netherlands</option>
+                <option selected>Germany</option>
+                <option>Belgium</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+              Register court
+              <input class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal text-ink" placeholder="München">
+            </label>
+            <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+              Register type
+              <select class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal text-ink">
+                <option value="" disabled selected>— Select register type —</option>
+                <option>HRA</option>
+                <option>HRB</option>
+                <option>GnR</option>
+                <option>PR</option>
+                <option>VR</option>
+                <option>GsR</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+              Register number
+              <input class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal text-ink" placeholder="12345">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+            Contact email
+            <input type="email" class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal text-ink" placeholder="name@organisation.com">
+            <span class="text-[11.5px] font-normal text-ink-muted">We use this address to contact you and to create your account.</span>
+          </label>
+
+          <button type="button" class="mt-2 flex h-[46px] items-center justify-center gap-2 rounded-[9px] bg-accent text-[14.5px] font-semibold text-white">
+            Register now
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <p class="text-center text-[11.5px] text-ink-muted">Already registered? <span class="font-medium text-accent">Log in</span></p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <p class="mx-auto mt-4 max-w-[960px] text-[12px] leading-normal text-ink-muted">
+    German onboarding needs the register court, type (HRA…GsR) and number to mint the EUID, so the intake descriptor gives the form three id fields — they flow into a 2×2 with Country. The prototype collapsed DE to a single &ldquo;Handelsregisternummer&rdquo; field; this pairing is tentative and yours to refine.
+  </p>
+</body>
+</html>

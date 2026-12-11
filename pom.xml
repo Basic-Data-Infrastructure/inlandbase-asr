@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>nl.bdi.asr</groupId>
+  <artifactId>bdi-aggregator</artifactId>
+  <version>${revision}</version>
+  <packaging>pom</packaging>
+  <name>BDI :: build everything</name>
+
+  <!--
+    One-shot "build everything" reactor. `mvn package` here builds every
+    deployable module; container images (bdi/keycloak, the asr-service image) are built only with -Pimages:
+
+      1. keycloak-theme  — pinned Node/Yarn (frontend-maven-plugin) build of the keycloakify
+                           theme; stages the jar into keycloak/docker/assets/providers/ (only with -Pimages)
+      2. keycloak        — stages the reset-credentials/magic-link jars and builds the
+                           bdi/keycloak:${keycloak.version}-${revision} image from keycloak/docker/Dockerfile
+                           (only with -Pimages)
+      3. asr-participant-portal — the participant portal's Quinoa/Vue3 BFF (packages the SPA)
+      4. asr-admin-portal       — the admin portal's, the same shape (ADR-00033)
+      5. asr-service     — the Quarkus onboarding backend
+
+    PURE AGGREGATION for the Java modules — asr-service and the portals do
+    not declare <parent> and inherit nothing from here; each still builds
+    standalone with `mvn -f <module>/pom.xml ...`. Each pom therefore carries its
+    own <revision> default (1.0.0-SNAPSHOT) and flatten-maven-plugin, so
+    -Drevision=x.y.z versions every module and the installed poms hold no ${revision}. This file
+    only adds the ability to  build the whole set in one command.
+
+    ORDER:
+      - keycloak-theme and keycloak are the only modules that declare this pom as <parent>
+        (they share keycloak.version); they join the reactor in the images profile. keycloak
+        declares a pom-type dependency on keycloak-theme, so the theme builds first, also under -T.
+      - asr-service's *BrowserE2EIT classes (failsafe: integration-test and verify only) launch the
+        REAL packaged frontend from ../asr-participant-portal/target/quarkus-app/quarkus-run.jar
+        (BffFrontendTestResource). That jar is a filesystem prerequisite, not a Maven dependency.
+        Without -T the reactor builds the modules in the order listed below, which puts
+        asr-participant-portal before asr-service, so `./mvnw verify` finds the jar. Under -T only
+        reactor dependencies order modules, and the two build at the same time. So -T is safe for
+        `-Pimages package`, which runs no IT, and is never used with verify or integration-test.
+
+    COMMON INVOCATIONS (the root ./mvnw pins Maven; every module wrapper delegates to it):
+      ./mvnw package                        # every module, surefire tests (ITs need verify); NO container image
+      ./mvnw package -DskipITs -DskipTests  # artefacts only, no test run
+      ./mvnw package -Pimages               # also the images: the three Jib images (asr-service, both portals), the Keycloak theme and bdi/keycloak
+      ./mvnw -T 4 -Pimages package          # the same, independent modules in parallel (package only, see ORDER)
+      ./mvnw package -Pimages -Dskip.keycloak.image  # all of that except the docker build of bdi/keycloak
+      ./mvnw package -Pimages -pl keycloak-theme,keycloak  # just the Keycloak artefacts
+      ./mvnw package -Drevision=1.2.3               # version of every module
+    Heavy ITs need Docker/DevServices (see asr-service pom notes); -DskipITs opts out.
+  -->
+
+  <modules>
+    <!-- frontend first: without -T this order lets asr-service's browser ITs (verify) find the packaged
+         frontend jar; see ORDER above. -->
+    <!-- BDI Core and BDI Marketplace are not modules here: they come in as org.bdinetwork artifacts
+         (install bdi-core and bdi-marketplace first for a local SNAPSHOT build). -->
+    <module>asr-participant-portal</module>
+    <!-- the admin portal (ADR-00033); nothing downstream consumes it, listed beside its sibling -->
+    <module>asr-admin-portal</module>
+    <module>asr-service</module>
+  </modules>
+
+  <properties>
+    <!-- Version of every module; the default applies when -Drevision is not given. -->
+    <revision>1.0.0-SNAPSHOT</revision>
+    <flatten-maven-plugin.version>1.7.0</flatten-maven-plugin.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- The ONE Keycloak version: passed to the image build as KC_VERSION. The DevServices pins
+         (quarkus.keycloak.devservices.image-name) repeat it as a literal; KeycloakVersionPinTest
+         fails when they drift. Image is tagged bdi/keycloak:${keycloak.version}-${revision}. -->
+    <keycloak.version>26.8.2</keycloak.version>
+    <exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <version>${flatten-maven-plugin.version}</version>
+        <configuration>
+          <updatePomFile>true</updatePomFile>
+          <flattenMode>resolveCiFriendliesOnly</flattenMode>
+        </configuration>
+        <executions>
+          <execution>
+            <id>flatten</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>flatten</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>flatten-clean</id>
+            <phase>clean</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- `-Pimages` builds the container images. The Jib images of asr-service,
+         asr-participant-portal and asr-admin-portal come from the same-named profile in each
+         of those modules; the Keycloak theme and bdi/keycloak come from the two modules added
+         here. keycloak-theme and keycloak declare this pom as their parent, so they inherit
+         this profile and the property below; there it has no effect. -->
+    <profile>
+      <id>images</id>
+      <modules>
+        <module>keycloak-theme</module>
+        <module>keycloak</module>
+      </modules>
+      <properties>
+        <quarkus.container-image.build>true</quarkus.container-image.build>
+      </properties>
+    </profile>
+  </profiles>
+</project>

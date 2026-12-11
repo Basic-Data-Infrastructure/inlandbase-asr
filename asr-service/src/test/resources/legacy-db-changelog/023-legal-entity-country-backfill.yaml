@@ -1,0 +1,11 @@
+# Admission gives a legal entity its request's address country, else the intake country. The backfill gives a legal
+# entity that carries none the country of its Approved request.
+# The backfill is a standalone SQL file so a test can re-run exactly the statement the changeset runs.
+databaseChangeLog:
+  - changeSet:
+      id: 023-legal-entity-country-backfill
+      author: COMP-1886
+      changes:
+        - sqlFile:
+            path: sql/023-backfill-legal-entity-country.sql
+            relativeToChangelogFile: true

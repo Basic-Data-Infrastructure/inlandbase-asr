@@ -1,0 +1,8 @@
+name: duplicate
+on:
+  push:
+    paths:
+      - "scripts/**"
+  push:
+    paths:
+      - "charts/**"

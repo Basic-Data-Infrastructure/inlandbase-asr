@@ -1,0 +1,5 @@
+# Negative fixture for check-charts.sh: layered over ci/acc-values.yaml, it is deliberately
+# wrong, and the isolation rules must report a 'env' finding for it.
+# expect: EHERKENNING_TOKEN_TRUST_OWN_REALM is '', want 'true'
+eherkenning:
+  trustOwnRealm: false   # acc's step-up would silently go back to stepup=abandoned

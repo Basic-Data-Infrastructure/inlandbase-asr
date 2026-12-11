@@ -1,0 +1,167 @@
+# Defaults describe the preview environment.
+namespace: asr
+
+# Public hosts are asr.<domainLabel>.inlandbase.com, asr-admin.<domainLabel>.inlandbase.com
+# and id.<domainLabel>.inlandbase.com.
+domainLabel: preview
+
+# Namespaces of the in-cluster services the backend calls.
+keycloakNamespace: keycloak
+mailpitNamespace: mailpit
+
+# Sender of every mail the register sends, "Display Name <address>". Same value as the keycloak chart's mailFrom.
+mailFrom: "Connected Trade Network <noreply@inlandbase.com>"
+
+# Leading segment of every Key Vault key the ExternalSecrets read.
+keyVaultPrefix: dev
+
+# Tag shared by the three images. A tag in imageTags overrides it for that image, and a digest
+# below overrides both: the container then runs repo@sha256:<digest> with IfNotPresent instead
+# of repo:tag with Always.
+# These defaults are CTN's. The chart published to GHCR carries imageTag and images empty (stamped
+# by scripts/publish/stamp-charts.sh --clear-images), and an empty one fails the render, naming the
+# value to set: no image of the backend or the portals is published yet that every association can
+# pull.
+imageTag: 1.0.0-SNAPSHOT
+images:
+  api: cnclbdidashacr.azurecr.io/bdi/asr
+  participantPortal: cnclbdidashacr.azurecr.io/bdi/asr-frontend
+  adminPortal: cnclbdidashacr.azurecr.io/bdi/asr-admin-portal
+# Optional tag per image, so the backend and the two portals can be released on their own
+# schedules; empty means "use imageTag". The api tag is the backend's and the migration's,
+# which always run one image.
+imageTags:
+  api: ""
+  participantPortal: ""
+  adminPortal: ""
+# Optional digest per image: 64 hex characters, with or without the sha256: prefix; empty means "use the tag".
+imageDigests:
+  api: ""
+  participantPortal: ""
+  adminPortal: ""
+
+# JDBC target on the shared Flexible Server (private access).
+database:
+  host: cncl-bdi-dev-pg.postgres.database.azure.com
+  name: asr
+
+# Security contexts of every workload. The three images run as UID 185 (ubi9/openjdk-25-runtime),
+# which is below 10000; the images' own user is kept, so the runAsUser/runAsGroup checks stay waived.
+# Every path a container writes is an emptyDir: /tmp (the Vert.x cache) is the only one.
+securityContext:
+  pod:
+    runAsNonRoot: true
+    runAsUser: 185
+    runAsGroup: 185
+    fsGroup: 185
+    seccompProfile:
+      type: RuntimeDefault
+  container:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+
+# Liquibase contexts the migration Job applies. prod is the schema; further contexts add seed data.
+# Empty renders no QUARKUS_LIQUIBASE_CONTEXTS, so the image's pinned default applies (prod, from
+# asr-service's application.properties), as in a Kustomize app that does not widen it.
+# The Job is a pre-install/pre-upgrade hook. Its ctn-asr-db-migration Secret comes from an
+# ExternalSecret that is itself a hook of lower weight (external-secrets.yaml), so the source
+# exists on a first install before the Job starts. Hook resources are outside the release:
+# helm uninstall leaves that ExternalSecret and its Secret behind.
+migrations:
+  contexts: prod
+  # job: the pre-install/pre-upgrade hook Job above. initContainer: ctn-asr-api's liquibase-update
+  # init container runs the same container before the backend starts, and the migration
+  # ExternalSecret is an ordinary object with creationPolicy Owner: what the Kustomize overlays
+  # render, for an environment the chart takes over from them.
+  mode: job
+  # The Job's JVM sizes its heap as javaMaxMemRatio percent of the memory limit. Without it,
+  # run-java's default of 80% leaves too little non-heap room under the limit: an OOM kill.
+  javaMaxMemRatio: "50"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+# When set, ctn-asr-api's Deployment selector, pod labels and Service selector carry
+# app.kubernetes.io/version with this value as well as the name. A Deployment's selector cannot
+# change in place, so an environment taken over from the Kustomize overlays (which select on
+# their development version) keeps theirs. Empty: the name only.
+apiSelectorVersion: ""
+
+# Where the backend gets the key for eHerkenning step-up tokens (TDR-MARKETPLACE-0096). The default sets
+# neither, so the backend refuses every token, as production does until KEYC-1192. Opt in per
+# environment, as infrastructure/azure-cluster/envs/asr-env-contract.sh requires:
+#   tokenPublicKeyLocation  a key file; only the simulated-data environments, with the dev key
+#   trustOwnRealm           the stack's own asr-participant realm's JWKS, with iss and azp pinned
+eherkenning:
+  tokenPublicKeyLocation: ""
+  trustOwnRealm: false
+
+# Business-register access. apiKey is the public KvK test-environment key; it is unused when
+# registerCredentials.enabled, which reads the production KvK key and the KBO token from Key Vault.
+kvk:
+  baseUrl: https://api.kvk.nl/test/api/v1
+  apiKey: l7xx1f2691f2520d487b902f4e0b57a0b197
+registerCredentials:
+  enabled: false
+
+# One Certificate per Ingress host, referenced from the Ingress TLS block. Without it the
+# controller's default (wildcard) certificate serves the hosts.
+certificate:
+  enabled: false
+  # Names of the Secrets the Certificates write and the Ingress TLS blocks read.
+  apiSecretName: ctn-asr-api-host-tls
+  adminSecretName: asr-admin-portal-host-tls
+
+# How the public hosts are exposed. ingress: an Ingress per host (ingress-nginx, the TSL estate).
+# gateway: an HTTPRoute per host on a shared Gateway API Gateway, which terminates TLS with its
+# own certificate (inlandbase/docs/arc42/09-decisions/tdr/TDR-INLANDBASE-0102-dual-cilium-gateways.md), so certificate.enabled must stay false; the
+# route's namespace needs the label the Gateway's listener admits (cncl.nl/gateway: public).
+exposure: ingress
+# The Gateway listener the HTTPRoutes attach to, when exposure is gateway.
+gateway:
+  name: public
+  namespace: gateways
+  sectionName: https
+
+# Extra environment variables for the ctn-asr-api container, appended after the chart's own.
+# Each entry is a complete Kubernetes env item (name plus value or valueFrom).
+# A name the chart already sets for the container fails the render.
+extraEnv: []
+
+# Extra ExternalSecrets read from the hub Key Vault. Each entry: name (the Secret it creates)
+# and data, a list of secretKey plus vaultKeySuffix; the Key Vault key is
+# <keyVaultPrefix>-<vaultKeySuffix>.
+extraExternalSecrets: []
+
+adminPortal:
+  # Bulk-import uploads exceed nginx's 1m default.
+  proxyBodySize: 10m
+  # Extra environment variables for the asr-admin-portal container, appended after the chart's own.
+  # Each entry is a complete Kubernetes env item (name plus value or valueFrom).
+  # A name the chart already sets for the container fails the render.
+  extraEnv: []
+
+participantPortal:
+  # Extra environment variables for the asr-frontend container, appended after the chart's own.
+  # Each entry is a complete Kubernetes env item (name plus value or valueFrom).
+  # A name the chart already sets for the container fails the render.
+  extraEnv: []
+
+# A read-only Argo CD PostSync Job (templates/smoke.yaml, files/smoke.sh): the backend answers
+# ready, both portals answer, and the pods run the images imageDigests names. A failed check
+# fails the sync. Enabling it needs imageDigests.api, .participantPortal and .adminPortal: the
+# render fails without them. The Job reads the pods of its own namespace (get and list on pods
+# only) and carries no Secret.
+smoke:
+  enabled: false
+  # Tries per check, the pause between two tries, and the cut-off of one request. The Job's
+  # deadline, attempts x (6 x pauseSeconds + 7 x maxTimeSeconds) + 60, must stay at most 300 s:
+  # the render fails otherwise. The Job runs on the backend image (imageDigests.api).
+  attempts: 3
+  pauseSeconds: 5
+  maxTimeSeconds: 5

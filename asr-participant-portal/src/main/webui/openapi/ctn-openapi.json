@@ -1,0 +1,1343 @@
+{
+  "openapi": "3.1.0",
+  "components": {
+    "schemas": {
+      "AnonymousBeIntakeReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "enterpriseNumber",
+          "applicantEmail"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "enterpriseNumber": {
+            "type": "string",
+            "pattern": "\\d{10}|\\d{4}\\.\\d{3}\\.\\d{3}"
+          },
+          "applicantEmail": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "locale": {
+            "type": "string"
+          }
+        }
+      },
+      "AnonymousDeIntakeReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "registerCourt",
+          "registerType",
+          "registerNumber",
+          "applicantEmail"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "registerCourt": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "registerType": {
+            "type": "string",
+            "pattern": "HRA|HRB|GnR|PR|VR|GsR"
+          },
+          "registerNumber": {
+            "type": "string",
+            "pattern": "\\d+"
+          },
+          "applicantEmail": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "locale": {
+            "type": "string"
+          }
+        }
+      },
+      "AnonymousNlIntakeReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "kvkNumber",
+          "applicantEmail"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "kvkNumber": {
+            "type": "string",
+            "pattern": "\\d{8}"
+          },
+          "applicantEmail": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "locale": {
+            "type": "string"
+          }
+        }
+      },
+      "CancellationReason": {
+        "type": "string",
+        "enum": [
+          "HolderDeclined"
+        ]
+      },
+      "CreateBeOnboardingReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "enterpriseNumber",
+          "applicantName",
+          "applicantEmail"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "enterpriseNumber": {
+            "type": "string",
+            "pattern": "\\d{10}|\\d{4}\\.\\d{3}\\.\\d{3}"
+          },
+          "applicantName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "applicantEmail": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "houseNumber": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "addition": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "\\d{4}",
+            "maxLength": 16
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "representativeRole": {
+            "type": "string"
+          },
+          "representativePhone": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string",
+            "pattern": "\\S*",
+            "maxLength": 255
+          }
+        }
+      },
+      "CreateDeOnboardingReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "registerCourt",
+          "registerType",
+          "registerNumber",
+          "applicantName",
+          "applicantEmail"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "registerCourt": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "registerType": {
+            "type": "string",
+            "pattern": "HRA|HRB|GnR|PR|VR|GsR"
+          },
+          "registerNumber": {
+            "type": "string",
+            "pattern": "\\d+"
+          },
+          "applicantName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "applicantEmail": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "houseNumber": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "addition": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "\\d{5}",
+            "maxLength": 16
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "representativeRole": {
+            "type": "string"
+          },
+          "representativePhone": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string",
+            "pattern": "\\S*",
+            "maxLength": 255
+          }
+        }
+      },
+      "CreateNlOnboardingReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "kvkNumber",
+          "applicantName",
+          "applicantEmail"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "kvkNumber": {
+            "type": "string",
+            "pattern": "\\d{8}"
+          },
+          "applicantName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "applicantEmail": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "houseNumber": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "addition": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{3}\\s?[A-Z]{2}$",
+            "maxLength": 16
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "representativeRole": {
+            "type": "string"
+          },
+          "representativePhone": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string",
+            "pattern": "\\S*",
+            "maxLength": 255
+          }
+        }
+      },
+      "EditBeOnboardingReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "applicantName"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "enterpriseNumber": {
+            "type": "string",
+            "pattern": "\\d{10}|\\d{4}\\.\\d{3}\\.\\d{3}"
+          },
+          "applicantName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "houseNumber": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "addition": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "\\d{4}",
+            "maxLength": 16
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "signedTermsAndConditions": {
+            "type": "boolean"
+          },
+          "representativeRole": {
+            "type": "string"
+          },
+          "representativePhone": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string",
+            "pattern": "\\S*",
+            "maxLength": 255
+          }
+        }
+      },
+      "EditDeOnboardingReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "applicantName"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "registerCourt": {
+            "type": "string"
+          },
+          "registerType": {
+            "type": "string",
+            "pattern": "HRA|HRB|GnR|PR|VR|GsR"
+          },
+          "registerNumber": {
+            "type": "string",
+            "pattern": "\\d+"
+          },
+          "applicantName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "houseNumber": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "addition": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "\\d{5}",
+            "maxLength": 16
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "signedTermsAndConditions": {
+            "type": "boolean"
+          },
+          "representativeRole": {
+            "type": "string"
+          },
+          "representativePhone": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string",
+            "pattern": "\\S*",
+            "maxLength": 255
+          }
+        }
+      },
+      "EditNlOnboardingReq": {
+        "type": "object",
+        "required": [
+          "legalName",
+          "applicantName"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "kvkNumber": {
+            "type": "string",
+            "pattern": "\\d{8}"
+          },
+          "applicantName": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 127
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "houseNumber": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "addition": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "postalCode": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{3}\\s?[A-Z]{2}$",
+            "maxLength": 16
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 127
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "signedTermsAndConditions": {
+            "type": "boolean"
+          },
+          "representativeRole": {
+            "type": "string"
+          },
+          "representativePhone": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string",
+            "pattern": "\\S*",
+            "maxLength": 255
+          }
+        }
+      },
+      "EvidenceCreatorResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "name": {
+            "type": "string"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/NameResolution"
+          }
+        }
+      },
+      "EvidenceDetailsResp": {
+        "required": [
+          "type",
+          "matched",
+          "flagged",
+          "status",
+          "verifiedAt",
+          "details"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EvidenceStatus"
+          },
+          "assuranceLevel": {
+            "type": "string"
+          },
+          "verifiedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "EvidenceResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "type": {
+            "type": "string"
+          },
+          "validationStatus": {
+            "$ref": "#/components/schemas/EvidenceStatus"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/EvidenceCreatorResp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "supersededAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "supersededByEvidenceId": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "EvidenceStatus": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Approved",
+          "Rejected",
+          "Expired"
+        ]
+      },
+      "IdentifierResp": {
+        "type": "object",
+        "properties": {
+          "identifierUri": {
+            "$ref": "#/components/schemas/IdentifierUri"
+          },
+          "label": {
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "validationStatus": {
+            "$ref": "#/components/schemas/AttributeValidationStatus"
+          },
+          "evidences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResp"
+            }
+          },
+          "primary": {
+            "type": "boolean"
+          }
+        }
+      },
+      "IdentifierUri": {
+        "type": "object",
+        "properties": {
+          "scheme": {
+            "$ref": "#/components/schemas/SchemeUri"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "Instant": {
+        "type": "string",
+        "format": "date-time",
+        "examples": [
+          "2022-03-10T16:15:50Z"
+        ]
+      },
+      "NameResolution": {
+        "type": "string",
+        "enum": [
+          "Known",
+          "FormerUser",
+          "Unavailable"
+        ]
+      },
+      "OnboardingCreatedResp": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/OnboardingReqResp"
+          },
+          "continueUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "OnboardingReqResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OnboardingRequestStatus"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "submittedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "lastDecidedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentifierResp"
+            }
+          },
+          "applicantName": {
+            "type": "string"
+          },
+          "applicantEmail": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "houseNumber": {
+            "type": "string"
+          },
+          "addition": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "intakeCountry": {
+            "type": "string"
+          },
+          "participantId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "applicantUserId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "lastDecisionNote": {
+            "type": "string"
+          },
+          "warning": {
+            "type": "string"
+          },
+          "warningKey": {
+            "type": "string"
+          },
+          "termsAndConditionsSigned": {
+            "$ref": "#/components/schemas/TermsAndConditionsSignedResp"
+          },
+          "evidenceDetails": {
+            "$ref": "#/components/schemas/EvidenceDetailsResp"
+          },
+          "rollup": {
+            "$ref": "#/components/schemas/Rollup"
+          },
+          "representativeRole": {
+            "type": "string"
+          },
+          "representativePhone": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "awaitingHolderConfirmation": {
+            "type": "boolean"
+          },
+          "cancellationReason": {
+            "$ref": "#/components/schemas/CancellationReason"
+          }
+        }
+      },
+      "RequestWarningResp": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Rollup": {
+        "type": "string",
+        "enum": [
+          "GREEN",
+          "ATTENTION",
+          "WAITING",
+          "RED"
+        ]
+      },
+      "SchemeUri": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "SingleRequestResultResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "warning": {
+            "$ref": "#/components/schemas/RequestWarningResp"
+          }
+        }
+      },
+      "Source": {
+        "type": "string",
+        "enum": [
+          "Automatic",
+          "ByParticipant",
+          "ByAdmin"
+        ]
+      },
+      "OnboardingRequestStatus": {
+        "type": "string",
+        "enum": [
+          "Created",
+          "InProgress",
+          "SentBack",
+          "NeedsReview",
+          "Approved",
+          "Declined",
+          "Cancelled",
+          "Archived"
+        ]
+      },
+      "AttributeValidationStatus": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Verified",
+          "Rejected"
+        ]
+      },
+      "TermsAndConditionsSignedResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "validationStatus": {
+            "$ref": "#/components/schemas/AttributeValidationStatus"
+          },
+          "evidences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResp"
+            }
+          }
+        }
+      },
+      "UUID": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+      }
+    },
+    "securitySchemes": {
+      "SecurityScheme": {
+        "type": "openIdConnect",
+        "description": "Authentication"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "CTN Onboarding (BE)",
+      "description": "CTN's onboarding wizard for Belgian organisations; anonymous intake, requestor edit."
+    },
+    {
+      "name": "CTN Onboarding (DE)",
+      "description": "CTN's onboarding wizard for German organisations; anonymous intake, requestor edit."
+    },
+    {
+      "name": "CTN Onboarding (NL)",
+      "description": "CTN's onboarding wizard for Dutch (KvK-registered) organisations; anonymous intake, requestor edit."
+    },
+    {
+      "name": "Onboarding Requests",
+      "description": "Association back-office reads of onboarding requests."
+    }
+  ],
+  "paths": {
+    "/v1/onboarding-requests/single/ctn-be": {
+      "post": {
+        "summary": "Create an onboarding request for a Belgian applicant (admin)",
+        "description": "Creates one onboarding request on the applicant's behalf through the intake-grade gate. The\napplicant's account is an admin invitation, so the invitation mail goes out. A request that\nduplicates an open one is still created, with a warning. A failing field is one 400 whose\nerrors[] address it by bare field name.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBeOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Request created; body carries its id and any duplicate warning.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleRequestResultResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field failed the intake-grade gate (errors[] address bare field names); nothing persisted."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "503": {
+            "description": "Keycloak is unreachable for account provisioning; nothing persisted."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/single/ctn-de": {
+      "post": {
+        "summary": "Create an onboarding request for a German applicant (admin)",
+        "description": "Creates one onboarding request on the applicant's behalf through the intake-grade gate. The\napplicant's account is an admin invitation, so the invitation mail goes out. A request that\nduplicates an open one is still created, with a warning. A failing field is one 400 whose\nerrors[] address it by bare field name.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDeOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Request created; body carries its id and any duplicate warning.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleRequestResultResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field failed the intake-grade gate (errors[] address bare field names); nothing persisted."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "503": {
+            "description": "Keycloak is unreachable for account provisioning; nothing persisted."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/single/ctn-nl": {
+      "post": {
+        "summary": "Create an onboarding request for a Dutch applicant (admin)",
+        "description": "Creates one onboarding request on the applicant's behalf through the intake-grade gate. The\napplicant's account is an admin invitation, so the invitation mail goes out. A request that\nduplicates an open one is still created, with a warning. A failing field is one 400 whose\nerrors[] address it by bare field name.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNlOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Request created; body carries its id and any duplicate warning.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleRequestResultResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field failed the intake-grade gate (errors[] address bare field names); nothing persisted."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "503": {
+            "description": "Keycloak is unreachable for account provisioning; nothing persisted."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding/ctn-be": {
+      "post": {
+        "summary": "Submit an onboarding request (anonymous CTN BE intake)",
+        "description": "Public, anonymous intake of CTN's Belgian onboarding wizard. Persists a new\nonboarding request in Created state and returns the confirmation wrapper:\nthe stored request view plus the continueUrl where the applicant proceeds to\ncomplete and submit it. The response is the applicant's only confirmation, as reads\nrequire the association back office. Rejected when an open request (Created, InProgress, SentBack or NeedsReview) already exists for the registry identifier.",
+        "tags": [
+          "CTN Onboarding (BE)"
+        ],
+        "requestBody": {
+          "description": "Minimal intake payload: legal name, the country's identifier field(s), applicant email and optional locale. Other properties are ignored.",
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/AnonymousBeIntakeReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Onboarding request created; `Location` header points to the back-office read URL.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingCreatedResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bean Validation failure (RFC 9457 problem detail with `errors[]`)."
+          },
+          "409": {
+            "description": "An open onboarding request already exists for the registry identifier."
+          }
+        }
+      }
+    },
+    "/v1/onboarding/ctn-be/{requestId}": {
+      "put": {
+        "summary": "Edit an onboarding request (requestor, CTN BE)",
+        "description": "Requestor edit of CTN's Belgian onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side and duplicate-guarded against other open\nrequests — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
+        "tags": [
+          "CTN Onboarding (BE)"
+        ],
+        "parameters": [
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/EditBeOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Edits applied; status unchanged."
+          },
+          "400": {
+            "description": "Bean Validation failure (RFC 9457 problem detail with `errors[]`)."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, an edited identifier already held by a participant, or an edited identifier that collides with another open request."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding/ctn-de": {
+      "post": {
+        "summary": "Submit an onboarding request (anonymous CTN DE intake)",
+        "description": "Public, anonymous intake of CTN's German onboarding wizard. Persists a new\nonboarding request in Created state and returns the confirmation wrapper:\nthe stored request view plus the continueUrl where the applicant proceeds to\ncomplete and submit it. The response is the applicant's only confirmation, as reads\nrequire the association back office. Rejected when an open request (Created, InProgress, SentBack or NeedsReview) already exists for the registry identifier. The registerCourt value is one of the fixed options the anonymous lookup GET /v1/onboarding/intake?country=DE serves under fieldOptions, whose entries read {\"value\": \"München\", \"label\": \"Amtsgericht München\", \"code\": \"D2601V\"}: post the bare value back, never the prefixed label. The code is the court's segment in the minted EUID.",
+        "tags": [
+          "CTN Onboarding (DE)"
+        ],
+        "requestBody": {
+          "description": "Minimal intake payload: legal name, the country's identifier field(s), applicant email and optional locale. Other properties are ignored.",
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/AnonymousDeIntakeReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Onboarding request created; `Location` header points to the back-office read URL.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingCreatedResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bean Validation failure (RFC 9457 problem detail with `errors[]`)."
+          },
+          "409": {
+            "description": "An open onboarding request already exists for the registry identifier."
+          }
+        }
+      }
+    },
+    "/v1/onboarding/ctn-de/{requestId}": {
+      "put": {
+        "summary": "Edit an onboarding request (requestor, CTN DE)",
+        "description": "Requestor edit of CTN's German onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side and duplicate-guarded against other open\nrequests — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
+        "tags": [
+          "CTN Onboarding (DE)"
+        ],
+        "parameters": [
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/EditDeOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Edits applied; status unchanged."
+          },
+          "400": {
+            "description": "Bean Validation failure (RFC 9457 problem detail with `errors[]`)."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, an edited identifier already held by a participant, or an edited identifier that collides with another open request."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding/ctn-nl": {
+      "post": {
+        "summary": "Submit an onboarding request (anonymous CTN NL intake)",
+        "description": "Public, anonymous intake of CTN's Dutch onboarding wizard. Persists a new\nonboarding request in Created state and returns the confirmation wrapper:\nthe stored request view plus the continueUrl where the applicant proceeds to\ncomplete and submit it. The response is the applicant's only confirmation, as reads\nrequire the association back office. Rejected when an open request (Created, InProgress, SentBack or NeedsReview) already exists for the registry identifier.",
+        "tags": [
+          "CTN Onboarding (NL)"
+        ],
+        "requestBody": {
+          "description": "Minimal intake payload: legal name, the country's identifier field(s), applicant email and optional locale. Other properties are ignored.",
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/AnonymousNlIntakeReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Onboarding request created; `Location` header points to the back-office read URL.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingCreatedResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bean Validation failure (RFC 9457 problem detail with `errors[]`)."
+          },
+          "409": {
+            "description": "An open onboarding request already exists for the registry identifier."
+          }
+        }
+      }
+    },
+    "/v1/onboarding/ctn-nl/{requestId}": {
+      "put": {
+        "summary": "Edit an onboarding request (requestor, CTN NL)",
+        "description": "Requestor edit of CTN's Dutch onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side and duplicate-guarded against other open\nrequests — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
+        "tags": [
+          "CTN Onboarding (NL)"
+        ],
+        "parameters": [
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/EditNlOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Edits applied; status unchanged."
+          },
+          "400": {
+            "description": "Bean Validation failure (RFC 9457 problem detail with `errors[]`)."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, an edited identifier already held by a participant, or an edited identifier that collides with another open request."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "asr-service API",
+    "version": "1.0.0-SNAPSHOT"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Auto generated value"
+    },
+    {
+      "url": "http://0.0.0.0:8080",
+      "description": "Auto generated value"
+    }
+  ]
+}

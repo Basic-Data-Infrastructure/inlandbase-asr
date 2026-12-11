@@ -1,0 +1,73 @@
+<!-- @dsCard group="Components" name="Alerts &amp; decision banners" subtitle="Load/action errors, decision outcome banners with note" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts &amp; decision banners</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="flex max-w-[680px] flex-col gap-6">
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Error alert — queue load / submit / action failures, backend's own words</h3>
+      <p role="alert" class="rounded-[9px] border border-status-rejected/30 bg-status-rejected-soft px-[13px] py-[10px] text-[12.5px] font-medium text-status-rejected">
+        The onboarding queue could not be loaded: the service did not respond.
+      </p>
+    </section>
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Decision banners — request details, dot + title + explanation (+ decision note)</h3>
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center gap-3 rounded-[11px] border border-status-approved/25 bg-status-approved-soft px-[18px] py-[14px]">
+          <span class="h-[9px] w-[9px] shrink-0 rounded-full bg-status-approved"></span>
+          <span class="text-[13.5px] font-semibold text-status-approved">Approved</span>
+          <span class="text-[13px] text-ink-secondary">This organisation is now an active participant and has been notified.</span>
+        </div>
+        <div class="flex items-center gap-3 rounded-[11px] border border-status-rejected/25 bg-status-rejected-soft px-[18px] py-[14px]">
+          <span class="h-[9px] w-[9px] shrink-0 rounded-full bg-status-rejected"></span>
+          <span class="text-[13.5px] font-semibold text-status-rejected">Rejected</span>
+          <span class="text-[13px] text-ink-secondary">The applicant has been notified this request did not meet the criteria. “The registry extract does not match the stated legal name.”</span>
+        </div>
+        <div class="flex items-center gap-3 rounded-[11px] border border-status-review/25 bg-status-review-soft px-[18px] py-[14px]">
+          <span class="h-[9px] w-[9px] shrink-0 rounded-full bg-status-review"></span>
+          <span class="text-[13.5px] font-semibold text-status-review">Sent back</span>
+          <span class="text-[13px] text-ink-secondary">The applicant has been asked to provide additional information. “Please add the signed terms &amp; conditions.”</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Success confirmation — inline with follow-up link</h3>
+      <div class="flex items-center gap-[11px] rounded-[12px] border border-status-approved/25 bg-status-approved-soft px-4 py-[13px]">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" class="shrink-0 stroke-status-approved" stroke-width="2.4"><path d="M20 6 9 17l-5-5" /></svg>
+        <span class="text-[13px] font-medium text-status-approved">2 onboarding requests created.</span>
+        <a href="#" class="ml-auto text-[12.5px] font-semibold text-accent">View requests →</a>
+      </div>
+    </section>
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Row report — import warnings / errors, mono row key</h3>
+      <div class="overflow-hidden rounded-[12px] border border-status-rejected/25 bg-status-rejected-soft">
+        <div class="flex items-center gap-[11px] px-4 py-[13px]">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" class="shrink-0 stroke-status-rejected" stroke-width="2.2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><path d="M12 9v4M12 17h.01" /></svg>
+          <span class="text-[13px] font-semibold text-status-rejected">2 rows need attention — nothing was imported</span>
+        </div>
+        <div class="grid grid-cols-[58px_1fr] items-baseline gap-3 border-t border-status-rejected/20 px-4 py-3">
+          <span class="font-mono text-[11.5px] font-semibold text-status-rejected">Row 2</span>
+          <span class="text-[12.5px] text-ink">kvkNumber must be 8 digits.</span>
+        </div>
+        <div class="grid grid-cols-[58px_1fr] items-baseline gap-3 border-t border-status-rejected/20 px-4 py-3">
+          <span class="font-mono text-[11.5px] font-semibold text-status-rejected">Row 5</span>
+          <span class="text-[12.5px] text-ink">applicantEmail is not a valid email address.</span>
+        </div>
+        <div class="bg-status-rejected-soft px-4 py-[11px] text-[12px] text-status-rejected">
+          Fix these rows in your sheet and upload the whole file again; the import is all-or-nothing.
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

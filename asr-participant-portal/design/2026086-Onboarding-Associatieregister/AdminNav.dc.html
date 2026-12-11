@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="{{ rootStyle }}">
+  <div style="{{ headStyle }}"><div style="width:22px;height:22px;background:#2f3ee0;transform:rotate(45deg);border-radius:5px;flex-shrink:0;"></div><span style="{{ brandStyle }}">Admin portal</span></div>
+
+  <div data-go="a_dash" title="Dashboard" style="{{ dashStyle }}" style-hover="background:#20222b;color:#e6e7ea;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg><span style="{{ labelStyle }}">Dashboard</span></div>
+  <div data-go="a_list" title="Onboarding" style="{{ onbStyle }}" style-hover="background:#20222b;color:#e6e7ea;"><span style="position:relative;display:flex;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><sc-if value="{{ showDot }}" hint-placeholder-val="{{ false }}"><span style="{{ dotStyle }}">{{ badgeLabel }}</span></sc-if></span><span style="{{ labelStyle }}">Onboarding</span><sc-if value="{{ showInline }}" hint-placeholder-val="{{ true }}"><span title="Requests that need action" style="{{ badgeStyle }}">{{ badgeLabel }}</span></sc-if></div>
+  <div data-go="a_participants" title="Participants" style="{{ partStyle }}" style-hover="background:#20222b;color:#e6e7ea;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg><span style="{{ labelStyle }}">Participants</span></div>
+
+  <div data-go="toggleNav" title="{{ toggleTitle }}" style="{{ collapseStyle }}" style-hover="color:#e6e7ea;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="{{ collapseIcon }}"></path></svg><span style="{{ labelStyle }}">Collapse menu</span></div>
+  <div style="{{ footStyle }}"><div style="width:28px;height:28px;border-radius:50%;background:#2f3ee0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;">AS</div><div style="{{ userInfoStyle }}"><div style="font-size:12.5px;color:#f4f5f8;font-weight:500;">A. Smit</div><div style="font-size:10.5px;color:#7c8091;">Register admin</div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:216,&quot;height&quot;:560},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dash&quot;,&quot;options&quot;:[&quot;dash&quot;,&quot;onboarding&quot;,&quot;participants&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;collapsed&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;count&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:6,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  navBase(c){ return { display:'flex', alignItems:'center', gap:'11px', padding: c?'10px 0':'10px 12px', justifyContent: c?'center':'flex-start', borderRadius:'9px', fontSize:'13.5px', fontWeight:500, cursor:'pointer', marginBottom:'3px' }; }
+  renderVals(){
+    const a = this.props.active || 'dash';
+    const c = !!this.props.collapsed;
+    const cnt = (this.props.count === undefined || this.props.count === null) ? 6 : this.props.count;
+    const on  = { ...this.navBase(c), background:'#23252e', color:'#fff' };
+    const off = { ...this.navBase(c), color:'#9599a8' };
+    return {
+      rootStyle: { width: c?'64px':'216px', background:'#14161c', padding: c?'22px 8px':'22px 14px', display:'flex', flexDirection:'column', height:'100%', minHeight:'100%', boxSizing:'border-box', transition:'width .16s' },
+      headStyle: { display:'flex', alignItems:'center', justifyContent: c?'center':'flex-start', gap:'10px', padding: c?'0 0 24px':'2px 10px 26px' },
+      brandStyle: { display: c?'none':'inline', fontWeight:600, fontSize:'15px', color:'#f4f5f8', whiteSpace:'nowrap' },
+      labelStyle: { display: c?'none':'inline', whiteSpace:'nowrap' },
+      badgeStyle: { display: c?'none':'inline-flex', marginLeft:'auto', fontFamily:"'IBM Plex Mono',monospace", fontSize:'10px', background:'#2f3ee0', color:'#fff', padding:'1px 6px', borderRadius:'20px' },
+      collapseStyle: { ...this.navBase(c), marginTop:'auto', marginBottom:'6px', color:'#7c8091', borderTop:'1px solid #23252e', borderRadius:'0', paddingTop:'14px' },
+      toggleTitle: c ? 'Expand menu' : 'Collapse menu',
+      collapseIcon: c ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6',
+      footStyle: { display:'flex', alignItems:'center', justifyContent: c?'center':'flex-start', gap:'10px', padding: c?'6px 0 0':'6px 12px 0' },
+      userInfoStyle: { display: c?'none':'block', lineHeight:1.2 },
+      badgeLabel: cnt,
+      showInline: !c && cnt > 0,
+      showDot: c && cnt > 0,
+      dotStyle: { position:'absolute', top:'-6px', right:'-8px', minWidth:'15px', height:'15px', padding:'0 3px', boxSizing:'border-box', borderRadius:'20px', background:'#2f3ee0', color:'#fff', fontSize:'9px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', border:'2px solid #14161c', lineHeight:1 },
+      dashStyle: a === 'dash' ? on : off,
+      onbStyle:  a === 'onboarding' ? on : off,
+      partStyle: a === 'participants' ? on : off,
+    };
+  }
+}
+</script>
+</body>
+</html>

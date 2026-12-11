@@ -1,0 +1,9 @@
+name: fixture
+on:
+  push:
+    paths: ["ctn-deploy/[z-a]*"]
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true

@@ -1,0 +1,69 @@
+# One row per Background Task run (TDR-CORE-0085): who started it, what it is, when it started and finished, and how it
+# ended. The row records the work; it never holds the work itself, so nothing resumes a task after a restart. A row
+# with no finished_at is either still running or was cut off; readers tell the two apart by started_at.
+databaseChangeLog:
+  - changeSet:
+      id: 022-background-task
+      author: COMP-1765
+      changes:
+        - createTable:
+            tableName: background_task
+            columns:
+              - column:
+                  name: background_task_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: background_task_pkey
+              - column:
+                  name: kind
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: label
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_sub
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: state
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: outcome_key
+                  type: TEXT
+              - column:
+                  name: outcome_params
+                  type: JSONB
+              - column:
+                  name: started_at
+                  type: timestamp(6) with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: finished_at
+                  type: timestamp(6) with time zone
+        - sql:
+            sql: >-
+              alter table background_task add constraint ck_background_task_state
+              check (state in ('RUNNING', 'SUCCEEDED', 'FAILED'))
+        - createIndex:
+            tableName: background_task
+            indexName: ix_background_task_owner_started
+            columns:
+              - column:
+                  name: owner_sub
+              - column:
+                  name: started_at

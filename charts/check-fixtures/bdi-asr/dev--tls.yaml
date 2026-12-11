@@ -1,0 +1,5 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml, it is deliberately
+# wrong, and the isolation rules must report a 'tls' finding for it.
+# expect: Ingress ctn-asr-api \(asr\.dev\.preview\.inlandbase\.com\) names no TLS Secret
+certificate:
+  enabled: false   # Ingresses keep their TLS Secret, no Certificate issues it

@@ -1,0 +1,32 @@
+# A contact is either account-backed or free (TDR-CORE-0084). An account-backed contact carries the Keycloak user id and
+# no name or e-mail of its own: Keycloak owns those (ADR-00003), and a copy would go stale the moment the user changes
+# it. A free contact has no user id and stores its name and e-mail, and must be reachable by e-mail or phone. Phone and
+# other_contact are stored for both kinds, since Keycloak does not hold them.
+databaseChangeLog:
+  - changeSet:
+      id: 021-contact-keycloak-user-id
+      author: COMP-1694
+      changes:
+        - addColumn:
+            tableName: contact
+            columns:
+              - column:
+                  name: keycloak_user_id
+                  type: UUID
+        - sql:
+            sql: >-
+              alter table contact add constraint ck_contact_account_backed_stores_no_identity
+              check (keycloak_user_id is null or (full_name is null and email is null))
+        - sql:
+            sql: >-
+              alter table contact add constraint ck_contact_free_is_reachable
+              check (keycloak_user_id is not null or email is not null or phone is not null)
+  # Participants admitted before admission wrote a Primary contact get the one it now writes, from their owner. A
+  # standalone SQL file so a test can re-run exactly the statement this changeset runs.
+  - changeSet:
+      id: 021-backfill-primary-contact
+      author: COMP-1694
+      changes:
+        - sqlFile:
+            path: sql/021-backfill-primary-contact.sql
+            relativeToChangelogFile: true

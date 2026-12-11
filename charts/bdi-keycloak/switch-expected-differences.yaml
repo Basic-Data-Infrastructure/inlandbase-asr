@@ -1,0 +1,32 @@
+# Every difference parity.sh tolerates between an environment's Kustomize render and its Argo CD
+# Application on the chart (parity.sh --argo-app), the render that replaces it in place. Each
+# entry is a yq expression applied to one side only, with its reason. The realm ConfigMap's data
+# is compared in full: the Application's fileParameters must name the files Kustomize ships.
+
+helmOnly:
+  - expr: select(.metadata.name != "keycloak-smoke")
+    reason: The PostSync smoke Job (smoke.enabled, files/smoke.sh) exists only on the chart; Kustomize ships no post-sync check. It adds an object and changes no other. test-render.sh checks it.
+  - expr: del(.metadata.labels."helm.sh/chart")
+    reason: Helm's standard chart label; Kustomize renders none. Metadata only.
+  - expr: del(.metadata.labels."app.kubernetes.io/managed-by")
+    reason: Helm's standard release label; Kustomize renders none. Metadata only.
+  - expr: del(.metadata.labels."app.kubernetes.io/instance")
+    reason: Helm's standard release label; Kustomize renders none. Metadata only; Argo CD tracks by annotation.
+  - expr: del(.metadata.labels | select(length == 0))
+    reason: Objects that carry only Helm's labels would otherwise show an empty map.
+  - expr: del(.spec.template.metadata.annotations."checksum/realms")
+    reason: Helm rolls the pod on a realm change through this checksum; Kustomize through the ConfigMap's hash-suffixed name. A pod template change, so Keycloak restarts once (Recreate).
+  - expr: del(.spec.template.metadata.annotations | select(length == 0))
+    reason: The checksum is the pod template's only annotation.
+  - expr: (.. | select(tag == "!!map" and has("image"))) |= (.image |= sub("@sha256:[0-9a-f]{64}$", "") | del(.imagePullPolicy))
+    reason: The Application pins the image by digest (IfNotPresent), Kustomize by tag (Always); the repository is still compared. test-render.sh checks the digest and the pull policy.
+
+kustomizeOnly:
+  - expr: select(.kind != "Job" or .metadata.name != "keycloak-master-users")
+    reason: The Kustomize overlay renders the keycloak-master-users Job as an Argo CD PostSync hook; the Application renders no Job, because the Job is an operator step (./preview.sh --env ENV master-users, also run by reset). Only the Job named keycloak-master-users is dropped; its ExternalSecret is still compared.
+  - expr: (select(.kind == "ConfigMap") | .metadata.name) |= sub("-[0-9a-z]{10}$", "")
+    reason: Kustomize appends a content hash to the realm ConfigMap's name; the chart's name is plain. Argo CD prunes the hashed one after the switch.
+  - expr: (select(.kind == "Deployment") | .spec.template.spec.volumes[] | select(.configMap) | .configMap.name) |= sub("-[0-9a-z]{10}$", "")
+    reason: The Deployment's reference to the hash-suffixed ConfigMap name; a pod template change, so Keycloak restarts once (Recreate).
+  - expr: (.. | select(tag == "!!map" and has("image"))) |= (.image |= sub(":[^:/@]+$", "") | del(.imagePullPolicy))
+    reason: Kustomize names the environment's mutable tag; the Application pins a digest.

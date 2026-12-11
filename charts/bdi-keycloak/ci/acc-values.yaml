@@ -1,0 +1,43 @@
+# Parity fixture: the acc environment, as infrastructure/azure-cluster/envs/acc/keycloak renders it.
+namespace: keycloak-acc
+domainLabel: acc.preview
+keyVaultPrefix: acc
+image:
+  tag: 26.8.2-1.0.0-SNAPSHOT-acc
+database:
+  name: keycloak_acc
+certificate:
+  enabled: true
+masterUsers:
+  enabled: true
+# No simulated eHerkenning realm next to real member data.
+excludeRealms:
+  - eherkenning-sim-realm.json
+# The password of the asr-admin realm's only person, from Key Vault. Keycloak substitutes it
+# into the realm's ${...} placeholder on a fresh --import-realm only; once the realm exists the
+# live password is Keycloak's.
+extraExternalSecrets:
+  - name: keycloak-admin-realm-users
+    data:
+      - secretKey: anneke-password
+        vaultKeySuffix: kc-anneke-password
+  # The client secret of the real eHerkenning broker (Signicat pre-production) under the alias
+  # eherkenning-sim, substituted into the realm's ${...} placeholder the same way. Decision:
+  # inlandbase/docs/arc42/09-decisions/tdr/TDR-INLANDBASE-0031-acc-brokers-the-real-eherkenning-under-the-sim-alias.md
+  - name: keycloak-eherkenning-brokers
+    data:
+      - secretKey: eherkenningsim-external-client-secret
+        vaultKeySuffix: kc-eherkenningsim-external-client-secret
+extraEnv:
+  - name: ASR_ADMIN_ANNEKE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-admin-realm-users
+        key: anneke-password
+  - name: EHERKENNING_SIM_EXTERNAL_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-eherkenning-brokers
+        key: eherkenningsim-external-client-secret
+# Keycloak's log level, as envs/acc/keycloak/log-level-env-patch.yaml sets it.
+logLevel: "info,org.keycloak.broker:debug,org.keycloak.protocol.oidc.mappers:trace"

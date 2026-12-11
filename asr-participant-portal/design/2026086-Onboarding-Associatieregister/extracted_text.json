@@ -1,0 +1,1064 @@
+[
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Accepaance criaeria"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 193.45784,
+  "y": 9,
+  "size": 24,
+  "text": "Apprcve"
+ },
+ {
+  "x": 199.246902,
+  "y": 9,
+  "size": 24,
+  "text": "Decline"
+ },
+ {
+  "x": 182.300568,
+  "y": 9,
+  "size": 24,
+  "text": "Send back"
+ },
+ {
+  "x": 0,
+  "y": 222,
+  "size": 16,
+  "text": "Name of organisations admin / representative instead of authorised representativeRole of admin give us a bit more contextContact details in case of uestionsAuthoried to sign one behalf of the company if notyoull be able to turn in a machtigingforward reuest to een gemachtigde to sign in with eherkenning"
+ },
+ {
+  "x": 0,
+  "y": 6,
+  "size": 16,
+  "text": "Splia in awc rcuaes"
+ },
+ {
+  "x": 0,
+  "y": 54,
+  "size": 16,
+  "text": "a. automated via eherkenninb. manual via documents"
+ },
+ {
+  "x": 0,
+  "y": 126,
+  "size": 16,
+  "text": "enter name  emailadres of persomail will be forwarded to this persoperson can sign in with eherkenning to get verified  accept terms and conditions without needing an account."
+ },
+ {
+  "x": 0,
+  "y": 6,
+  "size": 16,
+  "text": "pdaae"
+ },
+ {
+  "x": 0,
+  "y": 174,
+  "size": 16,
+  "text": "Route  Representative  authorie"
+ },
+ {
+  "x": 0,
+  "y": 6,
+  "size": 16,
+  "text": "pdaae"
+ },
+ {
+  "x": 0,
+  "y": 30,
+  "size": 16,
+  "text": "keep the same page"
+ },
+ {
+  "x": 0,
+  "y": 150,
+  "size": 16,
+  "text": "Route  Representative  not authorie"
+ },
+ {
+  "x": 0,
+  "y": 6,
+  "size": 16,
+  "text": "Add"
+ },
+ {
+  "x": 0,
+  "y": 54,
+  "size": 16,
+  "text": "Route  Representative  not authorie"
+ },
+ {
+  "x": 0,
+  "y": 6,
+  "size": 16,
+  "text": "pdaae"
+ },
+ {
+  "x": 7.765625,
+  "y": 486,
+  "size": 16,
+  "text": "abs are not based on different statusseWe need the following tabs please provide better namesAdmin doesnt need to followup with these reuesthis includes statuses: reuest created application open resen"
+ },
+ {
+  "x": 0,
+  "y": 6,
+  "size": 16,
+  "text": "Add"
+ },
+ {
+  "x": 7.765625,
+  "y": 54,
+  "size": 16,
+  "text": "Search  filter option on this pagExplanation about the statusses maybe hidden under a tooltip of side drawer"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Needs acaicn"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Needs review"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "pen"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Created"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "n progress"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Waiting"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Recenaly clcsed"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Approved"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Rejected"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Arcived"
+ },
+ {
+  "x": 0,
+  "y": 45,
+  "size": 24,
+  "text": " "
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Markers"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "lagged"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "verdue"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "New"
+ },
+ {
+  "x": 0,
+  "y": 799,
+  "size": 20,
+  "text": " view details that are provided through the applicationCompany namReference numbeStatus of reuesnetails address kvkRepresentative name role email phoneShow if the details are automatically verified or need to be manually checkeploaded documents view and downloadverview of all activities regarding this reuest person timestamp  activitynclude eherkenning activitReview the reuest based on the following steps the company verified eherkenning / kvk uitreksels the reuest signed by an authorised person eherkenning / machtiging  idf all check yes the reuest can be approvef one or more no / undetermined send back or declinhere should always be a note added to the evaluation for auditability and to share with the participantnstead of a checkmark the admin should answer yes no of unclear when this can not be automatically checke  Admin can add a note to the file for example when they had contact by phone with the representative or want to document things for a different admin."
+ },
+ {
+  "x": 0,
+  "y": 54,
+  "size": 16,
+  "text": "Should the admin be able to make changes and upload files"
+ },
+ {
+  "x": 32.357498,
+  "y": 9,
+  "size": 24,
+  "text": "Back ac cverview"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Rcaaerdam Trade BV"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "ReRisaraaicn"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Deaails"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Represenaaaive"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Terms  Ccndiaicns"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 14.826937,
+  "y": 6,
+  "size": 16,
+  "text": "verified"
+ },
+ {
+  "x": 14.826937,
+  "y": 6,
+  "size": 16,
+  "text": "verified"
+ },
+ {
+  "x": 14.826937,
+  "y": 6,
+  "size": 16,
+  "text": "verified"
+ },
+ {
+  "x": 9.889874,
+  "y": 6,
+  "size": 16,
+  "text": "Needs review"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Acaiviay"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Ncaes"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Edit"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Review"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Acaiviaies"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Ncaes"
+ },
+ {
+  "x": 135.45784,
+  "y": 9,
+  "size": 24,
+  "text": "Apprcve"
+ },
+ {
+  "x": 124.300568,
+  "y": 9,
+  "size": 24,
+  "text": "Send back"
+ },
+ {
+  "x": 32.357498,
+  "y": 9,
+  "size": 24,
+  "text": "Back ac cverview"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Basel Rine"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "ReRisaraaicn deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Represenaaaive"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Terms  Ccndiaicns"
+ },
+ {
+  "x": 13.644001,
+  "y": 6,
+  "size": 16,
+  "text": "Manually check"
+ },
+ {
+  "x": 9.889874,
+  "y": 6,
+  "size": 16,
+  "text": "Needs review"
+ },
+ {
+  "x": 13.644001,
+  "y": 6,
+  "size": 16,
+  "text": "Manually check"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Review"
+ },
+ {
+  "x": 135.45784,
+  "y": 9,
+  "size": 24,
+  "text": "Apprcve"
+ },
+ {
+  "x": 124.300568,
+  "y": 9,
+  "size": 24,
+  "text": "Send back"
+ },
+ {
+  "x": 124.300568,
+  "y": 9,
+  "size": 24,
+  "text": "Send back"
+ },
+ {
+  "x": 0,
+  "y": 7,
+  "size": 18,
+  "text": "netail page"
+ },
+ {
+  "x": 0,
+  "y": 37,
+  "size": 96,
+  "text": "Requesa deaail paRe"
+ },
+ {
+  "x": 0,
+  "y": 121,
+  "size": 64,
+  "text": "Nca yea able ac review"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Rcaaerdam Trade BV"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Requesa cverview"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Acaiviaies"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ncaes (2)"
+ },
+ {
+  "x": 17.288311,
+  "y": 6,
+  "size": 16,
+  "text": "Not verified"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Edit"
+ },
+ {
+  "x": 115.161781,
+  "y": 9,
+  "size": 24,
+  "text": "Send reminder"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Applicaaicn deaails"
+ },
+ {
+  "x": 32.903,
+  "y": 6,
+  "size": 16,
+  "text": "Waiting"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Evaluaaicn"
+ },
+ {
+  "x": 0,
+  "y": 81,
+  "size": 24,
+  "text": "Not able to review yet. Application not completed yet / send back / awaiting signature."
+ },
+ {
+  "x": 0,
+  "y": 121,
+  "size": 64,
+  "text": "Auacmaaically passed"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Rcaaerdam Trade BV"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Requesa cverview"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Acaiviaies"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ncaes (2)"
+ },
+ {
+  "x": 14.711937,
+  "y": 6,
+  "size": 16,
+  "text": "verified through eherkenning"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Edit"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Applicaaicn deaails"
+ },
+ {
+  "x": 24.467564,
+  "y": 6,
+  "size": 16,
+  "text": "Approved"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Evaluaaicn"
+ },
+ {
+  "x": 30.767059,
+  "y": 6,
+  "size": 16,
+  "text": "Automatically approved by system"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 0,
+  "y": 121,
+  "size": 64,
+  "text": "Manually review"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Rcaaerdam Trade BV"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Requesa cverview"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Acaiviaies"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ncaes (2)"
+ },
+ {
+  "x": 17.288311,
+  "y": 6,
+  "size": 16,
+  "text": "Not verified"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Edit"
+ },
+ {
+  "x": 37.957844,
+  "y": 9,
+  "size": 24,
+  "text": "Apprcve"
+ },
+ {
+  "x": 138.800568,
+  "y": 9,
+  "size": 24,
+  "text": "Send back"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Applicaaicn deaails"
+ },
+ {
+  "x": 9.889874,
+  "y": 6,
+  "size": 16,
+  "text": "Needs review"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Evaluaaicn"
+ },
+ {
+  "x": 68.4105,
+  "y": 6,
+  "size": 16,
+  "text": "Manually check necessy"
+ },
+ {
+  "x": 50.550156,
+  "y": 9,
+  "size": 24,
+  "text": "Rejeca"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Rcaaerdam Trade BV"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Requesa cverview"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Acaiviaies"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ncaes (2)"
+ },
+ {
+  "x": 17.288311,
+  "y": 6,
+  "size": 16,
+  "text": "Not verified"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Edit"
+ },
+ {
+  "x": 37.957844,
+  "y": 9,
+  "size": 24,
+  "text": "Apprcve"
+ },
+ {
+  "x": 138.800568,
+  "y": 9,
+  "size": 24,
+  "text": "Send back"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Applicaaicn deaails"
+ },
+ {
+  "x": 9.889874,
+  "y": 6,
+  "size": 16,
+  "text": "Needs review"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Evaluaaicn"
+ },
+ {
+  "x": 68.4105,
+  "y": 6,
+  "size": 16,
+  "text": "Manually check necessy"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "✓"
+ },
+ {
+  "x": 50.550156,
+  "y": 9,
+  "size": 24,
+  "text": "Rejeca"
+ },
+ {
+  "x": 0,
+  "y": 25,
+  "size": 64,
+  "text": "Clcsed"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Rcaaerdam Trade BV"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Requesa cverview"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Acaiviaies"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ncaes (2)"
+ },
+ {
+  "x": 10.587685,
+  "y": 6,
+  "size": 16,
+  "text": "verified by admin"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Edit"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Applicaaicn deaails"
+ },
+ {
+  "x": 24.467564,
+  "y": 6,
+  "size": 16,
+  "text": "Approved"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Evaluaaicn"
+ },
+ {
+  "x": 17.542999,
+  "y": 30,
+  "size": 16,
+  "text": "Approved by A. Smit on x/xxx/ reasonall criteria passed"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Rcaaerdam Trade BV"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Requesa cverview"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Acaiviaies"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ncaes (2)"
+ },
+ {
+  "x": 17.288311,
+  "y": 6,
+  "size": 16,
+  "text": "Not verified"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Edit"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Applicaaicn deaails"
+ },
+ {
+  "x": 27.959751,
+  "y": 6,
+  "size": 16,
+  "text": "Rejected"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Evaluaaicn"
+ },
+ {
+  "x": 21.035187,
+  "y": 30,
+  "size": 16,
+  "text": "Rejected by A. Smit on x/xxx/ reasonall criteria passed"
+ },
+ {
+  "x": 0,
+  "y": 15,
+  "size": 40,
+  "text": "Rcaaerdam Trade BV"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Requesa cverview"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ccmpany deaails"
+ },
+ {
+  "x": 0,
+  "y": 9,
+  "size": 24,
+  "text": "Dccumenas"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Acaiviaies"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Ncaes (2)"
+ },
+ {
+  "x": 17.288311,
+  "y": 6,
+  "size": 16,
+  "text": "Not verified"
+ },
+ {
+  "x": 0,
+  "y": 8,
+  "size": 21,
+  "text": "Edit"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Applicaaicn deaails"
+ },
+ {
+  "x": 27.670689,
+  "y": 6,
+  "size": 16,
+  "text": "Archived"
+ },
+ {
+  "x": 0,
+  "y": 12,
+  "size": 32,
+  "text": "Evaluaaicn"
+ },
+ {
+  "x": 33.489937,
+  "y": 6,
+  "size": 16,
+  "text": "Closed by admin due to: inactivity"
+ }
+]

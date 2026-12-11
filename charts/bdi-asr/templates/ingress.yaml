@@ -1,0 +1,74 @@
+{{- if eq .Values.exposure "ingress" -}}
+# The participant host routes the backend's API paths to ctn-asr-api and everything else to
+# the participant portal; the admin host routes everything to the admin portal.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ctn-asr-api
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+  annotations:
+    # Tokens in cookies and headers exceed nginx's default buffer.
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "32k"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "4"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - {{ include "bdi-asr.host" . }}
+      {{- if .Values.certificate.enabled }}
+      secretName: {{ .Values.certificate.apiSecretName }}
+      {{- end }}
+  rules:
+    - host: {{ include "bdi-asr.host" . }}
+      http:
+        paths:
+          {{- range $path := list "/v1" "/q" "/hello" }}
+          - path: {{ $path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: ctn-asr-api
+                port:
+                  number: 80
+          {{- end }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: asr-frontend
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: asr-admin-portal
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: {{ .Values.adminPortal.proxyBodySize | quote }}
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "32k"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "4"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - {{ include "bdi-asr.adminHost" . }}
+      {{- if .Values.certificate.enabled }}
+      secretName: {{ .Values.certificate.adminSecretName }}
+      {{- end }}
+  rules:
+    - host: {{ include "bdi-asr.adminHost" . }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: asr-admin-portal
+                port:
+                  number: 80
+{{- end }}

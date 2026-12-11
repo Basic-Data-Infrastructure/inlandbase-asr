@@ -1,0 +1,27 @@
+<!-- @dsCard group="Screens" name="No access" subtitle="Bare screen for an authenticated non-admin (ForbiddenView.vue)" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No access</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body>
+  <div class="flex min-h-screen items-center justify-center bg-canvas p-12">
+    <div class="w-full max-w-[400px] rounded-[16px] border border-line bg-white px-[38px] py-[40px]">
+      <div class="mb-[26px] flex items-center gap-[10px]">
+        <div class="h-[20px] w-[20px] rotate-45 rounded-[3px] bg-accent"></div>
+        <span class="text-[15px] font-semibold text-ink">Admin portal</span>
+      </div>
+      <h1 class="mb-1 text-[23px] font-bold tracking-[-0.02em] text-ink">No access</h1>
+      <p class="mb-[26px] text-[13px] text-ink-secondary">
+        You are signed in, but your account does not have the administrator role for this portal.
+      </p>
+      <a href="#" class="inline-flex h-[46px] w-full items-center justify-center rounded-[9px] bg-accent text-[14.5px] font-semibold text-white">
+        Sign out and switch account
+      </a>
+    </div>
+  </div>
+</body>
+</html>

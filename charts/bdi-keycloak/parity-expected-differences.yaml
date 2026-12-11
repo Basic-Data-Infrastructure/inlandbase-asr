@@ -1,0 +1,33 @@
+# Every difference between the Kustomize render and the chart's render that parity.sh
+# tolerates. Each entry is a yq expression applied to one side only, with its reason.
+# Under spec or data only two things are touched: the pod template's checksum annotation and
+# the annotation map it leaves empty (Helm side), and the Deployment's volume reference to the
+# hash-suffixed ConfigMap name (Kustomize side).
+
+helmOnly:
+  - expr: del(.metadata.labels."helm.sh/chart")
+    reason: Helm's standard chart label; Kustomize renders none.
+  - expr: del(.metadata.labels."app.kubernetes.io/managed-by")
+    reason: Helm's standard release label; Kustomize renders none.
+  - expr: del(.metadata.labels."app.kubernetes.io/instance")
+    reason: Helm's standard release label; Kustomize renders none.
+  - expr: del(.metadata.labels | select(length == 0))
+    reason: Objects that carry only Helm's labels (Kustomize sets no labels on them) would otherwise show an empty map.
+  - expr: del(.spec.template.metadata.annotations."checksum/realms")
+    reason: Helm rolls the pod on a realm change through this checksum of the realms ConfigMap; Kustomize rolls it through the ConfigMap's hash-suffixed name.
+  - expr: del(.spec.template.metadata.annotations | select(length == 0))
+    reason: The checksum is the pod template's only annotation.
+  - expr: del(select(.kind == "Job" and .metadata.name == "keycloak-master-users") | .spec.ttlSecondsAfterFinished)
+    reason: The operator Job (the chart's keycloak-master-users, run by ./preview.sh --env ENV master-users) carries ttlSecondsAfterFinished; the Kustomize hook copy of it does not. Only this one Job and only this one field.
+
+kustomizeOnly:
+  - expr: (select(.kind == "ConfigMap") | .metadata.name) |= sub("-[0-9a-z]{10}$", "")
+    reason: Kustomize appends a content hash to a generated ConfigMap's name; the chart's name is plain.
+  - expr: (select(.kind == "Deployment") | .spec.template.spec.volumes[] | select(.configMap) | .configMap.name) |= sub("-[0-9a-z]{10}$", "")
+    reason: The Deployment's reference to the hash-suffixed ConfigMap name.
+  - expr: del(select(.kind == "Job" and .metadata.name == "keycloak-master-users") | .metadata.annotations."argocd.argoproj.io/hook")
+    reason: The Kustomize overlay runs the master-users Job as an Argo CD PostSync hook; the chart's Job is an operator step (./preview.sh --env ENV master-users) and carries no hook annotation. Only this Job's annotation.
+  - expr: del(select(.kind == "Job" and .metadata.name == "keycloak-master-users") | .metadata.annotations."argocd.argoproj.io/hook-delete-policy")
+    reason: The delete policy of the same PostSync hook; the operator step names each run's Job uniquely and keeps a failed one. Only this Job's annotation.
+  - expr: del(select(.kind == "Job" and .metadata.name == "keycloak-master-users") | .metadata.annotations | select(length == 0))
+    reason: The two hook annotations are the Kustomize Job's only annotations; this removes the empty map they leave.

@@ -1,0 +1,6 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml, it is deliberately
+# wrong, and the isolation rules must report a 'image' finding for it. Only one portal's
+# per-image tag is foreign, so the rule has to catch a single container, not a shared imageTag.
+# expect: asr-frontend:1\.0\.0-SNAPSHOT-tst
+imageTags:
+  participantPortal: 1.0.0-SNAPSHOT-tst   # another environment's image tag

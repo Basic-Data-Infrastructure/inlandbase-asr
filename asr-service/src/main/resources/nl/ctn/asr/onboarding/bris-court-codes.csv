@@ -1,0 +1,164 @@
+# BRIS / EUID court-code lookup -- data resource for nl.ctn.asr.onboarding.BrisCourtCodes
+#
+# Schema: a UTF-8 CSV with exactly two comma-separated columns and NO header row.
+#   column 1 -- register_court : the German register-court location, stored in its
+#              proper German spelling WITH umlauts (e.g. "München"). Lookup trims,
+#              lower-cases (Locale.ROOT), expands umlauts to their ASCII digraphs
+#              (ü->ue, ö->oe, ä->ae, ß->ss) and strips a leading court-type word
+#              ("Amtsgericht ", "Registergericht "), on BOTH this column and the
+#              looked-up name, so the DE intake form / import spreadsheet may supply
+#              any of those spellings ("München", "Muenchen", "Amtsgericht München").
+#              Capitalisation here is for readability only.
+#   column 2 -- euid_court_code : the verified BRIS court segment the company's
+#              EUID carries between the "DE" prefix and the register reference
+#              (DE{euid_court_code}.{type}{number}, e.g. DEK1101R.HRB12345).
+#
+# Editor rules:
+#   - One court per line, "<court location>,<euid code>"; no commas within a field.
+#   - Blank lines and lines starting with '#' are ignored.
+#   - File MUST stay UTF-8 -- names contain umlauts (ü, ö, ä, ß).
+#
+# PROVENANCE (issue #94)
+#   Source of truth : XUnternehmen "Registergerichte" codelist, KoSIT XRepository
+#                     urn:xoev-de:xunternehmen:codeliste:registergerichte
+#   Version         : 18  (resolved via .../gueltigeVersion on 2026-06-22)
+#   Genericode      : .../registergerichte_18:technischerBestandteilGenericode
+#   euid_court_code = the genericode XJustiz_Id column, verbatim incl. trailing
+#                     letter. This is NOT urn:...:xjustiz:codeliste:gds.gerichte
+#                     (the general court directory), whose ids differ: gds.gerichte
+#                     gives München=D2601 / Mannheim=B1601, but the register/EUID
+#                     segments are D2601V / B8535. gds.gerichte must NOT be used.
+#
+# SCOPE of this fill (decisions; see #94 handover sections 5/9/10):
+#   - column 1 is the source "Registergericht" with the uniform "Amtsgericht "
+#     prefix stripped, so every key is the bare location and the column is uniform;
+#     matches the #93 seed convention. Callers need not supply the bare form -- the
+#     intake form suggests "Amtsgericht Hamburg" and the import spreadsheet is typed
+#     by hand, and the leading-court-type-word strip above makes both spellings
+#     resolve. Stripped names are unique across the included set, and stay unique
+#     after the umlaut expansion above (116 distinct keys).
+#   - Only CURRENTLY-VALID entries (genericode gueltigBis empty). Expired entries
+#     and their successor codes (kuenftigZuVerwendendeCodes) are NOT modelled here
+#     -- historical-EUID reconstruction is a deferred richer-model decision, not
+#     this name->current-code resolve path.
+#   - Only courts keeping a company register ("Handels- und Genossenschafts-
+#     register ...") are included; pure Vereinsregister-only courts are excluded
+#     (no company register; and two -- Charlottenburg, Jena -- would otherwise
+#     share a location with two codes).
+#   - 116 courts. To refresh: re-pull the version above and regenerate.
+Aachen,R3101
+Amberg,D3101V
+Ansbach,D3201V
+Arnsberg,R1901
+Aschaffenburg,D4102V
+Augsburg,D2102V
+Aurich,P3101
+Bad Hersfeld,M1305
+Bad Homburg v. d. Höhe,M1202
+Bad Kreuznach,T2101V
+Bad Oeynhausen,R2108
+Bamberg,D4201V
+Bayreuth,D4301V
+Bielefeld,R2101
+Bochum,R2201
+Bonn,R3201
+Braunschweig,P1103
+Bremen,H1101
+Charlottenburg,F1103R
+Chemnitz,U1206
+Coburg,D4401V
+Coesfeld,R2707
+Cottbus,G1103
+Darmstadt,M1103
+Deggendorf,D2201V
+Dortmund,R2402
+Dresden,U1104
+Duisburg,R1202
+Düren,R3103
+Düsseldorf,R1101
+Eschwege,M1602
+Essen,R2503
+Flensburg,X1112R
+Frankfurt (Oder),G1207
+Frankfurt am Main,M1201
+Freiburg im Breisgau,B8536
+Friedberg (Hessen),M1405
+Fritzlar,M1603
+Fulda,M1301
+Fürth,D3304V
+Gelsenkirchen,R2507
+Gießen,M1406
+Göttingen,P2204
+Gütersloh,R2103
+Hagen,R2602
+Hamburg,K1101R
+Hamm,R2404
+Hanau,M1502
+Hannover,P2305
+Hildesheim,P2408
+Hof,D4501V
+Ingolstadt,D5701V
+Iserlohn,R2604
+Jena,Y1206V
+Kaiserslautern,T3201V
+Kassel,M1607
+Kempten (Allgäu),D2304V
+Kiel,X1517R
+Kleve,R1304
+Koblenz,T2210V
+Korbach,M1608
+Krefeld,R1402
+Köln,R3306
+Königstein im Taunus,M1203
+Landau in der Pfalz,T3304V
+Landshut,D2404V
+Leipzig,U1308
+Lemgo,R2307
+Limburg a. d. Lahn,M1706
+Ludwigshafen am Rhein,T3104V
+Lübeck,X1721R
+Lüneburg,P2507
+Mainz,T2304V
+Mannheim,B8535
+Marburg,M1809
+Memmingen,D2505V
+Montabaur,T2214V
+Mönchengladbach,R1504
+München,D2601V
+Münster,R2713
+Neubrandenburg,N1105V
+Neuruppin,G1309
+Neuss,R1102
+Nürnberg,D3310V
+Offenbach am Main,M1114
+Oldenburg (Oldenburg),P3210
+Osnabrück,P3313
+Paderborn,R2809
+Passau,D2803V
+Pinneberg,X1321R
+Potsdam,G1312
+Recklinghausen,R2204
+Regensburg,D3410V
+Rostock,N1206V
+Saarbrücken,V1109V
+Schweinfurt,D4608V
+Schwerin,N1308V
+Siegburg,R3208
+Siegen,R2909
+Stadthagen,P2106
+Steinfurt,R2706
+Stendal,W1215
+Stralsund,N1209V
+Straubing,D3413V
+Stuttgart,B8534
+Tostedt,P2613
+Traunstein,D2910V
+Ulm,B8537
+Walsrode,P2716
+Weiden i.d.OPf.,D3508V
+Wetzlar,M1710
+Wiesbaden,M1906
+Wittlich,T2408V
+Wuppertal,R1608
+Würzburg,D4708V
+Zweibrücken,T3403V

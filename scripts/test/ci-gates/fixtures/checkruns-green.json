@@ -1,0 +1,26 @@
+{
+  "total_count": 3,
+  "check_runs": [
+    {
+      "id": 11,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Basic-Data-Infrastructure/CNCL-BDI/runs/11"
+    },
+    {
+      "id": 13,
+      "name": "lint",
+      "status": "completed",
+      "conclusion": "neutral",
+      "html_url": "https://github.com/Basic-Data-Infrastructure/CNCL-BDI/runs/13"
+    },
+    {
+      "id": 14,
+      "name": "optional",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/Basic-Data-Infrastructure/CNCL-BDI/runs/14"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "fx",
+  "version": "1.0.0",
+  "description": "Test fixture: a git dependency whose prepare script leaves a marker.",
+  "scripts": {
+    "prepare": "node -e \"require('fs').writeFileSync(process.env.INIT_CWD + '/marker', 'ran')\""
+  }
+}

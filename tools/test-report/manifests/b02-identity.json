@@ -1,0 +1,115 @@
+{
+  "_comment": "COMP-1341 batch b02-identity (COMP-16, COMP-18, COMP-1135): new BrowserStack cases created together with their Playwright tests under test-automation/tests/00_testAutomation/stories/. Each ref appears as [ref:<REF>] in the Playwright test title and is replaced by the TC number once the case exists.",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-16": {
+      "area": "Participant portal",
+      "cases": [
+        {
+          "ref": "COMP-16-N01",
+          "title": "The admin sees the eHerkenning evidence with the acting person's pseudonymous id and a KvK match",
+          "preconditions": "The ASR portal and the admin portal are available. An applicant of a Dutch (NL) organisation has an application in progress. A person other than the applicant (for example the director) completes eHerkenning at level EH3 for the organisation's own KvK number. You can sign in with an association admin account.",
+          "steps": [
+            {
+              "step": "As the applicant, complete Verify with eHerkenning on Step 2, signing in at the broker as the director (EH3) for the organisation's KvK number.",
+              "result": "The applicant returns to Step 2 and \"KvK number confirmed\" is shown."
+            },
+            {
+              "step": "Sign in to the admin portal as an association admin, go to Onboarding and open the request.",
+              "result": "In the Documents card, \"eHerkenning control evidence\" shows MATCHED."
+            },
+            {
+              "step": "Look at the eHerkenning row in the Documents card.",
+              "result": "Its status is APPROVED."
+            },
+            {
+              "step": "On that row, click the eye icon (View).",
+              "result": "The evidence details show the pseudonymous id of the person who signed in with eHerkenning. It is not the applicant's own account."
+            }
+          ]
+        },
+        {
+          "ref": "COMP-16-N02",
+          "title": "eHerkenning for another organisation is recorded as a flagged mismatch",
+          "preconditions": "The ASR portal and the admin portal are available. An applicant of a Dutch (NL) organisation has an application in progress. An eHerkenning test identity is available that represents a different KvK number. You can sign in with an association admin account.",
+          "steps": [
+            {
+              "step": "As the applicant, complete Verify with eHerkenning on Step 2 with the identity of the other organisation.",
+              "result": "Step 2 says the details could not be matched to this organisation. The application is not verified by eHerkenning."
+            },
+            {
+              "step": "Sign in to the admin portal as an association admin, go to Onboarding and open the request.",
+              "result": "In the Documents card, \"eHerkenning control evidence\" shows FLAGGED and the eHerkenning row has the status REJECTED."
+            }
+          ]
+        },
+        {
+          "ref": "COMP-16-N03",
+          "title": "eHerkenning below assurance level 3 is not accepted",
+          "preconditions": "The ASR portal is available. An applicant of a Dutch (NL) organisation has an application in progress. An eHerkenning test identity at level EH2 is available for the organisation's own KvK number. You can sign in with an association admin account.",
+          "steps": [
+            {
+              "step": "As the applicant, complete Verify with eHerkenning on Step 2 with the EH2 identity.",
+              "result": "The eHerkenning step is not accepted: no \"KvK number confirmed\" is shown and the applicant is told why."
+            },
+            {
+              "step": "Sign in to the admin portal as an association admin, go to Onboarding and open the request.",
+              "result": "No approved eHerkenning evidence is listed and \"eHerkenning control evidence\" does not show MATCHED."
+            }
+          ]
+        },
+        {
+          "ref": "COMP-16-N04",
+          "title": "Only the request's own applicant can complete an eHerkenning step-up for it",
+          "preconditions": "The ASR service is available. Applicant A has an application in progress. You can sign in as a different applicant B. You can sign in with an association admin account.",
+          "steps": [
+            {
+              "step": "As applicant B, call the eHerkenning start and complete endpoints for applicant A's request id.",
+              "result": "Both calls are refused (403 or 404)."
+            },
+            {
+              "step": "Sign in to the admin portal as an association admin, go to Onboarding and open applicant A's request.",
+              "result": "No eHerkenning evidence is recorded on the request."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1135": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-1135-N01",
+          "title": "The upload response names the stored document and that id returns the uploaded file",
+          "preconditions": "The ASR service is available. You can call it as an applicant with an application in progress.",
+          "steps": [
+            {
+              "step": "Upload a PDF as evidence for the request's identifier.",
+              "result": "The response's details contain documentId and fileName, and no id key."
+            },
+            {
+              "step": "Download the document with the documentId from the response.",
+              "result": "The service returns exactly the uploaded file."
+            },
+            {
+              "step": "Try to download a document using the evidence id instead.",
+              "result": "The service answers 404: an evidence id is not a document id."
+            }
+          ]
+        },
+        {
+          "ref": "COMP-1135-N02",
+          "title": "No consumer reads the old id key of an uploaded document",
+          "preconditions": "Access to the repository source code.",
+          "steps": [
+            {
+              "step": "Search the participant portal, the admin portal and the shared frontend code for readers of the evidence details key id.",
+              "result": "No code reads details.id to find a document; every reader uses details.documentId and none falls back to the evidence's own id when documentId is missing."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

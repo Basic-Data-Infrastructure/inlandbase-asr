@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#
+# pre-merge-commit hook: a merge git completes by itself runs the frontend syntax
+# check from pre-commit (its `--merge` mode says why only that one).
+exec "$(dirname "$0")/pre-commit" --merge

@@ -1,0 +1,7 @@
+name: asr-service-ci
+on:
+  pull_request:
+    paths: ["**"]
+  push:
+    branches: [release]
+    paths: ["**"]

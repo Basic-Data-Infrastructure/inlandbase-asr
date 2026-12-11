@@ -1,0 +1,29 @@
+# Dev-only demo seed (TDR-CORE-0001). context: dev means this runs only when the
+# runtime context is exactly `dev`; every Quarkus profile pins its context in
+# application.properties because Liquibase would otherwise run context-tagged
+# changesets when NO runtime context is given. runOnChange re-applies the seed
+# whenever the SQL file changes (replaces Flyway's R__ repeatable migration).
+# The 999 prefix pins this file last in the master changelog so numbered schema
+# changesets stay in apply order; logicalFilePath freezes the changeset's
+# identity at its original path, so databases that ran it as
+# 002-dev-demo-seed.yaml do not treat the rename as a new changeset.
+# The seed's audit rows are inserted after 018's backfill has already run, so the
+# changeset re-runs that backfill to give them their reason the same way. Likewise the
+# seed's owned participants arrive after 021's Primary-contact backfill, so it re-runs that too.
+databaseChangeLog:
+  - changeSet:
+      id: dev-demo-seed
+      author: hartmut.benz
+      logicalFilePath: db/changelog/002-dev-demo-seed.yaml
+      context: dev
+      runOnChange: true
+      changes:
+        - sqlFile:
+            path: dev-seed/onboarding-demo-data.sql
+            relativeToChangelogFile: true
+        - sqlFile:
+            path: sql/018-backfill-audit-record-reason.sql
+            relativeToChangelogFile: true
+        - sqlFile:
+            path: sql/021-backfill-primary-contact.sql
+            relativeToChangelogFile: true

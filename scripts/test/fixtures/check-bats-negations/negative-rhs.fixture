@@ -1,0 +1,9 @@
+@test "a right-hand side that cannot fail" {
+  ! grep -q x "$BATS_TEST_TMPDIR/none" || true # flagged
+  ! grep -q x "$BATS_TEST_TMPDIR/none" || echo "found x" # flagged
+  ! grep -q x "$BATS_TEST_TMPDIR/none" || : # flagged
+  ! grep -q x "$BATS_TEST_TMPDIR/none" || { echo "found x"; true; } # flagged
+  ! grep -q x "$BATS_TEST_TMPDIR/none" || return 0 # flagged
+  ! grep -q x "$BATS_TEST_TMPDIR/none" || false || true # flagged
+  [ -z "" ]
+}

@@ -1,0 +1,184 @@
+{{- if .Values.masterUsers.enabled }}
+# The people who administer every environment's Keycloak: their master-realm users, with
+# password hashes and role mappings, in partialImport format. --import-realm cannot carry
+# them, because it skips a realm that exists and master always does; so the file lives in
+# Key Vault (<keyVaultPrefix>-kc-master-users, the same content for every environment), and the
+# Job below adds it to master. Users that exist are skipped, so a password someone changed in an
+# environment stays changed.
+#
+# The Job is an operator step, not part of what Argo CD syncs: it renders only when
+# masterUsers.runJob is true, which charts/bdi-keycloak/master-users-run.yaml sets and no
+# deployed values file does. `./release.sh --env ENV master-users` renders the Application with
+# that file, takes the Job out, names it uniquely and creates it; `reset` runs the same step.
+# The ExternalSecret below stays in the Application, because the Job mounts the Secret it makes.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-master-users
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: azure-kv
+  target:
+    name: keycloak-master-users
+    creationPolicy: Owner
+  data:
+    - secretKey: master-users.json
+      remoteRef:
+        key: {{ .Values.keyVaultPrefix }}-kc-master-users
+{{- if .Values.masterUsers.runJob }}
+---
+# Mints its OWN throwaway master admin, partial-imports the users with it, and deletes it
+# again. It must not sign in as the bootstrap admin (keycloak-admin): that Secret is a
+# first-boot credential only — once an admin exists Keycloak ignores KC_BOOTSTRAP_ADMIN_*, so
+# on an environment whose first-boot admin was later changed or removed it answers
+# invalid_grant and the Job never completes.
+#
+# The mint is `kc.sh bootstrap-admin` in THIS pod, against the database directly (the same
+# keycloak-db credentials as the serving Deployment). It is never an `exec` into the serving
+# pod: a second JVM inside that container's 1Gi limit gets the serving Keycloak OOMKilled.
+# This pod has its own memory budget, set below.
+#
+# The operator step gives each run its own Job name, waits for it, prints its log, deletes a
+# Job that completed, and keeps a failed one and its pod for diagnosis. ttlSecondsAfterFinished
+# is the backstop for a run whose operator was killed before it could delete its Job: Kubernetes
+# removes any finished Job of this kind an hour after it ends, failed ones included.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-master-users
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 2
+  # A hung kc.sh (DB connect stall, slow cluster join) must fail on its own, not hold the
+  # operator's wait; the next run's sweep removes any admin it left.
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      restartPolicy: Never
+      {{- include "bdi-keycloak.podSecurityContext" . | nindent 6 }}
+      containers:
+        - name: import
+          image: {{ include "bdi-keycloak.image" . }}
+          imagePullPolicy: {{ include "bdi-keycloak.imagePullPolicy" . }}
+          {{- include "bdi-keycloak.containerSecurityContext" . | nindent 10 }}
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              export HOME=/tmp
+              # kcadm.sh keeps its session under the JVM's user.home, which comes from the passwd entry
+              # (/opt/keycloak, read-only), not from HOME; --config puts it on the /tmp emptyDir.
+              kcadm() { /opt/keycloak/bin/kcadm.sh "$@" --config "$HOME/kcadm.config"; }
+              kc=/opt/keycloak/bin/kc.sh
+              prefix=master-users-tmp-admin-
+              admin="${prefix}$(date +%s)-$RANDOM"
+              KC_BOOTSTRAP_ADMIN_PASSWORD="$(head -c 24 /dev/urandom | base64 | tr -d '/+=')"
+              export KC_BOOTSTRAP_ADMIN_PASSWORD
+              minted=false
+
+              login() { # attempts
+                for _ in $(seq "$1"); do
+                  kcadm config credentials --server http://keycloak:8080 --realm master \
+                    --user "$admin" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" && return 0
+                  sleep 10
+                done
+                return 1
+              }
+
+              # Armed BEFORE the mint, for EXIT and for TERM/INT (bash runs the TERM trap only
+              # once the foreground JVM returns). A SIGKILLed pod (grace period expired) runs
+              # no trap; its admin is removed by the next run's sweep. A failed delete fails
+              # the Job (exit 1) so a leaked admin is loud.
+              cleanup() {
+                local status=$? uid
+                trap - EXIT
+                if $minted; then
+                  login 3 || { echo "cannot sign in as $admin to remove it; delete that master-realm user by hand" >&2; exit 1; }
+                  uid="$(kcadm get users -r master -q "username=$admin" -q exact=true \
+                    --fields id --format csv --noquotes)" \
+                    || { echo "cannot look up $admin to remove it; delete that master-realm user by hand" >&2; exit 1; }
+                  [ -n "$uid" ] || { echo "$admin was minted but is not in the master realm; check by hand" >&2; exit 1; }
+                  kcadm delete "users/$uid" -r master \
+                    || { echo "FAILED to remove $admin ($uid); delete that master-realm user by hand" >&2; exit 1; }
+                  echo "removed temporary admin $admin"
+                fi
+                exit "$status"
+              }
+              trap cleanup EXIT
+              trap 'exit 143' TERM INT
+
+              minted=true   # before the call: a run killed midway can still have created it
+              $kc bootstrap-admin user --username "$admin" \
+                --password:env KC_BOOTSTRAP_ADMIN_PASSWORD --no-prompt
+              login 30 || { echo "no admin token after 30 attempts" >&2; exit 1; }
+
+              # Leftovers from earlier runs that died before their trap finished. A failed
+              # lookup is an error, never read as "no users".
+              rows="$(kcadm get users -r master -q "search=$prefix" \
+                --fields id,username --format csv --noquotes)" \
+                || { echo "could not list leftover temporary admins" >&2; exit 1; }
+              while IFS=, read -r uid name; do
+                case "$name" in
+                  "$prefix"*) [ "$name" != "$admin" ] || continue ;;
+                  *) continue ;;
+                esac
+                kcadm delete "users/$uid" -r master \
+                  || { echo "could not sweep leftover admin $name ($uid)" >&2; exit 1; }
+                echo "swept leftover temporary admin $name"
+              done <<<"$rows"
+
+              kcadm create partialImport -r master -f /import/master-users.json -o \
+                | grep -oE '"(added|skipped|overwritten)" *: *[0-9]+'
+          env:
+            {{- include "bdi-keycloak.javaToolOptionsEnv" . | nindent 12 }}
+            - name: KC_DB_URL
+              value: {{ include "bdi-keycloak.dbUrl" . | quote }}
+            - name: KC_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-db
+                  key: username
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-db
+                  key: password
+            # kc.sh bootstrap-admin boots the server runtime, which would write the merged
+            # service-account CA truststore under the read-only /opt/keycloak/data; see the
+            # same variable on the keycloak Deployment.
+            - name: KC_TRUSTSTORE_KUBERNETES_ENABLED
+              value: "false"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: master-users
+              mountPath: /import
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            # kc.sh bootstrap-admin boots Keycloak, whose Narayana recovery manager writes its
+            # object store here; on the read-only root it cannot start (ARJUNA048006).
+            - name: transaction-logs
+              mountPath: /opt/keycloak/data/transaction-logs
+      volumes:
+        - name: master-users
+          secret:
+            secretName: keycloak-master-users
+        - name: tmp
+          emptyDir: {}
+        - name: transaction-logs
+          emptyDir: {}
+{{- end }}
+{{- end }}

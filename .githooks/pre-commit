@@ -1,0 +1,294 @@
+#!/usr/bin/env bash
+#
+# pre-commit hook: five checks on what is staged, each reporting its own failure.
+#
+#   1. Stray artefacts   — a newly added node_modules entry, build log, captured
+#                          output, pid file or merge leftover (.orig/.rej).
+#   2. Frontend syntax   — staged .ts/.tsx/.vue under either portal's webui or portal-shared must parse.
+#   3. Java formatting   — staged Java must be spotless-formatted.
+#   4. Bare ticket tags  — no added line in source may hold a `COMP-NNN` ticket tag.
+#   5. Tier-3 weakening  — no added .skip/.fixme/.only and no raised timeout in test-automation/.
+#
+# All five read the staged content only, so a commit is never blocked by
+# pre-existing files it did not touch. The commit that concludes a conflicted
+# merge runs all five; pre-merge-commit runs the syntax check for a merge that
+# needed no resolution.
+#
+# Bypass for a single commit (not recommended):  git commit --no-verify
+# Skip only the Java formatting check:  PRECOMMIT_SKIP_SPOTLESS=1 git commit ...
+# Skip only the tier-3 check (the test engineer's call, not an agent's):  PRECOMMIT_SKIP_TIER3=1 git commit ...
+#
+# Portable to bash 3.2 (stock macOS) and 4+: no mapfile/associative arrays.
+set -euo pipefail
+
+repo="$(git rev-parse --show-toplevel)"
+# shellcheck source-path=SCRIPTDIR source=lib/bare-ticket-tag.sh
+. "$(dirname "$0")/lib/bare-ticket-tag.sh"
+webui="asr-participant-portal/src/main/webui"
+# Frontend source a portal compiles from outside its own webui, and the admin
+# portal's webui (ADR-00033). The checker only parses, so it runs from $webui for all.
+shared="bdi-core/portal-shared"
+admin_webui="asr-admin-portal/src/main/webui"
+rc=0
+
+# --- 1. Stray artefacts --------------------------------------------------------
+# A worktree's node_modules is a symlink, which a `node_modules/` ignore rule does
+# not match, so it gets committed by an `add -A`; build captures and pid files
+# ride along the same way. Only newly added paths are judged — test fixtures under
+# src/test/resources may legitimately be named like a log.
+check_stray_artifacts() {
+  local added stray
+  added="$(git diff --cached --name-only --diff-filter=ACR)"
+  [ -z "$added" ] && return 0
+  stray="$(printf '%s\n' "$added" \
+    | grep -Ev '(^|/)src/test/resources/' \
+    | grep -E '(^|/)node_modules(/|$)|\.(log|pid|orig|rej)$|(^|/)[^/]*output[^/]*\.txt$' || true)"
+  [ -z "$stray" ] && return 0
+  echo "✖ stray artefacts staged — these are build or tool output, not source:" >&2
+  printf '%s\n' "$stray" | sed 's/^/    /' >&2
+  echo "  Fix:  git restore --staged <path>  (and add an ignore rule if it recurs)" >&2
+  return 1
+}
+
+# --- 2. Frontend syntax --------------------------------------------------------
+# Parse errors only (a brace a merge resolution dropped, a conflict marker, a
+# malformed template); type errors stay with vue-tsc in the build. The commit
+# that concludes a conflicted merge passes through here too, which is where a
+# dropped brace usually comes from.
+check_frontend_syntax() {
+  local staged rel
+  staged="$(git diff --cached --name-only --diff-filter=ACMR -- "$webui/*.ts" "$webui/*.tsx" "$webui/*.vue" \
+    "$shared/*.ts" "$shared/*.vue" "$admin_webui/*.ts" "$admin_webui/*.tsx" "$admin_webui/*.vue")"
+  [ -z "$staged" ] && return 0
+  # Fail open without the toolchain (a fresh worktree has no node_modules yet);
+  # the build's typecheck is the backstop.
+  if ! command -v node >/dev/null 2>&1 || [ ! -e "$repo/$webui/node_modules/typescript" ]; then
+    echo "pre-commit: node or $webui/node_modules missing — skipping the frontend syntax check." >&2
+    return 0
+  fi
+  # The checker reads the index through `git show :<path>`, and the paths stay
+  # repository-root paths. In a linked worktree git hands its hooks GIT_DIR,
+  # which makes the cwd the work-tree top, so a `./` path relative to the webui
+  # would name a file the index does not hold.
+  # One path per word: repo paths carry no spaces. `set -f` stops a route file
+  # such as `[id].vue` from being glob-expanded into other files.
+  # shellcheck disable=SC2086
+  if ! (set -f; cd "$repo/$webui" && node scripts/check-syntax.mjs --index $staged); then
+    echo "✖ frontend syntax: a staged file does not parse (see above)." >&2
+    return 1
+  fi
+}
+
+# --- 3. Java formatting (spotless) ---------------------------------------------
+# Auto-discovery: the enforced scope tracks the build. For each staged *.java file
+# the hook finds its nearest module pom.xml and only runs spotless in modules whose
+# pom actually declares the spotless-maven-plugin (today: asr-service only). Java in
+# a module without spotless is left alone — the hook never enforces stricter than
+# the build does. As modules opt in or out, this needs no edit.
+#
+# Only the staged files are checked (via -DspotlessFiles).
+# Fix a block with:  mvn -f <module>/pom.xml spotless:apply && git add -u
+
+# Nearest ancestor directory that holds a pom.xml, relative to the repo root.
+nearest_pom_dir() {
+  local d
+  d="$(dirname "$1")"
+  while [ "$d" != "." ] && [ "$d" != "/" ]; do
+    [ -f "$repo/$d/pom.xml" ] && { printf '%s\n' "$d"; return 0; }
+    d="$(dirname "$d")"
+  done
+  return 1
+}
+
+check_spotless() {
+  local staged pairs log m regex result=0
+  # Staged Java files: added/copied/modified/renamed. (Assumes paths without newlines.)
+  staged="$(git diff --cached --name-only --diff-filter=ACMR -- '*.java')"
+  [ -z "$staged" ] && return 0
+
+  # "module<TAB>absolute-file" lines, only for modules whose pom declares spotless.
+  pairs="$(
+    printf '%s\n' "$staged" | while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      m="$(nearest_pom_dir "$f")" || continue
+      grep -q 'spotless-maven-plugin' "$repo/$m/pom.xml" || continue
+      printf '%s\t%s\n' "$m" "$repo/$f"
+    done
+  )"
+  [ -z "$pairs" ] && return 0
+
+  # Without Maven the check cannot run, and that fails the commit rather than
+  # skipping it. CI is no backstop: its format check cannot be made required on
+  # this repository, so a red one does not block a merge. An IDE's commit dialog is
+  # the usual culprit, since its PATH often lacks a nix or sdkman mvn.
+  if [ "${PRECOMMIT_SKIP_SPOTLESS:-}" = "1" ]; then
+    echo "pre-commit: PRECOMMIT_SKIP_SPOTLESS=1 — spotless check skipped; run it before you push." >&2
+    return 0
+  fi
+  if ! command -v mvn >/dev/null 2>&1; then
+    echo "✖ spotless: staged Java needs a format check, but mvn is not on PATH." >&2
+    echo "  Fix:  put mvn on the PATH this commit runs with (an IDE may not see your shell's PATH)," >&2
+    echo "        or skip this one check:  PRECOMMIT_SKIP_SPOTLESS=1 git commit ..." >&2
+    return 1
+  fi
+
+  log="${TMPDIR:-/tmp}/spotless-precommit.log"
+  for m in $(printf '%s\n' "$pairs" | cut -f1 | sort -u); do
+    # Regex of this module's staged files (dots escaped), matched against absolute paths.
+    regex="$(printf '%s\n' "$pairs" \
+      | awk -F'\t' -v mod="$m" '$1 == mod { print $2 }' \
+      | sed 's/[.]/\\./g' | paste -sd'|' -)"
+    if ! mvn -q -f "$repo/$m/pom.xml" spotless:check -DspotlessFiles="$regex" >"$log" 2>&1; then
+      echo "✖ spotless ($m): staged Java is not formatted." >&2
+      echo "  Fix:  mvn -f $m/pom.xml spotless:apply && git add -u" >&2
+      echo "  Log:  $log" >&2
+      result=1
+    fi
+  done
+  return "$result"
+}
+
+# --- 4. Bare ticket tags -------------------------------------------------------
+# Ticket<->code linkage lives in the commit scope and `git blame`; a tag in
+# source is provenance noise. What counts as a tag, and in which files, comes
+# from lib/bare-ticket-tag.sh, the matcher the Claude Code tool-call guard
+# sources too. That guard sees only what a tool call visibly writes; the staged
+# diff is where every way of writing a file ends up.
+#
+# Only added lines are judged, so a tag on a line the commit leaves alone never
+# blocks it, while a reworded line counts as added, tag and all. In the commit
+# that concludes a merge, a line is the merge's own only when no parent has it:
+# the lines a merged branch brings in were judged on that branch. A cherry-pick
+# or revert has no such exemption: the lines it brings are new to this branch.
+
+# added_lines <rev> -> "path<TAB>line-number" for each line the index adds over
+# <rev>, numbered as in the staged file. Fixed prefixes and the raw content, so
+# the user's diff config and diff drivers cannot change what is parsed.
+# A `+++` header ends in a tab when the path holds a space, and git still
+# C-quotes a path that holds `"` or `\`; both are undone here.
+added_lines() {
+  git -c core.quotePath=false diff --cached --no-color --no-ext-diff --no-textconv \
+    --no-relative --src-prefix=a/ --dst-prefix=b/ -M -U0 "$1" \
+    | awk '
+        function unquote(s,   out, i, c) {
+          out = ""
+          for (i = 2; i < length(s); i++) {
+            c = substr(s, i, 1)
+            if (c == "\\") c = substr(s, ++i, 1)
+            out = out c
+          }
+          return out
+        }
+        /^\+\+\+ / {
+          path = substr($0, 5)
+          sub(/\t$/, "", path)
+          if (path ~ /^".*"$/) path = unquote(path)
+          path = (path == "/dev/null") ? "" : substr(path, 3)
+          next
+        }
+        /^@@ / && path != "" {
+          n = split(substr($3, 2), range, ",")
+          count = (n > 1) ? range[2] : 1
+          for (i = 0; i < count; i++) print path "\t" (range[1] + i)
+        }'
+}
+
+# also_added_over <rev> < "path<TAB>line" lines -> those the index adds over <rev> too.
+also_added_over() {
+  awk 'FILENAME == ARGV[1] { keep[$0] = 1; next } keep[$0]' <(added_lines "$1") -
+}
+
+# tagged_added_lines <path> <added-line-numbers> -> "path:n: line" for each
+# added line of the staged file that holds a tag.
+tagged_added_lines() {
+  local tagged
+  tagged="$(git show ":$1" | ticket_tag_line_numbers "$(ticket_tag_mask_for_path "$1")")"
+  [ -z "$tagged" ] && return 0
+  # Sets go in through the environment: BSD awk rejects a newline in `-v`.
+  git show ":$1" | FILE="$1" TAGGED="$tagged" ADDED="$2" awk '
+    BEGIN {
+      n = split(ENVIRON["TAGGED"], t, "\n"); for (i = 1; i <= n; i++) tagged[t[i]] = 1
+      n = split(ENVIRON["ADDED"], a, "\n"); for (i = 1; i <= n; i++) added[a[i]] = 1
+    }
+    (NR in tagged) && (NR in added) { print ENVIRON["FILE"] ":" NR ": " $0 }'
+}
+
+check_bare_ticket_tags() {
+  local base merge_head parent added hits
+  base="$(git rev-parse -q --verify HEAD)" || base="$(git hash-object -t tree /dev/null)"
+  added="$(added_lines "$base")"
+  merge_head="$(git rev-parse --git-path MERGE_HEAD)"
+  if [ -f "$merge_head" ]; then
+    while IFS= read -r parent; do
+      added="$(printf '%s\n' "$added" | also_added_over "$parent")"
+    done <"$merge_head"
+  fi
+  [ -z "$added" ] && return 0
+  hits="$(printf '%s\n' "$added" | cut -f1 | sort -u | while IFS= read -r f; do
+      ticket_tag_is_source_path "$f" || continue
+      tagged_added_lines "$f" "$(printf '%s\n' "$added" | F="$f" awk -F'\t' '$1 == ENVIRON["F"] { print $2 }')"
+    done)"
+  [ -z "$hits" ] && return 0
+  echo "✖ bare ticket tag on an added line — the commit scope and git blame already link ticket and code:" >&2
+  printf '%s\n' "$hits" | sed 's/^/    /' >&2
+  echo "  Fix:  drop the marker; if that loses information, state the missing invariant instead." >&2
+  echo "        Fixture data that must carry a tag verbatim can add \`ticket-tag-ok\` on the line." >&2
+  return 1
+}
+
+# --- 5. Tier-3 weakening -------------------------------------------------------
+# test-automation/ is ours to fix and extend, never to weaken (TDR-0073). Two shapes
+# of weakening are mechanical: an added .skip( / .fixme( / .only( call, and a
+# timeout raised above the highest timeout the same file's staged diff removed. A
+# timeout in new or extended code is no loosening, so a file that removed none is
+# never judged on timeouts. A deleted test is not mechanical (a move looks the
+# same) and stays with review.
+check_tier3_weakening() {
+  local diff hits
+  [ -n "${PRECOMMIT_SKIP_TIER3:-}" ] && return 0
+  diff="$(git diff --cached -U0 --no-color --diff-filter=AMR -- \
+    ':(glob)test-automation/**/*.ts' ':(glob)test-automation/**/*.js' ':(glob)test-automation/*.ts')"
+  [ -z "$diff" ] && return 0
+  hits="$(printf '%s\n' "$diff" | awk '
+    function tval(line,   s) {
+      if (!match(line, /[Tt]imeout[: (]+[0-9][0-9_]*/)) return -1
+      s = substr(line, RSTART, RLENGTH); gsub(/[^0-9]/, "", s); return s + 0
+    }
+    function judge(   i) {
+      if (file == "" || removed_max < 0) return
+      for (i = 1; i <= n_added; i++)
+        if (added_val[i] > removed_max)
+          print file ": timeout raised above " removed_max ": " added_line[i]
+    }
+    /^diff --git / { judge(); file = ""; removed_max = -1; n_added = 0; next }
+    /^\+\+\+ / { file = substr($0, 7); next }
+    /^--- / || /^@@/ { next }
+    /^-/ { v = tval($0); if (v > removed_max) removed_max = v; next }
+    /^\+/ {
+      line = substr($0, 2)
+      if (line ~ /\.(skip|fixme|only)[[:space:]]*\(/) print file ": " line
+      v = tval(line); if (v >= 0) { n_added++; added_val[n_added] = v; added_line[n_added] = line }
+    }
+    END { judge() }')"
+  [ -z "$hits" ] && return 0
+  echo "✖ test-automation/ weakened — tier-3 tests are fixed and extended, never skipped or loosened (TDR-0073):" >&2
+  printf '%s\n' "$hits" | sed 's/^/    /' >&2
+  echo "  Fix:  make the test pass against the change instead; if it is truly obsolete, ask the test engineer." >&2
+  return 1
+}
+
+# `--merge` comes from pre-merge-commit, for a merge git completes by itself.
+# Only the syntax check applies there: two clean sides can still merge into a
+# file that does not parse, while stray files and formatting are each side's own
+# commits, already checked when they were made.
+if [ "${1:-}" = "--merge" ]; then
+  check_frontend_syntax
+  exit $?
+fi
+
+check_stray_artifacts || rc=1
+check_frontend_syntax || rc=1
+check_spotless || rc=1
+check_bare_ticket_tags || rc=1
+check_tier3_weakening || rc=1
+exit "$rc"

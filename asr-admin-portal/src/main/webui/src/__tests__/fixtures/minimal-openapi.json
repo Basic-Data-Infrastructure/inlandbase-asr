@@ -1,0 +1,21 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "generate-api-types fixture", "version": "1" },
+  "paths": {
+    "/probe": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Probe" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Probe": { "type": "object", "properties": { "name": { "type": "string" } } }
+    }
+  }
+}

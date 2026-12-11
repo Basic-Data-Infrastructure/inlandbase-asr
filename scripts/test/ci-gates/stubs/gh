@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# gh stub for the CI gate tests. `gh api [flags] <path>` logs the call to $STUB_LOG and
+# answers with the fixture its path routes to in $STUB_ROUTES; see stubs/route.sh.
+# A path no route matches fails like an API error would.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+echo "gh $*" >>"${STUB_LOG:?STUB_LOG must be set}"
+[ "${1:-}" = "api" ] || { echo "gh stub: only 'gh api' is supported" >&2; exit 1; }
+. "$here/route.sh"
+route "${*: -1}"

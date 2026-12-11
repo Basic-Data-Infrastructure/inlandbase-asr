@@ -1,0 +1,5 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml, it is deliberately
+# wrong, and the isolation rules must report a 'ingress' finding for it.
+# expect: asr-admin-portal proxy-body-size is '1m', want above 5242880 bytes
+adminPortal:
+  proxyBodySize: 1m   # nginx's default: a bulk import upload is refused

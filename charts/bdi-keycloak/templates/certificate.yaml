@@ -1,0 +1,17 @@
+{{- if .Values.certificate.enabled }}
+# Certificate for the Ingress host (DNS01 via the letsencrypt-prod ClusterIssuer).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: keycloak-host
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+spec:
+  secretName: {{ .Values.certificate.secretName }}
+  dnsNames:
+    - {{ include "bdi-keycloak.host" . }}
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+{{- end }}

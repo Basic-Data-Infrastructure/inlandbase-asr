@@ -1,0 +1,37 @@
+<!-- @dsCard group="Components" name="Decision modal" subtitle="Confirm dialog: icon well, note textarea, cancel/confirm pair" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision modal</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body>
+  <!-- In the app the overlay is fixed inset-0; the card shows it in a framed stage. -->
+  <div class="relative flex min-h-[560px] items-center justify-center bg-sidebar/50 p-6">
+    <div role="dialog" aria-modal="true" class="w-full max-w-[420px] rounded-[16px] bg-white p-[30px] shadow-2xl">
+      <div class="mb-[18px] flex h-12 w-12 items-center justify-center rounded-[12px] bg-status-review-soft">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="stroke-status-review" stroke-width="2"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>
+      </div>
+      <h2 class="mb-2 text-[19px] font-bold tracking-[-0.01em]">Send request back</h2>
+      <p class="mb-6 text-[14px] leading-relaxed text-ink-secondary">
+        Rotterdam Cargo Services B.V. will be asked to provide additional information and can then resubmit. This action is logged.
+      </p>
+      <label class="mb-6 flex flex-col gap-[6px] text-[12.5px] font-medium">
+        Decision note
+        <textarea rows="3" class="rounded-[9px] border border-line-strong p-3 text-[14px] font-normal" placeholder="Explain the decision for the applicant and the audit trail…"></textarea>
+      </label>
+      <div class="flex justify-end gap-[10px]">
+        <button class="h-[42px] cursor-pointer rounded-[9px] border border-line-strong bg-white px-[18px] text-[14px] font-medium">Cancel</button>
+        <button class="h-[42px] cursor-pointer rounded-[9px] bg-accent px-5 text-[14px] font-semibold text-white">Send back</button>
+      </div>
+    </div>
+  </div>
+  <p class="p-6 text-[12px] text-ink-muted">
+    Approve swaps the icon well to approved-soft with a green check and the confirm button to
+    bg-status-approved (“Confirm approval”); the note textarea disappears (a note is mandatory only
+    for reject / send back — API contract). Backdrop: sidebar at 50%.
+  </p>
+</body>
+</html>

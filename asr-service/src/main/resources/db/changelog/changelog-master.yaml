@@ -1,0 +1,12 @@
+# CTN application aggregate: core (which owns the document tables) and selected marketplace modules own their schema; environment-specific seed data is
+# applied last so its repeatable backfills see the core schema first.
+databaseChangeLog:
+  - include:
+      file: db/changelog/bdi-core/bdi-core-master.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/marketplace/eherkenning-master.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: 999-dev-demo-seed.yaml
+      relativeToChangelogFile: true

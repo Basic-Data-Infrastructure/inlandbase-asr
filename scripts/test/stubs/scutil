@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# scutil stub: a test must never bring up the operator's real VPN.
+echo "scutil $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+exit 0

@@ -1,0 +1,2 @@
+# navlinks pulls the whole COMP project into here; it is a cache, not a source
+.cache/

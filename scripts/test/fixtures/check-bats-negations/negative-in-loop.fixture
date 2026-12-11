@@ -1,0 +1,9 @@
+@test "a negation in a loop body and in an if body" {
+  for f in a b; do
+    ! grep -q x "$BATS_TEST_TMPDIR/$f" # flagged
+  done
+  if true; then
+    ! grep -q y "$BATS_TEST_TMPDIR/none" # flagged
+  fi
+  echo done
+}

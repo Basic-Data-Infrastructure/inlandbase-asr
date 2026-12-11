@@ -1,0 +1,7 @@
+{
+  "key": "nightly-red.failed-tests",
+  "value": [
+    "tests/demo/alpha.test.ts \u203a Alpha suite \u203a first scenario",
+    "tests/demo/beta.test.ts \u203a Beta suite \u203a second scenario"
+  ]
+}

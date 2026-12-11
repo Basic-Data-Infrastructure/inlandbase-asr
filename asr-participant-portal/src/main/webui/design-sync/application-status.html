@@ -1,0 +1,72 @@
+<!-- @dsCard group="Screens" name="Application status (ChangesRequested)" subtitle="Amber feedback callout + medallion + editable submitted details + resubmit gate (MyRequestDetailsView.vue)" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application status</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="bg-canvas p-8">
+  <section class="mx-auto max-w-[600px]">
+    <a href="#" class="text-[13px] text-accent">← My applications</a>
+
+    <!-- ChangesRequested leads with the amber "what we need from you" note -->
+    <div class="mt-5">
+      <div class="rounded-[14px] border border-status-review/40 border-l-4 border-l-status-review bg-status-review-soft px-5 py-4">
+        <p class="flex items-center gap-2 text-[14px] font-semibold text-status-review"><span>⚑</span> What we need from you</p>
+        <p class="mt-2 text-[13.5px] leading-relaxed text-ink">The KvK extract you uploaded has expired. Please upload a current extract (issued within the last 3 months) and resubmit.</p>
+      </div>
+    </div>
+
+    <!-- Status card: medallion + badge + headline + meta -->
+    <div class="mt-4 rounded-[16px] border border-line bg-surface p-10 text-center">
+      <div class="mb-5 flex justify-center">
+        <div class="flex h-[60px] w-[60px] items-center justify-center rounded-[16px] bg-status-sentback-soft"><span class="h-4 w-4 rounded-full bg-status-sentback"></span></div>
+      </div>
+      <div class="mb-3 flex justify-center">
+        <span class="inline-flex rounded-[20px] bg-status-sentback-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-sentback">Changes requested</span>
+      </div>
+      <h1 class="mb-3 text-[26px] font-bold tracking-[-0.02em] text-ink">More details needed</h1>
+      <p class="mx-auto mb-7 max-w-[44ch] text-[14.5px] leading-relaxed text-ink-secondary">We couldn't fully verify your application yet. Check your email for what we need so we can continue the review.</p>
+
+      <dl class="border-t border-line pt-5 text-left">
+        <div class="flex justify-between py-[9px] text-[13.5px]"><dt class="text-ink-secondary">Reference</dt><dd class="font-mono font-medium text-ink">3fa85f64</dd></div>
+        <div class="flex justify-between py-[9px] text-[13.5px]"><dt class="text-ink-secondary">Submitted</dt><dd class="font-medium text-ink">12 Jun 2026</dd></div>
+      </dl>
+    </div>
+
+    <!-- "Your submitted details": open in ChangesRequested, editable rows -->
+    <div class="mt-4 rounded-[16px] border border-line bg-surface p-6">
+      <button type="button" class="flex w-full items-center justify-between text-left">
+        <span>
+          <span class="block text-[15px] font-semibold text-ink">Your submitted details</span>
+          <span class="mt-[2px] block text-[12.5px] text-ink-secondary">Edit the fields below, then resubmit.</span>
+        </span>
+        <span class="text-ink-secondary">▾</span>
+      </button>
+      <dl class="mt-4 flex flex-col border-t border-line">
+        <div class="flex items-center justify-between gap-4 border-b border-line py-[11px] text-[13.5px]">
+          <dt class="shrink-0 text-ink-secondary">Organisation</dt>
+          <input type="text" value="Vlaanderen Logistiek BV" class="w-[60%] rounded-[8px] border border-line-strong px-2 py-1 text-right text-[13.5px] font-medium text-ink">
+        </div>
+        <div class="flex items-center justify-between gap-4 border-b border-line py-[11px] text-[13.5px]"><dt class="shrink-0 text-ink-secondary">Country</dt><dd class="font-medium text-ink">Belgium</dd></div>
+        <div class="flex items-center justify-between gap-4 border-b border-line py-[11px] text-[13.5px]"><dt class="shrink-0 text-ink-secondary">Identifier</dt><dd class="font-medium text-ink">urn:iso6523:0208:0314595873</dd></div>
+        <div class="flex items-center justify-between gap-4 border-b border-line py-[11px] text-[13.5px] last:border-b-0"><dt class="shrink-0 text-ink-secondary">Contact email</dt><dd class="font-medium text-ink">bram@vlaanderen.example</dd></div>
+      </dl>
+    </div>
+
+    <!-- Resubmit is ChangesRequested-only and gated on the acknowledgement -->
+    <div class="mt-4">
+      <label class="flex items-start gap-2 text-[13px] text-ink-secondary">
+        <input type="checkbox" class="mt-[3px]">
+        <span>I've addressed the reviewer's note and my details are correct.</span>
+      </label>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <button type="button" class="rounded-[10px] bg-accent px-5 py-2 text-[14px] font-medium text-white">Resubmit for review</button>
+      <button type="button" class="rounded-[10px] border border-line-strong px-5 py-2 text-[14px] font-medium text-ink">Save for later</button>
+    </div>
+  </section>
+</body>
+</html>

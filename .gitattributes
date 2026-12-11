@@ -1,0 +1,15 @@
+# Binary assets git must not line-normalise. The volmacht template is the first
+# one committed (COMP-427); today's file is an ASCII placeholder that survives
+# text handling by luck, but the legally-reviewed PDF replacing it will not.
+*.pdf binary
+
+# Bulk-import test workbooks (COMP-587). A zip container, so a single normalised
+# byte makes the whole file unreadable to POI rather than merely different.
+*.xlsx binary
+
+# The AfkBuild compliance ledger is append-only JSONL and every branch appends to
+# its end, so every catch-up merge with main conflicted there, always resolved by
+# keeping both sides. The union driver does that automatically on local merges.
+# GitHub's own mergeability check ignores merge drivers, so a PR can still show
+# conflicting until main is merged in locally (COMP-2188).
+.afkbuild/compliance-ledger.jsonl merge=union

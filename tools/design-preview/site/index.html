@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CNCL-BDI design preview</title>
+  <style>
+    :root { --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #5b6474; --line: #e2e5ea; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f1216; --card: #171b21; --text: #e6e9ee; --muted: #9aa3b0; --line: #2a3038; }
+    }
+    body { margin: 0; background: var(--bg); color: var(--text);
+           font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 820px; margin: 0 auto; padding: 32px 16px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.lead { color: var(--muted); margin: 0 0 24px; }
+    a.card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+             padding: 16px 18px; margin-bottom: 12px; color: inherit; text-decoration: none; }
+    a.card:hover { border-color: var(--muted); }
+    .name { font-weight: 600; }
+    .meta { color: var(--muted); font-size: 13px; }
+    h2 { font-size: 17px; margin: 32px 0 2px; }
+    div.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+               padding: 16px 18px; margin-bottom: 12px; }
+    div.card a { color: inherit; }
+    div.card.failed { border-style: dashed; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CNCL-BDI design preview</h1>
+    <p class="lead">The portals on mock data, and the design system.</p>
+    <h2>Main</h2>
+    <p class="lead">As built from <code>main</code>.</p>
+    <a class="card" href="/mock/participant/">
+      <div class="name">Participant portal (mock)</div>
+      <div class="meta">Signed in as Arda. The mock toolbar picks a phase, page and state.</div>
+    </a>
+    <a class="card" href="/mock/admin/">
+      <div class="name">Admin portal (mock)</div>
+      <div class="meta">Signed in as Anneke. The mock toolbar picks a phase, page and state.</div>
+    </a>
+    <a class="card" href="/storybook/">
+      <div class="name">Storybook</div>
+      <div class="meta">Tokens, the shared components, each portal's own components and the Keycloak pages, rendered from the code.</div>
+    </a>
+<!-- designs -->
+  </main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{#include marketplace/email/layout}
+{#preheader}{msg:emailPreheaderReactivated}{/preheader}
+{#title}{#if org:named(legalName ?: '')}{msg:emailTitleReactivated(org:name(legalName ?: ''))}{#else}{msg:emailTitleReactivatedNoName}{/if}{/title}
+{#tone}#17864f{/tone}
+{#eyebrow}{msg:emailEyebrowReactivated}{/eyebrow}
+{#footer}{#if org:named(legalName ?: '')}{msg:emailFooterReactivated(org:name(legalName ?: ''))}{#else}{msg:emailFooterReactivatedNoName}{/if}{/footer}
+{#body}
+    <p>{msg:emailParticipantGreeting}</p>
+    <p>{msg:emailParticipantReactivatedBody(org:name(legalName ?: '', msg:emailOrganisationFallback))}</p>
+    {#if motivation}
+    <p data-email-quote-label style="{#include marketplace/email/fragments/quote-label-style /}">{msg:emailParticipantReactivatedMotivation}</p>
+    <blockquote>{motivation}</blockquote>
+    {/if}
+    <p>{msg:emailParticipantReactivatedFooter}</p>
+{/body}
+{/include}

@@ -1,0 +1,2 @@
+# Fixture: a read under ctn-deploy/.
+read_values() { cat "$REPO_ROOT/ctn-deploy/envs/dev/asr.values.yaml"; }

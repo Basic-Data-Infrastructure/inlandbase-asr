@@ -1,0 +1,1 @@
+{#let st=status.or('')}{#if st == 'NeedsReview'}#a86400{#else if st == 'Approved'}#17864f{#else if st == 'Declined'}#c33a2e{#else if st == 'SentBack' || st == 'Cancelled'}#667085{#else}#2f3ee0{/if}{/let}

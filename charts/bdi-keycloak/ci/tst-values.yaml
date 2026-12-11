@@ -1,0 +1,14 @@
+# Parity fixture: the tst environment, as infrastructure/azure-cluster/envs/tst/keycloak renders it.
+namespace: keycloak-tst
+domainLabel: tst.preview
+keyVaultPrefix: tst
+image:
+  tag: 26.8.2-1.0.0-SNAPSHOT-tst
+database:
+  name: keycloak_tst
+certificate:
+  enabled: true
+masterUsers:
+  enabled: true
+# Keycloak's log level, as ../../components/keycloak-log-level sets it.
+logLevel: "info,org.keycloak.broker:debug,org.keycloak.protocol.oidc.mappers:trace"

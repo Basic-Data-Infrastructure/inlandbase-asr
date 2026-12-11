@@ -1,0 +1,59 @@
+# Out-of-scope-2026 documentation
+# These files describe components that are not part of the 2026 delivery
+# (Orchestration Register, OPA-based authorization, dual-token flows, etc.)
+# and are kept out of the repository until they are needed in a later phase.
+docs/_out-of-scope-2026/
+
+# Common ignores
+.DS_Store
+# Office owner/lock files, written next to a workbook or document while it is open
+~$*
+# .idea / .vscode are ignored, EXCEPT the shared formatting config ADR-00018
+# commits so every contributor's IDE auto-formats identically to the build.
+.idea/*
+!.idea/codeStyles
+# The root module file is per-developer. IntelliJ rewrites it on its own schedule
+# and DROPS an excludeFolder whose path does not exist locally — so a tracked copy
+# would churn, and anyone who has never run an agent would silently commit away the
+# .claude/worktrees exclusion. Set your exclusions locally; see
+# docs/agents/skill-workflow.md. (keycloak-theme.iml stays tracked: it is generated
+# module config, not personal.)
+/bdi-aggregator.iml
+.vscode/*
+!.vscode/settings.json
+*.log
+*.class
+
+# Build output from the extracted Maven libraries (bdi-core/.gitignore covers the Core ones)
+/bdi-marketplace/*/target/
+
+# Redirected build logs. `*.log` above catches `mvn ... > build.log`, but the stray that
+# actually got committed (asr-service/test_output.txt, 3166 lines, COMP-829) was captured to
+# a .txt — and a blanket *.txt is not available here, because tracked .txt files are real
+# content (password blacklists, PDF-extraction fixtures, not-a-spreadsheet.txt test inputs).
+# So match the naming shape a redirected capture actually takes instead. Only shapes that
+# have actually occurred — a speculative pattern is a dead rule (cf. COMP-854).
+*_output.txt
+*-output.txt
+output.txt
+node_modules
+__pycache__/
+*.pyc
+.env
+.env.local
+.mcp.json
+.agentbridge
+.pid
+
+# throwaway local scratch (PRDs, notes)
+.scratch/
+
+# Generated documentation artifacts
+docs/gen/
+
+# flatten-maven-plugin output (resolved ${revision} pom)
+.flattened-pom.xml
+
+# release.sh: the Keycloak Dockerfile without FROM --platform, for az acr build
+keycloak/docker/Dockerfile.acr
+/dist/

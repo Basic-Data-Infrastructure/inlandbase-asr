@@ -1,0 +1,13 @@
+{
+  "total_count": 1,
+  "workflow_runs": [
+    {
+      "id": 9001,
+      "event": "workflow_dispatch",
+      "display_title": "test-automation-e2e",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/Basic-Data-Infrastructure/CNCL-BDI/actions/runs/9001"
+    }
+  ]
+}

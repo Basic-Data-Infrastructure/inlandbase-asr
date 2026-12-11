@@ -1,0 +1,42 @@
+{{- /* Rendered with migrations.mode job only; initContainer mode migrates in ctn-asr-api. */}}
+{{- if eq (include "bdi-asr.migrationMode" .) "job" }}
+# Applies the Liquibase changelog before the backend rolls: the backend image, booted in
+# Quarkus init-and-exit mode with the ctn-asr-db-migration Secret's credentials (the
+# same pgadmin login as ctn-asr-db-runtime; external-secrets.yaml). As a Helm hook it runs
+# on first install and on every upgrade, before the Deployment changes. The hook
+# ExternalSecret of that Secret (external-secrets.yaml) has the lower weight, so it is
+# created first.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ctn-asr-db-migration
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: ctn-asr-db-migration
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    # KubeLinter reads the variable name below as a secret; its value is a placeholder.
+    ignore-check.kube-linter.io/env-var-secret: "ASR_ADMIN_REALM_ADMIN_CLIENT_CLIENT_SECRET is a placeholder the migration never reads, not a credential."
+    # Its lifecycle is the Helm hook's delete policy above, not a TTL.
+    ignore-check.kube-linter.io/job-ttl-seconds-after-finished: "A Helm hook: before-hook-creation,hook-succeeded deletes it; a TTL would remove a failed run's pod and log."
+spec:
+  backoffLimit: 3
+  # Bounds the hook: a stale DATABASECHANGELOGLOCK otherwise blocks the sync with no timeout.
+  # 15 minutes leaves room for Liquibase's 5-minute lock wait and a retry.
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ctn-asr-db-migration
+    spec:
+      restartPolicy: Never
+      {{- include "bdi-asr.podSecurityContext" . | nindent 6 }}
+      # The migration never calls the Kubernetes API; no token next to the database credentials.
+      automountServiceAccountToken: false
+      containers:
+        {{- include "bdi-asr.migrationContainer" . | nindent 8 }}
+      {{- include "bdi-asr.tmpVolume" . | nindent 6 }}
+{{- end }}

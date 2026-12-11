@@ -1,0 +1,11 @@
+# Admits 'Viewed' (a read of an audited entity's content) as an audit_record action.
+databaseChangeLog:
+  - changeSet:
+      id: 017-audit-record-action-viewed
+      author: COMP-1640
+      changes:
+        - sql:
+            sql: |-
+              ALTER TABLE audit_record DROP CONSTRAINT audit_record_action_check;
+              ALTER TABLE audit_record ADD CONSTRAINT audit_record_action_check
+              CHECK (action = ANY (ARRAY['Added'::text, 'Modified'::text, 'Deleted'::text, 'Suspended'::text, 'Unsuspended'::text, 'Viewed'::text]));

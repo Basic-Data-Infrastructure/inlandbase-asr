@@ -1,0 +1,34 @@
+# Spike fixture: a client attribute, a protocol-mapper config and an identity-provider config, the three nested maps
+# whose keys an admin-API change can add to. __REALM__ is replaced with the realm name the test uses.
+realm: "__REALM__"
+enabled: true
+clients:
+  - clientId: "spike-maps-client"
+    enabled: true
+    publicClient: true
+    attributes:
+      pkce.code.challenge.method: "S256"
+    protocolMappers:
+      - name: "spike-claim"
+        protocol: "openid-connect"
+        protocolMapper: "oidc-hardcoded-claim-mapper"
+        config:
+          claim.name: "spike"
+          claim.value: "from-file"
+          jsonType.label: "String"
+          id.token.claim: "false"
+          access.token.claim: "true"
+          introspection.token.claim: "true"
+          userinfo.token.claim: "false"
+identityProviders:
+  - alias: "spike-idp"
+    providerId: "oidc"
+    enabled: true
+    config:
+      authorizationUrl: "https://idp.example/auth"
+      tokenUrl: "https://idp.example/token"
+      clientId: "spike"
+      clientSecret: "spike-secret"
+      clientAuthMethod: "client_secret_post"
+      syncMode: "IMPORT"
+      defaultScope: "openid"

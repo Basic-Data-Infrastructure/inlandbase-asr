@@ -1,0 +1,7 @@
+name: fixture
+on: [push, {pull_request: {}}]
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true

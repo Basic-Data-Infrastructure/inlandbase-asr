@@ -1,0 +1,31 @@
+@test "forms that can fail" {
+  ! grep -q x "$BATS_TEST_TMPDIR/none" || false
+  ! grep -q y "$BATS_TEST_TMPDIR/none" || { echo "found y"; false; }
+  run ! grep -q z "$BATS_TEST_TMPDIR/none"
+  [ "$status" -eq 0 ]
+  [ -z "" ] && ! grep -q w "$BATS_TEST_TMPDIR/none"
+}
+
+@test "the last command may be negated" {
+  run echo hi
+  ! grep -q x "$BATS_TEST_TMPDIR/none"
+}
+
+@test "a negated condition fails or passes the branch" {
+  if ! grep -q x "$BATS_TEST_TMPDIR/none"; then
+    echo none
+  fi
+  while ! [ -e "$BATS_TEST_TMPDIR" ]; do sleep 1; done
+}
+
+helper() {
+  grep -q x "$1" || return 1
+  ! grep -q y "$1"
+}
+
+failing_right_hand_sides() {
+  ! grep -q x "$1" || return 1
+  ! grep -q y "$1" || exit 3
+  ! grep -q z "$1" || { echo "found z" >&2; return 1; }
+  echo none
+}

@@ -1,0 +1,11 @@
+apiVersion: v2
+name: bdi-asr
+description: The Association Register (ASR) as plain Kubernetes objects - backend, participant portal, admin portal, ExternalSecrets, Ingress routing and a pre-install/pre-upgrade database migration Job.
+type: application
+version: 0.1.0
+appVersion: "1.0.0-SNAPSHOT"
+annotations:
+  # The keycloak unit versions this chart's OIDC and admin-client settings are written for: a range
+  # over the keycloak unit's own SemVer, never upstream Keycloak's version (TDR-INLANDBASE-0087). The -0 lower
+  # bound lets pre-releases of 1.0.0 satisfy it.
+  requires.keycloak: ">=1.0.0-0 <2.0.0"

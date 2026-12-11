@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# curl stub for the CI gate tests. Logs the whole call to $STUB_LOG and answers with the
+# fixture the URL (the last argument) routes to in $STUB_ROUTES; see stubs/route.sh.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+echo "curl $*" >>"${STUB_LOG:?STUB_LOG must be set}"
+. "$here/route.sh"
+route "${*: -1}"

@@ -1,0 +1,11 @@
+name: fixture
+on:
+  push:
+    paths: |
+      ctn-deploy/**
+      asr-service/**
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true

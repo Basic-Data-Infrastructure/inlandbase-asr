@@ -1,0 +1,101 @@
+# Realm eherkenning-sim: simulated eHerkenning broker, dev-only.
+# keycloak-config-cli applies this file (TDR-INLANDBASE-0090). Variable values: keycloak/realms/env/<environment>.yaml and the secret store.
+---
+realm: eherkenning-sim
+enabled: true
+sslRequired: external
+registrationAllowed: false
+loginWithEmailAllowed: true
+duplicateEmailsAllowed: false
+defaultSignatureAlgorithm: RS256
+accessTokenLifespan: 600
+attributes:
+  description: 'Simulated eHerkenning broker realm (TDR-CORE-0108 Keycloak-as-broker). A faithful OIDC stand-in for Signicat''s eHerkenning OIDC facade: the application ''asr-participant'' realm federates this realm as a brokered identity provider, and a step-up login here emits eHerkenning-shaped claims. ONLY the literal claim names below are unverified guesses at Signicat''s contract; everything else is standard OIDC. A real-broker swap is a configuration change confined to this realm''s claim mappers and the ''asr-participant'' realm IdP-mapper layer (ADR-00014), not a code change. The broker-client mappers now source each eHerkenning fact from the logged-in acting person''s own user attributes (#62) rather than a realm-global hardcoded value; the seeded ''arda'' acting-person user (no email — the step-up links onto the current requestor session via AIA idp_link, ADR-00014, never matched by email) carries kvk=90012345 which matches the seeded ''Yilmaz Container Services B.V.'' onboarding request (urn:iso6523:0106:90012345, onboarding-demo-data.sql request 00000a08-0000-4000-8000-000000000a08) so arda''s step-up matches out of the box.'
+clients:
+- clientId: eherkenning-broker-client
+  name: Application realm broker client
+  enabled: true
+  clientAuthenticatorType: client-secret
+  secret: $(env:EHERKENNING_SIM_CLIENT_SECRET)
+  redirectUris:
+  - '*'
+  webOrigins:
+  - '*'
+  standardFlowEnabled: true
+  directAccessGrantsEnabled: true
+  publicClient: false
+  protocol: openid-connect
+  fullScopeAllowed: true
+  attributes:
+    post.logout.redirect.uris: +
+    description: OIDC client the 'asr-participant' application realm consumes as a brokered identity provider (Keycloak-as-broker, TDR-CORE-0108). Its issued token carries the eHerkenning-shaped claims via the per-acting-person user-attribute protocol mappers below (#62), standing in for what Signicat's eHerkenning OIDC facade would assert after a successful step-up — each fact now comes from the logged-in acting person's own attributes rather than a realm-global hardcoded value.
+  protocolMappers:
+  - name: eherkenning-kvk
+    protocol: openid-connect
+    protocolMapper: oidc-usermodel-attribute-mapper
+    consentRequired: false
+    config:
+      _comment: 'UNVERIFIED Signicat-contract claim name guess: the LegalSubjectID / KvK number (NL origin). Sourced per acting person from the user''s ''kvk'' attribute (#62) rather than a realm-global hardcoded value. Real broker may name this differently; the swap is confined to this mapper and the matching ''asr-participant'' IdP mapper.'
+      user.attribute: kvk
+      claim.name: urn:etoegang:1.9:EntityConcernedID:KvKnr
+      jsonType.label: String
+      id.token.claim: 'true'
+      introspection.token.claim: 'true'
+      access.token.claim: 'true'
+      userinfo.token.claim: 'true'
+      aggregate.attrs: 'false'
+      multivalued: 'false'
+  - name: eherkenning-acting-subject
+    protocol: openid-connect
+    protocolMapper: oidc-usermodel-attribute-mapper
+    consentRequired: false
+    config:
+      _comment: 'UNVERIFIED claim name guess: the acting-subject pseudonym (a per-service-provider pseudonym, NOT a name). Sourced per acting person from the user''s ''acting_subject'' attribute (#62).'
+      user.attribute: acting_subject
+      claim.name: urn:etoegang:core:ActingSubjectID
+      jsonType.label: String
+      id.token.claim: 'true'
+      introspection.token.claim: 'true'
+      access.token.claim: 'true'
+      userinfo.token.claim: 'true'
+      aggregate.attrs: 'false'
+      multivalued: 'false'
+  - name: eherkenning-acr
+    protocol: openid-connect
+    protocolMapper: oidc-usermodel-attribute-mapper
+    consentRequired: false
+    config:
+      _comment: 'Assurance level / LoA, sourced per acting person from the user''s ''loa'' attribute (#62). Carried under the eHerkenning assurance-class URN rather than the standard OIDC ''acr'' claim ON PURPOSE: the transient-note path (#49) keys the user session note by the claim name, and ''acr'' is RESERVED by Keycloak (it stores its own computed LoA level ''1'' under that session-note key, which would shadow the brokered value). A dedicated URN dodges the collision. The simulator emits the plain word substantial, which the asr assurance vocabulary maps to SUBSTANTIAL. Refs #49.'
+      user.attribute: loa
+      claim.name: urn:etoegang:core:assurance-class
+      jsonType.label: String
+      id.token.claim: 'true'
+      introspection.token.claim: 'true'
+      access.token.claim: 'true'
+      userinfo.token.claim: 'true'
+      aggregate.attrs: 'false'
+      multivalued: 'false'
+  - name: eherkenning-represents
+    protocol: openid-connect
+    protocolMapper: oidc-usermodel-attribute-mapper
+    consentRequired: false
+    config:
+      _comment: 'UNVERIFIED claim name guess: the Machtigingenregister representation flag (the acting person is authorised to act for this company). Sourced per acting person from the user''s ''represents'' attribute (#62), stored as the String ''true'' (not a JSON boolean) because the ''asr-participant'' realm''s step-1 IdP mapper (ClaimToUserSessionNoteMapper) silently drops non-string claim values; its step-2 protocol mapper re-types this back to a boolean in the issued token. Refs #49.'
+      user.attribute: represents
+      claim.name: urn:etoegang:1.9:Representation
+      jsonType.label: String
+      id.token.claim: 'true'
+      introspection.token.claim: 'true'
+      access.token.claim: 'true'
+      userinfo.token.claim: 'true'
+      aggregate.attrs: 'false'
+      multivalued: 'false'
+components:
+  org.keycloak.userprofile.UserProfileProvider:
+  - providerId: declarative-user-profile
+    subComponents: {}
+    config:
+      _comment:
+      - 'KC26 drops custom user attributes on realm import unless the realm''s declarative user profile permits them. arda''s acting-person eHerkenning facts (kvk/acting_subject/loa/represents, #62) are unmanaged attributes, so set unmanagedAttributePolicy ENABLED to import and round-trip them; without this the broker-client attribute mappers would read nothing.'
+      kc.user.profile.config:
+      - '{"attributes":[{"name":"username","displayName":"${username}","validations":{"length":{"min":3,"max":255},"username-prohibited-characters":{},"up-username-not-idn-homograph":{}},"permissions":{"view":["admin","user"],"edit":["admin"]},"multivalued":false},{"name":"email","displayName":"${email}","validations":{"email":{},"length":{"max":255}},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"firstName","displayName":"${firstName}","validations":{"length":{"max":255},"person-name-prohibited-characters":{}},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"lastName","displayName":"${lastName}","validations":{"length":{"max":255},"person-name-prohibited-characters":{}},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false}],"unmanagedAttributePolicy":"ENABLED"}'

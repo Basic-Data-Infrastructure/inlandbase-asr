@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# az fake for release.bats: a registry kept as files under FAKE_ACR.
+#   FAKE_ACR/tags/<repo with / as _>/<tag>   holds the digest the tag points at (empty: an empty answer)
+#   FAKE_ACR/digests/<repo with / as _>@<digest>  exists when the registry holds the digest; holds its
+#                                                 revision label (empty: no label)
+#   acr repository show-tags --detail answers, as JSON, every tag file of the repository with its digest
+# Every call lands in STUB_LOG.
+echo "az $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+case "$*" in
+  "account show --query id -o tsv") echo "66ff09d0-4495-4a1d-8f5a-5b577c96b76c"; exit 0 ;;
+  "acr show "*) echo cnclbdidashacr; exit 0 ;;
+  "acr login "*"--expose-token"*) echo "fake-refresh-token"; exit 0 ;;
+  "acr repository show-tags "*)
+    repo=""
+    while [[ $# -gt 0 ]]; do [[ "$1" == --repository ]] && repo=$2; shift; done
+    dir="${FAKE_ACR:?}/tags/${repo//\//_}"
+    printf '['
+    sep=""
+    for f in "$dir"/*; do
+      [[ -f "$f" ]] || continue
+      printf '%s{"name":"%s","digest":"%s"}' "$sep" "${f##*/}" "$(cat "$f")"
+      sep=","
+    done
+    printf ']\n'
+    exit 0 ;;
+  "acr repository show "*)
+    image=""
+    while [[ $# -gt 0 ]]; do [[ "$1" == --image ]] && image=$2; shift; done
+    if [[ "$image" == *@* ]]; then
+      repo=${image%%@*}; digest=${image#*@}
+      f="${FAKE_ACR:?}/digests/${repo//\//_}@$digest"
+      [[ -f "$f" ]] || { echo "ERROR: manifest unknown" >&2; exit 1; }
+      echo "$digest"
+    else
+      repo=${image%%:*}; tag=${image#*:}
+      f="${FAKE_ACR:?}/tags/${repo//\//_}/$tag"
+      [[ -f "$f" ]] || { echo "ERROR: tag unknown" >&2; exit 1; }
+      cat "$f"
+    fi
+    exit 0 ;;
+esac
+exit 0

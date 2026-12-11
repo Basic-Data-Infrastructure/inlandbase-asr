@@ -1,0 +1,88 @@
+<!-- @dsCard group="Components" name="Dashboard panels" subtitle="Open tasks, recent activity, action tiles, skeleton placeholders" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard panels</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="grid w-[880px] grid-cols-[2fr_1fr] items-start gap-4">
+    <div class="flex flex-col gap-4">
+
+      <section class="rounded-[13px] border border-line bg-white px-6 py-[22px]">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="flex items-center gap-[9px]">
+            <span class="h-2 w-2 rounded-full bg-status-review"></span>
+            <h2 class="text-[15px] font-semibold">Open tasks</h2>
+          </div>
+          <span class="rounded-[20px] bg-status-review-soft px-2 py-[2px] font-mono text-[10px] font-semibold uppercase text-status-review">3 open</span>
+        </div>
+        <div class="flex flex-col">
+          <a href="#" class="flex items-center gap-[14px] py-[13px]">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-status-review-soft">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="stroke-status-review" stroke-width="2"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>
+            </span>
+            <span class="flex-1">
+              <span class="block text-[13.5px] font-semibold">3 onboarding requests need review</span>
+              <span class="block text-[12.5px] text-ink-muted">Applications flagged for manual assessment</span>
+            </span>
+            <span class="text-[12.5px] font-semibold text-accent">Review →</span>
+          </a>
+          <div class="flex items-center gap-[14px] border-t border-line-soft py-[13px]">
+            <span class="h-8 w-8 shrink-0 rounded-[8px] bg-line-soft"></span>
+            <span class="flex flex-1 flex-col gap-[7px]">
+              <span class="h-[11px] w-3/5 rounded-[5px] bg-line-soft"></span>
+              <span class="h-[9px] w-2/5 rounded-[5px] bg-line-soft"></span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-[13px] border border-line bg-white px-6 py-[22px]">
+        <h2 class="mb-[14px] text-[15px] font-semibold">Recent activity</h2>
+        <div class="flex flex-col">
+          <a href="#" class="flex items-center gap-3 border-b border-line-soft py-[11px]">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-status-approved"></span>
+            <span class="text-[13.5px] font-medium">Delta Terminal Holding B.V.</span>
+            <span class="text-[13px] text-ink-secondary">was approved</span>
+            <span class="ml-auto font-mono text-[11px] text-ink-faint">Today</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 border-b border-line-soft py-[11px]">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-status-review"></span>
+            <span class="text-[13.5px] font-medium">Antwerp Freight Alliance BV</span>
+            <span class="text-[13px] text-ink-secondary">is under review</span>
+            <span class="ml-auto font-mono text-[11px] text-ink-faint">Yesterday</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 py-[11px]">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-status-sentback"></span>
+            <span class="text-[13.5px] font-medium">Hamburg Logistik GmbH</span>
+            <span class="text-[13px] text-ink-secondary">was sent back</span>
+            <span class="ml-auto font-mono text-[11px] text-ink-faint">4 days ago</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <section class="rounded-[13px] border border-line bg-white px-6 py-[22px]">
+      <h2 class="mb-[14px] text-[15px] font-semibold">Actions</h2>
+      <a href="#" class="flex w-full items-center gap-[11px] rounded-[10px] bg-accent px-[15px] py-[13px] text-white">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" /></svg>
+        <span class="text-[13.5px] font-semibold">New request</span>
+      </a>
+      <div class="mt-[10px] flex flex-col gap-[10px]">
+        <div class="flex items-center gap-[11px] rounded-[10px] border border-line-soft bg-canvas px-[15px] py-[13px]">
+          <span class="h-[17px] w-[17px] rounded-[4px] bg-line-soft"></span>
+          <span class="h-[11px] w-1/2 rounded-[5px] bg-line-soft"></span>
+        </div>
+        <div class="flex items-center gap-[11px] rounded-[10px] border border-line-soft bg-canvas px-[15px] py-[13px]">
+          <span class="h-[17px] w-[17px] rounded-[4px] bg-line-soft"></span>
+          <span class="h-[11px] w-1/2 rounded-[5px] bg-line-soft"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p class="mt-4 w-[880px] text-[12px] text-ink-muted">Skeleton rows and tiles mark where future task types and actions land — they ship in the real screen (static here; animate-pulse in the app).</p>
+</body>
+</html>

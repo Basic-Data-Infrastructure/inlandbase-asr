@@ -1,0 +1,4 @@
+# gitleaks' default rules, passed to it explicitly by check-library-isolation.sh, so a .gitleaks.toml
+# inside the tree being checked cannot replace or allowlist them.
+[extend]
+useDefault = true

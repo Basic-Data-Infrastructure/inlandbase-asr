@@ -1,0 +1,162 @@
+{
+  "_comment": "COMP-1341 batch b06-resubmit: new BrowserStack cases for COMP-22, COMP-1305 and COMP-730, each created together with its Playwright test under test-automation/tests/00_testAutomation/stories/<COMP-nn>/ (matched by [ref:<ref>] in the test title).",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-22": {
+      "area": "Participant portal",
+      "cases": [
+        {
+          "ref": "COMP-22-N01",
+          "title": "every send-back note of a request sent back twice stays in its activity history",
+          "preconditions": "A fresh applicant has submitted an application, and the association administrator has sent it back with a first note.",
+          "steps": [
+            { "step": "As the applicant, correct the representative in the wizard and resubmit the application.", "result": "The request shows Needs review." },
+            { "step": "As the administrator, send the request back again with a second, different note.", "result": "The request is Sent back again." },
+            { "step": "As the administrator, open the request and its Activities tab.", "result": "Both send-back notes are listed, together with both submissions for review." },
+            { "step": "As the applicant, open the request status page.", "result": "The latest (second) note is shown." }
+          ]
+        },
+        {
+          "ref": "COMP-22-N02",
+          "title": "the applicant can reply to the administrator when resubmitting and the admin sees the reply",
+          "preconditions": "A submitted application has been sent back with a note.",
+          "steps": [
+            { "step": "As the applicant, open the request, click Update your application and go to Step 3.", "result": "A free-text field to reply to the administrator is offered." },
+            { "step": "Type a reply and resubmit the application.", "result": "The request shows Needs review." },
+            { "step": "As the administrator, open the request activity.", "result": "The applicant's reply is stored with the request and visible to the administrator." }
+          ]
+        },
+        {
+          "ref": "COMP-22-N03",
+          "title": "a replaced document stays in the evidence history, superseded by its replacement",
+          "preconditions": "A submitted application whose uploaded verification document the administrator rejected before sending it back.",
+          "steps": [
+            { "step": "As the applicant, open the application, go to Step 2 and upload a replacement document.", "result": "The new document is listed as uploaded." },
+            { "step": "As the administrator, open the request's evidence.", "result": "The rejected document is still present, marked as superseded by the new upload; exactly one current document remains." },
+            { "step": "Open the request activity.", "result": "Both the rejection and the replacement of the document are recorded." }
+          ]
+        },
+        {
+          "ref": "COMP-22-N04",
+          "title": "a resubmitted request is back in the admin Needs action queue as Needs review",
+          "preconditions": "A submitted application has been sent back with a note.",
+          "steps": [
+            { "step": "As the applicant, correct a detail and resubmit the application.", "result": "The request shows Needs review." },
+            { "step": "As the administrator, open the request queue, click the Needs action tab and search for the organisation name.", "result": "Exactly one row for the organisation is shown, with status Needs review." }
+          ]
+        }
+      ]
+    },
+    "COMP-1305": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-1305-N01",
+          "title": "the sent-back card on My applications opens the wizard, which shows the reviewer note",
+          "preconditions": "The applicant has a request that was sent back with a note; no item was rejected.",
+          "steps": [
+            { "step": "As the applicant, open My applications.", "result": "The request's card shows Sent back." },
+            { "step": "Click the card.", "result": "The application wizard opens for that request, with the callout holding the reviewer's note." }
+          ]
+        },
+        {
+          "ref": "COMP-1305-N02",
+          "title": "the sent-back status page is read-only with Update your application as its only action",
+          "preconditions": "The applicant has a request that was sent back with a note.",
+          "steps": [
+            { "step": "Open the request's status page.", "result": "Status Sent back; no editable field, no terms or acknowledgement checkbox and no Resubmit button; the body text does not say Check your email." },
+            { "step": "Click Update your application.", "result": "The application wizard opens for that request." }
+          ]
+        },
+        {
+          "ref": "COMP-1305-N03",
+          "title": "every wizard step shows the reviewer note while the request is sent back",
+          "preconditions": "The applicant has a request that was sent back with a note.",
+          "steps": [
+            { "step": "Open the application wizard and go to Step 1.", "result": "The reviewer's note is shown above the step." },
+            { "step": "Go to Step 2.", "result": "The reviewer's note is shown above the step." },
+            { "step": "Go to Step 3.", "result": "The reviewer's note is shown above the step." }
+          ]
+        },
+        {
+          "ref": "COMP-1305-N04",
+          "title": "a rejected terms signature is listed under the note, links to Step 3 and marks it until signed again",
+          "preconditions": "The administrator answered the terms and conditions decision Rejected and sent the request back.",
+          "steps": [
+            { "step": "As the applicant, open the application wizard.", "result": "Under the note the line Terms & conditions: sign again is listed." },
+            { "step": "Click that line.", "result": "Step 3 opens and its terms control carries the Sign again marker." },
+            { "step": "Accept the terms again.", "result": "The Sign again marker disappears." }
+          ]
+        },
+        {
+          "ref": "COMP-1305-N05",
+          "title": "a sent-back request with no rejected item shows the note and no item list",
+          "preconditions": "The applicant has a request that was sent back with a note; no item was rejected.",
+          "steps": [
+            { "step": "Open the application wizard.", "result": "The callout shows the note and no list of rejected items." }
+          ]
+        },
+        {
+          "ref": "COMP-1305-N06",
+          "title": "the wizard back link is labelled My applications and opens My applications",
+          "preconditions": "The applicant has a request that was sent back with a note.",
+          "steps": [
+            { "step": "Open the application wizard.", "result": "The back link reads My applications." },
+            { "step": "Click the back link.", "result": "My applications opens, not the request status page." }
+          ]
+        },
+        {
+          "ref": "COMP-1305-N07",
+          "title": "the callout and the status-page action use the copy of the design drop",
+          "preconditions": "The applicant has a request that was sent back with a note.",
+          "steps": [
+            { "step": "Open the request's status page.", "result": "The callout title reads Note from the register administrator and the button reads Update your application." },
+            { "step": "Open the application wizard.", "result": "The callout title reads Note from the register administrator." }
+          ]
+        }
+      ]
+    },
+    "COMP-730": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-730-N01",
+          "title": "the holder confirming a request filed with their email adds it to their applications",
+          "preconditions": "An applicant with a claimed account exists; an anonymous visitor then filed a new request with that applicant's email address.",
+          "steps": [
+            { "step": "Sign in as the account holder and open My applications.", "result": "A confirmation dialog asks whether the new application belongs to the account, naming the organisation." },
+            { "step": "Click Yes, add to my account.", "result": "The dialog closes; the request is In progress and its card is on My applications." }
+          ]
+        },
+        {
+          "ref": "COMP-730-N02",
+          "title": "the holder declining a request filed with their email cancels it as not recognised",
+          "preconditions": "An applicant with a claimed account exists; an anonymous visitor then filed a new request with that applicant's email address.",
+          "steps": [
+            { "step": "Sign in as the account holder and open My applications.", "result": "The confirmation dialog is shown." },
+            { "step": "Click No, this is not mine.", "result": "The dialog closes and the request is Cancelled." },
+            { "step": "Open the request's status page.", "result": "The headline says the account holder did not recognise this application." }
+          ]
+        },
+        {
+          "ref": "COMP-730-N03",
+          "title": "the intake does not reveal whether an account already exists for the email",
+          "preconditions": "An applicant with a claimed account exists. The visitor is not signed in.",
+          "steps": [
+            { "step": "Submit the public NL intake for a new organisation with a brand-new email address and note the intake response (HTTP status and body shape).", "result": "The emailed access-code screen is shown." },
+            { "step": "Clear the session and submit the public NL intake for another new organisation with the existing applicant's email address.", "result": "The intake response has the same HTTP status and body shape as for the brand-new email, and the same access-code screen is shown, not a login form that reveals the account exists." }
+          ]
+        },
+        {
+          "ref": "COMP-730-N04",
+          "title": "a signed-in user cannot file a request for another email through the public intake",
+          "preconditions": "An applicant is signed in to the participant portal.",
+          "steps": [
+            { "step": "Open the public intake page for NL.", "result": "The applicant is sent on to their own applications; no intake form with a contact email field is shown." }
+          ]
+        }
+      ]
+    }
+  }
+}

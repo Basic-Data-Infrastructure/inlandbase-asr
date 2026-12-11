@@ -1,0 +1,23 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    // "@/*" is the local-first core-ui overlay (bdi-core/portal-shared/README.md). Package entries let
+    // shared files resolve peer types from this portal's node_modules, matching Vite's deduped
+    // runtime packages so both trees share one type identity.
+    "paths": {
+      "@/*": ["./src/*", "./node_modules/@basic-data-infrastructure/participant-portal/src/*", "./node_modules/@basic-data-infrastructure/core-ui/src/*"],
+      "vue": ["./node_modules/vue/dist/vue.d.mts"],
+      "vue-router": ["./node_modules/vue-router/dist/vue-router.d.mts"],
+      "pinia": ["./node_modules/pinia/dist/pinia.d.ts"],
+      "vue-i18n": ["./node_modules/vue-i18n/dist/vue-i18n.d.ts"],
+      "openapi-fetch": ["./node_modules/openapi-fetch/dist/index.d.mts"],
+      "@primeuix/themes": ["./node_modules/@primeuix/themes/dist/index.d.mts"],
+      "@primeuix/themes/aura": ["./node_modules/@primeuix/themes/dist/aura/index.d.ts"],
+      "primevue": ["./node_modules/primevue/index.d.ts"],
+      "primevue/*": ["./node_modules/primevue/*/index.d.ts"]
+    }
+  },
+  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "node_modules/@basic-data-infrastructure/core-ui/src/**/*", "node_modules/@basic-data-infrastructure/core-ui/src/**/*.vue", "node_modules/@basic-data-infrastructure/participant-portal/src/**/*"],
+  "exclude": ["src/**/__tests__/*", "node_modules/@basic-data-infrastructure/core-ui/src/**/__tests__/*"]
+}

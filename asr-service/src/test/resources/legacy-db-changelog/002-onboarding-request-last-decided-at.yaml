@@ -1,0 +1,17 @@
+# last_decided_at is the time of the admin's latest decision on an onboarding request (approve, decline, send back,
+# supersede, archive). The column is null until a decision is made.
+# The backfill is a standalone SQL file so a test can re-run exactly the statement the changeset runs.
+databaseChangeLog:
+  - changeSet:
+      id: 002-onboarding-request-last-decided-at
+      author: COMP-1449
+      changes:
+        - addColumn:
+            tableName: onboarding_request
+            columns:
+              - column:
+                  name: last_decided_at
+                  type: timestamp(6) with time zone
+        - sqlFile:
+            path: sql/002-backfill-last-decided-at.sql
+            relativeToChangelogFile: true

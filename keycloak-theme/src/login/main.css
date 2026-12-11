@@ -1,0 +1,570 @@
+/* Keycloak login theme. DESIGN-FEEDBACK #1: the login is a Keycloak-hosted page in the
+   portal's visual language. Styled after the auth drop of 2026-08-17
+   (asr-participant-portal/design/auth/2026-08-17/auth.dc.html): the portal's light content
+   zone — canvas page, white card, the brand row above it, a footer line under it.
+
+   Compiled by Tailwind v4 like the portals' main.css, so every value comes from the portals'
+   design tokens (bdi-core/portal-shared/src/theme/tokens.css) by name: change a token there and this
+   theme follows on its next build. `@apply` fails the build on a utility that does not exist,
+   so a renamed or removed token cannot go unnoticed. Add a value by adding its token first.
+
+   Keycloak serves PatternFly 4, Bootstrap and its own login.css as unlayered <link>
+   stylesheets, which beat anything in a cascade layer. So the utilities (used only on our own
+   markup in Template.tsx) and the rules below are unlayered too, and win on specificity — a
+   layered `mt-5` lost to Bootstrap's plain `p { margin }`. Tailwind's preflight reset is left
+   out: it would restyle the PatternFly markup of every page we do not override. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+
+/* The design tokens, the one file both portals import too. */
+@import "../../../bdi-core/portal-shared/src/theme/tokens.css";
+
+/* PatternFly and Keycloak's login.css carry their own font stack; point it at ours so every
+   element they style (passkey lists, provider buttons) renders in IBM Plex too. */
+:root {
+    --pf-global--FontFamily--sans-serif: var(--font-sans);
+    --pf-global--FontFamily--heading--sans-serif: var(--font-sans);
+}
+
+/* The OAuth grant page swaps the body class for `oauth`, and login.css paints a dark photo on
+   `.login-pf body`; `html` lifts both selectors above it.
+
+   Throughout this file, `bg-none` goes with every `bg-*` that overrides a Keycloak background:
+   PatternFly and Bootstrap paint background *images* (the photo, button gradients), and a
+   Tailwind `bg-*` colour sets only the colour. */
+html body.kcBodyClass,
+html body.oauth {
+    @apply bg-canvas bg-none font-sans text-ink;
+}
+
+/* Every rule below is scoped under `#asr-login`, the id on Template.tsx's outer div. PatternFly
+   and Bootstrap style the same elements with class selectors that are as specific as ours or
+   more (`.pf-c-button.pf-m-block`, `.pf-c-form-control`, `.login-pf a:hover`), and whichever
+   stylesheet loaded last won the tie: fields came out 36px or 42px, choice buttons lost their
+   centring and colour. One id outranks every class selector they have, so our rule wins on
+   every page, without an !important per property. */
+#asr-login {
+    /* The page frame itself (Template.tsx's outer div, which carries the id). */
+    & {
+        @apply flex min-h-screen flex-col items-center justify-start px-4 py-12;
+    }
+
+    /* Brand row above the card (Template.tsx): accent diamond, register wordmark and, on the
+       Admin Realm, an amber diamond and the admin badge. As wide as the card; the language menu
+       sits on its right. */
+    .asrBrand {
+        @apply mb-6 flex w-full max-w-105 items-center gap-2;
+    }
+
+    .asrBrandDiamond {
+        @apply size-4 shrink-0 rotate-45 rounded-mark bg-accent;
+    }
+
+    .asrBrandDiamondAdmin {
+        @apply bg-status-review;
+    }
+
+    .asrBrandName {
+        @apply text-body-lg font-semibold text-ink;
+    }
+
+    .asrAdminBadge {
+        @apply ml-1 rounded-pill border border-status-review/35 bg-status-review-soft px-2 py-0.5 text-hint font-semibold tracking-wider text-status-review uppercase;
+    }
+
+    .asrFooter {
+        @apply m-0 mt-5.5 text-center text-note text-ink-muted;
+    }
+
+    .kcFormCardClass {
+        @apply m-0 w-full max-w-105 rounded-card border border-line bg-surface p-(--card-padding) shadow-none;
+    }
+
+    /* Attempted-username block (Template.tsx): on continuation screens (e.g. the email OTP
+       challenge) the applicant's email is what's shown here, bumped up so it reads as prominently
+       as the page title it stands in for. */
+    #kc-attempted-username {
+        @apply text-base font-semibold text-ink;
+    }
+
+    /* The "restart login" tooltip beside the attempted username. Keycloak's login.css puts it to the
+       right of the icon, where it pushes the page sideways on a phone even while hidden, in a black
+       box with an arrow. Here it opens under the icon, right-aligned to it, as a small ink label;
+       also on keyboard focus, not only on hover. */
+    #reset-login .kc-tooltip-text {
+        @apply top-full right-0 left-auto mt-1.5 min-w-0 rounded-control bg-ink px-2 py-1 text-center text-note font-normal whitespace-nowrap text-surface no-underline shadow-menu;
+
+        &::after {
+            content: none;
+        }
+    }
+
+    #reset-login:hover .kc-tooltip-text,
+    #reset-login:focus-visible .kc-tooltip-text {
+        @apply visible opacity-100;
+    }
+
+    #kc-page-title a {
+        font-size: inherit;
+    }
+
+    #kc-page-title {
+        @apply m-0 mb-1.5 text-left text-xl leading-tight font-semibold tracking-title-soft text-ink;
+    }
+
+    .kcFormHeaderClass {
+        @apply mb-5;
+    }
+
+    /* Every paragraph of copy in the card, in one size and one grey: PatternFly set some at 12px in
+       its own grey and left others at 13.5px in ours. `:where` keeps this rule below the classed
+       paragraphs that follow, which refine it. */
+    .kcFormCardClass :where(p) {
+        @apply text-body-sm leading-lead text-ink-secondary;
+    }
+
+    /* Plain lists in the card (the apps on the logout page) read as body copy too. */
+    #kc-content-wrapper :where(li) {
+        @apply text-body-sm leading-lead text-ink;
+    }
+
+    /* Activation lead copy on the set-password (m_activate) and expired-link screens: sits under
+       the title, above the fields or the button. */
+    .asrActivateLead {
+        @apply m-0 mb-5 text-left text-body-sm leading-lead text-ink-secondary;
+    }
+
+    /* Tighten the gap under the title, but only when the lead really is the first thing in the
+       content area. Template.tsx renders the flash alert *before* {children}, so on an
+       app-initiated action ("You need to change your password.") the lead is no longer
+       first-child — and an unconditional negative top margin pulled it up into the alert box,
+       clipping its first line. Scoping the pull to :first-child keeps the intended spacing on a
+       clean screen and cannot overlap whatever precedes it. */
+    .asrActivateLead:first-child {
+        @apply -mt-2;
+    }
+
+    /* Reset the negative margin if an alert precedes it. */
+    .kcAlertClass + .asrActivateLead {
+        @apply mt-0;
+    }
+
+    /* The expired-link screen's button row. Keycloak gives it Bootstrap's `col-*-12` classes, which
+       float it and pad it 20px on each side. On the other pages a Bootstrap `row` around it cancels
+       that padding; here nothing does, so this rule does, keeping the button as wide as the card.
+       The lead above already spaces the button, so the row adds no top margin of its own either. */
+    .asrActivateLead + .kcFormButtonsClass {
+        @apply float-none mt-0 px-0;
+    }
+
+    /* Body copy on the message pages (info, error, the identity-provider link mail, logout):
+       PatternFly sets it at 12px with 5px between paragraphs, which reads cramped. The lead type
+       instead, with a paragraph gap. */
+    .kcFormCardClass p.instruction {
+        @apply m-0 mb-3 text-body-sm leading-lead text-pretty text-ink-secondary;
+
+        /* A paragraph whose link starts a new line: balance the lines above the link, so the
+           question does not leave a single word on a line of its own. */
+        &:has(a) {
+            @apply text-balance;
+        }
+
+        &:last-child {
+            @apply mb-0;
+        }
+
+        /* An inline link ("Click here to re-send the email.") starts its own line, so the action and
+           the words that finish it read together under the question, and never break mid-link. */
+        a {
+            @apply whitespace-nowrap;
+
+            &::before {
+                content: "\A";
+                white-space: pre;
+            }
+        }
+    }
+
+    .kcLabelClass {
+        @apply text-label font-medium text-ink;
+    }
+
+    /* Text fields under every class Keycloak uses for them: the code page's read-only field is a
+       `kcTextareaClass` input, and selects carry no field class at all. One border, no ring: focus
+       turns the border accent, like the portals' fields. */
+    .kcInputClass,
+    .kcTextareaClass,
+    .kcFormCardClass select {
+        @apply h-(--control-h-md) rounded-control border border-line-strong bg-surface bg-none px-3 font-sans text-body text-ink shadow-none;
+
+        &::placeholder {
+            @apply text-ink-faint;
+        }
+
+        /* PatternFly thickens the bottom border to 2px on focus and on an invalid field; `border`
+           holds all four sides at 1px. */
+        &:focus,
+        &:focus-visible {
+            @apply border border-accent shadow-none outline-none;
+        }
+    }
+
+    /* Password field with its reveal toggle. The toggle sits INSIDE the field, on its right edge:
+       the group is the positioning box, the input keeps its full border and corners and leaves
+       room on the right, and the toggle is a borderless icon button laid over that room.
+       PatternFly paints `.pf-c-input-group` with its own background and sizes inputs inside a
+       group to 36px; both are reset here. */
+    .kcInputGroup {
+        @apply relative bg-transparent bg-none;
+    }
+
+    /* PatternFly lifts a focused input in a group to z-index 100, which hid the toggle under it. */
+    .kcInputGroup input.kcInputClass {
+        @apply z-0 h-(--control-h-md) w-full rounded-control pr-(--control-h-md);
+    }
+
+    .kcInputGroup .pf-c-button,
+    .kcFormPasswordVisibilityButtonClass {
+        @apply absolute inset-y-0 right-0 z-10 flex w-(--control-h-md) items-center justify-center rounded-control border-0 bg-transparent bg-none p-0 text-ink-secondary shadow-none;
+
+        &:hover {
+            @apply text-ink;
+        }
+
+        &:focus-visible {
+            @apply outline-2 -outline-offset-2 outline-accent;
+        }
+    }
+
+    /* PatternFly v4 paints every `.pf-c-button`'s border via an inset `::after` in its own grey,
+       with a 2px blue line along the bottom on hover and focus. That would box the password toggle
+       again and draw a second line on the outlined buttons; the element's own border is the only
+       line we want. */
+    .kcInputGroup .pf-c-button,
+    .kcFormPasswordVisibilityButtonClass,
+    .kcButtonClass.kcButtonDefaultClass,
+    .kcFormSocialAccountListButtonClass {
+        &::after,
+        &:hover::after,
+        &:focus::after {
+            content: none;
+        }
+    }
+
+    /* Every button is a full-width block, stacked, so pages with two or three actions read the
+       same as the login. `margin` needs !important: the delete-account page pushes its Cancel
+       button right with an inline `margin-left: calc(100% - 220px)`. Keyboard focus is an accent
+       outline set off from the button, like the portals' buttons. */
+    .kcButtonClass {
+        @apply block h-(--control-h-xl) w-full cursor-pointer rounded-control border-0 bg-accent bg-none font-sans text-body-lg font-semibold text-surface;
+        margin: --spacing(2) 0 0 !important;
+
+        &:hover {
+            @apply bg-accent-dark;
+        }
+
+        &:focus-visible {
+            @apply shadow-none outline-2 outline-offset-2 outline-accent;
+        }
+
+        &:disabled {
+            @apply cursor-not-allowed opacity-50;
+        }
+    }
+
+    /* Secondary actions (Cancel, Resend, Decline, No, Ignore) and the choice buttons (identity
+       providers, organisations): one outlined style on every page. `.kcButtonClass` in the
+       selector outranks the primary fill above; the choice buttons are links, so the hover also
+       undoes the link hover below. */
+    .kcButtonClass.kcButtonDefaultClass,
+    .kcFormSocialAccountListButtonClass {
+        @apply border border-line-strong bg-surface bg-none text-ink;
+
+        &:hover {
+            @apply bg-surface-muted bg-none text-ink no-underline;
+        }
+
+        &:focus-visible {
+            @apply outline-2 outline-offset-2 outline-accent;
+        }
+    }
+
+    /* Links: forgot password, back to login, registration, locale entries. One plain `a` selector,
+       no id variants: nested rules compile to one `:is()` list, which takes the specificity of its
+       strongest entry, so an `#kc-info a` here made every link hover outrank the choice buttons. */
+    a {
+        @apply text-meta font-semibold text-accent no-underline;
+
+        &:hover {
+            @apply text-accent-dark underline;
+        }
+    }
+
+    #kc-form-options,
+    .kcFormOptionsClass,
+    #kc-info,
+    .kcSignUpClass,
+    .kcInfoAreaWrapperClass {
+        @apply text-meta text-ink-secondary;
+    }
+
+    /* Keycloak's login.css paints the registration footer (#kc-info-wrapper) a light grey block.
+       Blend it into the card, keeping a hairline divider above "New user?". PatternFly pulls both
+       boxes out to the card edge with negative margins and pads them; keep the divider inside the
+       card's content width instead. */
+    #kc-info {
+        @apply m-0 mt-5 p-0;
+    }
+
+    #kc-info-wrapper {
+        @apply m-0 border-t border-line bg-transparent bg-none p-0 pt-4;
+    }
+
+    /* "Remember me" checkbox row. The box itself takes the accent when ticked, not the browser's
+       own blue. */
+    .kcCheckboxInputClass,
+    #kc-form-options label {
+        @apply text-label text-ink;
+    }
+
+    input[type="checkbox"] {
+        @apply accent-accent;
+    }
+
+    /* Messages and banners, styled like the portals' validation summary (rounded-control, a 30%
+       status border, the soft status fill, text in the status colour). Keycloak draws them three
+       ways: Template.tsx's flash message (`kcAlertClass` + `pf-m-<type>`, never `pf-c-alert`),
+       Bootstrap's `alert alert-<type>` on the delete-account page, and PatternFly's `pf-c-alert` on
+       the recovery-codes page. One rule covers all three, so the box model never depends on
+       whatever Keycloak's base CSS supplies. */
+    .kcAlertClass,
+    .alert,
+    .pf-c-alert {
+        @apply mb-4.5 rounded-control border border-accent/30 bg-accent-soft bg-none px-3 py-2.5 text-meta leading-normal text-ink shadow-none;
+
+        /* PatternFly draws a coloured top bar with a pseudo-element. */
+        &::before {
+            @apply hidden;
+        }
+
+        &.pf-m-danger,
+        &.alert-error,
+        &.alert-danger {
+            @apply border-status-rejected/30 bg-status-rejected-soft text-status-rejected;
+        }
+
+        &.pf-m-success,
+        &.alert-success {
+            @apply border-status-approved/30 bg-status-approved-soft text-status-approved;
+        }
+
+        &.pf-m-warning,
+        &.alert-warning {
+            @apply border-status-review/30 bg-status-review-soft text-status-review;
+        }
+    }
+
+    /* Bootstrap positions the delete-account banner's icon absolutely over the padding; lay the
+       icon and text out side by side instead. */
+    .alert {
+        @apply flex items-center gap-2;
+
+        .pficon {
+            @apply static m-0 shrink-0;
+        }
+    }
+
+    /* The title and description inside a banner take the banner's colour, not PatternFly's. */
+    .kcAlertTitleClass,
+    .pf-c-alert__title,
+    .pf-c-alert__description {
+        color: inherit;
+        font-size: inherit;
+    }
+
+    .kcInputErrorMessageClass,
+    #input-error {
+        @apply text-label text-danger;
+    }
+
+    /* Invalid field state (auth drop: "a soft red outline, not PatternFly's default red fill").
+       PatternFly's `.pf-c-form-control[aria-invalid=true]` paints a hard red fill *and* a repeating
+       exclamation-circle icon over the whole field. Reset the full `background` shorthand — not
+       just the image — so PatternFly's red background-*colour* is overridden too. `input.` bumps
+       specificity above `.pf-c-form-control[aria-invalid=true]` regardless of stylesheet order.
+       One red border, also on focus: no ring on top of it. */
+    input.kcInputClass[aria-invalid="true"] {
+        background: var(--color-status-rejected-soft);
+        @apply border border-danger px-3 shadow-none;
+
+        &:focus,
+        &:focus-visible {
+            @apply border border-danger shadow-none outline-none;
+        }
+    }
+
+    /* Keep the reveal toggle's room on an invalid password field too: the rule above resets the
+       field's right padding. */
+    .kcInputGroup input.kcInputClass[aria-invalid="true"] {
+        @apply pr-(--control-h-md);
+    }
+
+    /* Language menu, on the right of the brand row above the card (Template.tsx), drawn like the
+       portals' language select (portal-shared LocaleSelector.vue): a quiet trigger with the short
+       code and a chevron, and a small white menu with a hairline, menu shadow and left-aligned
+       items (name left, code right), the current one tinted accent. PatternFly lifts the switcher
+       out to the page's top corner on narrow screens and Keycloak's login.css pins the menu to the
+       page edge; `static` keeps it in the row, and the dropdown is the positioning box, so the menu
+       opens under its own trigger, right-aligned to it.
+       Keycloak's menu script opens and closes it for click and keyboard, the CSS on hover. */
+    #kc-locale {
+        @apply static ml-auto w-auto text-right;
+    }
+
+    #kc-locale #kc-locale-dropdown {
+        @apply relative inline-block;
+    }
+
+    #kc-locale-dropdown #kc-current-locale-link {
+        @apply inline-flex h-7 cursor-pointer items-center gap-1 rounded-mark border-0 bg-transparent bg-none p-0 font-sans text-meta font-medium text-ink-secondary;
+
+        /* Keycloak's login.css draws a `˅` character here; the chevron icon replaces it. */
+        &::after {
+            content: none;
+        }
+
+        &:hover {
+            @apply text-ink;
+        }
+
+        &:focus-visible {
+            @apply outline-2 outline-offset-2 outline-accent;
+        }
+
+        .kc-locale-chevron {
+            @apply size-3.5 shrink-0;
+        }
+    }
+
+    #kc-locale .kcLocaleListClass {
+        @apply absolute top-full right-0 z-50 m-0 mt-1 min-w-30 list-none rounded-control border border-line bg-surface bg-none p-1 text-left shadow-menu;
+
+        li {
+            @apply m-0;
+        }
+
+        /* An invisible strip over the 4px gap above the menu: Keycloak opens the menu on hover, and
+           crossing the gap from the trigger counted as leaving it, so the menu closed under the
+           pointer. The strip belongs to the menu, so the pointer never leaves the dropdown. */
+        &::before {
+            @apply absolute inset-x-0 -top-1 h-1 content-[''];
+        }
+    }
+
+    #kc-locale-dropdown .kcLocaleListClass a {
+        @apply flex items-center justify-between gap-4 rounded-mark px-3 py-1.5 text-left text-meta font-normal whitespace-nowrap text-ink no-underline;
+
+        &:hover {
+            @apply bg-canvas text-ink no-underline;
+        }
+
+        &:focus-visible {
+            @apply outline-2 -outline-offset-2 outline-accent;
+        }
+
+        /* Mouse and touch: no focus ring, neither ours nor Bootstrap's `a:focus` one (Template.tsx
+           records the input; Keycloak's script focuses items on hover and on opening). The hover
+           tint and the current tint remain. */
+        :root[data-input="pointer"] &:focus,
+        :root[data-input="pointer"] &:focus-visible {
+            @apply outline-none;
+        }
+
+        &[aria-current="true"] {
+            @apply bg-accent-soft text-accent;
+        }
+
+        /* The grey code on the right, as in the portals' menu: half the item's own ink, so it
+           follows the accent tint on the current item. */
+        .kc-locale-code {
+            @apply text-mono-chip font-bold uppercase opacity-50;
+        }
+    }
+
+    /* The passkey list nests its description text inside the arrow icon's `fa` element, so the
+       text inherits the icon font. Give the text back its own font; the arrow glyph keeps its. */
+    .kcSelectAuthListItemDescriptionClass {
+        @apply font-sans text-label text-ink-secondary;
+    }
+
+    /* Lists of choice buttons: the identity providers under the login form (eHerkenning) and the
+       organisation picker. PatternFly lays them out as a two-column grid of grey tiles; stack them
+       as full-width secondary buttons instead, like every other secondary action. */
+    .kcFormSocialAccountListClass {
+        @apply m-0 flex list-none flex-col gap-2 p-0;
+
+        li {
+            @apply m-0 w-full;
+        }
+    }
+
+    /* The choice buttons' size and layout; their look is the secondary one above. */
+    .kcFormSocialAccountListButtonClass {
+        @apply flex h-(--control-h-xl) w-full items-center justify-center gap-2 rounded-control px-3.5 font-sans text-body-lg font-semibold no-underline shadow-none;
+
+        .kcFormSocialAccountNameClass {
+            @apply text-body-lg font-semibold;
+        }
+    }
+
+    /* The organisation picker's buttons only. A long organisation name wraps to two lines and then
+       ends in an ellipsis, inside the button: the button grows from its single-line height instead
+       of holding it, and a name with no break opportunity (an EUID such as DEK1101R.HRB12345) breaks
+       anywhere rather than running out of the border. The button's title carries the full name
+       (SelectOrganization.tsx). A one-line name keeps the single-line height, centred, and the
+       identity-provider buttons on the login page keep the rule above unchanged. */
+    #kc-user-organizations .kcFormSocialAccountListButtonClass {
+        @apply h-auto min-h-(--control-h-xl) py-2.5 whitespace-normal;
+
+        .kcFormSocialAccountNameClass {
+            @apply line-clamp-2 min-w-0 leading-tight text-center wrap-anywhere;
+        }
+    }
+
+    /* The register identifier an organisation name ends in (KvK 12345678, Hamburg HRB 88221), on its
+       own line under the legal name and outside its clamp: two organisations with the same legal name
+       stay apart however long the name is. */
+    #kc-user-organizations .kcFormSocialAccountListButtonClass:has(.kc-organization-identifier) {
+        @apply flex-col gap-0.5;
+    }
+
+    #kc-user-organizations .kc-organization-identifier {
+        @apply min-w-0 text-center text-note leading-tight font-normal text-ink-muted tabular-nums wrap-anywhere;
+    }
+
+    /* Keycloak's password-only page opens its form with a divider under the title, which no
+       other page has; the "Or sign in with" divider below is the only one that stays. */
+    #kc-form-login .kcFormGroupClass > hr {
+        @apply hidden;
+    }
+
+    /* The "Or sign in with" divider above the provider buttons. */
+    #kc-social-providers {
+        @apply mt-5;
+
+        hr {
+            @apply m-0 mb-3.5 border-0 border-t border-line;
+        }
+
+        h2 {
+            @apply m-0 mb-3 text-center text-label font-medium text-ink-secondary;
+        }
+    }
+
+    /* The organisation picker has no page title of its own; its question is an h2 in the content.
+       Give it the title style. */
+    #kc-content-wrapper > form > .kcFormGroupClass > h2,
+    #kc-content-wrapper h2:first-child {
+        @apply m-0 mb-4 text-xl leading-tight font-semibold tracking-title-soft text-ink;
+    }
+}

@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+#
+# commit-msg hook: enforce Conventional Commits 1.0.0 subject structure with a
+# MANDATORY Jira ticket reference in the scope.
+# https://www.conventionalcommits.org/en/v1.0.0/
+#
+# Subject format:  type(COMP-<n>[; extra]): description
+#   - type:        one of the allowed types below (see TYPES)
+#   - scope:       REQUIRED, must begin with the Jira ticket id "COMP-<n>";
+#                  optional "; extra" notes may follow the id
+#   - !:           optional, marks a breaking change
+#   - description: required, non-empty
+#
+# The Jira reference is mandatory and has NO opt-out. For a trivial chore with
+# no fitting ticket, create a tiny Jira ticket tagged "chore" and use its id.
+#
+# Bypass for a single commit with:  git commit --no-verify
+set -euo pipefail
+
+TYPES="feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|proto"
+MAX_SUBJECT_LEN=100
+
+msg_file="$1"
+
+# First non-comment, non-blank line is the subject.
+subject="$(grep -vE '^[[:space:]]*#' "$msg_file" | grep -vE '^[[:space:]]*$' | head -n1 || true)"
+
+# No AI attribution (AGENTS.md: no Co-Authored-By trailer, no "Generated with"
+# footer). The Claude PreToolUse guard only sees commits Claude's Bash tool makes;
+# this hook sees every commit, whichever tool or agent wrote it. A human
+# co-author trailer stays allowed. Checked before the generated-message pass-through
+# below, because an agent-made merge commit can carry the trailer too.
+ai_attribution="$(grep -vE '^[[:space:]]*#' "$msg_file" | grep -inE \
+  '^[[:space:]]*co-authored-by:.*(claude|anthropic|copilot|codex|openai|chatgpt|gpt-|gemini|cursor)|generated with' || true)"
+if [ -n "$ai_attribution" ]; then
+  echo "✖ commit-msg: AI attribution in the message (AGENTS.md forbids it):" >&2
+  printf '      %s\n' "$ai_attribution" >&2
+  echo "  Remove the Co-Authored-By trailer / \"Generated with\" footer and commit again." >&2
+  exit 1
+fi
+
+# Let git's own generated messages through (merges, reverts, fixup/squash, amends-in-progress).
+case "$subject" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+fail() {
+  echo "✖ commit-msg: $1" >&2
+  echo >&2
+  echo "  Subject must follow Conventional Commits with a Jira ticket scope:" >&2
+  echo "      <type>(COMP-<n>[; extra])?!?: <description>" >&2
+  echo >&2
+  echo "  Allowed types: ${TYPES//|/, }" >&2
+  echo "  The Jira ticket id COMP-<n> in the scope is MANDATORY (no opt-out)." >&2
+  echo "  Examples:" >&2
+  echo "      feat(COMP-18): add legal-entity lookup endpoint" >&2
+  echo "      fix(COMP-42; identifier_uri): add null check" >&2
+  echo "      refactor(COMP-7)!: drop legacy realm import" >&2
+  echo >&2
+  echo "  No fitting ticket for a trivial chore? Create a tiny Jira ticket" >&2
+  echo "  tagged 'chore' and use its COMP-<n>." >&2
+  echo >&2
+  echo "  Bypass (not recommended): git commit --no-verify" >&2
+  exit 1
+}
+
+[ -z "$subject" ] && fail "empty commit message"
+
+# type(COMP-<n>[; extra])?!?: description  -- Jira-scoped Conventional Commits.
+pattern="^(${TYPES})\(COMP-[0-9]+([[:space:]]*;[^)]*)?\)!?: .+"
+if ! printf '%s' "$subject" | grep -qE "$pattern"; then
+  fail "subject does not match required format -> '$subject'"
+fi
+
+if [ "${#subject}" -gt "$MAX_SUBJECT_LEN" ]; then
+  fail "subject exceeds ${MAX_SUBJECT_LEN} chars (${#subject})"
+fi
+
+# An agent's commit carries a WHY body (AGENTS.md: "Explain why (intent) in commit
+# messages"). Checked here, at write time, because it cannot be repaired later in
+# an AfkBuild run: by the time its Enforcers measure, the commit sits under merges
+# on the integration branch. Claude Code exports CLAUDECODE and AI_AGENT to every
+# hook its sessions and subagents trigger; a human's commit is not held to this.
+if [ -n "${CLAUDECODE:-}${AI_AGENT:-}" ]; then
+  body="$(grep -vE '^[[:space:]]*#' "$msg_file" | awk 'f{print} !f && /[^[:space:]]/{f=1}' \
+    | grep -viE '^(Refs|Test-Branch|Signed-off-by):' | tr -d '[:space:]')"
+  if [ -z "$body" ]; then
+    echo "✖ commit-msg: an agent's commit needs a body explaining WHY (intent), not only a subject." >&2
+    echo "  Add it as a second -m: git commit -m \"<subject>\" -m \"<why>\"" >&2
+    exit 1
+  fi
+fi
+
+exit 0

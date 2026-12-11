@@ -1,0 +1,16 @@
+{#include marketplace/email/layout}
+{#preheader}{msg:emailPreheaderDeclined}{/preheader}
+{#title}{msg:emailTitleDeclined}{/title}
+{#cta}{msg:emailCtaDeclined}{/cta}
+{#footer}{org:closeSentence(msg:emailFooterDeclined(org:name(legalName ?: '', msg:emailOrganisationFallback)))}{/footer}
+{#body}
+    <p>{msg:emailGreeting(applicantName)}</p>
+    <p>{msg:emailOnboardingRejectedBody(org:name(legalName ?: '', msg:emailOrganisationFallback))}</p>
+    {#if note}
+    <div data-email-reviewer-reason style="margin:0 0 20px 0; padding:14px 16px; border:1px solid #eceef2; border-left:3px solid {#include marketplace/email/fragments/status-tone /}; border-radius:9px; background-color:#f7f8fa; color:#2b2f3a;">
+        <p data-email-quote-label style="{#include marketplace/email/fragments/quote-label-style /}">{msg:emailOnboardingRejectedReason}</p>
+        <p style="margin:0;">{note}</p>
+    </div>
+    {/if}
+{/body}
+{/include}

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# kubectl fake for release.bats: Argo CD Applications and running pods, derived from FAKE_ORIGIN
+# (the bare repository standing in for origin).
+#   FAKE_ARGO=follow (default)  every Application Synced/Healthy at origin's main
+#   FAKE_ARGO=stale             Synced/Healthy at FAKE_ARGO_STALE_SHA (never catches up)
+#   FAKE_ARGO=single            as follow, but reported in .status.sync.revision only (one source)
+#   FAKE_PODS=pinned (default)  every running container runs the digest origin's main pins
+#   FAKE_PODS=mismatch          every running container runs sha256:00…0
+#   FAKE_PODS=one-stale         ctn-asr-api has two running pods, one on the pin and one on sha256:00…0
+# Every call lands in STUB_LOG.
+echo "kubectl $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+args=" $* "
+ns=""; sel=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in -n) ns=$2; shift ;; -l) sel=$2; shift ;; esac
+  shift
+done
+
+if [[ "$args" == *" get application "* ]]; then
+  case "${FAKE_ARGO:-follow}" in
+    follow) printf 'Synced|Healthy| %s %s' "$(git -C "${FAKE_ORIGIN:?}" rev-parse main)" "$(git -C "$FAKE_ORIGIN" rev-parse main)" ;;
+    single) printf 'Synced|Healthy|%s ' "$(git -C "${FAKE_ORIGIN:?}" rev-parse main)" ;;
+    stale)  printf 'Synced|Healthy| %s %s' "${FAKE_ARGO_STALE_SHA:?}" "$FAKE_ARGO_STALE_SHA" ;;
+  esac
+  exit 0
+fi
+
+if [[ "$args" == *" get pod "* ]]; then
+  case "$ns" in
+    asr|keycloak) env=preview ;;
+    *) env=${ns#*-} ;;
+  esac
+  case "$sel" in
+    *=ctn-asr-api)      file=asr.values.yaml;      key=api;               repo=bdi/asr ;;
+    *=asr-frontend)     file=asr.values.yaml;      key=participantPortal; repo=bdi/asr-frontend ;;
+    *=asr-admin-portal) file=asr.values.yaml;      key=adminPortal;       repo=bdi/asr-admin-portal ;;
+    *=keycloak)         file=keycloak.values.yaml; key=digest;            repo=bdi/keycloak ;;
+  esac
+  zero="sha256:$(printf '0%.0s' $(seq 1 64))"
+  pin="$(git -C "$FAKE_ORIGIN" show "main:ctn-deploy/envs/$env/$file" | awk -v k="$key" '$1 == k":" {print $2}')"
+  case "${FAKE_PODS:-pinned}" in
+    mismatch) printf 'cnclbdidashacr.azurecr.io/%s@%s' "$repo" "$zero" ;;
+    one-stale)
+      if [[ "$repo" == bdi/asr ]]; then
+        printf 'cnclbdidashacr.azurecr.io/%s@%s cnclbdidashacr.azurecr.io/%s@%s' "$repo" "$pin" "$repo" "$zero"
+      else
+        printf 'cnclbdidashacr.azurecr.io/%s@%s' "$repo" "$pin"
+      fi ;;
+    *) printf 'cnclbdidashacr.azurecr.io/%s@%s' "$repo" "$pin" ;;
+  esac
+  exit 0
+fi
+exit 0

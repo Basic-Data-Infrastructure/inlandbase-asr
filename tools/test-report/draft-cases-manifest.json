@@ -1,0 +1,443 @@
+{
+  "_comment": "Draft test cases for milestone-1.0 stories with zero BrowserStack coverage (COMP-1710). Generated from each story's Jira description; steps/preconditions are NOT verified against the running app. Review before trusting.",
+  "stories": {
+    "COMP-19": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "title": "Admin sees enrichment results with source, result, timestamp and status for a submitted entity",
+          "steps": [
+            {
+              "step": "Open an onboarding request that has completed enrichment.",
+              "result": "The admin can view the request's identifier checks."
+            },
+            {
+              "step": "Inspect each identifier check shown.",
+              "result": "Each check shows its source, result, timestamp and status (VALID/INVALID/PENDING/EXPIRED/NOT_VERIFIABLE)."
+            },
+            {
+              "step": "Compare the checks shown against the applicant's country (NL/BE/DE).",
+              "result": "Only the checks applicable to that country are shown, plus the global checks (LEI/EUID/Peppol/VAT)."
+            },
+            {
+              "step": "Note any identifiers discovered beyond what the applicant entered.",
+              "result": "Newly discovered identifiers are recorded at legal-entity level, with provenance traceable to the raw register response."
+            }
+          ]
+        },
+        {
+          "title": "Known valid outcomes (VAT group, sole proprietorship) are not flagged as errors",
+          "steps": [
+            {
+              "step": "Open a request for a company that is part of an NL VAT group (fiscale eenheid), or for a sole proprietorship.",
+              "result": "The request's enrichment results are visible."
+            },
+            {
+              "step": "Check the VAT/RSIN identifier result.",
+              "result": "For a VAT-group entity, VAT shows INVALID for the sub-entity without being presented as an error; for a sole proprietorship, no RSIN/VAT is derived and this is also not presented as an error."
+            },
+            {
+              "step": "Confirm the admin's review is not blocked by these expected outcomes.",
+              "result": "The admin can still proceed with the review; automatic checks support but do not replace the decision."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-30": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "title": "Admin suspends an active participant with a reason and effective date",
+          "steps": [
+            {
+              "step": "As association admin, open an active participant.",
+              "result": "The participant's status actions are available."
+            },
+            {
+              "step": "Choose to suspend the participant, entering a reason and an effective date.",
+              "result": "The participant's status changes to suspended as of that date."
+            },
+            {
+              "step": "Check the participant's own (1:1) IT systems.",
+              "result": "Those systems, and their underlying Keycloak clients, are also suspended, with reason 'participant suspended'."
+            },
+            {
+              "step": "Check that those involved were informed and the audit trail.",
+              "result": "Involved parties are informed, and the suspension is recorded in the audit trail."
+            }
+          ]
+        },
+        {
+          "title": "Suspending a participant without a reason or effective date is refused",
+          "steps": [
+            {
+              "step": "Open an active participant and start the suspend action without entering a reason or effective date.",
+              "result": "The form does not allow confirming without these fields."
+            },
+            {
+              "step": "Attempt to confirm the suspension anyway.",
+              "result": "The suspension is refused; a reason and effective date are mandatory."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-31": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "title": "Admin reactivates a deactivated participant with a reason and justification",
+          "preconditions": "A participant with status 'Deactivated'.",
+          "steps": [
+            {
+              "step": "As association admin, open the deactivated participant.",
+              "result": "The option to change its status is available."
+            },
+            {
+              "step": "Change the participant's status to 'Active', entering the required reason and justification.",
+              "result": "The participant's status is successfully changed to Active."
+            },
+            {
+              "step": "Check the log.",
+              "result": "The reason, justification and the admin's details are recorded in the log."
+            },
+            {
+              "step": "Check the participant.",
+              "result": "The participant receives automatic confirmation of the activation."
+            }
+          ]
+        },
+        {
+          "title": "Reactivation without a reason or justification is refused",
+          "preconditions": "A participant with status 'Deactivated'.",
+          "steps": [
+            {
+              "step": "As association admin, try to change the deactivated participant's status to 'Active' without entering a reason or justification.",
+              "result": "The form does not allow submitting without a reason and justification."
+            },
+            {
+              "step": "Submit the status change.",
+              "result": "The status change is refused, with an error stating that justification is required."
+            },
+            {
+              "step": "Check whether a notification was sent.",
+              "result": "No notification is sent to the participant."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-73": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "title": "Admin views the authority-relationship overview for an organisation's own IT systems",
+          "preconditions": "An organisation with a registered own (1:1) IT system.",
+          "steps": [
+            {
+              "step": "As association admin, open the authority-relationship overview for that organisation.",
+              "result": "The overview of its own IT systems is shown."
+            },
+            {
+              "step": "Inspect an entry in the overview.",
+              "result": "It shows the relationship type, status, validity, and a reference to its evidence/history."
+            },
+            {
+              "step": "Access the overview as a user without the management role.",
+              "result": "Access follows the management role, i.e. is restricted accordingly."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-140": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "title": "Admin approves a fully verified onboarding request",
+          "preconditions": "A seeded onboarding request where every required field is ACK'd and the terms and conditions are signed. NOTE: as of COMP-448, this precondition currently cannot be created on dev/preview, because identifier verification and the terms check never reach ACK there. This case is therefore BLOCKED and cannot actually be executed until that environment gap is fixed.",
+          "steps": [
+            {
+              "step": "As association admin, open the onboarding request's review overview.",
+              "result": "The admin sees the request and its supporting evidence, with a traffic-light (ACK/NACK) assessment per field."
+            },
+            {
+              "step": "Filter the request list by ACK or NACK.",
+              "result": "The list filters accordingly."
+            },
+            {
+              "step": "Choose to approve the request, entering a reason.",
+              "result": "The request is approved."
+            },
+            {
+              "step": "Check the outcome.",
+              "result": "A participant is created: a Keycloak organization is created, the applicant becomes the participant admin, and any other open onboarding requests for the same KvK number are rejected."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-310": {
+      "area": "Onboarding",
+      "_note": "Area guessed as 'Onboarding' since the language switch is most visibly testable during public registration; it could equally belong under 'Participant portal'. Move if a better-fitting area exists.",
+      "cases": [
+        {
+          "title": "A German participant can view the site and receive email in German",
+          "steps": [
+            {
+              "step": "As a (prospective) participant, switch the interface language to German (de).",
+              "result": "The site displays in German."
+            },
+            {
+              "step": "Trigger a system email, e.g. during onboarding.",
+              "result": "The email is received in German."
+            },
+            {
+              "step": "Check the available language options.",
+              "result": "Exactly three languages are offered: en (default), nl and de, matching the three supported countries NL/BE/DE."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-340": {
+      "area": "Participant portal",
+      "_note": "Area guessed as 'Participant portal' since this concerns an organisation's own registered IT system acting on the organisation's behalf; could also fit under 'Admin portal' review of IT systems. Move if needed.",
+      "cases": [
+        {
+          "title": "A registered IT system can use its organisation's authorised service",
+          "preconditions": "An active participant with an active mandate and an own (1:1) registered IT system.",
+          "steps": [
+            {
+              "step": "As the registered IT system, authenticate and identify the organisation it represents.",
+              "result": "The access token carries a LegalIdentifier representation identifying that organisation."
+            },
+            {
+              "step": "Call the data service authorised for that organisation.",
+              "result": "The call succeeds and the requested action is performed on the organisation's behalf."
+            },
+            {
+              "step": "Attempt the same call with an inactive participant, an inactive mandate, or without the applicable permission.",
+              "result": "The call is refused, with an explanation for the refusal."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-451": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "title": "Intake flags a KvK number that fails the check digit (elfproef)",
+          "steps": [
+            {
+              "step": "In the public intake, enter a KvK number that is syntactically valid (8 digits) but fails the check digit, e.g. one digit off from a real number.",
+              "result": "The intake shows a validation message about the check digit, rather than silently accepting it."
+            },
+            {
+              "step": "Compare this to entering a syntactically and check-digit-valid number that simply belongs to no company.",
+              "result": "The two cases are distinguished: a check-digit failure is flagged before submission, while a valid-but-unknown number is only discovered later, during enrichment."
+            }
+          ]
+        },
+        {
+          "title": "Check-digit error shows live, while typing, before submission",
+          "steps": [
+            {
+              "step": "In the public intake's KvK number field, type a number that fails the check digit.",
+              "result": "A validation message about the check digit appears as soon as the field is complete, without needing to submit the form."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-730": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "title": "A new onboarding request only links to a user once their email is confirmed",
+          "steps": [
+            {
+              "step": "Submit a new onboarding request using an email address that is new to the system.",
+              "result": "The user-email link and the onboarding-request-to-user link are confirmed together, in one step, once the applicant confirms their email."
+            }
+          ]
+        },
+        {
+          "title": "Reusing an existing user's email does not silently link a new request to that user",
+          "steps": [
+            {
+              "step": "Submit a new onboarding request using an email address that already belongs to an existing user.",
+              "result": "The request is not immediately linked to that existing user."
+            },
+            {
+              "step": "Check what is required before the request moves to InProgress.",
+              "result": "The onboarding-request-to-user link still needs to be confirmed, through an email or an action in the participant portal, before that transition happens."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1108": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "title": "Applicant can change the KvK number before submitting their application",
+          "steps": [
+            {
+              "step": "As an applicant filling in an onboarding request that has not yet been submitted, change the KvK number.",
+              "result": "The change is accepted."
+            },
+            {
+              "step": "Submit the application.",
+              "result": "The KvK number becomes read-only; a different KvK number would require a new application rather than an edit."
+            }
+          ]
+        },
+        {
+          "title": "Admin cannot request a KvK change on a submitted application",
+          "steps": [
+            {
+              "step": "As association admin, review a submitted application.",
+              "result": "There is no option to request a change to its KvK number."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1134": {
+      "area": "Admin portal",
+      "_note": "Story says 'applicant or admin'; chosen 'Admin portal' since the underlying defect was found while triaging an admin document-viewing issue. A parallel applicant-side case may belong under 'Onboarding' or 'Participant portal'.",
+      "cases": [
+        {
+          "title": "Signed terms and conditions can be viewed and downloaded once stored",
+          "preconditions": "An onboarding request or participant with a signed terms-and-conditions document that is still stored.",
+          "steps": [
+            {
+              "step": "Open the request/participant's terms-and-conditions evidence.",
+              "result": "A view and a download action are offered for the signed document."
+            },
+            {
+              "step": "View the document.",
+              "result": "The signed terms and conditions open correctly."
+            }
+          ]
+        },
+        {
+          "title": "No view/download is offered when the signed document is no longer stored",
+          "steps": [
+            {
+              "step": "Open terms-and-conditions evidence whose underlying document is no longer stored.",
+              "result": "View and download are not available for that evidence."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1135": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "title": "Applicant can preview a document immediately after uploading it",
+          "steps": [
+            {
+              "step": "In the onboarding wizard, upload a document as evidence.",
+              "result": "The upload succeeds."
+            },
+            {
+              "step": "Open the preview for the just-uploaded document.",
+              "result": "The preview shows the correct, just-uploaded file."
+            }
+          ]
+        },
+        {
+          "title": "No preview is offered when no document is available",
+          "steps": [
+            {
+              "step": "Reach a step/evidence item that has no uploaded document.",
+              "result": "No preview action is shown for it."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1305": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "title": "Applicant sees why their application was sent back and can resubmit",
+          "preconditions": "An onboarding request that an admin has sent back with a note.",
+          "steps": [
+            {
+              "step": "As the applicant, open the sent-back application.",
+              "result": "The admin's note explaining why it was sent back is visible."
+            },
+            {
+              "step": "Check which items were rejected.",
+              "result": "The rejected items (e.g. a specific document or the terms signature) are shown, not just the free-text note."
+            },
+            {
+              "step": "Make the required changes and resubmit through the wizard.",
+              "result": "The application can be corrected and resubmitted."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1310": {
+      "area": "Admin portal",
+      "_note": "This story affects both portals equally (it's the split itself); 'Admin portal' chosen arbitrarily as the first-mentioned role. Consider a case in 'Participant portal' too.",
+      "cases": [
+        {
+          "title": "Admin and participant portals are separate, with separate logins",
+          "steps": [
+            {
+              "step": "Log in to the admin portal and the participant portal separately.",
+              "result": "Each has its own login page."
+            },
+            {
+              "step": "Check what each portal shows.",
+              "result": "Each portal clearly shows its role and only its relevant functions."
+            },
+            {
+              "step": "Check a user who has both an admin and a participant role.",
+              "result": "That user has separate accounts per role, rather than one account spanning both portals."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1311": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "title": "Applicant confirms their email with a one-time code without leaving the tab",
+          "steps": [
+            {
+              "step": "As a self-service applicant, reach the email-confirmation step.",
+              "result": "A one-time code is sent to the applicant's email."
+            },
+            {
+              "step": "Enter the valid code in the same browser tab.",
+              "result": "The email is confirmed and the application continues, with previously entered details preserved."
+            }
+          ]
+        },
+        {
+          "title": "An invalid or expired code is rejected, with the option to request a new one",
+          "steps": [
+            {
+              "step": "At the email-confirmation step, enter an invalid or expired one-time code.",
+              "result": "A clear message is shown that the code is invalid or expired."
+            },
+            {
+              "step": "Request a new code.",
+              "result": "A new code can be requested and used to confirm the email."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

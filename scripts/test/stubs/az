@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# az stub for the release.sh bats suites: records every call and answers the two
+# preflight probes, so the script believes it is logged in to CNCL-DEV.
+#   acr repository show-tags   prints the tags FAKE_ACR_TAGS names for the repository (entries
+#                              <repo>:<tag>, space-separated); FAKE_AZ_SHOW_TAGS_STATUS is its exit status
+#   acr import                 exits with FAKE_AZ_IMPORT_STATUS (default 0)
+#   acr login                  exits with FAKE_ACR_LOGIN_STATUS (default 0), with or without --expose-token;
+#                              with --expose-token and status 0 it prints the token FAKE_ACR_TOKEN (default
+#                              fake-acr-token; set it empty for an az that hands out no token)
+echo "az $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+case "$*" in
+  "account show --query id -o tsv") echo "66ff09d0-4495-4a1d-8f5a-5b577c96b76c" ;;
+  "acr repository show-tags "*)
+    repo=""
+    while [[ $# -gt 0 ]]; do [[ "$1" == --repository ]] && repo=$2; shift; done
+    for entry in ${FAKE_ACR_TAGS:-}; do
+      [[ "${entry%:*}" == "$repo" ]] && echo "${entry##*:}"
+    done
+    exit "${FAKE_AZ_SHOW_TAGS_STATUS:-0}" ;;
+  "acr import "*) exit "${FAKE_AZ_IMPORT_STATUS:-0}" ;;
+  "acr login "*)
+    status="${FAKE_ACR_LOGIN_STATUS:-0}"
+    [[ "$*" == *--expose-token* && "$status" == 0 ]] && echo "${FAKE_ACR_TOKEN-fake-acr-token}"
+    exit "$status" ;;
+esac
+exit 0

@@ -1,0 +1,10 @@
+name: fixture
+on:
+  push:
+    tags-ignore: ['v*']
+    branches: [main]
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true

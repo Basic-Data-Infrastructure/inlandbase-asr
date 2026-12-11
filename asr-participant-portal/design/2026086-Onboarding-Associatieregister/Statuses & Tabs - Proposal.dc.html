@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+    <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter+Tight:wght@400;500;600;700&amp;display=swap"
+              rel="stylesheet">
+        <style>
+            doc-page:not(:defined) {
+                visibility: hidden
+            }
+
+            body {
+                margin: 0
+            }
+
+            a {
+                color: #2f3ee0;
+                text-decoration: none
+            }
+
+            a:hover {
+                color: #1f2bb0;
+                text-decoration: underline
+            }
+        </style>
+        <script src="./doc-page.js"></script>
+    </helmet>
+
+    <doc-page margin="0.7in">
+        <div style="font-family:'Inter Tight',system-ui,sans-serif;color:#14161c;font-size:11.5pt;line-height:1.55;">
+
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:2px solid #14161c;padding-bottom:10px;margin-bottom:22px;">
+                <div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:8.5pt;letter-spacing:0.1em;text-transform:uppercase;color:#8a8f9c;">
+                        Associatieregister · Epic 1 · Onboarding
+                    </div>
+                    <h1 style="font-size:23pt;font-weight:700;letter-spacing:-0.02em;margin:5px 0 0;">Statuses, markers
+                        and tabs</h1>
+                </div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:8.5pt;color:#8a8f9c;white-space:nowrap;">
+                    Proposal · 28-07-2026
+                </div>
+            </div>
+
+            <p style="margin:0 0 22px;max-width:52em;color:#3a3f4b;">A request has exactly one <b>status</b> at any
+                moment — it answers "where is this request in the process, and who has the ball?". On top of that it can
+                carry <b>markers</b>, which say something about the request without changing its place in the process.
+                <b>Tabs</b> are saved views over statuses: they group requests by who needs to act next, so an admin
+                does not have to filter by status by hand.</p>
+
+            <h2 style="font-size:14pt;font-weight:700;letter-spacing:-0.01em;margin:0 0 4px;">1. Statuses</h2>
+            <p style="margin:0 0 14px;color:#5a5f6c;font-size:10.5pt;">One per request, mutually exclusive. The "owner"
+                column is the party that has to act for the request to move on.</p>
+
+            <table style="width:100%;border-collapse:collapse;font-size:10pt;">
+                <thead>
+                <tr style="border-bottom:1.5px solid #14161c;">
+                    <th style="text-align:left;padding:7px 10px 7px 0;font-family:'IBM Plex Mono',monospace;font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;font-weight:600;width:22%;">
+                        Status
+                    </th>
+                    <th style="text-align:left;padding:7px 10px;font-family:'IBM Plex Mono',monospace;font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;font-weight:600;width:13%;">
+                        Owner
+                    </th>
+                    <th style="text-align:left;padding:7px 0 7px 10px;font-family:'IBM Plex Mono',monospace;font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;font-weight:600;">
+                        What it means
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><span
+                            style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:#eef0fe;color:#2f3ee0;">CREATED</span>
+                    </td>
+                    <td style="padding:10px;vertical-align:top;color:#5a5f6c;">Applicant</td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">The request exists but the account is not
+                        active yet — either an admin created and invited the organisation, or the organisation filled in
+                        the registration form themselves.
+                    </td>
+                </tr>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><span
+                            style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:#eef0fe;color:#2f3ee0;">IN PROGRESS</span>
+                    </td>
+                    <td style="padding:10px;vertical-align:top;color:#5a5f6c;">Applicant</td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">The account is active and the applicant is
+                        filling in the application and uploading documents.
+                    </td>
+                </tr>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><span
+                            style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:2px 8px;border-radius:20px;border:1px dashed #cdd2db;background:#fafbfc;color:#a0a4b0;">WAITING</span>
+                    </td>
+                    <td style="padding:10px;vertical-align:top;color:#a0a4b0;">Signatory</td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;color:#a0a4b0;"><b
+                            style="color:#8a8f9c;font-weight:600;">Milestone 2 — out of scope for now.</b> Applies when
+                        the application has to be signed by someone other than the person who filled it in: the signing
+                        link has gone out and we are waiting for that authorised signatory.
+                    </td>
+                </tr>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><span
+                            style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:#f3ecfb;color:#7a4fbf;">SENT BACK</span>
+                    </td>
+                    <td style="padding:10px;vertical-align:top;color:#5a5f6c;">Applicant</td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">An admin returned the request with a
+                        question or a document request. Distinct from <i>In progress</i>: the application was already
+                        submitted once, and the admin's note travels with it.
+                    </td>
+                </tr>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><span
+                            style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:#fdf1dd;color:#a86400;">NEEDS REVIEW</span>
+                    </td>
+                    <td style="padding:10px;vertical-align:top;color:#5a5f6c;">Admin</td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">Everything is in and an admin has to
+                        getAttributeRequirements it — the only status where the register team owns the work.
+                    </td>
+                </tr>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><span
+                            style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:#e7f5ee;color:#17864f;">APPROVED</span>
+                        <span style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:#fbebe9;color:#c33a2e;margin-top:5px;">DECLINED</span>
+                    </td>
+                    <td style="padding:10px;vertical-align:top;color:#5a5f6c;">—</td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">End states of the evaluation. Approved
+                        requests become a participant in the register; declined ones keep their reason and audit trail.
+                    </td>
+                </tr>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><span
+                            style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:#f1f2f5;color:#667085;">CANCELLED</span>
+                    </td>
+                    <td style="padding:10px;vertical-align:top;color:#5a5f6c;">—</td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">Withdrawn by the applicant from their own
+                        dashboard, before a decision. The admin is notified; the applicant can start a fresh
+                        application.
+                    </td>
+                </tr>
+                <tr style="break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><span
+                            style="display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;background:#eef0f3;color:#5b6270;">ARCHIVED</span>
+                    </td>
+                    <td style="padding:10px;vertical-align:top;color:#5a5f6c;">—</td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">Parked by an admin, out of the active queue
+                        — for duplicates, test data or requests that will never be finished. Nothing is deleted;
+                        deleting is a separate, confirmed action.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <h2 style="font-size:14pt;font-weight:700;letter-spacing:-0.01em;margin:24px 0 4px;">2. The flow</h2>
+            <p style="margin:0 0 16px;color:#5a5f6c;font-size:10.5pt;">Every status and every transition between them.
+                Solid arrows are the happy path; dashed arrows are the exits and the one loop that can happen along the
+                way.</p>
+
+            <div style="break-inside:avoid;border:1px solid #eceef2;border-radius:11px;padding:20px 18px 16px;margin-bottom:14px;">
+
+
+                <svg viewBox="0 0 1000 334" width="100%" style="display:block;overflow:visible;"
+                     aria-label="Status flow diagram">
+                    <defs>
+                        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                                orient="auto-start-reverse">
+                            <path d="M0 0.5 L9 5 L0 9.5" fill="none" stroke="#8a8f9c" stroke-width="1.6"
+                                  stroke-linecap="round" stroke-linejoin="round"></path>
+                        </marker>
+                    </defs>
+
+                    <text x="8" y="14" font-family="'Inter Tight',sans-serif" font-size="17" font-weight="600"
+                          fill="#14161c">Happy path
+                    </text>
+                    <rect x="8" y="30" width="984" height="164" rx="10" fill="#f7fbf8" stroke="#d7ecdf"></rect>
+
+                    <rect x="40" y="70" width="118" height="34" rx="17" fill="#eef0fe"></rect>
+                    <text x="99" y="93" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="17"
+                          font-weight="600" fill="#2f3ee0">CREATED
+                    </text>
+                    <line x1="176" y1="87" x2="286" y2="87" stroke="#8a8f9c" stroke-width="1.6"
+                          marker-end="url(#ah)"></line>
+                    <text x="231" y="134" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">Account
+                    </text>
+                    <text x="231" y="156" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">activated
+                    </text>
+
+                    <rect x="300" y="70" width="150" height="34" rx="17" fill="#eef0fe"></rect>
+                    <text x="375" y="93" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="17"
+                          font-weight="600" fill="#2f3ee0">IN PROGRESS
+                    </text>
+                    <line x1="468" y1="87" x2="596" y2="87" stroke="#8a8f9c" stroke-width="1.6"
+                          marker-end="url(#ah)"></line>
+                    <text x="532" y="134" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">Request
+                    </text>
+                    <text x="532" y="156" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">submitted
+                    </text>
+
+                    <rect x="610" y="70" width="166" height="34" rx="17" fill="#fdf1dd"></rect>
+                    <text x="693" y="93" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="17"
+                          font-weight="600" fill="#a86400">NEEDS REVIEW
+                    </text>
+                    <line x1="794" y1="87" x2="852" y2="87" stroke="#8a8f9c" stroke-width="1.6"
+                          marker-end="url(#ah)"></line>
+                    <text x="823" y="134" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">Request
+                    </text>
+                    <text x="823" y="156" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">evaluated
+                    </text>
+
+                    <rect x="860" y="70" width="132" height="34" rx="17" fill="#e7f5ee"></rect>
+                    <text x="926" y="93" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="17"
+                          font-weight="600" fill="#17864f">APPROVED
+                    </text>
+
+                    <text x="148" y="238" text-anchor="end" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">By applicant
+                    </text>
+                    <path d="M163 194 V276" fill="none" stroke="#8a8f9c" stroke-width="1.6" stroke-dasharray="5 5"
+                          marker-end="url(#ah)"></path>
+                    <rect x="96" y="286" width="134" height="34" rx="17" fill="#f1f2f5"></rect>
+                    <text x="163" y="309" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="17"
+                          font-weight="600" fill="#667085">CANCELLED
+                    </text>
+
+                    <text x="328" y="238" font-family="'Inter Tight',sans-serif" font-size="16" fill="#5a5f6c">By
+                        admin
+                    </text>
+                    <path d="M312 194 V276" fill="none" stroke="#8a8f9c" stroke-width="1.6" stroke-dasharray="5 5"
+                          marker-end="url(#ah)"></path>
+                    <rect x="250" y="286" width="124" height="34" rx="17" fill="#eef0f3"></rect>
+                    <text x="312" y="309" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="17"
+                          font-weight="600" fill="#5b6270">ARCHIVED
+                    </text>
+
+                    <path d="M660 194 V303 H614" fill="none" stroke="#8a8f9c" stroke-width="1.6" stroke-dasharray="5 5"
+                          marker-end="url(#ah)"></path>
+                    <text x="646" y="232" text-anchor="end" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">More info
+                    </text>
+                    <text x="646" y="254" text-anchor="end" font-family="'Inter Tight',sans-serif" font-size="16"
+                          fill="#5a5f6c">needed
+                    </text>
+                    <rect x="470" y="286" width="136" height="34" rx="17" fill="#f3ecfb"></rect>
+                    <text x="538" y="309" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="17"
+                          font-weight="600" fill="#7a4fbf">SENT BACK
+                    </text>
+                    <path d="M470 303 H418 V112" fill="none" stroke="#8a8f9c" stroke-width="1.6" stroke-dasharray="5 5"
+                          marker-end="url(#ah)"></path>
+                    <text x="428" y="254" font-family="'Inter Tight',sans-serif" font-size="16" fill="#5a5f6c">
+                        Resubmitted
+                    </text>
+
+                    <path d="M726 194 V303 H846" fill="none" stroke="#8a8f9c" stroke-width="1.6" stroke-dasharray="5 5"
+                          marker-end="url(#ah)"></path>
+                    <text x="742" y="232" font-family="'Inter Tight',sans-serif" font-size="16" fill="#5a5f6c">Not
+                    </text>
+                    <text x="742" y="254" font-family="'Inter Tight',sans-serif" font-size="16" fill="#5a5f6c">
+                        approved
+                    </text>
+                    <rect x="860" y="286" width="130" height="34" rx="17" fill="#fbebe9"></rect>
+                    <text x="925" y="309" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="17"
+                          font-weight="600" fill="#c33a2e">DECLINED
+                    </text>
+                </svg>
+            </div>
+
+            <h2 style="font-size:14pt;font-weight:700;letter-spacing:-0.01em;margin:24px 0 4px;">3. Markers</h2>
+            <p style="margin:0 0 14px;color:#5a5f6c;font-size:10.5pt;">Markers sit next to the status pill and never
+                replace it. A request can carry both. They are deliberately quieter than the status: small tinted icons
+                with a tooltip, in the table and on the detail card alike.</p>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:26px;">
+                <div style="break-inside:avoid;border:1px solid #eceef2;border-radius:11px;padding:16px 18px;">
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
+                        <span style="width:22px;height:22px;border-radius:6px;background:#fbebe9;color:#c33a2e;display:inline-flex;align-items:center;justify-content:center;"><svg
+                                width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path
+                                d="M12 7.5v5.2M12 16.3h.01"></path></svg></span>
+                        <b style="font-size:11pt;">Overdue</b>
+                    </div>
+                    <p style="margin:0;font-size:10pt;color:#3a3f4b;">Set automatically when a request has sat in the
+                        same status without activity for longer than the threshold for that status. Clears itself on the
+                        next activity. Only applies to live requests — never to closed, cancelled or archived ones.
+                        Enables "Send reminder" in the row menu.</p>
+                </div>
+                <div style="break-inside:avoid;border:1px solid #eceef2;border-radius:11px;padding:16px 18px;">
+                    <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
+                        <span style="width:22px;height:22px;border-radius:6px;background:#fdf1dd;color:#a86400;display:inline-flex;align-items:center;justify-content:center;"><svg
+                                width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"
+                                stroke-width="2" stroke-linejoin="round"><path
+                                d="M5 14s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M5 21V4"
+                                                                                                           fill="none"></path></svg></span>
+                        <b style="font-size:11pt;">Flagged</b>
+                    </div>
+                    <p style="margin:0;font-size:10pt;color:#3a3f4b;">Set by hand by an admin, with a reason, and
+                        visible to every admin — for example a signatory who cannot be reached or a suspected duplicate.
+                        Stays until an admin removes it and is recorded in the activity feed with who and why. It marks
+                        attention, not a process step, so it never moves the request.</p>
+                </div>
+            </div>
+
+            <h2 style="font-size:14pt;font-weight:700;letter-spacing:-0.01em;margin:24px 0 4px;">4. Tabs</h2>
+            <p style="margin:0 0 14px;color:#5a5f6c;font-size:10.5pt;">Four views over the same list, split by who has
+                the ball. Every request appears in exactly one tab, so the counts add up to the whole register. The
+                status filter and search work inside the selected tab.</p>
+
+            <table style="width:100%;border-collapse:collapse;font-size:10pt;">
+                <thead>
+                <tr style="border-bottom:1.5px solid #14161c;">
+                    <th style="text-align:left;padding:7px 10px 7px 0;font-family:'IBM Plex Mono',monospace;font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;font-weight:600;width:20%;">
+                        Tab
+                    </th>
+                    <th style="text-align:left;padding:7px 10px;font-family:'IBM Plex Mono',monospace;font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;font-weight:600;width:30%;">
+                        Contains
+                    </th>
+                    <th style="text-align:left;padding:7px 0 7px 10px;font-family:'IBM Plex Mono',monospace;font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;color:#8a8f9c;font-weight:600;">
+                        Why
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><b>Needs action</b></td>
+                    <td style="padding:10px;vertical-align:top;color:#3a3f4b;">Needs review, plus any live request that
+                        is overdue or flagged.
+                    </td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">The admin's work list and the landing tab.
+                        Nothing here waits on anyone else.
+                    </td>
+                </tr>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><b>Open</b></td>
+                    <td style="padding:10px;vertical-align:top;color:#3a3f4b;">Created, In progress, Sent back (and
+                        Waiting from milestone 2) — where the admin is not blocking.
+                    </td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">Running requests to monitor, not to work
+                        on. Overdue items are promoted out of here into Needs action.
+                    </td>
+                </tr>
+                <tr style="border-bottom:1px solid #eceef2;break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><b>Recently closed</b></td>
+                    <td style="padding:10px;vertical-align:top;color:#3a3f4b;">Approved, Declined and Cancelled, closed
+                        within the look-back window.
+                    </td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">A short look-back for decisions just made —
+                        correcting a mistake or answering a question about one.
+                    </td>
+                </tr>
+                <tr style="break-inside:avoid;">
+                    <td style="padding:10px 10px 10px 0;vertical-align:top;"><b>Archived</b></td>
+                    <td style="padding:10px;vertical-align:top;color:#3a3f4b;">Everything archived by an admin, plus
+                        closed requests older than the look-back window.
+                    </td>
+                    <td style="padding:10px 0 10px 10px;vertical-align:top;">The long-term record: searchable and
+                        exportable, out of the daily view. Read-only apart from undo archive and delete.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+
+        </div>
+    </doc-page>
+</x-dc>
+</body>
+</html>

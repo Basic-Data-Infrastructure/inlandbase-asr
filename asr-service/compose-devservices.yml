@@ -1,0 +1,20 @@
+# Quarkus Compose Dev Services (auto-started by `./mvnw quarkus:dev`; never by tests).
+#
+# Mailpit captures the applicant mails from both senders (TDR-CORE-0076): this app
+# sends the invitation, *Keycloak* sends the access code. The built-in
+# quarkus-mailer Dev Service only wires the app's own SMTP client, so it can't
+# capture Keycloak's mail. Keycloak's dev-services realms send to
+# mailpit:1025 (src/dev-services/keycloak/*-realm.json): the Keycloak Dev Service
+# joins this Compose project's network, so the service name resolves there on any
+# Docker engine — no host.docker.internal (Docker Desktop-only) needed. That is why
+# asr-service must start BEFORE the portals: this file is the only place Mailpit is
+# published, and a Keycloak a portal starts alone never joins this network (the portals'
+# DevStartOrderGuard refuses to start without it). The FIXED
+# host ports below are for the host side: the app's own mailer
+# (%dev.quarkus.mailer.port) dials localhost:1025, and the web UI sits on 8025.
+services:
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025" # SMTP — the port the app's %dev mailer dials on localhost
+      - "8025:8025" # web UI / capture REST API — http://localhost:8025

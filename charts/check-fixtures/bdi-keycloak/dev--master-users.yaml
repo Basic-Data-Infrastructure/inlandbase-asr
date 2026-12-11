@@ -1,0 +1,6 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml and master-users-run.yaml
+# (the operator render), it is deliberately wrong, and the isolation rules must report a
+# 'master-users' finding for it.
+# expect: dev: Job KC_DB_URL '' != Deployment 'jdbc:postgresql://
+masterUsers:
+  enabled: false   # no master-users Job in the operator render: nothing to compare with the Deployment

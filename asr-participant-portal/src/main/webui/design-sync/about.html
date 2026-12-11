@@ -1,0 +1,35 @@
+<!-- @dsCard group="Brand" name="About this library" subtitle="Provenance, rules of engagement" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About this library</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="max-w-[560px] rounded-[13px] border border-line bg-white p-[26px]">
+    <div class="mb-5 flex items-center gap-[10px]">
+      <div class="h-[20px] w-[20px] rotate-45 rounded-[3px] bg-accent" aria-hidden="true"></div>
+      <span class="text-[15px] font-semibold text-ink">Admin portal</span>
+    </div>
+    <h1 class="mb-2 text-[23px] font-bold tracking-[-0.02em]">ASR admin portal — component library</h1>
+    <p class="mb-3 text-[13.5px] leading-relaxed text-ink-secondary">
+      Every card in this project is generated from the portal's real code
+      (<span class="font-mono text-[12px]">asr-participant-portal/src/main/webui</span>): the styles are the
+      shipped Tailwind tokens and the markup is copied from the Vue components. What you see here is
+      what runs.
+    </p>
+    <p class="mb-3 text-[13.5px] leading-relaxed text-ink-secondary">
+      Compose new screens from these pieces. Where a card deviates from the 2026-07-15 export, the
+      deviation is deliberate and annotated — usually the API contract wins
+      (see <span class="font-mono text-[12px]">design/DESIGN-FEEDBACK.md</span> in the repo).
+    </p>
+    <p class="text-[13.5px] leading-relaxed text-ink-secondary">
+      Statuses are canonical: Submitted, Under review, Changes requested, Approved, Rejected —
+      the export's “Declined” is Rejected, and “Changes requested” (send-back) is a core state the
+      original design was missing.
+    </p>
+  </div>
+</body>
+</html>

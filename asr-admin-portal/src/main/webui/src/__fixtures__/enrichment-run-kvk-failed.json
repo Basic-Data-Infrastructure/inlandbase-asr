@@ -1,0 +1,16 @@
+{
+  "id": "55555555-0000-4000-8000-000000002104",
+  "trigger": "REVIEW",
+  "status": "FAILED",
+  "failureReason": "CtnNlReviewEnricher: KvK API returned HTTP 503 for 69190011",
+  "blockedWrites": [],
+  "enricherOutcomes": [
+    {
+      "enricher": "CtnNlReviewEnricher",
+      "outcome": "FAILED",
+      "failureReason": "KvK API returned HTTP 503 for 69190011",
+      "failedStep": "NlKvkEnricher"
+    }
+  ],
+  "ranAt": "2026-11-08T10:00:00Z"
+}

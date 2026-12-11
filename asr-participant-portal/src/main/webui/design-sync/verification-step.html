@@ -1,0 +1,57 @@
+<!-- @dsCard group="Screens" name="Wizard verification step" subtitle="Two optional paths, both always open — eHerkenning + repeatable document upload (NL); BE and DE drop eHerkenning, leaving document upload only (StepVerification.vue)" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizard verification step</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="bg-canvas p-8">
+  <section class="mx-auto max-w-[640px]">
+    <h1 class="mb-1 text-[26px] font-bold tracking-[-0.02em] text-ink">Verification</h1>
+    <p class="mb-7 text-[14px] text-ink-secondary">Choose how you'd like to verify your organisation. Verification is optional — you can submit your application without it.</p>
+
+    <div class="grid gap-4 desktop:grid-cols-2">
+      <!-- Path 1: eHerkenning full-page step-up (NL only — dropped for BE and DE) -->
+      <div class="flex flex-col rounded-[14px] border border-line bg-surface p-6">
+        <h2 class="text-[15px] font-semibold text-ink">Verify with eHerkenning</h2>
+        <p class="mb-5 mt-1 flex-1 text-[13px] text-ink-secondary">You'll be redirected to your eHerkenning provider to confirm your identity, then returned here.</p>
+        <button type="button" class="h-[44px] rounded-[9px] bg-accent px-[22px] text-[14px] font-semibold text-white">Continue with eHerkenning</button>
+      </div>
+
+      <!-- Path 2: document upload (volmacht / manual review) — the only BE/DE path,
+           append-only: what is on file is listed and another upload stays offered -->
+      <div class="flex flex-col rounded-[14px] border border-line bg-surface p-6">
+        <h2 class="text-[15px] font-semibold text-ink">Upload a verification document</h2>
+        <p class="mb-5 mt-1 flex-1 text-[13px] text-ink-secondary">Upload an authorisation document (volmacht), on its own or alongside eHerkenning. You can upload as many documents as the review needs.</p>
+        <div class="mb-4 rounded-[10px] border border-status-approved-soft bg-status-approved-soft px-4 py-3 text-[13px] text-status-approved">
+          <p>1 verification document uploaded — it will be reviewed by the register.</p>
+          <ul class="mt-2 list-disc pl-4"><li>volmacht.pdf</li></ul>
+        </div>
+        <!-- The native input is hidden; this button drives it (same picker as bulk upload) -->
+        <button type="button" class="mb-3 inline-flex h-[40px] cursor-pointer items-center gap-[9px] self-start rounded-[9px] border border-line-strong bg-white px-[18px] text-[13.5px] font-semibold text-ink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+          </svg>
+          Choose another document
+        </button>
+        <div class="mb-3 flex items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-canvas px-[14px] py-[10px] text-[13px] text-ink">
+          <span class="truncate">uittreksel.pdf</span>
+          <button type="button" class="shrink-0 cursor-pointer text-[12.5px] font-medium text-ink-secondary underline">Remove</button>
+        </div>
+        <button type="button" class="h-[44px] cursor-pointer rounded-[9px] bg-accent px-[22px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Upload document</button>
+      </div>
+    </div>
+
+    <div class="mt-6 flex justify-between">
+      <button type="button" class="h-[44px] rounded-[9px] border border-line-strong px-[22px] text-[14px] font-medium text-ink">Previous step</button>
+      <button type="button" class="h-[44px] rounded-[9px] bg-accent px-[22px] text-[14px] font-semibold text-white">Next step</button>
+    </div>
+
+    <p class="mt-5 text-[12px] leading-normal text-ink-muted">
+      eHerkenning is offered for NL onboarding only: for BE and DE the left card is dropped and the layout collapses to a single column with document upload only. On return from a step-up the screen also renders a matched / flagged / not-completed outcome banner (approved · rejected · neutral tones) ABOVE these cards — a match never retires the upload card, and documents on file never retire the step-up: an applicant may do both, in either order (COMP-329). Before a file is picked there is no file card and the accent Upload button is disabled, with a line underneath saying "Choose a PDF document to enable the upload."
+    </p>
+  </section>
+</body>
+</html>

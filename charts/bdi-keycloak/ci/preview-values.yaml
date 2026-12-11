@@ -1,0 +1,8 @@
+# Parity fixture: the preview environment, as infrastructure/azure-cluster/keycloak renders it.
+namespace: keycloak
+domainLabel: preview
+keyVaultPrefix: dev
+image:
+  tag: 26.8.2-1.0.0-SNAPSHOT
+database:
+  name: keycloak

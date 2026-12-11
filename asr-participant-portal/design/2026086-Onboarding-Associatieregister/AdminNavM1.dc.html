@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="{{ rootStyle }}">
+  <div style="{{ headStyle }}">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <div style="width:22px;height:22px;background:#2f3ee0;transform:rotate(45deg);border-radius:5px;flex-shrink:0;"></div>
+      <span style="{{ brandStyle }}">Admin portal</span>
+    </div>
+    <div data-go="toggleNav" title="{{ toggleTitle }}" aria-label="{{ toggleTitle }}" style="{{ toggleStyle }}" style-hover="background:#ffffff;box-shadow:0 3px 10px -2px rgba(0,0,0,0.5);">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14161c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ toggleIcon }}"></path></svg>
+    </div>
+  </div>
+
+  <div style="{{ sectionStyle }}">Manage</div>
+
+  <div data-go="a_dash" title="Dashboard" style="{{ dashStyle }}" style-hover="background:#20222b;color:#e6e7ea;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg><span style="{{ labelStyle }}">Dashboard</span></div>
+  <div data-go="a_list" title="Onboarding" style="{{ onbStyle }}" style-hover="background:#20222b;color:#e6e7ea;"><span style="position:relative;display:flex;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><sc-if value="{{ showDot }}" hint-placeholder-val="{{ false }}"><span style="{{ dotStyle }}">{{ badgeLabel }}</span></sc-if></span><span style="{{ labelStyle }}">Onboarding</span><sc-if value="{{ showInline }}" hint-placeholder-val="{{ true }}"><span title="Requests that need action" style="{{ badgeStyle }}">{{ badgeLabel }}</span></sc-if></div>
+
+  <div style="{{ footStyle }}"><div style="width:28px;height:28px;border-radius:50%;background:#2f3ee0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;">AS</div><div style="{{ userInfoStyle }}"><div style="font-size:12.5px;color:#f4f5f8;font-weight:500;">A. Smit</div><div style="font-size:10.5px;color:#7c8091;">Register admin</div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:216,&quot;height&quot;:420},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dash&quot;,&quot;options&quot;:[&quot;dash&quot;,&quot;onboarding&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;collapsed&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;count&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:6,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  navBase(c){ return { display:'flex', alignItems:'center', gap:'11px', padding: c?'10px 0':'9px 11px', justifyContent: c?'center':'flex-start', borderRadius:'8px', fontSize:'13.5px', fontWeight:500, cursor:'pointer', marginBottom:'2px' }; }
+  renderVals(){
+    const a = this.props.active || 'dash';
+    const c = !!this.props.collapsed;
+    const cnt = (this.props.count === undefined || this.props.count === null) ? 6 : this.props.count;
+    const on  = { ...this.navBase(c), background:'#23252e', color:'#fff' };
+    const off = { ...this.navBase(c), color:'#9599a8' };
+    return {
+      rootStyle: { position:'relative', width: c?'64px':'216px', background:'#14161c', padding: c?'18px 8px':'18px 12px', display:'flex', flexDirection:'column', height:'100%', minHeight:'100%', boxSizing:'border-box', transition:'width .16s' },
+      headStyle: { display:'flex', alignItems:'center', justifyContent: c?'center':'flex-start', gap:'8px', padding: c?'2px 0 18px':'4px 4px 18px' },
+      brandStyle: { display: c?'none':'inline', fontWeight:600, fontSize:'14.5px', color:'#f4f5f8', whiteSpace:'nowrap' },
+      toggleStyle: { position:'absolute', bottom:'26px', right:'-13px', zIndex:5, width:'26px', height:'26px', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:'50%', background:'#ffffff', boxShadow:'0 2px 8px -1px rgba(0,0,0,0.35)', cursor:'pointer', transition:'box-shadow .15s' },
+      toggleTitle: c ? 'Expand menu' : 'Collapse menu',
+      toggleIcon: c ? 'M9.5 6l6 6-6 6' : 'M14.5 6l-6 6 6 6',
+      sectionStyle: { display: c?'none':'block', fontFamily:"'IBM Plex Mono',monospace", fontSize:'9.5px', letterSpacing:'0.1em', textTransform:'uppercase', color:'#5d6172', padding:'0 11px 7px' },
+      labelStyle: { display: c?'none':'inline', whiteSpace:'nowrap' },
+      badgeStyle: { display: c?'none':'inline-flex', marginLeft:'auto', fontFamily:"'IBM Plex Mono',monospace", fontSize:'10px', background:'#2f3ee0', color:'#fff', padding:'1px 6px', borderRadius:'20px' },
+      footStyle: { display:'flex', alignItems:'center', justifyContent: c?'center':'flex-start', gap:'10px', marginTop:'auto', paddingTop:'14px', borderTop:'1px solid #23252e' },
+      userInfoStyle: { display: c?'none':'block', lineHeight:1.2 },
+      badgeLabel: cnt,
+      showInline: !c && cnt > 0,
+      showDot: c && cnt > 0,
+      dotStyle: { position:'absolute', top:'-6px', right:'-8px', minWidth:'15px', height:'15px', padding:'0 3px', boxSizing:'border-box', borderRadius:'20px', background:'#2f3ee0', color:'#fff', fontSize:'9px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', border:'2px solid #14161c', lineHeight:1 },
+      dashStyle: a === 'dash' ? on : off,
+      onbStyle:  a === 'onboarding' ? on : off,
+    };
+  }
+}
+</script>
+</body>
+</html>

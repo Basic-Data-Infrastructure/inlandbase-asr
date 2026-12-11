@@ -1,0 +1,8 @@
+2026-11-13T12:31:01.0001111Z     Error Context: playwright-reports/artifacts/demo/error-context.md
+2026-11-13T12:31:02.0002222Z 
+2026-11-13T12:31:03.0003333Z   1 failed
+2026-11-13T12:31:04.0004444Z     [chromium] › tests/demo/alpha.test.ts:18:3 › Alpha suite › first scenario
+2026-11-13T12:31:05.0005555Z   1 flaky
+2026-11-13T12:31:06.0006666Z     [chromium] › tests/demo/delta.test.ts:78:3 › Delta suite › flaky scenario
+2026-11-13T12:31:07.0007777Z   6 skipped
+2026-11-13T12:31:08.0008888Z   232 passed (50.0m)

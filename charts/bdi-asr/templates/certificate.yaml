@@ -1,0 +1,33 @@
+{{- if .Values.certificate.enabled }}
+# One Certificate per Ingress host (DNS01 via the letsencrypt-prod ClusterIssuer). An Ingress
+# can only use a Secret in its own namespace.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ctn-asr-api-host
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+spec:
+  secretName: {{ .Values.certificate.apiSecretName }}
+  dnsNames:
+    - {{ include "bdi-asr.host" . }}
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: asr-admin-portal-host
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+spec:
+  secretName: {{ .Values.certificate.adminSecretName }}
+  dnsNames:
+    - {{ include "bdi-asr.adminHost" . }}
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+{{- end }}

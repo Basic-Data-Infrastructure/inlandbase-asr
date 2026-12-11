@@ -1,0 +1,56 @@
+{
+  "_comment": "New BrowserStack cases for COMP-24, COMP-119 and COMP-1310 (cluster b07-admin-intake). Each ref matches a [ref:...] in the title of its Playwright test under test-automation/tests/00_testAutomation/stories/; replace the ref with the created TC number once the case exists.",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-24": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-24-N01",
+          "title": "The Single form refuses to submit while mandatory fields are empty",
+          "preconditions": "Signed in to the admin portal as an association admin.",
+          "steps": [
+            {"step": "Click New request.", "result": "The New onboarding request page opens on the Single form, with Country set to Netherlands."},
+            {"step": "Click Submit request without filling in any field.", "result": "Organisation name, KvK number, Contact person and Contact email each show \"This field is required.\" A box headed \"Some details still need attention:\" lists the missing fields."},
+            {"step": "Check the page and the onboarding queue.", "result": "The page stays on the form and no onboarding request is created."}
+          ]
+        },
+        {
+          "ref": "COMP-24-N02",
+          "title": "An intake on behalf of an applicant is recorded in the audit trail as the admin's action",
+          "preconditions": "Signed in to the admin portal as an association admin. A KvK number no open request uses.",
+          "steps": [
+            {"step": "Click New request, fill in the Single form with a unique organisation name, the KvK number, a contact person and a contact email, and click Submit request.", "result": "The Onboarding requests page opens and the new request is listed with status Created."},
+            {"step": "Open the request.", "result": "The request names the contact person and contact email it was registered for."},
+            {"step": "Open the audit trail of the request.", "result": "An entry \"Added\" for the request is shown, performed by the signed-in admin acting as association admin, with the time of the intake."}
+          ]
+        }
+      ]
+    },
+    "COMP-1310": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-1310-N01",
+          "title": "A participant account cannot reach admin functions through either portal",
+          "preconditions": "A participant (requestor) account that exists only in the participant realm, e.g. arda.",
+          "steps": [
+            {"step": "Open the admin portal and sign in with the participant account.", "result": "The admin sign-in page shows an error and stays open. The admin portal is not shown."},
+            {"step": "Open the participant portal and sign in with the same account.", "result": "The participant portal opens with the participant menu."},
+            {"step": "In the participant portal, open an admin-only address such as the audit trail or /admin/requests.", "result": "The audit trail is not served and no admin screen or admin menu is shown."}
+          ]
+        },
+        {
+          "ref": "COMP-1310-N02",
+          "title": "The admin functions remain available in the admin portal",
+          "preconditions": "An association admin account in the admin realm, e.g. anneke.",
+          "steps": [
+            {"step": "Open the admin portal and sign in as the association admin.", "result": "The Dashboard opens with the admin menu."},
+            {"step": "Click Dashboard, Onboarding, Participants, Systems, Users and Settings in turn.", "result": "Each opens its own page and is marked as the current menu entry."}
+          ]
+        }
+      ]
+    }
+  }
+}

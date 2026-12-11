@@ -1,0 +1,12 @@
+{#include marketplace/email/layout}
+{#preheader}{msg:emailPreheaderReminderActivate}{/preheader}
+{#title}{msg:emailTitleReminderActivate}{/title}
+{#tone}#a86400{/tone}
+{#eyebrow}{msg:emailEyebrowReminderActivate}{/eyebrow}
+{#cta}{msg:emailCtaReminderActivate}{/cta}
+{#footer}{msg:emailFooterReminderActivate(org:name(legalName ?: '', msg:emailOrganisationFallback))}{/footer}
+{#body}
+    <p>{msg:emailGreeting(applicantName)}</p>
+    <p>{msg:emailOnboardingReminderActivateBody(org:name(legalName ?: '', msg:emailOrganisationFallback))}</p>
+{/body}
+{/include}

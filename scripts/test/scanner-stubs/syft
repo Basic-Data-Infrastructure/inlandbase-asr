@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# syft fake for release.bats (copied into the deploy tests' bin): a container scanner (or runtime) present only when FAKE_SCANNERS names it
+# (space-separated; unset means "trivy"). Every call lands in STUB_LOG.
+echo "syft $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+[[ " ${FAKE_SCANNERS-trivy} " == *" syft "* ]] || { echo "syft: not available" >&2; exit 127; }
+exit 0

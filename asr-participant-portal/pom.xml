@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>nl.bdi.asr</groupId>
+    <artifactId>asr-participant-portal</artifactId>
+    <version>${revision}</version>
+    <packaging>quarkus</packaging>
+
+    <!-- Standalone deployable (ADR-00028): the confidential OIDC web-app / BFF that
+         serves the Vue 3 SPA and later proxies /api/* to asr-service (ADR-00027, Phase 3).
+         The root pom only aggregates and is not a <parent>: this module, like
+         asr-service, builds standalone with mvn -f. -->
+
+    <properties>
+        <!-- Version of every module; the default applies when -Drevision is not given. -->
+        <revision>1.0.0-SNAPSHOT</revision>
+        <flatten-maven-plugin.version>1.7.0</flatten-maven-plugin.version>
+        <compiler-plugin.version>3.15.0</compiler-plugin.version>
+        <git-commit-id-plugin.version>10.0.1</git-commit-id-plugin.version>
+        <!-- Same stack pin as asr-service: Quarkus 3.36 platform, Java 25 (ADR-00002). -->
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
+        <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
+        <quarkus.platform.version>3.36.3</quarkus.platform.version>
+        <!-- Quinoa is not part of the Quarkus platform BOM, so its version is pinned
+             here. 2.8.3 is built against Quarkus 3.36.2 — the release line that matches
+             our platform pin (an earlier Quinoa references the pre-3.36 vertx-http
+             config classes and fails to boot under 3.36). -->
+        <quarkus-quinoa.version>2.8.3</quarkus-quinoa.version>
+        <!-- Not BOM-managed by the Quarkus platform; same pin as asr-service. -->
+        <assertj.version>3.27.7</assertj.version>
+        <surefire-plugin.version>3.5.4</surefire-plugin.version>
+        <!-- Same pins as asr-service: the two modules share one formatter profile, so the
+             headless engine version must match on both sides or they disagree on output. -->
+        <spotless-plugin.version>3.7.0</spotless-plugin.version>
+        <spotless-eclipse-jdt.version>4.40</spotless-eclipse-jdt.version>
+        <!-- Security floors above what the Quarkus platform pins. A BOM imported first wins over the
+             platform BOM, so these two imports set the Netty and Jackson versions; drop an import once
+             the platform's own pin reaches the floor. -->
+        <netty-bom.version>4.1.137.Final</netty-bom.version>
+        <jackson-bom.version>2.21.7</jackson-bom.version>
+        <!-- `-Pcve` (Trivy dependency scan). Digest-pinned so a moved tag cannot change what the gate runs;
+             the same two properties sit in asr-service, asr-admin-portal and asr-participant-portal. -->
+        <trivy.image>sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c</trivy.image>
+        <trivy.severity>HIGH,CRITICAL</trivy.severity>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Before the platform BOM on purpose: Maven takes the first managed version it meets. -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>${quarkus.platform.artifact-id}</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-portal-bff</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- Serves the SPA and hosts the BFF /api/* proxy endpoints. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest-jackson</artifactId>
+        </dependency>
+        <!-- The confidential OIDC web-app client: Authorization Code flow runs
+             server-side, tokens live in the encrypted session cookie (ADR-00027). -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-oidc</artifactId>
+        </dependency>
+        <!-- Quinoa: builds the Vue SPA (npm ci, lint, vitest, vite build) with a
+             pinned Node toolchain and serves the Vite output from the Quarkus app.
+             Configured in application.properties. -->
+        <dependency>
+            <groupId>io.quarkiverse.quinoa</groupId>
+            <artifactId>quarkus-quinoa</artifactId>
+            <version>${quarkus-quinoa.version}</version>
+        </dependency>
+
+        <!-- Image build (Jib, daemonless, reproducible layers; `-Pimages`). Quarkus' jib extension
+             builds the runtime image straight from target/quarkus-app, so no Dockerfile is kept. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-container-image-jib</artifactId>
+        </dependency>
+        <!-- /q/health/live and /q/health/ready: the image liveness check the build is verified with. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-health</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-junit-mockito</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- @TestSecurity(+@OidcSecurity): synthesise an authenticated OIDC identity
+             in @QuarkusTest without a running Keycloak (%test disables the tenant). -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-test-security-oidc</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.4.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>${flatten-maven-plugin.version}</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten-clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>quarkus-maven-plugin</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <extensions>true</extensions>
+            </plugin>
+            <!-- Writes git.properties into the jar so a deployed artefact names the revision it was
+                 built from: images go out under the mutable 1.0.0-SNAPSHOT tag, and nothing else
+                 records it. Only the listed keys are written — git.remote.origin.url can carry
+                 credentials. -->
+            <plugin>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
+                <version>${git-commit-id-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                    <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                    <includeOnlyProperties>
+                        <includeOnlyProperty>^git\.commit\.id(\.abbrev)?$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.commit\.time$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.branch$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.dirty$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.build\.time$</includeOnlyProperty>
+                    </includeOnlyProperties>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${compiler-plugin.version}</version>
+                <configuration>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+            <!-- Build-enforced Java formatting (ADR-00018), same profile as asr-service.
+                 The profile stays where that decision put it and is consumed here by
+                 relative path: one authoritative asr-style, two modules, no copy to drift.
+                 `check` binds to `verify`, so an unformatted file fails the build; run
+                 `mvn -f asr-participant-portal/pom.xml spotless:apply` to fix. -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless-plugin.version}</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/main/java/**/*.java</include>
+                            <include>src/test/java/**/*.java</include>
+                        </includes>
+                        <removeUnusedImports/>
+                        <importOrder>
+                            <order>java,javax,jakarta,org,com,\#</order>
+                        </importOrder>
+                        <forbidWildcardImports/>
+                        <eclipse>
+                            <version>${spotless-eclipse-jdt.version}</version>
+                            <file>${project.basedir}/../asr-service/config/eclipse-formatter.xml</file>
+                        </eclipse>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire-plugin.version}</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                        <maven.home>${maven.home}</maven.home>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${surefire-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <systemPropertyVariables>
+                        <native.image.path>${project.build.directory}/${project.build.finalName}-runner</native.image.path>
+                        <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                        <maven.home>${maven.home}</maven.home>
+                        <!-- @QuarkusIntegrationTest launches the packaged app in the PROD
+                             profile (%test does not apply), where OIDC would demand a live
+                             auth-server-url. The launcher forwards quarkus.* system
+                             properties, so disable the tenant for the IT run: SpaServingIT
+                             asserts SPA serving, not authentication. -->
+                        <quarkus.oidc.tenant-enabled>false</quarkus.oidc.tenant-enabled>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- Builds the container image as part of `package` (Jib); the aggregator's -Pimages
+             activates it for every module that has one. -->
+        <profile>
+            <id>images</id>
+            <properties>
+                <quarkus.container-image.build>true</quarkus.container-image.build>
+                <!-- Jib's default application layers cache is one directory under java.io.tmpdir that every module
+                     shares; the modules build in parallel (-T), so each keeps its own. The modules declare no
+                     parent to inherit it from; JibLayersCachePerModuleTest holds every Jib module to it. -->
+                <quarkus.jib.application-layers-cache>${project.build.directory}/jib-application-layers-cache</quarkus.jib.application-layers-cache>
+            </properties>
+        </profile>
+        <profile>
+            <!-- Keeps the IDE build (m2e / jdtls, which set `m2e.version`) out of Maven's target/,
+                 so a language server rebuilding during `verify` cannot rewrite classes under the
+                 test JVM. Same profile as asr-service/pom.xml, which explains why in full. -->
+            <id>ide-build-directory</id>
+            <activation>
+                <property>
+                    <name>m2e.version</name>
+                </property>
+            </activation>
+            <build>
+                <directory>${project.basedir}/target-ide</directory>
+            </build>
+        </profile>
+        <profile>
+            <!-- Dependency CVE gate: `mvn -f asr-participant-portal/pom.xml -Pcve verify` fails on any fixed HIGH or CRITICAL finding in the
+                 module's CycloneDX SBOM or in its webui package-lock.json that .trivyignore.yaml does not allow. Trivy
+                 runs from a digest-pinned Docker image, so the host needs Docker and nothing else. -->
+            <id>cve</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.cyclonedx</groupId>
+                        <artifactId>cyclonedx-maven-plugin</artifactId>
+                        <version>2.9.1</version>
+                        <executions>
+                            <execution>
+                                <id>cyclonedx-make-bom-for-cve</id>
+                                <goals>
+                                    <goal>makeBom</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <outputFormat>json</outputFormat>
+                            <outputName>asr-participant-portal.cdx</outputName>
+                            <skipNotDeployed>false</skipNotDeployed>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <executions>
+                            <execution>
+                                <id>trivy-scan-sbom</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>docker</executable>
+                                    <arguments>
+                                        <argument>run</argument>
+                                        <argument>--rm</argument>
+                                        <argument>--volume</argument>
+                                        <argument>${project.basedir}/..:/work:ro</argument>
+                                        <argument>--volume</argument>
+                                        <argument>trivy-cache:/root/.cache</argument>
+                                        <argument>--workdir</argument>
+                                        <argument>/work</argument>
+                                        <argument>aquasec/trivy@${trivy.image}</argument>
+                                        <argument>sbom</argument>
+                                        <argument>--quiet</argument>
+                                        <argument>--severity</argument>
+                                        <argument>${trivy.severity}</argument>
+                                        <argument>--ignore-unfixed</argument>
+                                        <argument>--exit-code</argument>
+                                        <argument>1</argument>
+                                        <argument>--ignorefile</argument>
+                                        <argument>.trivyignore.yaml</argument>
+                                        <argument>asr-participant-portal/target/asr-participant-portal.cdx.json</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>trivy-scan-npm-lockfile</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>docker</executable>
+                                    <arguments>
+                                        <argument>run</argument>
+                                        <argument>--rm</argument>
+                                        <argument>--volume</argument>
+                                        <argument>${project.basedir}/..:/work:ro</argument>
+                                        <argument>--volume</argument>
+                                        <argument>trivy-cache:/root/.cache</argument>
+                                        <argument>--workdir</argument>
+                                        <argument>/work</argument>
+                                        <argument>aquasec/trivy@${trivy.image}</argument>
+                                        <argument>fs</argument>
+                                        <argument>--quiet</argument>
+                                        <argument>--scanners</argument>
+                                        <argument>vuln</argument>
+                                        <argument>--severity</argument>
+                                        <argument>${trivy.severity}</argument>
+                                        <argument>--ignore-unfixed</argument>
+                                        <argument>--exit-code</argument>
+                                        <argument>1</argument>
+                                        <argument>--ignorefile</argument>
+                                        <argument>.trivyignore.yaml</argument>
+                                        <argument>asr-participant-portal/src/main/webui/package-lock.json</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

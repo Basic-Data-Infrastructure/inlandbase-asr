@@ -1,0 +1,58 @@
+<!-- @dsCard group="Components" name="Form fields" subtitle="Label + input, select, textarea, hint, inline error" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form fields</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="max-w-[560px] rounded-[13px] border border-line bg-white">
+    <form class="flex flex-col gap-4 p-[26px]">
+
+      <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+        Organisation name
+        <input class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal" placeholder="Legal name" value="Rotterdam Cargo Services B.V.">
+      </label>
+
+      <div class="grid grid-cols-2 gap-[14px]">
+        <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+          Country
+          <select class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal">
+            <option>Netherlands</option>
+            <option>Belgium</option>
+            <option>Germany</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+          KvK number
+          <input class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal" placeholder="12345678">
+        </label>
+      </div>
+
+      <label class="flex flex-col gap-[6px] text-[12.5px] font-medium text-ink">
+        Contact email
+        <input type="email" class="h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal" placeholder="contact@organisation.com">
+        <span class="text-[11.5px] font-normal leading-[1.45] text-ink-muted">Use a business email of the person who will manage this organisation in the register. This becomes your company's admin account, so avoid personal or shared inboxes.</span>
+      </label>
+
+      <label class="flex flex-col gap-[6px] text-[12.5px] font-medium">
+        Decision note
+        <textarea rows="3" class="rounded-[9px] border border-line-strong p-3 text-[14px] font-normal" placeholder="Explain the decision for the applicant and the audit trail…"></textarea>
+      </label>
+
+      <p role="alert" class="rounded-[9px] border border-status-rejected/30 bg-status-rejected-soft px-[13px] py-[10px] text-[12.5px] font-medium text-status-rejected">
+        An open onboarding request already exists for KvK number 68750110.
+      </p>
+
+      <button type="button" class="mt-2 h-11 cursor-pointer rounded-[9px] bg-accent text-[14px] font-semibold text-white">Submit request</button>
+    </form>
+  </div>
+  <p class="mt-4 max-w-[560px] text-[12px] leading-normal text-ink-muted">
+    Identifier fields follow the intake contract per country: NL wants a KvK number, BE an enterprise
+    number, DE the register court / type / number triple. The contact person's name and email are
+    always required — the contract wins over the export here.
+  </p>
+</body>
+</html>

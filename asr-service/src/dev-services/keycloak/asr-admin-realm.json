@@ -1,0 +1,193 @@
+{
+  "id": "8d3f0a52-6c1e-4b7a-9f24-2e5b7c8d1a03",
+  "realm": "asr-admin",
+  "displayName": "ASR administration",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "bruteForceProtected": true,
+  "organizationsEnabled": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en",
+    "nl",
+    "de"
+  ],
+  "defaultLocale": "en",
+  "loginTheme": "asr-admin",
+  "emailTheme": "asr-admin",
+  "accessTokenLifespan": 600,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "accessCodeLifespan": 60,
+  "accessCodeLifespanUserAction": 300,
+  "accessCodeLifespanLogin": 1800,
+  "actionTokenGeneratedByAdminLifespan": 43200,
+  "actionTokenGeneratedByUserLifespan": 300,
+  "offlineSessionIdleTimeout": 2592000,
+  "clientSessionIdleTimeout": 0,
+  "clientSessionMaxLifespan": 0,
+  "roles": {
+    "realm": [
+      {
+        "name": "association-admin",
+        "description": "Association administrator: reviews and decides onboarding requests. Honoured by asr-service only on tokens this realm issues (ADR-00033).",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "asr-service",
+      "name": "asr-service (bearer-only audience anchor)",
+      "description": "Bearer-only client the asr-service audience mappers name: Keycloak 26.8 emits that audience only if a client of that name exists. Takes no flow.",
+      "enabled": true,
+      "bearerOnly": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false
+    },
+    {
+      "clientId": "asr-admin-portal",
+      "name": "ASR admin portal (confidential BFF client, ADR-00027/ADR-00033)",
+      "description": "Confidential web-app client of the asr-admin-portal BFF: server-side code flow, tokens stay in the encrypted session cookie. Dev redirect URIs on :8082.",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "asr-admin-portal-dev-secret-do-not-use-in-prod",
+      "redirectUris": [
+        "http://localhost:8082/*",
+        "http://127.0.0.1:8082/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": true,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false",
+        "post.logout.redirect.uris": "http://localhost:8082/*##http://127.0.0.1:8082/*",
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "asr-service-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "_comment": "The admin portal BFF propagates this access token as bearer to asr-service; carry aud=asr-service so the resource server accepts it once it verifies the audience.",
+            "included.client.audience": "asr-service",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ],
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "asr-service-admin",
+      "name": "asr-service (Admin Realm user management)",
+      "description": "Service account asr-service uses for the one write it makes to an administrator's own account (the locale, MeResource). User management only (ADR-00033).",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": ["service_account", "acr", "roles", "basic", "kc-admin-api"],
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false"
+      },
+      "fullScopeAllowed": true
+    }
+  ],
+  "users": [
+    {
+      "id": "3b9e6d21-7f4a-4c85-a0d2-6e1f9b7c4a58",
+      "username": "anneke",
+      "firstName": "Anneke",
+      "lastName": "Boekeloo-van der Smit",
+      "email": "anneke@inlandbase.com",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "nl"
+        ],
+        "birthdate": [
+          "1982-11-14"
+        ],
+        "picture": [
+          "https://api.dicebear.com/9.x/lorelei/svg?seed=Anneke"
+        ]
+      },
+      "enabled": true,
+      "createdTimestamp": 1754984331742,
+      "totp": false,
+      "credentials": [
+        {
+          "id": "a4c2e8f1-9b3d-4e67-8a15-2d7f6c9b0e34",
+          "type": "password",
+          "userLabel": "My password",
+          "createdDate": 1755264227596,
+          "secretData": "{\"value\":\"amER7rUB1xCBl1eQ7RmAIaCFR4p4utdGfYfLcD5RNss=\",\"salt\":\"x0/y2PzS+ipUi2YJ8cau4w==\",\"additionalParameters\":{}}",
+          "credentialData": "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+        }
+      ],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "association-admin"
+      ],
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "6f1d2c8e-4a7b-4e93-b5c0-9d3e2a1f7b46",
+      "username": "service-account-asr-service-admin",
+      "enabled": true,
+      "serviceAccountClientId": "asr-service-admin",
+      "credentials": [],
+      "realmRoles": [],
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users"
+        ]
+      }
+    }
+  ],
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "noreply@inlandbase.com",
+    "fromDisplayName": "Connected Trade Network",
+    "ssl": "false",
+    "starttls": "false",
+    "auth": "false"
+  }
+}

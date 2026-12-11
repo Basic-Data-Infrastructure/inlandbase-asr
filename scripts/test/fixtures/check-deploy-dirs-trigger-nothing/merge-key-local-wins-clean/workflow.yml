@@ -1,0 +1,12 @@
+name: fixture
+on:
+  pull_request: &trigger
+    paths: ['ctn-deploy/**']
+  push:
+    paths: ['asr-service/**']
+    <<: *trigger
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true

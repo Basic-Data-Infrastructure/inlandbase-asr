@@ -1,0 +1,51 @@
+<!-- @dsCard group="Components" name="Page headers" subtitle="List header with primary action · detail header with ref, subtitle, action group" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page headers</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="flex w-[880px] flex-col gap-8">
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">List screen — title + lead, primary action right</h3>
+      <div class="flex items-start justify-between rounded-[13px] border border-dashed border-line bg-canvas p-5">
+        <div>
+          <h1 class="text-[26px] font-bold tracking-[-0.02em]">Onboarding requests</h1>
+          <p class="mt-[4px] text-[14px] text-ink-secondary">Review and process incoming participant applications.</p>
+        </div>
+        <a href="#" class="flex h-10 items-center gap-[7px] rounded-[9px] bg-accent px-[18px] text-[14px] font-semibold text-white">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" /></svg>
+          New request
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Detail screen — back link, title + mono ref, dotted subtitle, status-gated actions</h3>
+      <div class="rounded-[13px] border border-dashed border-line bg-canvas p-5">
+        <a href="#" class="text-[12.5px] text-ink-secondary">← Onboarding requests</a>
+        <div class="mt-3 flex items-start justify-between gap-5">
+          <div>
+            <div class="flex items-center gap-3">
+              <h1 class="text-[24px] font-bold tracking-[-0.02em]">Rotterdam Cargo Services B.V.</h1>
+              <span class="font-mono text-[11px] text-ink-muted">3c9f21ab</span>
+            </div>
+            <p class="mt-[6px] text-[13.5px] text-ink-secondary">Netherlands · KvK 68750110 · Submitted 14 Jul 2026</p>
+          </div>
+          <div class="flex shrink-0 gap-2">
+            <button class="h-10 cursor-pointer rounded-[9px] border border-line-strong bg-white px-4 text-[13.5px] font-medium text-ink">Send back</button>
+            <button class="h-10 cursor-pointer rounded-[9px] border border-status-rejected/30 bg-white px-4 text-[13.5px] font-semibold text-status-rejected">Reject</button>
+            <button class="h-10 cursor-pointer rounded-[9px] bg-accent px-[18px] text-[13.5px] font-semibold text-white">Approve</button>
+          </div>
+        </div>
+      </div>
+      <p class="mt-2 text-[12px] text-ink-muted">Actions are gated on status: Submitted shows only “Start review”; the decide trio appears once the request is Under review.</p>
+    </section>
+
+  </div>
+</body>
+</html>

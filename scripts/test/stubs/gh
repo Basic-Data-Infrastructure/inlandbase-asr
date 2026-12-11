@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# gh stub for the release.sh bats suites: records every call; FAKE_GH_STATUS is its exit status.
+echo "gh $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+exit "${FAKE_GH_STATUS:-0}"
