@@ -1,0 +1,8 @@
+{
+  "name": "fx",
+  "version": "1.0.0",
+  "description": "Test fixture: a dependency from outside the public registry whose install script leaves a marker.",
+  "scripts": {
+    "postinstall": "node -e \"require('fs').writeFileSync(process.env.INIT_CWD + '/marker', 'ran')\""
+  }
+}

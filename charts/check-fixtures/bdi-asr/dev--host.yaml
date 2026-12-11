@@ -1,0 +1,4 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml, it is deliberately
+# wrong, and the isolation rules must report a 'host' finding for it.
+# expect: id\.tst\.preview\.inlandbase\.com
+domainLabel: tst.preview   # another environment's host label

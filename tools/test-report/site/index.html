@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CNCL-BDI test results</title>
+  <style>
+    :root { --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #5b6474; --line: #e2e5ea;
+            --green: #1a7f37; --red: #cf222e; --grey: #6e7781;
+            /* Status chart colors (COMP-1480): the validated status pair from the data-viz skill's
+               reference palette, not --green/--red above — that pair fails CVD separation
+               (validate_palette.js). Mode-invariant: the same hexes clear 3:1 on both surfaces. */
+            --viz-good: #0ca30c; --viz-critical: #d03b3b; --viz-warning: #fab219; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f1216; --card: #171b21; --text: #e6e9ee; --muted: #9aa3b0; --line: #2a3038;
+              --green: #3fb950; --red: #f85149; --grey: #8b949e; }
+    }
+    body { margin: 0; background: var(--bg); color: var(--text);
+           font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 820px; margin: 0 auto; padding: 32px 16px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.lead { color: var(--muted); margin: 0 0 24px; }
+    .howto { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px;
+             margin: 0 0 24px; font-size: 14px; }
+    .howto h2 { font-size: 15px; margin: 0 0 6px; }
+    .howto ul { margin: 0; padding-left: 18px; }
+    .howto li { margin: 4px 0; }
+
+    .kpis { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .kpi { flex: 1 1 150px; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+           padding: 14px 16px; }
+    .kpi .kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .kpi-value { font-size: 24px; font-weight: 600; margin-top: 2px; }
+    .kpi .kpi-value.failed { color: var(--viz-critical); }
+
+    a.card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+             padding: 16px 18px; margin-bottom: 12px; color: inherit; text-decoration: none; }
+    a.card:hover { border-color: var(--muted); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .name { font-weight: 600; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .badge { font-weight: 600; font-size: 13px; padding: 3px 10px; border-radius: 999px;
+             border: 1px solid currentColor; white-space: nowrap; }
+    .passed { color: var(--green); } .failed, .broken { color: var(--red); } .unknown { color: var(--grey); }
+    .extra { margin: -6px 0 14px 18px; font-size: 13px; }
+    .stale-warning { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--viz-warning);
+                      background: var(--bg); font-size: 12px; color: var(--muted); }
+    .stale-warning a { color: inherit; }
+    .extra a { color: var(--muted); }
+
+    /* Status bar: a stacked bar, not a pie — a part-to-whole split reads more accurately as length
+       than as angle, and this scales to 3 categories where a 2-slice pie would not (data-viz skill). */
+    .statusbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px;
+                 background: var(--line); margin: 12px 0 8px; }
+    .statusbar .seg { height: 100%; }
+    .statusbar .seg.good { background: var(--viz-good); }
+    .statusbar .seg.critical { background: var(--viz-critical); }
+    .statusbar .seg.skip { background: var(--grey); }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .dot.good { background: var(--viz-good); }
+    .dot.critical { background: var(--viz-critical); }
+    .dot.skip { background: var(--grey); }
+    .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+    .legend b { color: var(--text); }
+
+    /* Recent runs: one thin stacked bar per past run, normalised to 100% height so the composition
+       (not the raw test count, which has changed as suites grew) is what's comparable run to run. */
+    .history-label { font-size: 11px; color: var(--muted); margin: 14px 0 4px; }
+    .history { display: flex; align-items: flex-end; gap: 2px; height: 34px; }
+    .hbar { width: 9px; height: 100%; display: flex; flex-direction: column-reverse; border-radius: 2px;
+            overflow: hidden; }
+    .hbar:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+    .hbar.latest { box-shadow: 0 0 0 1px var(--text); border-radius: 3px; }
+    .hbar div { width: 100%; }
+    .hbar .good { background: var(--viz-good); }
+    .hbar .critical { background: var(--viz-critical); }
+    .hbar .skip { background: var(--grey); }
+
+    .viz-tooltip { position: fixed; pointer-events: none; background: var(--text); color: var(--card);
+                   font-size: 12px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; opacity: 0;
+                   transition: opacity .08s; z-index: 10; max-width: 220px; }
+    .viz-tooltip.show { opacity: 1; }
+    .viz-tooltip b { font-weight: 600; }
+
+    h2 { font-size: 17px; margin: 32px 0 4px; }
+    details.story { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+                    margin-bottom: 8px; }
+    details.story summary { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+                            padding: 12px 16px; cursor: pointer; list-style: none; }
+    details.story summary::-webkit-details-marker { display: none; }
+    .story-body { padding: 0 16px 12px; font-size: 13px; }
+    .story-body ul { margin: 0 0 8px; padding-left: 18px; }
+    .story-body ul ul { margin: 2px 0 0; }
+    .story-body li { margin: 2px 0; }
+    .story-body li.dropped { text-decoration: line-through; color: var(--muted); }
+    .story-body .section-label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 4px; }
+    .story-body .none { color: var(--muted); margin: 0 0 8px; }
+    .story-body .jira-link { color: var(--muted); }
+    .story-body .ac-id { font-weight: 600; }
+    .story-body .ac-cov { font-size: 12px; font-weight: 600; margin-left: 8px; white-space: nowrap; }
+    .key { font-weight: 600; margin-right: 6px; }
+    .key a { color: inherit; }
+
+    .chip-group-label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card);
+            border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 8px;
+            font-size: 12px; text-decoration: none; color: inherit; }
+    .chip:hover { border-color: var(--muted); }
+    .chip .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+    .chip.meta { opacity: .7; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>CNCL-BDI test results</h1>
+  <p class="lead">Latest run on <code>main</code> per suite. Open a report for each test's status, failure reason and history.</p>
+  <section class="howto" aria-labelledby="howto-title">
+    <h2 id="howto-title">How to read this page</h2>
+    <ul>
+      <li>The Full journey suite (test-automation e2e) runs end-to-end against the real participant portal and
+        admin portal on preview, with a real backend. It runs once a night, on <code>main</code>.</li>
+      <li>It runs on top of several thousand unit and integration tests, which run on every build and are
+        not shown here.</li>
+      <li>Under <a href="#stories">Per Jira story</a>, each story shows a copy of its acceptance criteria from
+        Jira, with a link back to the story, and marks which criteria a test covers.</li>
+      <li>Most stories do not number their criteria in Jira, so AC-n is the criterion's position in the list,
+        and a criterion may have changed since a test was written against it. Criteria and tests will be
+        aligned better in the next milestone.</li>
+    </ul>
+  </section>
+  <div class="kpis" id="kpis" hidden></div>
+
+  <section id="milestone" hidden>
+    <h2>Milestone 1.0 coverage</h2>
+    <p class="lead">Which <code>milestone-1.0</code> Jira stories have at least one linked test case in
+      BrowserStack Test Management (COMP-1340). The story list is a manually-refreshed Jira snapshot, not
+      a live query (CI has no Jira credentials) — see <code>milestone-stories.json</code>.</p>
+    <div class="kpis" id="milestone-kpi"></div>
+    <div id="milestone-lists"></div>
+  </section>
+
+  <div id="suites"></div>
+  <section id="stories" hidden>
+    <h2>Per Jira story</h2>
+    <p class="lead">Latest result of the Full journey suite (test-automation e2e) against preview, grouped by the Jira
+      story each test covers. Open a story for all its acceptance criteria (from the Jira snapshot, see
+      <code>milestone-stories.json</code>), whether a test covers each one, its tests and a link to the story in
+      Jira. Tests that belong to no single story (smoke, security) are listed under Cross-cutting. The
+      <a href="test-automation/">report</a> has steps, screenshots and history.</p>
+    <div id="story-list"></div>
+  </section>
+</main>
+<script>
+  // One entry per report directory the publish workflow writes (test-reports-publish.yml). name/what
+  // are deliberately self-explanatory (COMP-1479): scope and cadence, so Browser e2e (a narrow,
+  // 7-test regression gate) doesn't read as redundant with test-automation e2e (broad journey coverage).
+  // test-automation leads (COMP-1481): it is the only suite that runs against the real, live preview
+  // environment rather than mocked/isolated dependencies, so it is the one that ultimately counts — the
+  // others can (and do) stay green while preview itself has a real, unrelated config gap.
+  const suites = [
+    { dir: 'test-automation', name: 'Full journey suite (preview)',
+      what: 'Broad Playwright coverage of admin, participant, onboarding, XLS-upload and API journeys against preview · nightly' },
+    { dir: 'test-automation-smoke', name: 'Smoke suite (preview)',
+      what: 'The @smoke tests: environment up, anonymous callers refused, login, approval and an authorised service call against preview · daily' },
+    { dir: 'asr-service', name: 'Backend unit & integration tests',
+      what: 'Unit, Quarkus and database integration tests for asr-service · every PR and push to main' },
+    { dir: 'asr-participant-portal', name: 'Participant portal unit tests',
+      what: 'Vitest tests for the participant-facing BFF and Vue app · every PR and push to main' },
+    { dir: 'asr-admin-portal', name: 'Admin portal unit tests',
+      what: 'Vitest tests for the admin-facing BFF and Vue app · every PR and push to main' },
+    { dir: 'browser-e2e', name: 'Keycloak/BFF regression gate',
+      what: '7 targeted real-browser checks of login, activation and eHerkenning step-up mechanics · nightly, kept out of the PR gate' },
+  ];
+  // Shared hover/focus tooltip for the history charts (interaction.md): built with textContent, never
+  // innerHTML, and shown on pointer AND keyboard focus alike.
+  const tip = document.createElement('div');
+  tip.className = 'viz-tooltip';
+  document.body.appendChild(tip);
+  function showTip(evt, build) {
+    tip.replaceChildren();
+    build(tip);
+    tip.classList.add('show');
+    const hasPointer = typeof evt.clientX === 'number' && (evt.clientX || evt.clientY);
+    const r = evt.target.getBoundingClientRect();
+    const x = hasPointer ? evt.clientX : r.left + r.width / 2;
+    const y = hasPointer ? evt.clientY : r.top;
+    tip.style.left = Math.max(8, Math.min(x + 12, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(8, y - 40) + 'px';
+  }
+  function hideTip() { tip.classList.remove('show'); }
+
+  // Passed/failed(+broken)/skipped(+unknown) as three status-palette segments (COMP-1480). A pie chart
+  // for this would misread a 2-3 slice split by angle; length (a stacked bar) reads more accurately and
+  // scales to the third category — see the data-viz skill's choosing-a-form guidance.
+  function statusSegments(st) {
+    st = st || {};
+    const passed = st.passed || 0;
+    const critical = (st.failed || 0) + (st.broken || 0);
+    const skipped = (st.skipped || 0) + (st.unknown || 0);
+    const total = passed + critical + skipped;
+    return { total, segs: [
+      { cls: 'good', label: 'Passed', count: passed },
+      { cls: 'critical', label: 'Failed', count: critical },
+      { cls: 'skip', label: 'Skipped', count: skipped },
+    ] };
+  }
+
+  // The bar + legend for one suite's latest run. Counts are always direct-labeled in the legend, never
+  // color alone — red/green is a known colorblind confusion pair (validate_palette.js flags it).
+  function buildStatusBar(stats) {
+    const { total, segs } = statusSegments(stats);
+    const frag = document.createDocumentFragment();
+    const bar = document.createElement('div');
+    bar.className = 'statusbar';
+    const legend = document.createElement('div');
+    legend.className = 'legend';
+    for (const s of segs) {
+      if (s.count > 0) {
+        const seg = document.createElement('div');
+        seg.className = `seg ${s.cls}`;
+        seg.style.flex = `${s.count} 0 0`;
+        bar.appendChild(seg);
+      }
+      const item = document.createElement('span');
+      const dot = document.createElement('span');
+      dot.className = `dot ${s.cls}`;
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode(`${s.label} `));
+      const b = document.createElement('b');
+      b.textContent = String(s.count);
+      item.appendChild(b);
+      legend.appendChild(item);
+    }
+    frag.appendChild(bar);
+    frag.appendChild(legend);
+    return { frag, total };
+  }
+
+  // One thin stacked bar per past run (last up to 20), normalised to 100% height: suite sizes have
+  // changed over time (COMP-1352 grew test-automation from 7 to 53 tests in one day), so composition —
+  // not raw height — is what is comparable run to run. Every bar carries a hover + keyboard tooltip.
+  function buildHistoryChart(history) {
+    if (!history || history.length < 2) return null;
+    const wrap = document.createElement('div');
+    wrap.className = 'history';
+    history.forEach((h, i) => {
+      const { total, segs } = statusSegments(h.stats);
+      if (total === 0) return;
+      const bar = document.createElement('div');
+      bar.className = 'hbar' + (i === history.length - 1 ? ' latest' : '');
+      bar.tabIndex = 0;
+      for (const s of segs) {
+        if (s.count <= 0) continue;
+        const seg = document.createElement('div');
+        seg.className = s.cls;
+        seg.style.height = `${(s.count / total) * 100}%`;
+        bar.appendChild(seg);
+      }
+      const build = el => {
+        const d = document.createElement('div');
+        const b = document.createElement('b');
+        b.textContent = h.finishedAt ? new Date(h.finishedAt).toLocaleDateString() : 'unknown date';
+        d.appendChild(b);
+        if (h.sha) d.appendChild(document.createTextNode(' · ' + h.sha));
+        el.appendChild(d);
+        const line = document.createElement('div');
+        line.textContent = segs.filter(s => s.count > 0).map(s => `${s.count} ${s.label.toLowerCase()}`).join(' · ')
+          + ` (${total} total)`;
+        el.appendChild(line);
+      };
+      bar.addEventListener('pointerenter', e => showTip(e, build));
+      bar.addEventListener('pointermove', e => showTip(e, build));
+      bar.addEventListener('pointerleave', hideTip);
+      bar.addEventListener('focus', e => showTip(e, build));
+      bar.addEventListener('blur', hideTip);
+      wrap.appendChild(bar);
+    });
+    return wrap;
+  }
+
+  const host = document.getElementById('suites');
+  // kpiData collects one entry per suite as its data resolves, so the KPI row can be built once
+  // every suite has reported in, instead of guessing an order suites will finish fetching.
+  const kpiData = [];
+  const suitePromises = suites.map(s => {
+    const card = document.createElement('a');
+    card.className = 'card';
+    card.href = `${s.dir}/`;
+    const top = document.createElement('div');
+    top.className = 'card-top';
+    top.innerHTML = `<div><div class="name"></div><div class="meta"></div></div><span class="badge unknown">no report yet</span>`;
+    top.querySelector('.name').textContent = s.name;
+    top.querySelector('.meta').textContent = s.what;
+    card.appendChild(top);
+    host.appendChild(card);
+    const json = f => fetch(`${s.dir}/${f}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    // summary.json is Allure's; run.json is written by the publish workflow (time, commit, CI run);
+    // history.json is this script's own rolling record of past runs (COMP-1480); latest-attempt.json
+    // is the newest CI run publish.sh knows about, whether or not it produced a report (COMP-1622).
+    return Promise.all([json('summary.json'), json('run.json'), json('history.json'), json('latest-attempt.json')])
+      .then(([sum, run, history, attempt]) => {
+      if (!sum) return;
+      const st = sum.stats || {};
+      const failed = (st.failed || 0) + (st.broken || 0);
+      const badge = top.querySelector('.badge');
+      badge.className = `badge ${failed ? 'failed' : 'passed'}`;
+      badge.textContent = failed ? `${failed} failing` : 'all green';
+      const parts = [s.what, `${st.total ?? 0} tests`];
+      if (run) parts.push(`${new Date(run.finishedAt).toLocaleString()} · ${run.sha.slice(0, 8)}`);
+      // A filtered manual run (test-automation-e2e "(filtered: …)") is not the whole suite.
+      if (run && run.title && run.title.includes('(filtered:')) parts.push(run.title.slice(run.title.indexOf('(filtered:')));
+      top.querySelector('.meta').textContent = parts.join(' · ');
+
+      // A newer CI run exists but produced no report (an artifact-storage outage, a crash before the
+      // upload step, ...) — COMP-1622. Say so plainly rather than just quietly showing an ageing date.
+      if (attempt && run && attempt.runId !== run.runId) {
+        const warn = document.createElement('div');
+        warn.className = 'stale-warning';
+        warn.textContent = 'Showing the last report that could be generated — a newer run ';
+        const link = document.createElement('a');
+        link.href = attempt.url; link.target = '_blank'; link.rel = 'noopener';
+        link.textContent = `(${new Date(attempt.finishedAt).toLocaleString()})`;
+        warn.appendChild(link);
+        warn.appendChild(document.createTextNode(' produced no report.'));
+        card.appendChild(warn);
+      }
+
+      const { frag } = buildStatusBar(st);
+      card.appendChild(frag);
+      const historyChart = buildHistoryChart(history);
+      if (historyChart) {
+        const label = document.createElement('div');
+        label.className = 'history-label';
+        label.textContent = `Last ${history.length} runs`;
+        card.appendChild(label);
+        card.appendChild(historyChart);
+      }
+
+      kpiData.push({ failed: !!failed, total: st.total || 0, finishedAt: run && run.finishedAt });
+
+      // The Playwright HTML report (trace viewer, failure screenshots) is kept out of the site itself
+      // (COMP-1477): inlining it duplicated the Allure report's failure evidence and pushed the site
+      // past Azure Static Web Apps' 500 MB limit. Before COMP-1686 it lived as a GitHub Actions
+      // artifact, downloadable from the run page linked below; it now lives in the same private blob
+      // container as everything else this site is built from (COMP-1686), which a site reader has no
+      // direct access to — reaching it today means asking for a read role on that storage account.
+      // Deep-linking straight to the report (e.g. a short-lived SAS URL per run) is a known gap,
+      // tracked as a follow-up rather than blocking this move off the GitHub Actions artifact quota.
+      if (s.dir === 'test-automation' && run && run.url) {
+        const extra = document.createElement('div');
+        extra.className = 'extra';
+        const link = document.createElement('a');
+        link.href = run.url; link.target = '_blank'; link.rel = 'noopener';
+        link.textContent = 'CI run (Playwright HTML report is in blob storage, not attached here — ask for access)';
+        extra.appendChild(link);
+        host.insertBefore(extra, card.nextSibling);
+      }
+    });
+  });
+
+  // KPI row: a stat-tile summary once every suite has reported in (choosing-a-form.md — "a handful of
+  // headline numbers" is a KPI row, not a chart).
+  Promise.all(suitePromises).then(() => {
+    if (!kpiData.length) return;
+    const green = kpiData.filter(d => !d.failed).length;
+    const totalTests = kpiData.reduce((a, d) => a + d.total, 0);
+    const latest = kpiData.map(d => d.finishedAt).filter(Boolean).sort().pop();
+    const tiles = [
+      { label: 'Suites all green', value: `${green} / ${kpiData.length}`, bad: green < kpiData.length },
+      { label: 'Tests run (latest per suite)', value: totalTests.toLocaleString() },
+      { label: 'Most recent run', value: latest ? new Date(latest).toLocaleString() : '—' },
+    ];
+    const kpis = document.getElementById('kpis');
+    for (const t of tiles) {
+      const el = document.createElement('div');
+      el.className = 'kpi';
+      const lbl = document.createElement('div');
+      lbl.className = 'kpi-label';
+      lbl.textContent = t.label;
+      const val = document.createElement('div');
+      val.className = 'kpi-value' + (t.bad ? ' failed' : '');
+      val.textContent = t.value;
+      el.appendChild(lbl);
+      el.appendChild(val);
+      kpis.appendChild(el);
+    }
+    kpis.hidden = false;
+  });
+
+  // Opens a story's card under Per Jira story and scrolls to it; false when the story has no card.
+  function openStory(key) {
+    const card = document.getElementById(`story-${key}`);
+    if (!card) return false;
+    card.open = true;
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', `#story-${key}`);
+    return true;
+  }
+
+  // Milestone 1.0 coverage (COMP-1482): milestone-stories.json is a manually-refreshed Jira snapshot;
+  // browserstack-cases.json's `stories` object (COMP-1379) lists every story with >=1 imported
+  // BrowserStack test case — joined here client-side rather than in CI, which has no Jira credentials.
+  Promise.all([
+    fetch('milestone-stories.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch('browserstack-cases.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+  ]).then(([milestone, bs]) => {
+    if (!milestone || !milestone.stories || !bs || !bs.stories) return;
+    const covered = new Set(Object.keys(bs.stories));
+    const functional = milestone.stories.filter(s => !s.meta);
+    const metaStories = milestone.stories.filter(s => s.meta);
+    const haveTests = functional.filter(s => covered.has(s.key));
+    const noTests = functional.filter(s => !covered.has(s.key));
+
+    const kpis = document.getElementById('milestone-kpi');
+    const tiles = [
+      { label: 'Functional stories with test coverage', value: `${haveTests.length} / ${functional.length}`,
+        bad: haveTests.length < functional.length },
+      { label: 'Snapshot taken', value: new Date(milestone.generatedAt).toLocaleDateString() },
+    ];
+    for (const t of tiles) {
+      const el = document.createElement('div');
+      el.className = 'kpi';
+      const lbl = document.createElement('div');
+      lbl.className = 'kpi-label';
+      lbl.textContent = t.label;
+      const val = document.createElement('div');
+      val.className = 'kpi-value' + (t.bad ? ' failed' : '');
+      val.textContent = t.value;
+      el.appendChild(lbl);
+      el.appendChild(val);
+      kpis.appendChild(el);
+    }
+
+    const lists = document.getElementById('milestone-lists');
+    const chip = (s, cls) => {
+      const a = document.createElement('a');
+      a.className = `chip${cls === 'meta' ? ' meta' : ''}`;
+      a.href = milestone.jiraBrowseUrl + s.key;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const dot = document.createElement('span');
+      dot.className = `dot ${cls}`;
+      a.appendChild(dot);
+      a.appendChild(document.createTextNode(`${s.key} ${s.title}`));
+      // A story with a card under Per Jira story opens that card; one without (no test ran) goes to Jira.
+      a.addEventListener('click', e => {
+        if (openStory(s.key)) e.preventDefault();
+      });
+      return a;
+    };
+    const group = (label, items, cls) => {
+      if (!items.length) return;
+      const lbl = document.createElement('div');
+      lbl.className = 'chip-group-label';
+      lbl.textContent = `${label} (${items.length})`;
+      const wrap = document.createElement('div');
+      wrap.className = 'chip-list';
+      for (const s of items) wrap.appendChild(chip(s, cls));
+      lists.appendChild(lbl);
+      lists.appendChild(wrap);
+    };
+    // No-coverage first: it's the actionable list.
+    group('No test coverage yet', noTests, 'critical');
+    group('Has test coverage', haveTests, 'good');
+    group('Process / design-drop items (not counted above)', metaStories, 'skip');
+
+    document.getElementById('milestone').hidden = false;
+  });
+
+  // stories.json is written by tools/test-report/enrich_allure.py (COMP-1379): per Jira story the latest
+  // result of each test that covers it. milestone-stories.json adds each story's acceptance criteria
+  // (refresh_milestone_stories.py); a test that cites a criterion in its title ("COMP-n AC-x") is matched to it, by AC number.
+  Promise.all([
+    fetch('test-automation/stories.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch('milestone-stories.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+  ]).then(([data, milestone]) => {
+      if (!data || !data.stories || !data.stories.length) return;
+      const snapshot = new Map(((milestone && milestone.stories) || []).map(s => [s.key, s]));
+      const label = text => {
+        const el = document.createElement('div');
+        el.className = 'section-label';
+        el.textContent = text;
+        return el;
+      };
+      const note = text => {
+        const el = document.createElement('p');
+        el.className = 'none';
+        el.textContent = text;
+        return el;
+      };
+      // Tests cite criteria in their title ("COMP-18 AC-3, AC-4: ..."); enrich_allure.py records them as acs.
+      const coverage = (tests, id) => {
+        const hits = tests.filter(t => (t.acs || []).includes(id));
+        const failed = hits.filter(t => t.status === 'failed' || t.status === 'broken').length;
+        const passed = hits.filter(t => t.status === 'passed').length;
+        const el = document.createElement('span');
+        el.className = `ac-cov ${failed ? 'failed' : passed ? 'passed' : 'unknown'}`;
+        el.textContent = !hits.length ? 'no test' : failed ? `✗ ${failed} of ${hits.length} failing`
+          : passed ? `✓ ${passed} passing` : `– ${hits.length} not run`;
+        el.title = hits.map(t => t.name).join('\n');
+        return el;
+      };
+      const criteriaList = (items, tests) => {
+        const ul = document.createElement('ul');
+        for (const ac of items) {
+          const li = document.createElement('li');
+          if (ac.dropped) { li.className = 'dropped'; li.title = 'Dropped (struck through in Jira)'; }
+          if (ac.id) {
+            const id = document.createElement('span');
+            id.className = 'ac-id';
+            id.textContent = `${ac.id} `;
+            li.appendChild(id);
+          }
+          li.appendChild(document.createTextNode(ac.text));
+          if (ac.id && !ac.dropped) li.appendChild(coverage(tests, ac.id));
+          if (ac.children && ac.children.length) li.appendChild(criteriaList(ac.children, tests));
+          ul.appendChild(li);
+        }
+        return ul;
+      };
+      const list = document.getElementById('story-list');
+      for (const st of data.stories) {
+        const d = document.createElement('details');
+        d.className = 'story';
+        if (st.key) d.id = `story-${st.key}`;
+        const sum = document.createElement('summary');
+        const left = document.createElement('div');
+        const key = document.createElement('span');
+        key.className = 'key';
+        // Plain text, not a link: a click anywhere on the summary opens the card; the Jira link is inside.
+        if (st.key) key.textContent = st.key;
+        left.appendChild(key);
+        left.appendChild(document.createTextNode(st.title));
+        const badge = document.createElement('span');
+        badge.className = `badge ${st.failed ? 'failed' : st.passed ? 'passed' : 'unknown'}`;
+        badge.textContent = st.failed ? `${st.failed} of ${st.tests.length} failing`
+          : st.passed ? `${st.passed} passing` : 'not run';
+        sum.appendChild(left); sum.appendChild(badge);
+        d.appendChild(sum);
+
+        const body = document.createElement('div');
+        body.className = 'story-body';
+        if (st.key) {
+          const snap = snapshot.get(st.key);
+          const criteria = snap && snap.acceptanceCriteria;
+          const taken = milestone ? ` (Jira, ${new Date(milestone.generatedAt).toLocaleDateString()})` : '';
+          body.appendChild(label(`Acceptance criteria${taken}`));
+          if (!snap) body.appendChild(note('Not in the milestone snapshot; see the story in Jira.'));
+          else if (!criteria) body.appendChild(note('Not yet in the snapshot; see the story in Jira.'));
+          else if (!criteria.length) body.appendChild(note('The Jira story has no acceptance criteria section.'));
+          else {
+            if (criteria.some(ac => ac.inferredId)) {
+              body.appendChild(note('The Jira story does not number its criteria; AC-n is its position in the list.'));
+            }
+            body.appendChild(criteriaList(criteria, st.tests));
+          }
+        }
+
+        body.appendChild(label('Tests'));
+        const ul = document.createElement('ul');
+        for (const t of st.tests) {
+          const li = document.createElement('li');
+          const mark = document.createElement('span');
+          mark.className = t.status === 'passed' ? 'passed' : (t.status === 'failed' || t.status === 'broken') ? 'failed' : 'unknown';
+          mark.textContent = t.status === 'passed' ? '✓ ' : (t.status === 'failed' || t.status === 'broken') ? '✗ ' : '– ';
+          li.appendChild(mark);
+          li.appendChild(document.createTextNode(t.name));
+          ul.appendChild(li);
+        }
+        body.appendChild(ul);
+
+        if (st.url) {
+          const a = document.createElement('a');
+          a.className = 'jira-link';
+          a.href = st.url; a.target = '_blank'; a.rel = 'noopener';
+          a.textContent = `Open ${st.key} in Jira ↗`;
+          body.appendChild(a);
+        }
+        d.appendChild(body);
+        list.appendChild(d);
+      }
+      document.getElementById('stories').hidden = false;
+      const linked = location.hash.match(/^#story-(COMP-\d+)$/);
+      if (linked) openStory(linked[1]);
+    });
+</script>
+</body>
+</html>

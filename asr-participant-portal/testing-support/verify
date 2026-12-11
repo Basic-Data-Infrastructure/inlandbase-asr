@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+# The asr-participant-portal verification-ladder entry point (COMP-686, four rungs since COMP-852), modelled on
+# asr-service/testing-support/verify (COMP-622) — same idea, one module later.
+#
+# The ONE place that maps a "rung" name to actual npm/Maven commands — a caller (AfkBuild or
+# anyone else) never spells those commands itself, only calls this script with a rung name.
+# Invoked from the asr-participant-portal module directory: `cd asr-participant-portal && testing-support/verify <rung>`.
+#
+# Why this exists (COMP-675): `npm test` here is `lint && vitest run` — it never runs `vue-tsc -b`,
+# so a type error inside src/**/__tests__/*.spec.ts type-checks clean under lint+vitest and is only
+# discovered when Maven's Quinoa packaging runs `npm run build` (`vue-tsc -b && vite build`) deep
+# inside `mvn package`. That is expensive (npm install, then a Vite production build) and its
+# failure reads as "packaging the BFF jar failed", not as the type error it actually is. COMP-675
+# shipped two such errors past a gate that reported "tsc clean" because that claim was never about
+# this project — see the `fast` rung below.
+#
+# Why four rungs (COMP-852): frontend-only work was being gated with asr-service's `full` rung —
+# ~9 minutes of Java, Docker and browser e2e that cannot observe a Vue change at all — because this
+# script offered no rung between "the three npm checks" and "the whole Maven build". `focused` and
+# `standard` fill that gap with the SAME rung vocabulary the asr-service script uses, so a caller
+# (and the AfkBuild harness, which reads back the `verify: rung=<name>` line) needs no per-module
+# special case.
+#
+# Honesty clauses (same contract as asr-service's script):
+#   - This script's exit code IS the result. No tee, no post-processing to decide pass/fail.
+#   - A rung that needs something absent (npm, Docker, the module's own node_modules) must FAIL,
+#     never silently degrade.
+#   - A `focused` selection matching zero specs must FAIL, so an empty run can never read as green.
+#   - A rung with several checks RUNS THEM ALL and reports each one (COMP-598 / AFK-241). One
+#     failing step no longer aborts the rung: `set -e` used to stop `standard` at the first red and
+#     leave `npm run build`, the stale-class removal and the whole Maven side unmeasured, so a run
+#     that inherited one failing spec from main learned nothing about the other five checks. The
+#     exit code is still the result — non-zero when ANY step failed — and each step prints its own
+#     `verify: step=<name> result=pass|fail` line, so a caller can tell "ran and failed" from "never
+#     ran" instead of inferring both from one aggregate.
+set -euo pipefail
+
+# --- step aggregation ---------------------------------------------------------
+# Plain strings rather than arrays: this runs under `set -u`, and macOS's system bash is 3.2, where
+# expanding an empty array is itself an error.
+steps_passed=""
+steps_failed=""
+steps_total=0
+steps_failed_count=0
+
+# Run one named step, record its outcome, and KEEP GOING. Returns 0 always; the verdict is
+# `finish_steps`'s job, so that a failing step cannot end the rung early under `set -e`.
+run_step() {
+    local name="$1"
+    shift
+    echo "verify: step=${name} start"
+    local rc=0
+    "$@" || rc=$?
+    steps_total=$(( steps_total + 1 ))
+    if [ "${rc}" -eq 0 ]; then
+        steps_passed="${steps_passed}${steps_passed:+ }${name}"
+        echo "verify: step=${name} result=pass"
+    else
+        steps_failed="${steps_failed}${steps_failed:+ }${name}"
+        steps_failed_count=$(( steps_failed_count + 1 ))
+        echo "verify: step=${name} result=fail exit=${rc}"
+    fi
+    return 0
+}
+
+# The rung's verdict, printed once, after every step has had its turn. Exits non-zero when any step
+# failed — this script's exit code IS the result, unchanged by aggregation.
+finish_steps() {
+    local rung_name="$1"
+    echo "verify: summary rung=${rung_name} steps=${steps_total} passed=$(( steps_total - steps_failed_count )) failed=${steps_failed_count}"
+    if [ "${steps_failed_count}" -gt 0 ]; then
+        echo "verify: failed steps: ${steps_failed}" >&2
+        exit 1
+    fi
+}
+
+rung="${1:-}"
+webui="src/main/webui"
+
+# Every rung below runs npm. An absent npm must fail the rung loudly rather than surface as a
+# confusing "command not found" halfway through, or (worse) as a skipped check.
+require_npm() {
+    if ! command -v npm >/dev/null 2>&1; then
+        echo "error: npm is not on PATH — this rung cannot verify anything without it" >&2
+        echo "       (nix-shell -p nodejs, then re-run; never report a skipped rung as green)" >&2
+        exit 1
+    fi
+}
+
+# lint + typecheck + unit specs: what `fast` proves, and the floor `standard` builds on.
+#
+# Each is its own step now. They are genuinely independent checks of the same tree — a lint failure
+# says nothing about whether the types are sound — and running only the first of them was how a
+# whole rung came back with one red and five unknowns.
+step_lint()      { (cd "${webui}" && npm run lint); }
+step_typecheck() { (cd "${webui}" && npm run typecheck); }
+step_unit()      { (cd "${webui}" && npm run test:unit); }
+step_build()     { (cd "${webui}" && npm run build); }
+step_stale_test_classes() { rm -rf target/test-classes; }
+step_maven()     { ./mvnw -B test spotless:check; }
+
+run_npm_checks() {
+    run_step lint step_lint
+    run_step typecheck step_typecheck
+    run_step unit step_unit
+}
+
+case "$rung" in
+    focused)
+        shift
+        if [ "$#" -eq 0 ]; then
+            echo "verify: rung=focused selection=<none>" >&2
+            echo "error: 'focused' needs at least one spec-file pattern (e.g. CountryTag, src/auth/__tests__)" >&2
+            exit 1
+        fi
+        selection="$*"
+        echo "verify: rung=focused selection=${selection}"
+        require_npm
+        # The named vitest specs ONLY: no lint, no vue-tsc, no build — this is the inner-loop rung of
+        # the red->green->refactor slice, and its whole point is to cost seconds.
+        #
+        # Patterns are vitest's own positional filters (substring match against the spec path), passed
+        # through verbatim — nothing is appended or inferred here.
+        #
+        # Zero-match honesty, the same clause asr-service's `focused` carries: vitest today exits
+        # non-zero on "No test files found" (passWithNoTests defaults to false), but that default is
+        # one config line away from flipping, and an empty focused run reads exactly like a green one.
+        # So the run ALSO reports its file count into a JSON report and this rung fails when that
+        # count is zero. The check can only turn a green run red, never the reverse.
+        report="$(mktemp)"
+        trap 'rm -f "${report}"' EXIT
+        (cd "${webui}" && npm run test:unit -- \
+            --reporter=default --reporter=json --outputFile.json="${report}" "$@")
+        # Read with fs+JSON.parse, never require(): the report path has no .json suffix and
+        # require() refuses to load one — which read as "zero specs matched" over a passing run.
+        suites="$(node -e 'const fs=require("fs");const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));process.stdout.write(String((r.testResults||[]).length))' "${report}")"
+        if [ "${suites}" = "0" ]; then
+            echo "error: selection '${selection}' matched zero spec files — nothing was verified" >&2
+            exit 1
+        fi
+        # NOT another "verify: rung=" line: the harness compares that line for exact equality
+        # (AfkBuild.js expectedTierLine), so a second one would be a second candidate reading.
+        echo "verify: focused selection matched ${suites} spec file(s)"
+        ;;
+    fast)
+        echo "verify: rung=fast"
+        require_npm
+        # No Maven, no Docker, no Quinoa, no production Vite build — just the three checks a
+        # frontend change actually needs before anything Java-side runs. `typecheck` is the one
+        # `npm test` skips (see header): vue-tsc -b project-reference build, which DOES cover
+        # src/**/__tests__/* per tsconfig.vitest.json, and does not emit (noEmit: true), so it costs
+        # only the type-check itself.
+        run_npm_checks
+        finish_steps fast
+        ;;
+    standard)
+        echo "verify: rung=standard"
+        require_npm
+        # PROVES: everything `fast` proves (eslint, vue-tsc -b, vitest) PLUS the two surfaces `fast`
+        # leaves untested but that need no backend stack:
+        #   - the production build path, `npm run build` (vue-tsc -b && vite build) — a Vite/Rollup
+        #     resolution failure, a broken import in a route chunk or a bad asset reference passes
+        #     lint+typecheck+vitest and only fails here.
+        #   - the module's Java surefire tests (the BFF's proxy/auth resources and its ArchUnit
+        #     rules), which need no Docker: application.properties disables the DevServices Keycloak
+        #     and both OIDC tenants under %test.
+        #   - Java formatting, `spotless:check` (ADR-00018).
+        # DOES NOT PROVE: the failsafe ITs or the packaged Quinoa jar — those stay `full`.
+        run_npm_checks
+        run_step build step_build
+        # A gate must not pass over a test class that no longer exists: a renamed or deleted surefire
+        # test lingers in a warm target/test-classes and keeps running, so a plain `test` reports it
+        # green (docs/agents/afkbuild-runbook.md, "Gate with `clean verify`"). asr-service's
+        # `standard` uses `clean` for exactly this; a blanket `clean` is NOT available here, because
+        # it would delete target/quarkus-app/quarkus-run.jar — the packaged BFF asr-service's browser
+        # e2e boots from — and turn the next e2e run red for an unrelated reason. So remove precisely
+        # the stale classes and touch nothing else in target/.
+        run_step stale-test-classes step_stale_test_classes
+        # `spotless:check` is named EXPLICITLY because its execution in pom.xml declares no <phase>
+        # and therefore binds to `verify` ("`check` binds to `verify`, so an unformatted file fails
+        # the build"), which the `test` lifecycle never reaches. Without it a Java formatting
+        # violation in the BFF passes this rung green and only surfaces at `full` or in asr-service's
+        # gate — the repo's routine first-red case. It needs no backend stack, so it belongs here.
+        #
+        # No -DskipITs: this module binds no ITs to the `test` phase, so surefire-only is what `test`
+        # already means here. A Maven failure is never softened — it fails the rung through
+        # `finish_steps` below; what changed (COMP-598 / AFK-241) is only that an earlier red no
+        # longer stops Maven from being invoked at all, which is what left `surefireTotal: -1` on a
+        # run whose Java side was never asked a question.
+        run_step maven step_maven
+        finish_steps standard
+        ;;
+    full)
+        echo "verify: rung=full"
+        # Everything: Quinoa's own npm build (npm ci, lint, vitest, vue-tsc -b, vite build) plus the
+        # Java-side packaging and failsafe ITs (e.g. SpaServingIT). Needs Docker if any IT does;
+        # hard-failure contract — a down daemon fails this rung via Maven's own error, by design.
+        exec ./mvnw -B clean verify
+        ;;
+    "")
+        echo "error: missing rung argument (expected one of: focused, fast, standard, full)" >&2
+        exit 1
+        ;;
+    *)
+        echo "error: unrecognized rung '${rung}' (expected one of: focused, fast, standard, full)" >&2
+        exit 1
+        ;;
+esac

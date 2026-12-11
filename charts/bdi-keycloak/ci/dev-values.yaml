@@ -1,0 +1,14 @@
+# Parity fixture: the dev environment, as infrastructure/azure-cluster/envs/dev/keycloak renders it.
+namespace: keycloak-dev
+domainLabel: dev.preview
+keyVaultPrefix: devenv
+image:
+  tag: 26.8.2-1.0.0-SNAPSHOT-dev
+database:
+  name: keycloak_dev
+certificate:
+  enabled: true
+masterUsers:
+  enabled: true
+# Keycloak's log level, as ../../components/keycloak-log-level sets it.
+logLevel: "info,org.keycloak.broker:debug,org.keycloak.protocol.oidc.mappers:trace"

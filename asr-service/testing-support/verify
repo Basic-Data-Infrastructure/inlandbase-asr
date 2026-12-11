@@ -1,0 +1,333 @@
+#!/usr/bin/env bash
+# The AfkBuild verification-ladder entry point (contract v1; COMP-622).
+#
+# The ONE place that maps a "rung" name to actual Maven flags — the AfkBuild harness (or any other
+# caller) never spells Maven flags itself, only calls this script with a rung name. Invoked from the
+# asr-service module directory: `cd asr-service && testing-support/verify <rung>`.
+#
+# Honesty clauses (COMP-622 acceptance criteria, not polish):
+#   - A rung with several commands RUNS THEM ALL and reports each one (COMP-598 / AFK-241): one
+#     failing step no longer ends the rung, so nothing after it is left unmeasured. The exit code is
+#     still non-zero when any step failed.
+#   - This script's exit code IS the result. No tee, no post-processing of Maven's output to decide
+#     pass/fail — every rung either `exec`s Maven or aborts on Maven's own non-zero exit under
+#     `set -e`, so a Maven failure is never downgraded to a pass.
+#   - A rung that cannot reach its scope must FAIL, never silently degrade (e.g. `standard`/`full`
+#     needing Docker while Docker is down is a hard failure — Maven's own failure surfaces as-is).
+#   - A `focused` selection matching zero tests must FAIL. See the rung for why that check moved
+#     from Surefire's per-invocation default onto the two tiers combined.
+#
+# Rungs: docs, focused, fast, standard, full. `docs` was added under AFK-232 (the harness pins a
+# ticket to it when the measured diff is documentation only) and is the only rung that exercises no
+# production code at all.
+#
+# NOT implemented in v1 (do not add without a new ticket): `changed --since <ref>` (deferred),
+# `test <id...>` (parked).
+set -euo pipefail
+
+rung="${1:-}"
+
+# --- Prerequisite: the Keycloak login theme jar -------------------------------------------------
+#
+# Several failsafe ITs map a keycloakify-built theme jar into the DevServices Keycloak via
+# `quarkus.keycloak.devservices.resource-aliases.login-theme` (KeycloakProvisioningTestProfile and
+# the browser-e2e profiles that extend it). The jar is a BUILD ARTIFACT of the `keycloak-theme`
+# module, which joins the reactor only under the root pom's -Pimages — an asr-service build never
+# produces it. The jar is TRACKED in git, and it is reinstalled or rebuilt whenever it is missing
+# or a theme source is newer than it (a fresh checkout or worktree, a touched source file). Such a
+# jar is byte-different from the tracked one even when its entries are identical (zip timestamps
+# alone differ), so left in place it would show as a modified file after an otherwise no-op run.
+#
+# CONTENT, NOT MTIME: an install or rebuild is judged by the jar's sorted entry listing (name, size,
+# CRC-32 from `unzip -lv`, zip timestamps dropped). The baseline is the TRACKED jar at HEAD, not
+# whatever was installed before this run, so an edit-run-revert-run sequence restores the tracked
+# bytes. When the rebuilt entries match it, the tracked bytes are put back and `git status` stays
+# clean; when they differ, the rebuilt jar stays installed, so the stale-theme protection below is
+# kept. The restore is a plain `cp` (no -p), so the restored jar gets a fresh mtime newer than the
+# theme sources and the staleness check does not re-fire on the next run. A listing that cannot be
+# produced (no `unzip`, unreadable jar) is an error, never "equal": two empty listings must not pass
+# for a match.
+#
+# WHY THIS IS A PREFLIGHT AND NOT A COMMENT SOMEWHERE: an unresolved resource-alias does not fail
+# the DevService. Keycloak boots WITHOUT the theme and serves its stock templates, so the only
+# symptom is a content assertion timing out — EmailFooterConfiguredIT waits 30s for the themed
+# footer ("Privacy statement") in a stock-template mail. That reads as a mail defect, and it
+# cost two full AfkBuild runs (2026-08-27) which both went red here on work that could not possibly
+# have caused it. Same failure shape as the realm-path fallback: a missing input silently degrades
+# into a wrong-but-running Keycloak.
+#
+# Rungs: needed from `standard` up, because the theme-consuming ITs are @Tag("requires-database")
+# (failsafe) or browser-e2e. `fast` skips ITs entirely and does not need it.
+login_theme_jar="src/dev-services/keycloak/keycloak-login-theme.jar"
+theme_module="../keycloak-theme"
+theme_dist="${theme_module}/dist_keycloak/keycloak-theme-for-kc-all-other-versions.jar"
+
+# True when any theme source is newer than $1 (which must exist).
+theme_sources_newer_than() {
+    local target="$1" src found=""
+    for src in "${theme_module}/src" "${theme_module}/package.json" "${theme_module}/vite.config.ts"; do
+        [ -e "${src}" ] || continue
+        found="$(find "${src}" -newer "${target}" -print -quit 2>/dev/null)"
+        [ -n "${found}" ] && return 0
+    done
+    return 1
+}
+
+# Sorted "size crc name" listing of the jar's entries — zip timestamps deliberately excluded, and
+# META-INF/MANIFEST.MF too: keycloakify packages the jar with whatever maven-jar-plugin the local
+# Maven binds by default, and the manifest's Created-By line records that version (3.4.1 vs 3.5.0
+# seen on one machine), so it describes the build, not the theme.
+jar_entry_listing() {
+    command -v unzip >/dev/null 2>&1 || { echo "error: unzip not found — cannot compare login theme jars by content" >&2; exit 1; }
+    local listing
+    listing="$(unzip -lv "$1" | awk 'NF >= 8 && $7 ~ /^[0-9a-f]{8}$/ && $8 != "META-INF/MANIFEST.MF" { print $1, $7, $8 }' | LC_ALL=C sort; exit "${PIPESTATUS[0]}")" || exit 1
+    if [ -z "${listing}" ]; then
+        echo "error: no entries listed for $1 — cannot compare login theme jars by content" >&2
+        exit 1
+    fi
+    printf '%s\n' "${listing}"
+}
+
+ensure_login_theme_jar() {
+    if [ -f "${login_theme_jar}" ] && ! theme_sources_newer_than "${login_theme_jar}"; then
+        return 0
+    fi
+
+    # Cheap path: the theme is already built and still current, only the copy into this module is
+    # missing or behind. This is the common case — the yarn build is minutes, the copy is instant.
+    if [ -f "${theme_dist}" ] && ! theme_sources_newer_than "${theme_dist}"; then
+        echo "verify: installing the Keycloak login theme jar from ${theme_dist} (missing or stale)"
+        cp "${theme_dist}" "${login_theme_jar}"
+    else
+        echo "verify: building the Keycloak login theme jar (missing or stale)"
+        if [ ! -x "${theme_module}/build.sh" ]; then
+            echo "error: ${theme_module}/build.sh not found or not executable — cannot build the login theme jar" >&2
+            exit 1
+        fi
+        # build.sh runs the keycloakify build into ${theme_dist}. Its failure is this rung's failure —
+        # never degrade to running the ITs against a stock Keycloak.
+        "${theme_module}/build.sh" || {
+            echo "error: building the Keycloak login theme jar failed — the theme-dependent ITs would" >&2
+            echo "       silently run against stock Keycloak templates and fail on content assertions" >&2
+            exit 1
+        }
+        cp "${theme_dist}" "${login_theme_jar}"
+    fi
+
+    # Baseline is the TRACKED jar at HEAD, not whatever was installed before this run, so an
+    # edit-run-revert-run sequence restores the tracked bytes and the tree returns to clean — as it
+    # does when the jar was missing.
+    local tracked
+    tracked="$(mktemp)"
+    if git show "HEAD:./${login_theme_jar}" >"${tracked}" 2>/dev/null && [ -f "${login_theme_jar}" ]; then
+        local tracked_listing new_listing
+        tracked_listing="$(jar_entry_listing "${tracked}")"
+        new_listing="$(jar_entry_listing "${login_theme_jar}")"
+        if [ "${tracked_listing}" = "${new_listing}" ]; then
+            cp "${tracked}" "${login_theme_jar}"
+            echo "verify: rebuilt login theme jar has the same entries as the tracked one — put the tracked bytes back"
+        fi
+    fi
+    rm -f "${tracked}"
+
+    if [ ! -f "${login_theme_jar}" ]; then
+        echo "error: ${login_theme_jar} still absent after the build — refusing to run ITs that need it" >&2
+        exit 1
+    fi
+}
+
+# --- step aggregation (COMP-598 / AFK-241) ------------------------------------
+# A rung with several commands runs them ALL and reports each one. `set -e` used to end the rung at
+# the first red, so everything after it went unmeasured and the caller could not tell "ran and
+# failed" from "never ran" — on the frontend module that left an entire Maven side unasked over one
+# inherited failing spec. The exit code is still the result: non-zero when any step failed.
+#
+# Plain strings rather than arrays: this runs under `set -u`, and macOS's system bash is 3.2, where
+# expanding an empty array is itself an error.
+steps_failed=""
+steps_total=0
+steps_failed_count=0
+
+run_step() {
+    local name="$1"
+    shift
+    echo "verify: step=${name} start"
+    local rc=0
+    "$@" || rc=$?
+    steps_total=$(( steps_total + 1 ))
+    if [ "${rc}" -eq 0 ]; then
+        echo "verify: step=${name} result=pass"
+    else
+        steps_failed="${steps_failed}${steps_failed:+ }${name}"
+        steps_failed_count=$(( steps_failed_count + 1 ))
+        echo "verify: step=${name} result=fail exit=${rc}"
+    fi
+    return 0
+}
+
+finish_steps() {
+    local rung_name="$1"
+    echo "verify: summary rung=${rung_name} steps=${steps_total} passed=$(( steps_total - steps_failed_count )) failed=${steps_failed_count}"
+    if [ "${steps_failed_count}" -gt 0 ]; then
+        echo "verify: failed steps: ${steps_failed}" >&2
+        exit 1
+    fi
+}
+
+# --- Prerequisite: the installed @basic-data-infrastructure/core-ui package ------------------------------------
+#
+# Tests read Core's portal locales and OpenAPI snapshot from the package installed in the admin
+# portal's node_modules (CoreUiPackage), not from library source, which the consumer build hides.
+# node_modules is git-ignored, so a fresh checkout or worktree lacks it; install it rather than let
+# a test fail on it.
+core_ui_webui="../asr-admin-portal/src/main/webui"
+
+ensure_core_ui_package() {
+    if [ -d "${core_ui_webui}/node_modules/@basic-data-infrastructure/core-ui" ]; then
+        return 0
+    fi
+    echo "verify: installing the @basic-data-infrastructure/core-ui package (npm ci in asr-admin-portal/src/main/webui)"
+    if ! (cd "${core_ui_webui}" && npm ci --no-audit --no-fund); then
+        echo "error: npm ci in asr-admin-portal/src/main/webui failed — tests that read Core's locales cannot run without it" >&2
+        exit 1
+    fi
+}
+
+case "$rung" in
+    docs)
+        echo "verify: rung=docs"
+        # AFK-232's bottom rung: the repository's DOCUMENT guards and nothing else.
+        #
+        # Scope. org.bdinetwork.asr.docs.* is the whole doc-guard package —
+        # DocReferenceLinkTest, which is the repository-wide check (it reads
+        # `git ls-files`, so it spans BOTH modules by construction, never one of
+        # them), plus the unit tests of the machinery that check does its work
+        # with. Running the guard without them would report a green from a
+        # scanner whose own tests were never run.
+        #
+        # Surefire only, one invocation, `test` and not `verify`: no failsafe
+        # tier, no Docker, no DevServices, no Quinoa packaging. That is what
+        # lets this rung honestly promise that no production code is exercised.
+        #
+        # NOT `focused org.bdinetwork.asr.docs.*Test`, which would have been the
+        # cheap way to get here. Two reasons, and the first is fatal: `focused`
+        # prints `verify: rung=focused`, and the AfkBuild gate checks that line
+        # verbatim against the rung the round asked for — the two disagreeing
+        # makes the round count as UNMEASURED. It also costs twice as long
+        # (~69 s against ~35 s measured 2026-08-30) because `focused` runs a
+        # second Maven invocation through the `verify` phase for the failsafe
+        # tier, which this rung has no business entering.
+        #
+        # No -Dsurefire.failIfNoSpecifiedTests=false: a selection that matches
+        # nothing means the guards did not run, and this script's own contract
+        # says a rung that cannot reach its scope must FAIL rather than degrade.
+        exec ./mvnw -B -DskipITs=true "-Dtest=org.bdinetwork.asr.docs.*Test" test
+        ;;
+    focused)
+        shift
+        if [ "$#" -eq 0 ]; then
+            echo "verify: rung=focused selection=<none>" >&2
+            echo "error: 'focused' needs at least one class-name pattern (e.g. FooTest, Foo*IT)" >&2
+            exit 1
+        fi
+        # Join with a comma: the same separator -Dtest/-Dit.test already accept for multiple patterns.
+        selection="$(IFS=,; echo "$*")"
+        echo "verify: rung=focused selection=${selection}"
+        ensure_core_ui_package
+        # Deliberately NOT building the login theme jar here. `focused` infers nothing from the
+        # caller's patterns (see the comment below), and the keycloakify build is minutes — too
+        # expensive to impose on a focused unit-test run that does not need it. Warn instead, so a
+        # theme-dependent IT selected without the jar reads as the missing prerequisite it is rather
+        # than as a mail-localization defect. The exit code is still the tests' own.
+        if [ ! -f "${login_theme_jar}" ]; then
+            echo "warning: ${login_theme_jar} is absent — any selected IT that maps the login theme" >&2
+            echo "         will run against stock Keycloak templates and fail its content" >&2
+            echo "         assertions. Run 'testing-support/verify standard' or ${theme_module}/build.sh." >&2
+        fi
+        # Applied verbatim to BOTH tiers, nothing appended or inferred here — the caller's patterns
+        # are the whole selection, whether they name a *Test (surefire) or *IT (failsafe) class.
+        #
+        # TWO Maven invocations, not one: the tiers are not interchangeable. A @Tag("requires-database")
+        # class is excluded from surefire and runs only under failsafe, so one invocation carrying the
+        # selection into both tiers had surefire fail on zero matches before failsafe — the intended
+        # runner — ever started. That is precisely the case `focused` exists to serve.
+        #
+        # So each tier is allowed to match nothing (failIfNoSpecifiedTests=false), and the honesty
+        # clause is enforced across BOTH tiers instead: if neither produced a test report, the
+        # selection matched nothing anywhere and this rung fails. A Maven failure still aborts under
+        # `set -e` — the report check can only turn a green run red, never the reverse.
+        marker="$(mktemp)"
+        trap 'rm -f "${marker}"' EXIT
+        #
+        # COMP-598 / AFK-241: both tiers run even when the first one goes red. They are different
+        # runners over different classes — a failing surefire selection says nothing about whether
+        # the failsafe one passes — and stopping at tier 1 left the tier the caller was most likely
+        # aiming at entirely unmeasured. The zero-match clause below still reads BOTH tiers' reports,
+        # so it keeps meaning what it says.
+        step_tier_surefire() {
+            ./mvnw -B -DskipITs=true "-Dtest=${selection}" -Dsurefire.failIfNoSpecifiedTests=false test
+        }
+        # Tier 2, failsafe. '-Dtest=!*' keeps surefire from re-running whatever tier 1 already ran.
+        step_tier_failsafe() {
+            ./mvnw -B '-Dtest=!*' "-Dit.test=${selection}" \
+                -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false verify
+        }
+        # Tier 1, surefire: -DskipITs=true activates the no-docker profile, same as `fast`.
+        run_step surefire step_tier_surefire
+        run_step failsafe step_tier_failsafe
+        if [ -z "$(find target/surefire-reports target/failsafe-reports \
+                        -name 'TEST-*.xml' -newer "${marker}" 2>/dev/null)" ]; then
+            echo "error: selection '${selection}' matched zero tests in both the surefire and the failsafe tier" >&2
+            exit 1
+        fi
+        finish_steps focused
+        ;;
+    fast)
+        echo "verify: rung=fast"
+        ensure_core_ui_package
+        # Every non-database unit test; NO database, NO browser. Auto-activates the no-docker profile.
+        # Deliberately NOT `clean`: this is the inner-loop rung, and a warm target/ is most of why it
+        # is fast. It is therefore exposed to the stale-target/test-classes masking bug — which is why
+        # every rung above it cleans (docs/agents/afkbuild-runbook.md, "Gate with `clean verify`").
+        exec ./mvnw -B -DskipITs=true test
+        ;;
+    standard)
+        echo "verify: rung=standard"
+        ensure_core_ui_package
+        # Unit + database integration; NO browser e2e. Needs Docker — a down daemon fails this rung
+        # hard via Maven's own DevServices/Testcontainers error, by design (no soft-pass here).
+        # `clean` because this rung is a gate: a renamed or deleted test class lingers in a warm
+        # target/test-classes and keeps passing over the regression that removed it.
+        ensure_login_theme_jar
+        exec ./mvnw -B -Pci-skip-browser-e2e clean verify
+        ;;
+    full)
+        echo "verify: rung=full"
+        ensure_core_ui_package
+        # Everything, including browser e2e, the -Prelease packaging checks (CycloneDX,
+        # verify-kubernetes-manifest; COMP-623) and -Pcoverage (JaCoCo). Needs Docker, same hard-failure contract as `standard`.
+        #
+        # Preflight: the *BrowserE2EIT classes boot the PACKAGED asr-participant-portal BFF, and a missing jar
+        # surfaces much later as a startup error that reads like a connection problem. Packaging is
+        # per-worktree, so a jar in another checkout does not count. Not `clean`: a frontend clean that
+        # fails before `package` deletes the jar the next run would have booted from.
+        ensure_login_theme_jar
+        bff_jar="../asr-participant-portal/target/quarkus-app/quarkus-run.jar"
+        if [ ! -f "${bff_jar}" ] || [ -n "$(find ../asr-participant-portal/src -newer "${bff_jar}" 2>/dev/null)" ]; then
+            echo "verify: packaging the asr-participant-portal BFF jar (missing or stale)"
+            (cd ../asr-participant-portal && ./mvnw -B package -DskipTests) || {
+                echo "error: packaging the asr-participant-portal BFF jar failed — browser e2e cannot run without it" >&2
+                exit 1
+            }
+        fi
+        exec ./mvnw -B -Prelease,coverage clean verify
+        ;;
+    "")
+        echo "error: missing rung argument (expected one of: docs, focused, fast, standard, full)" >&2
+        exit 1
+        ;;
+    *)
+        echo "error: unrecognized rung '${rung}' (expected one of: docs, focused, fast, standard, full)" >&2
+        exit 1
+        ;;
+esac

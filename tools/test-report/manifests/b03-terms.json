@@ -1,0 +1,125 @@
+{
+  "_comment": "New BrowserStack cases for COMP-17, COMP-1134 and COMP-1311 (cluster b03-terms, COMP-1341). Each ref matches a Playwright test title in test-automation/tests/00_testAutomation/stories/<story>/; replace [ref:...] with the created TC number.",
+  "tags": [
+    "automated",
+    "auto-generated",
+    "needs-review"
+  ],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-17": {
+      "area": "Participant portal",
+      "cases": [
+        {
+          "ref": "COMP-17-N01",
+          "title": "Another user cannot accept the terms on an application that is not theirs",
+          "preconditions": "A current terms & conditions version is published. The seeded requestor owns a new, not yet submitted NL application whose terms have not been accepted. The seeded plain user has no relation to that application.",
+          "steps": [
+            {
+              "step": "As the seeded requestor, start a new NL application with a new KvK number and confirm the email.",
+              "result": "The application exists with status Created or In progress and no terms acceptance."
+            },
+            {
+              "step": "As the seeded plain user, send the applicant edit for that application with the terms marked as accepted.",
+              "result": "The call is refused with 401, 403 or 404."
+            },
+            {
+              "step": "As the association admin, open the application.",
+              "result": "The application still shows no terms acceptance."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1134": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-1134-N01",
+          "title": "The participant can view and download its own signed terms from the organisation profile",
+          "preconditions": "The seeded requestor's organisation is an active participant that signed the terms, and the signed terms document is stored.",
+          "steps": [
+            {
+              "step": "Sign in to the participant portal as the seeded requestor and open My organisation.",
+              "result": "The organisation profile is displayed."
+            },
+            {
+              "step": "Open the Documents tab.",
+              "result": "A Terms & conditions row is listed with View and Download."
+            },
+            {
+              "step": "Click View.",
+              "result": "The document preview opens and shows the signed terms; no error is shown."
+            },
+            {
+              "step": "Close the preview and click Download.",
+              "result": "The browser saves a non-empty PDF file."
+            }
+          ]
+        },
+        {
+          "ref": "COMP-1134-N02",
+          "title": "An anonymous caller cannot download the signed terms document",
+          "preconditions": "The seeded requestor's organisation is an active participant with a stored signed terms document.",
+          "steps": [
+            {
+              "step": "As the seeded requestor, read the own participant profile and note the document id of the Terms & conditions signature.",
+              "result": "The signature carries a document id."
+            },
+            {
+              "step": "As the seeded requestor, download that document.",
+              "result": "The download succeeds and is a PDF."
+            },
+            {
+              "step": "Without signing in, request the same document.",
+              "result": "The request is refused with 401 or 403."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-1311": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-1311-N01",
+          "title": "A code replaced by a newly requested one is rejected",
+          "preconditions": "The participant portal registration form and Mailpit are available.",
+          "steps": [
+            {
+              "step": "Register a new Netherlands organisation with a new email address.",
+              "result": "The same tab asks for the six-digit code and an access-code mail arrives."
+            },
+            {
+              "step": "Click Resend.",
+              "result": "A second access-code mail arrives with a new code."
+            },
+            {
+              "step": "Enter the code from the first mail and click Submit.",
+              "result": "The code is refused with a clear message and the code form stays open."
+            }
+          ]
+        },
+        {
+          "ref": "COMP-1311-N02",
+          "title": "An expired code is rejected with a clear message",
+          "preconditions": "The participant portal registration form and Mailpit are available. The access-code lifetime is known.",
+          "steps": [
+            {
+              "step": "Register a new Netherlands organisation with a new email address.",
+              "result": "The same tab asks for the six-digit code and an access-code mail arrives."
+            },
+            {
+              "step": "Wait until the code's lifetime has passed, then enter it and click Submit.",
+              "result": "The code is refused with a clear expired-code message and the code form stays open."
+            },
+            {
+              "step": "Check the form.",
+              "result": "Resend is available to request a new code."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

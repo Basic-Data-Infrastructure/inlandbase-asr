@@ -1,0 +1,84 @@
+{{- /* Rendered with smoke.enabled only. files/smoke.sh is the Job's script. */}}
+{{- if .Values.smoke.enabled }}
+# Read-only check after every sync: the master realm and every realm the realms ConfigMap ships
+# (bdi-keycloak.smokeRealms) answer their OIDC discovery document through the keycloak Service.
+# It runs on the Deployment's image, at its digest; that image has bash but no curl, so the script
+# speaks HTTP over bash's /dev/tcp. A failed check fails the Job and with it
+# the sync. Each sync deletes the previous Job before it creates the next, so a failed run's pod
+# and log stay readable until then, which is why it has no ttlSecondsAfterFinished. The Job reads
+# no Kubernetes object, so it mounts no service account token.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-smoke
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: keycloak-smoke
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    ignore-check.kube-linter.io/job-ttl-seconds-after-finished: "An Argo CD hook: BeforeHookCreation replaces it on the next sync; a TTL would remove a failed run's pod and log."
+{{- $realms := include "bdi-keycloak.smokeRealms" . }}
+{{- /* One check for master and one per realm, each at worst attempts tries of a request cut off
+after maxTimeSeconds and a pause, plus a minute: a total outage still prints every FAIL line. */}}
+{{- $s := .Values.smoke }}
+{{- $deadline := add 60 (mul (add 1 (len (compact (splitList " " $realms)))) $s.attempts (add $s.maxTimeSeconds $s.pauseSeconds)) }}
+{{- if gt (int $deadline) 300 }}
+{{- fail (printf "smoke: the Job's deadline would be %d s, over 300; lower smoke.attempts, smoke.pauseSeconds or smoke.maxTimeSeconds" (int $deadline)) }}
+{{- end }}
+spec:
+  backoffLimit: 0
+  # (1 + realms) checks x attempts x (maxTimeSeconds + pauseSeconds) + 60, at most 300.
+  activeDeadlineSeconds: {{ $deadline }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: keycloak-smoke
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- include "bdi-keycloak.podSecurityContext" . | nindent 6 }}
+      containers:
+        - name: smoke
+          image: {{ include "bdi-keycloak.image" . }}
+          imagePullPolicy: {{ include "bdi-keycloak.imagePullPolicy" . }}
+          {{- include "bdi-keycloak.containerSecurityContext" . | nindent 10 }}
+          command: [bash, -c]
+          args:
+            - |
+              {{- .Files.Get "files/smoke.sh" | nindent 14 }}
+          env:
+            - name: SMOKE_HOST
+              value: keycloak.{{ .Values.namespace }}.svc
+            - name: SMOKE_PORT
+              value: "8080"
+            - name: SMOKE_REALMS
+              value: {{ $realms | quote }}
+            - name: SMOKE_ATTEMPTS
+              value: {{ .Values.smoke.attempts | quote }}
+            - name: SMOKE_PAUSE
+              value: {{ .Values.smoke.pauseSeconds | quote }}
+            - name: SMOKE_MAX_TIME
+              value: {{ .Values.smoke.maxTimeSeconds | quote }}
+            # Every container of this chart sets it (test-render.sh); this one never starts Keycloak.
+            - name: KC_TRUSTSTORE_KUBERNETES_ENABLED
+              value: "false"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            # Mounted as in every container of this chart (test-render.sh); this one writes nothing there.
+            - name: transaction-logs
+              mountPath: /opt/keycloak/data/transaction-logs
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: transaction-logs
+          emptyDir: {}
+{{- end }}

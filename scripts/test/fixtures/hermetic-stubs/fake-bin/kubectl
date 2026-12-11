@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "real kubectl reached" >&2
+exit 99

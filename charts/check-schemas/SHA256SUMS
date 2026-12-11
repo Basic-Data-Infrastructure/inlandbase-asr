@@ -1,0 +1,11 @@
+aef729184b3ea75a74293509db5bec64a0568e61032c8c9a840a7818b5f045b9  certificate_v1.json
+7634aa711997c50e952970bc149fad4b2ac9e1fbc90047bc43e28e8c2682d570  externalsecret_v1.json
+38d2aae35dddfd88603e241b3a262a67c685102b8119dd8fe6fed6822981db20  httproute_v1.json
+e0eaddebd677c08aa092b2da2264d86ac4fc34eed112b9fac2945b3f00c1e9b1  k8s/v1.31.0-standalone-strict/configmap-v1.json
+3e3008f66a5f68cee3984485ac1892dbedc7f072b3a87064116bab294874e99e  k8s/v1.31.0-standalone-strict/deployment-apps-v1.json
+4e0f63ad84c2bf22565e489d1f4b885ddaa9f6bf7cff1ddd562553760afe4d79  k8s/v1.31.0-standalone-strict/ingress-networking-v1.json
+a3b49bb1f77a0f93b159e828cf01c411a41a249323592ca0a7789f11b725b341  k8s/v1.31.0-standalone-strict/job-batch-v1.json
+dfe8fb03b1642f985b57b12edd1727b6867c13ed4b6761ef81bdd51b1d236711  k8s/v1.31.0-standalone-strict/role-rbac-v1.json
+87ab620d0adddcd2803b92357fce2854af752326df8c5408a7588aae98b3031d  k8s/v1.31.0-standalone-strict/rolebinding-rbac-v1.json
+f489d6102675238b913898caf6fef6f472403950fc9e5895ef718f3c4f1c4351  k8s/v1.31.0-standalone-strict/service-v1.json
+8e473d4194e7697ebb93c0b317b512daab7af2f471c1a198217276337c12cae6  k8s/v1.31.0-standalone-strict/serviceaccount-v1.json

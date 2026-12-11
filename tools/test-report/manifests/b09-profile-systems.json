@@ -1,0 +1,98 @@
+{
+  "_comment": "COMP-1341 batch b09 (profile and own IT systems): new BrowserStack cases for COMP-25, COMP-39 and COMP-42, each created together with its Playwright test under test-automation/tests/00_testAutomation/stories/<story>/. The ref in the test title is replaced by the TC number once the case exists.",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-25": {
+      "area": "Participant portal",
+      "cases": [
+        {
+          "ref": "COMP-25-N01",
+          "title": "The profile response withholds internal account identifiers and personal data",
+          "preconditions": "You can sign in to the participant portal as the seeded requestor (North Sea Logistics B.V.). You have a browser with developer tools (F12).",
+          "steps": [
+            {
+              "step": "Sign in to the participant portal as the requestor and open My organisation. In the developer tools, open the Network tab and reload the page.",
+              "result": "The profile page shows the organisation's legal name. The request GET /api/v1/participants/<participant id> returns 200."
+            },
+            {
+              "step": "Open the response of that request and search it for ownerUserId, keycloakOrganizationId and legalEntityId.",
+              "result": "None of these fields appears anywhere in the response."
+            },
+            {
+              "step": "Search the response for personal-data fields such as birth date, national id (BSN), passport or password, for any field that holds an account id (a name ending in UserId, such as signerUserId in the Terms and Conditions evidence), and for your own account id (the sub of your sign-in token).",
+              "result": "No personal-data field and no account id of the signed-in user appears in the response."
+            },
+            {
+              "step": "Search the response for createdBy, which appears on each piece of evidence of the identifiers and Terms and Conditions.",
+              "result": "Every createdBy is null: the profile does not name the person who uploaded or recorded the evidence."
+            }
+          ]
+        },
+        {
+          "ref": "COMP-25-N02",
+          "title": "A signed-in user without an organisation cannot read an organisation profile",
+          "preconditions": "You can sign in as the seeded plain user \"bob\", who belongs to no organisation. You know the participant id of the seeded requestor's organisation (North Sea Logistics B.V.).",
+          "steps": [
+            {
+              "step": "Sign in to the participant portal as bob and open /participant/profile/<participant id of North Sea Logistics B.V.>.",
+              "result": "No profile of North Sea Logistics B.V. is shown: the page shows a not-found state, and the API call for the profile returns 403 or 404."
+            },
+            {
+              "step": "Check the response of GET /api/v1/participants/mine in the Network tab.",
+              "result": "It returns an empty list or is refused; it never lists another organisation."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-39": {
+      "area": "Participant portal",
+      "cases": [
+        {
+          "ref": "COMP-39-N01",
+          "title": "A user without an organisation cannot register a system",
+          "preconditions": "You can sign in as the seeded plain user \"bob\", who belongs to no organisation, and as the seeded requestor \"arda\". You have a browser with developer tools (F12).",
+          "steps": [
+            {
+              "step": "Sign in as arda, open My systems and note the participant id at the end of the page address and the number of systems listed.",
+              "result": "The Connected systems list is shown for North Sea Logistics B.V."
+            },
+            {
+              "step": "In a private window, sign in as bob. In the Console, send a POST to /api/v1/systems with arda's participant id and a new system name.",
+              "result": "The request is refused with 403 or 404. No system is created."
+            },
+            {
+              "step": "As arda, reload My systems.",
+              "result": "The list shows the same number of systems as before, and the name bob sent is not listed."
+            },
+            {
+              "step": "Sign in to the admin portal as an association admin and look up the name bob sent in the list of all systems.",
+              "result": "No system with that name exists for any organisation."
+            }
+          ]
+        }
+      ]
+    },
+    "COMP-42": {
+      "area": "Participant portal",
+      "cases": [
+        {
+          "ref": "COMP-42-N01",
+          "title": "A requestor cannot rename another organisation's system",
+          "preconditions": "There are two approved participant organisations, A and B. You can sign in as a user of organisation A and as an association admin. Organisation B has a system; note its id and name.",
+          "steps": [
+            {
+              "step": "Sign in to the participant portal as the organisation A user. In the Console, send a PUT to /api/v1/systems/<id of B's system> with a new name.",
+              "result": "The request is refused with 404 (not 403), so it does not reveal that the system exists."
+            },
+            {
+              "step": "As the association admin, read organisation B's system.",
+              "result": "The system still has its original name."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

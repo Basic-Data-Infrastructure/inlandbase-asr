@@ -1,0 +1,9 @@
+{
+  "// ADR-00018": "Java auto-format from the same Eclipse profile the build enforces. Requires the Red Hat 'Language Support for Java' extension. Path is relative to the workspace root (CNCL-BDI).",
+  "java.format.settings.url": "asr-service/config/eclipse-formatter.xml",
+  "java.format.settings.profile": "asr-style",
+  "editor.formatOnSave": true,
+  "java.completion.importOrder": ["java", "javax", "jakarta", "org", "com"],
+  "java.sources.organizeImports.starThreshold": 999,
+  "java.sources.organizeImports.staticStarThreshold": 999
+}

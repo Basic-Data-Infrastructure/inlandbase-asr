@@ -1,0 +1,29 @@
+{
+  "public": {
+    "register": {
+      "marketing": {
+        "eyebrow": "Connected Trade Network",
+        "lead": "Register your organisation to securely share and access trade data with verified partners across the network."
+      }
+    }
+  },
+  "participant": {
+    "overview": {
+      "leadActive": "Your organisation is an active participant in the Connected Trade Network.",
+      "leadSuspended": "Your organisation's participation in the Connected Trade Network is currently suspended.",
+      "tiles": {
+        "systems": {
+          "body": "Registered systems that interact with the Connected Trade Network."
+        }
+      }
+    },
+    "profile": {
+      "systemsPage": {
+        "lead": "Registered systems that interact with the Connected Trade Network."
+      }
+    },
+    "suspendedBanner": {
+      "body": "Your organisation's access to the Connected Trade Network is currently suspended. You are not able to use CTN while the suspension is in place. Contact the ASR team to discuss the next steps for your organisation."
+    }
+  }
+}

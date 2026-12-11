@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f0eee9;font-family:'Inter',system-ui,sans-serif}
+.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}
+.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)}
+.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}
+.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}
+</style>
+</helmet>
+
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Request detail page — three structural directions</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a">
+<div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Tabs + refined side panel</div>
+<div class="dv-card" style="width:1120px;font-family:'Inter',sans-serif;">
+  <div style="padding:28px 32px 0;background:#f7f8fa;">
+    <span style="font-size:12px;color:#667085;">← Onboarding requests</span>
+    <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:18px 22px;margin:12px 0 20px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px;">
+        <div><div style="display:flex;align-items:center;gap:10px;"><h1 style="font-size:20px;font-weight:700;margin:0;letter-spacing:-.02em;">Rotterdam Trade B.V.</h1><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8f9c;">#328049328</span></div>
+        <p style="font-size:12.5px;color:#667085;margin:5px 0 0;">Netherlands · KvK 24398210 · Submitted 02-07-2026</p></div>
+        <span style="display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:20px;background:#fdf1dd;color:#a86400;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;"><span style="width:7px;height:7px;border-radius:50%;background:#a86400;"></span>NEEDS REVIEW</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;background:#eef0f3;padding:4px;border-radius:10px;width:fit-content;">
+      <div style="padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:600;background:#fff;box-shadow:0 1px 3px rgba(20,22,28,.12);">Overview</div>
+      <div style="padding:7px 14px;font-size:12.5px;font-weight:600;color:#667085;">Documents</div>
+      <div style="padding:7px 14px;font-size:12.5px;font-weight:600;color:#667085;">Activity</div>
+      <div style="padding:7px 14px;font-size:12.5px;font-weight:600;color:#667085;">Notes</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:20px;padding:20px 32px 32px;background:#f7f8fa;align-items:start;">
+    <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:22px;">
+      <div>
+        <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin-bottom:12px;">Applicant &amp; company</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;">
+          <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Legal name</div><div style="font-size:13.5px;font-weight:600;">Rotterdam Trade B.V.</div></div>
+          <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">KvK number</div><div style="font-size:13.5px;font-weight:600;">24398210</div></div>
+          <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Registered address</div><div style="font-size:13.5px;font-weight:600;">Wilhelminakade 909, Rotterdam</div></div>
+          <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Representative</div><div style="font-size:13.5px;font-weight:600;">J. van den Berg · Operations Director</div></div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #f1f2f5;padding-top:18px;">
+        <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin-bottom:12px;">Verification</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg><span style="font-size:13px;">Company identity — KvK extract, automatic</span></div>
+          <div style="display:flex;align-items:center;gap:10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a86400" stroke-width="2.3"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span style="font-size:13px;">Authority to represent — manual signature, needs check</span></div>
+          <div style="display:flex;align-items:center;gap:10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg><span style="font-size:13px;">Terms &amp; conditions — accepted via eHerkenning</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px;">
+      <div><div style="font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;">Decision</div><p style="font-size:12px;color:#8a8f9c;margin:6px 0 0;">Check the signature, then record your decision.</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding-top:2px;"><span style="width:24px;height:24px;border-radius:50%;background:#fdf1dd;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a86400" stroke-width="2.5"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span><span style="font-size:13px;font-weight:600;">Signed by an authorised person</span></div>
+      <div style="display:flex;gap:8px;"><div style="flex:1;height:34px;border:1px solid #17864f;color:#17864f;background:#e7f5ee;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;">Yes</div><div style="flex:1;height:34px;border:1px solid #e2e5ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#667085;">No</div><div style="flex:1;height:34px;border:1px solid #e2e5ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#667085;">Unclear</div></div>
+      <textarea placeholder="Evaluation note — required" style="width:100%;min-height:56px;box-sizing:border-box;border:1px solid #d8dbe2;border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;resize:vertical;"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #f1f2f5;padding-top:14px;">
+        <button style="height:36px;background:#fff;border:1px solid #d8dbe2;border-radius:8px;font-size:13px;padding:0 13px;">Send back</button>
+        <button style="height:36px;background:#fff;color:#c33a2e;border:1px solid #f0cdc8;border-radius:8px;font-size:13px;font-weight:600;padding:0 13px;">Decline</button>
+        <button style="height:36px;background:#17864f;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;padding:0 16px;">Approve</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="1b">
+<div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Nav rail + content + evaluation (3-col)</div>
+<div class="dv-card" style="width:1160px;font-family:'Inter',sans-serif;">
+  <div style="padding:24px 30px 0;background:#f7f8fa;">
+    <span style="font-size:12px;color:#667085;">← Onboarding requests</span>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 18px;">
+      <div style="display:flex;align-items:center;gap:10px;"><h1 style="font-size:20px;font-weight:700;margin:0;letter-spacing:-.02em;">Rotterdam Trade B.V.</h1><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8f9c;">#328049328 · Netherlands · Submitted 02-07-2026</span></div>
+      <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:20px;background:#fdf1dd;color:#a86400;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;">NEEDS REVIEW</span>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:180px 1.3fr 1fr;gap:0;background:#f7f8fa;">
+    <div style="padding:4px 14px 30px;display:flex;flex-direction:column;gap:2px;border-right:1px solid #eceef2;">
+      <div style="padding:9px 12px;border-radius:8px;background:#fff;font-size:13px;font-weight:600;box-shadow:0 1px 3px rgba(20,22,28,.08);">Overview</div>
+      <div style="padding:9px 12px;font-size:13px;color:#667085;display:flex;align-items:center;justify-content:space-between;">Company <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg></div>
+      <div style="padding:9px 12px;font-size:13px;color:#667085;display:flex;align-items:center;justify-content:space-between;">Representative <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a86400" stroke-width="2.3"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+      <div style="padding:9px 12px;font-size:13px;color:#667085;">Documents</div>
+      <div style="padding:9px 12px;font-size:13px;color:#667085;">Activity</div>
+      <div style="padding:9px 12px;font-size:13px;color:#667085;">Notes</div>
+    </div>
+    <div style="padding:14px 26px 30px;display:flex;flex-direction:column;gap:20px;">
+      <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:20px 22px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin:0;">Company</h3><span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#17864f;background:#e7f5ee;padding:2px 7px;border-radius:20px;">VERIFIED</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;">
+          <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Legal name</div><div style="font-size:13.5px;font-weight:600;">Rotterdam Trade B.V.</div></div>
+          <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">KvK number</div><div style="font-size:13.5px;font-weight:600;">24398210</div></div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:20px 22px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin:0;">Representative</h3><span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#a86400;background:#fdf1dd;padding:2px 7px;border-radius:20px;">NEEDS CHECK</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;">
+          <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Name</div><div style="font-size:13.5px;font-weight:600;">J. van den Berg</div></div>
+          <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Role</div><div style="font-size:13.5px;font-weight:600;">Operations Director</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:14px 26px 30px 6px;">
+      <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:20px;position:sticky;top:14px;">
+        <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin-bottom:14px;">Evaluation</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg><span style="font-size:12.5px;">Company verified</span></div>
+          <div style="display:flex;align-items:center;gap:9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a86400" stroke-width="2.3"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span style="font-size:12.5px;">Signature — needs check</span></div>
+          <div style="display:flex;align-items:center;gap:9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg><span style="font-size:12.5px;">Terms accepted</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;"><div style="flex:1;height:32px;border:1px solid #17864f;color:#17864f;background:#e7f5ee;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;">Yes</div><div style="flex:1;height:32px;border:1px solid #e2e5ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#667085;">No</div><div style="flex:1;height:32px;border:1px solid #e2e5ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#667085;">Unclear</div></div>
+        <textarea placeholder="Evaluation note — required" style="width:100%;min-height:50px;box-sizing:border-box;border:1px solid #d8dbe2;border-radius:8px;padding:9px 11px;font-size:12.5px;font-family:inherit;resize:vertical;margin-bottom:14px;"></textarea>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button style="height:36px;background:#17864f;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;">Approve</button>
+          <div style="display:flex;gap:8px;"><button style="flex:1;height:32px;background:#fff;border:1px solid #d8dbe2;border-radius:8px;font-size:12.5px;">Send back</button><button style="flex:1;height:32px;background:#fff;color:#c33a2e;border:1px solid #f0cdc8;border-radius:8px;font-size:12.5px;font-weight:600;">Decline</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="1c">
+<div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Single scroll, no tabs/accordions</div>
+<div class="dv-card" style="width:1120px;font-family:'Inter',sans-serif;">
+  <div style="padding:26px 30px;background:#f7f8fa;">
+    <span style="font-size:12px;color:#667085;">← Onboarding requests</span>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 20px;">
+      <div><div style="display:flex;align-items:center;gap:10px;"><h1 style="font-size:20px;font-weight:700;margin:0;letter-spacing:-.02em;">Rotterdam Trade B.V.</h1><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8f9c;">#328049328</span></div>
+      <p style="font-size:12.5px;color:#667085;margin:5px 0 0;">Netherlands · KvK 24398210 · Submitted 02-07-2026</p></div>
+      <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:20px;background:#fdf1dd;color:#a86400;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;">NEEDS REVIEW</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start;">
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:20px 22px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin:0;">Company</h3><span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#17864f;background:#e7f5ee;padding:2px 7px;border-radius:20px;">VERIFIED</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;">
+            <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Legal name</div><div style="font-size:13.5px;font-weight:600;">Rotterdam Trade B.V.</div></div>
+            <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">KvK number</div><div style="font-size:13.5px;font-weight:600;">24398210</div></div>
+            <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Country</div><div style="font-size:13.5px;font-weight:600;">Netherlands</div></div>
+            <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Address</div><div style="font-size:13.5px;font-weight:600;">Wilhelminakade 909, Rotterdam</div></div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:20px 22px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin:0;">Representative</h3><span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#a86400;background:#fdf1dd;padding:2px 7px;border-radius:20px;">NEEDS CHECK</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;">
+            <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Name</div><div style="font-size:13.5px;font-weight:600;">J. van den Berg</div></div>
+            <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Role</div><div style="font-size:13.5px;font-weight:600;">Operations Director</div></div>
+            <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Email</div><div style="font-size:13.5px;font-weight:600;">j.vandenberg@rotterdamtrade.nl</div></div>
+            <div><div style="font-size:10.5px;color:#8a8f9c;text-transform:uppercase;margin-bottom:3px;">Phone</div><div style="font-size:13.5px;font-weight:600;">+31 10 214 5500</div></div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:20px 22px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><h3 style="font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin:0;">Documents</h3></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #eceef2;border-radius:9px;padding:10px 12px;"><span style="width:26px;height:26px;border-radius:6px;background:#fbebe9;flex-shrink:0;"></span><span style="font-size:13px;font-weight:600;">kvk-uittreksel.pdf</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #eceef2;border-radius:9px;padding:10px 12px;"><span style="width:26px;height:26px;border-radius:6px;background:#fbebe9;flex-shrink:0;"></span><span style="font-size:13px;font-weight:600;">volmacht.pdf</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #eceef2;border-radius:12px;padding:20px;position:sticky;top:14px;">
+        <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8f9c;margin-bottom:14px;">Decision</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg><span style="font-size:12.5px;">Company verified</span></div>
+          <div style="display:flex;align-items:center;gap:9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a86400" stroke-width="2.3"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span style="font-size:12.5px;">Signature — needs check</span></div>
+          <div style="display:flex;align-items:center;gap:9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17864f" stroke-width="3"><path d="M20 6 9 17l-5-5"></path></svg><span style="font-size:12.5px;">Terms accepted</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;"><div style="flex:1;height:32px;border:1px solid #17864f;color:#17864f;background:#e7f5ee;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;">Yes</div><div style="flex:1;height:32px;border:1px solid #e2e5ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#667085;">No</div><div style="flex:1;height:32px;border:1px solid #e2e5ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#667085;">Unclear</div></div>
+        <textarea placeholder="Evaluation note — required" style="width:100%;min-height:50px;box-sizing:border-box;border:1px solid #d8dbe2;border-radius:8px;padding:9px 11px;font-size:12.5px;font-family:inherit;resize:vertical;margin-bottom:14px;"></textarea>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button style="height:36px;background:#17864f;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;">Approve</button>
+          <div style="display:flex;gap:8px;"><button style="flex:1;height:32px;background:#fff;border:1px solid #d8dbe2;border-radius:8px;font-size:12.5px;">Send back</button><button style="flex:1;height:32px;background:#fff;color:#c33a2e;border:1px solid #f0cdc8;border-radius:8px;font-size:12.5px;font-weight:600;">Decline</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "go with <a class="dv-oid" href="#1a">1a</a>, wire it into the prototype" · "combine the rail from <a class="dv-oid" href="#1b">1b</a> with <a class="dv-oid" href="#1c">1c</a>'s single scroll" · "show the closed/approved state for one of these"</p>
+</section>
+
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2f3ee0"/><text x="50" y="58" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif">1/2/3</text></svg></template>
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "total_count": 2,
+  "jobs": [
+    {
+      "id": 501,
+      "name": "e2e",
+      "conclusion": "failure"
+    },
+    {
+      "id": 502,
+      "name": "report",
+      "conclusion": "success"
+    }
+  ]
+}

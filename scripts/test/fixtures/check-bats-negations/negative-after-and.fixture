@@ -1,0 +1,9 @@
+@test "a negation after && followed by more commands" {
+  true && ! grep -q x "$BATS_TEST_TMPDIR/none" # flagged
+  [ -z "" ]
+}
+
+@test "a negation after a semicolon" {
+  true; ! grep -q x "$BATS_TEST_TMPDIR/none" # flagged
+  [ -z "" ]
+}

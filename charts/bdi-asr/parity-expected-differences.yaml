@@ -1,0 +1,52 @@
+# Every difference between the Kustomize render and the chart's render that parity.sh
+# tolerates. Each entry is a yq expression applied to one side only, with its reason.
+
+helmOnly:
+  - expr: del(.metadata.labels."helm.sh/chart")
+    reason: Helm's standard chart label; Kustomize renders none.
+  - expr: del(.metadata.labels."app.kubernetes.io/managed-by")
+    reason: Helm's standard release label; Kustomize renders none (the Quarkus-generated objects carry its own value, dropped on that side).
+  - expr: del(.metadata.labels."app.kubernetes.io/instance")
+    reason: Helm's standard release label; Kustomize renders none.
+  - expr: del(.metadata.labels | select(length == 0))
+    reason: Objects that carry only Helm's labels (Kustomize sets no labels on them) would otherwise show an empty map.
+  - expr: select(.kind != "Job" or .metadata.name != "ctn-asr-db-migration")
+    reason: The migration Job runs as a Helm hook from the backend image; Kustomize runs the same command as the liquibase-update init container, dropped on that side.
+  - expr: del(select(.kind == "ExternalSecret" and .metadata.name == "ctn-asr-db-migration") | .metadata.annotations."helm.sh/hook")
+    reason: The migration database ExternalSecret is a hook ordered before the Job; Kustomize has no hooks.
+  - expr: del(select(.kind == "ExternalSecret" and .metadata.name == "ctn-asr-db-migration") | .metadata.annotations."helm.sh/hook-weight")
+    reason: Orders the migration database ExternalSecret before the Job.
+  - expr: del(select(.kind == "ExternalSecret" and .metadata.name == "ctn-asr-db-migration") | .metadata.annotations."helm.sh/hook-delete-policy")
+    reason: Re-creates the migration database ExternalSecret on each hook run.
+  - expr: del(.metadata.annotations | select(length == 0))
+    reason: The hook annotations are the migration ExternalSecret's only annotations.
+  - expr: (select(.kind == "ExternalSecret" and .metadata.name == "ctn-asr-db-migration") | .spec.target.creationPolicy) = "Owner"
+    reason: The migration database ExternalSecret is Orphan in the chart, so the hook's recreation leaves its Secret in place; Kustomize runs no hook and keeps Owner.
+  - expr: (select(.kind == "Deployment") | .spec.template.spec.containers[].env) |= sort_by(.name)
+    reason: Kustomize's patch merges leave the env in an order that depends on the patch sequence; env order carries no meaning here, so both sides are sorted by name.
+
+kustomizeOnly:
+  - expr: del(select(.kind == "Deployment" and .metadata.name == "ctn-asr-api") | .spec.template.spec.initContainers)
+    reason: Kustomize migrates in the liquibase-update init container; the chart migrates in a pre-install/pre-upgrade Job, so the Deployment has no init container.
+  - expr: del(.metadata.annotations | select(. != null) | .. | select(key | test("^app\\.quarkus\\.io/")))
+    reason: Build metadata (version, commit, timestamp) the Quarkus Kubernetes extension stamped into the generated base; the chart carries none.
+  - expr: del(.spec.template.metadata.annotations | select(. != null) | .. | select(key | test("^app\\.quarkus\\.io/")))
+    reason: The same build metadata on the pod template.
+  - expr: del(.metadata.annotations | select(length == 0))
+    reason: The build metadata is the generated objects' only annotations.
+  - expr: del(.spec.template.metadata.annotations | select(length == 0))
+    reason: The build metadata is the pod template's only annotations.
+  - expr: del(.metadata.labels."app.kubernetes.io/managed-by" | select(. == "quarkus"))
+    reason: Label of the Quarkus-generated objects; the chart's Helm release label is dropped on the other side.
+  - expr: del(.metadata.labels."app.kubernetes.io/version")
+    reason: The generated objects pin the build snapshot; the chart selects on the app name only and carries the tag in the image.
+  - expr: del(.spec.template.metadata.labels."app.kubernetes.io/managed-by")
+    reason: Pod label of the Quarkus-generated Deployment; the chart's pods carry the app name only.
+  - expr: del(.spec.template.metadata.labels."app.kubernetes.io/version")
+    reason: The generated Deployment pins the build snapshot on its pods; the chart selects on the app name only.
+  - expr: del(.spec.selector.matchLabels."app.kubernetes.io/version")
+    reason: The generated Deployment selects on the build snapshot as well as the name; the chart selects on the name only.
+  - expr: del(.spec.selector."app.kubernetes.io/version")
+    reason: The generated Service selects on the build snapshot as well as the name; the chart selects on the name only.
+  - expr: (select(.kind == "Deployment") | .spec.template.spec.containers[].env) |= sort_by(.name)
+    reason: Kustomize's patch merges leave the env in an order that depends on the patch sequence; env order carries no meaning here, so both sides are sorted by name.

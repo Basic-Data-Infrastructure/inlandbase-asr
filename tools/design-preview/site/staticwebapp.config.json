@@ -1,0 +1,30 @@
+{
+  "auth": {
+    "identityProviders": {
+      "azureActiveDirectory": {
+        "registration": {
+          "openIdIssuer": "https://login.microsoftonline.com/5024789e-bb64-49c4-bb41-5983c2b0ceef/v2.0",
+          "clientIdSettingName": "AZURE_CLIENT_ID",
+          "clientSecretSettingName": "AZURE_CLIENT_SECRET"
+        }
+      }
+    }
+  },
+  "routes": [
+    { "route": "/.auth/login/github", "statusCode": 404 },
+    { "route": "/.auth/login/twitter", "statusCode": 404 },
+    { "route": "/mock/participant/*.{js,css,svg,png,jpg,ico,eot,woff,woff2,ttf,pdf,json,map}", "allowedRoles": ["authenticated"] },
+    { "route": "/mock/participant/*", "rewrite": "/mock/participant/index.html", "allowedRoles": ["authenticated"] },
+    { "route": "/mock/admin/*.{js,css,svg,png,jpg,ico,eot,woff,woff2,ttf,pdf,json,map}", "allowedRoles": ["authenticated"] },
+    { "route": "/mock/admin/*", "rewrite": "/mock/admin/index.html", "allowedRoles": ["authenticated"] },
+    { "route": "/*", "allowedRoles": ["authenticated"] }
+  ],
+  "responseOverrides": {
+    "401": { "statusCode": 302, "redirect": "/.auth/login/aad?post_login_redirect_uri=.referrer" }
+  },
+  "globalHeaders": {
+    "X-Robots-Tag": "noindex, nofollow",
+    "Cache-Control": "no-cache",
+    "Content-Security-Policy": "connect-src 'self'"
+  }
+}

@@ -1,0 +1,23 @@
+# Parity fixture: the acc environment, as infrastructure/azure-cluster/envs/acc/asr renders it.
+namespace: asr-acc
+domainLabel: acc.preview
+keycloakNamespace: keycloak-acc
+mailpitNamespace: mailpit-acc
+keyVaultPrefix: acc
+imageTag: 1.0.0-SNAPSHOT-acc
+database:
+  name: asr_acc
+# The CTN members seed; no dev context next to real member data.
+migrations:
+  contexts: prod,ctn-accept
+# acc holds real member data: it trusts its own asr-participant realm's JWKS, with iss and azp
+# pinned, never the dev key, whose private half is committed (TDR-MARKETPLACE-0096, asr-env-contract.sh).
+eherkenning:
+  trustOwnRealm: true
+# The real KvK and KBO registers.
+kvk:
+  baseUrl: https://api.kvk.nl/api/v1
+registerCredentials:
+  enabled: true
+certificate:
+  enabled: true

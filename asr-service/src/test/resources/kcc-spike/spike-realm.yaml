@@ -1,0 +1,21 @@
+# Spike fixture: a realm with one kcc-owned client, one static client, and one organization with a fixed id.
+# __REALM__ is replaced with the realm name the test uses.
+realm: "__REALM__"
+enabled: true
+organizationsEnabled: true
+attributes:
+  spikeMarker: "from-file"
+clients:
+  - clientId: "spike-kcc-client"
+    enabled: true
+    publicClient: true
+  - clientId: "spike-static-client"
+    enabled: true
+    publicClient: true
+organizations:
+  - id: "7c0ffee0-0000-4000-8000-000000000001"
+    name: "spike-fixed-org"
+    alias: "spike-fixed-org"
+    enabled: true
+    domains:
+      - name: "spike-fixed.example"

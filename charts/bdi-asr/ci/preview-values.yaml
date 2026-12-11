@@ -1,0 +1,6 @@
+# Parity fixture: the preview environment, as infrastructure/azure-cluster/asr renders it.
+# Every value is the chart default.
+namespace: asr
+# Simulated data only, so it trusts the committed dev realm key (TDR-MARKETPLACE-0096, asr-env-contract.sh).
+eherkenning:
+  tokenPublicKeyLocation: eherkenning/dev-asr-participant-realm-public.pem

@@ -1,0 +1,80 @@
+<!-- @dsCard group="Screens" name="Participant portal — my applications" subtitle="Applicant frame header + in-progress application card + owned-request rows (ApplicantShell.vue / MyRequestsView.vue)" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Participant portal — my applications</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="bg-canvas p-8">
+  <div class="mx-auto max-w-[860px] overflow-hidden rounded-[16px] border border-line bg-canvas">
+    <!-- Applicant frame header: brand + account identity + sign-out (no admin sidebar) -->
+    <header class="flex items-center justify-between border-b border-line bg-canvas px-6 py-3">
+      <div class="flex items-center gap-[9px]">
+        <div class="h-[18px] w-[18px] rotate-45 rounded-[3px] bg-accent"></div>
+        <span class="text-[14px] font-semibold text-ink">Association register</span>
+      </div>
+      <div class="flex items-center gap-[10px]">
+        <div class="flex h-[28px] w-[28px] items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">AV</div>
+        <span class="text-[13px] font-medium text-ink">Anneke Voorbeeld</span>
+        <a href="#" class="text-[13px] text-ink-secondary underline">Sign out</a>
+      </div>
+    </header>
+
+    <section class="mx-auto max-w-[720px] px-6 py-12">
+      <h1 class="mb-2 text-[24px] font-bold tracking-[-0.02em] text-ink">My applications</h1>
+      <p class="mb-8 text-[14px] text-ink-secondary">Track the organisations you have registered.</p>
+
+      <!-- The open application card: legal name (falling back to "My
+           application"), status chip, and a mono short ref + last-saved date.
+           Several never-submitted applications can be open at once, so the
+           reference is what tells two unnamed ones apart. -->
+      <div class="mb-6 flex w-full items-center justify-between gap-4 rounded-[14px] border border-line bg-surface px-6 py-5">
+        <button type="button" class="flex-1 text-left">
+          <div class="flex flex-wrap items-center gap-[10px]">
+            <span class="text-panel-title font-semibold text-ink">Example B.V.</span>
+            <span class="inline-flex rounded-[20px] bg-surface-muted px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-ink-secondary">In progress</span>
+          </div>
+          <div class="mt-1 text-[12.5px] text-ink-secondary">
+            <span class="font-mono">Ref 7c9e6b21</span>
+            <span> · Last saved 14 Sep 2026</span>
+          </div>
+        </button>
+        <button type="button" class="text-[13px] font-medium text-ink-secondary hover:text-status-rejected">Cancel application</button>
+        <button type="button" class="text-[13px] font-medium text-accent">Continue application</button>
+      </div>
+
+      <!-- Owned-request rows: name, mono short ref + submitted date, status chip -->
+      <ul class="flex flex-col gap-3">
+        <li>
+          <a href="#" class="flex items-center gap-4 rounded-[13px] border border-line bg-surface px-5 py-4 no-underline hover:border-accent">
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-[15px] font-semibold text-ink">Vlaanderen Logistiek BV</div>
+              <div class="mt-[3px] text-[12.5px] text-ink-secondary">
+                <span class="font-mono">Ref 3fa85f64</span>
+                <span> · Submitted 12 Jun 2026</span>
+              </div>
+            </div>
+            <span class="inline-flex rounded-[20px] bg-accent-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-accent">Submitted</span>
+            <span class="text-[13px] font-medium text-accent">View application →</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center gap-4 rounded-[13px] border border-line bg-surface px-5 py-4 no-underline hover:border-accent">
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-[15px] font-semibold text-ink">Rheinland Spedition GmbH</div>
+              <div class="mt-[3px] text-[12.5px] text-ink-secondary">
+                <span class="font-mono">Ref 9c2e2b9a</span>
+                <span> · Submitted 3 Jun 2026</span>
+              </div>
+            </div>
+            <span class="inline-flex rounded-[20px] bg-status-sentback-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-sentback">Changes requested</span>
+            <span class="text-[13px] font-medium text-accent">View application →</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

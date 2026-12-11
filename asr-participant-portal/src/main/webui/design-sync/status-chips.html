@@ -1,0 +1,34 @@
+<!-- @dsCard group="Components" name="Status chips" subtitle="The five canonical request statuses (StatusChip.vue)" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status chips</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="max-w-[560px] rounded-[13px] border border-line bg-white p-[26px]">
+    <div class="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-[14px]">
+      <span class="inline-flex rounded-[20px] bg-accent-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-accent">Submitted</span>
+      <span class="font-mono text-[11px] text-ink-muted">Submitted — new application, needs review</span>
+
+      <span class="inline-flex rounded-[20px] bg-status-review-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-review">Under review</span>
+      <span class="font-mono text-[11px] text-ink-muted">UnderReview — an admin picked it up</span>
+
+      <span class="inline-flex rounded-[20px] bg-status-sentback-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-sentback">Changes requested</span>
+      <span class="font-mono text-[11px] text-ink-muted">ChangesRequested — sent back, waiting for resubmit (was missing from the export)</span>
+
+      <span class="inline-flex rounded-[20px] bg-status-approved-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-approved">Approved</span>
+      <span class="font-mono text-[11px] text-ink-muted">Approved — active participant</span>
+
+      <span class="inline-flex rounded-[20px] bg-status-rejected-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-rejected">Rejected</span>
+      <span class="font-mono text-[11px] text-ink-muted">Rejected — the export's “Declined”</span>
+    </div>
+    <p class="mt-5 text-[12px] leading-normal text-ink-muted">
+      Metrics: Plex Mono 10px medium uppercase, 3px/9px padding, pill radius, no added letter-spacing.
+      Uppercasing is CSS — the label text stays sentence case.
+    </p>
+  </div>
+</body>
+</html>

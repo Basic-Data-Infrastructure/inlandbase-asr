@@ -1,0 +1,17 @@
+# The stand-in npm registry of scripts/publish/consumer-build.sh. It serves the @basic-data-infrastructure packages
+# the dry run packed and nothing else: no uplink for the scope, so a @basic-data-infrastructure package that was not
+# published here is not found, rather than fetched from npmjs. Every other package comes from npmjs
+# directly; the portals' .npmrc points only the @basic-data-infrastructure scope here.
+storage: /verdaccio/storage/data
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    max_users: 1
+packages:
+  "@basic-data-infrastructure/*":
+    access: $all
+    publish: $authenticated
+log:
+  type: stdout
+  format: pretty
+  level: warn

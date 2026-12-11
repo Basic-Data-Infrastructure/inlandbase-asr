@@ -1,0 +1,11 @@
+{#include marketplace/email/layout}
+{#preheader}{msg:emailPreheaderNeedsReview}{/preheader}
+{#title}{msg:emailTitleNeedsReview}{/title}
+{#cta}{msg:emailCtaNeedsReview}{/cta}
+{#footer}{org:closeSentence(msg:emailFooterNeedsReview(org:name(legalName ?: '', msg:emailOrganisationFallback)))}{/footer}
+{#body}
+    <p>{msg:emailGreeting(applicantName)}</p>
+    <p>{msg:emailOnboardingSubmittedBody(org:name(legalName ?: '', msg:emailOrganisationFallback))}</p>
+    <p>{msg:emailOnboardingSubmittedFooter}</p>
+{/body}
+{/include}

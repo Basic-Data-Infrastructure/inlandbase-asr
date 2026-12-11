@@ -1,0 +1,18 @@
+{
+  "import": {
+    "row": {
+      "noIdentifier": "De rij heeft geen KvK-, KBO- of registernummer.",
+      "unknownRegisterart": "De Duitse rij heeft geen Registerart, of een Registerart die geen registersoort is. Kies een van: {allowedValues}.",
+      "unknownRegistergericht": "De Duitse registerrij heeft geen Registergericht, of een Registergericht dat we niet herkennen.",
+      "identifierRefused": "Het registernummer in deze cel is niet bruikbaar: er staat geen nummer in, of een registernummer bevat een spatie of een dubbele punt."
+    }
+  },
+  "enrichment": {
+    "names": {
+      "CtnBeSubmissionEnricher": "BE indieningsverrijking",
+      "CtnNlSubmissionEnricher": "NL indieningsverrijking",
+      "CtnBeReviewEnricher": "BE beoordelingsverrijking",
+      "CtnNlReviewEnricher": "NL beoordelingsverrijking"
+    }
+  }
+}

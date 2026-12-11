@@ -1,0 +1,5 @@
+@test "a bare negation in the middle" {
+  run echo hi
+  ! grep -q hi "$BATS_TEST_TMPDIR/none" # flagged
+  [ "$status" -eq 0 ]
+}

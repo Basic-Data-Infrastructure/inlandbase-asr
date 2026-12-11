@@ -1,0 +1,11 @@
+{#include marketplace/email/layout}
+{#preheader}{#if org:named(legalName ?: '')}{msg:emailPreheaderApproved(org:name(legalName ?: ''))}{#else}{msg:emailPreheaderApprovedNoName}{/if}{/preheader}
+{#title}{msg:emailTitleApproved}{/title}
+{#cta}{msg:emailCtaApproved}{/cta}
+{#footer}{org:closeSentence(msg:emailFooterApproved(org:name(legalName ?: '', msg:emailOrganisationFallback)))}{/footer}
+{#body}
+    <p>{msg:emailGreeting(applicantName)}</p>
+    <p>{#if org:named(legalName ?: '')}{msg:emailOnboardingApprovedBody(org:name(legalName ?: ''))}{#else}{msg:emailOnboardingApprovedBodyNoName}{/if}</p>
+    <p>{msg:emailOnboardingApprovedFooter}</p>
+{/body}
+{/include}

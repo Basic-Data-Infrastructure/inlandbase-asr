@@ -1,0 +1,36 @@
+# What check-library-isolation.sh reports in a library tree. One rule per line:
+#
+#   <rule> <scope> <pattern>
+#
+# rule     the name printed with each finding.
+# scope    text       the pattern is matched against each line of every text file, ignoring case;
+#          text-case  the same, but case counts;
+#          path       the pattern is matched against each file's path relative to the tree, ignoring case.
+# pattern  a POSIX extended regular expression; everything after the scope, spaces included.
+#
+# Seeded from the markers that found CTN material in the CNCL-BDI history.
+# Never list a real member organisation's name or identifier here: this file is published with the check.
+
+# CTN application code: the nl.ctn package, as a Java package or as a path.
+nl-ctn       text       nl[./]ctn
+
+# CTN names and branding. "ctn" only as a word of its own, so "DistinctName" stays quiet;
+# Ctn as the start of an identifier (CtnNlEnricher, ctnBeStep) is caught case-sensitively.
+ctn-word     text       (^|[^[:alpha:]])ctn([^[:alpha:]]|$)
+ctn-word     text-case  [Cc]tn[A-Z]
+ctn-word     text       connected trade network
+ctn-word     text       inlandbase
+ctn-word     text       connekt
+# The CNCL-BDI repository and its container registry.
+ctn-word     text       cncl-?bdi
+
+# CTN asset and file names: logos, backgrounds, CTN-only folders.
+ctn-path     path       (^|[^[:alpha:]])ctn([^[:alpha:]]|$)
+ctn-path     path       inlandbase
+
+# Seeds of real member data: the CTN seed folder and look-alikes. These match file paths only: a real
+# member's row in a file with a neutral name and no CTN word is not found, because the names that would
+# find it cannot be listed here. Read new seeds and fixtures before they are pushed.
+member-seed  path       (^|/)db/changelog/(.*/)?ctn/
+member-seed  path       members?\.(sql|csv|ya?ml|json)$
+member-seed  path       accept[-_]?seed

@@ -1,0 +1,5 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml, it is deliberately
+# wrong, and the isolation rules must report a 'label-seg' finding for it.
+# expect: asr_dev\.preview\?sslmode=require
+database:
+  name: asr_dev.preview   # the domain label inside a value that is no host

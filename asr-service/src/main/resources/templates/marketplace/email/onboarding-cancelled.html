@@ -1,0 +1,15 @@
+{#include marketplace/email/layout}
+{#preheader}{msg:emailPreheaderCancelled}{/preheader}
+{#title}{msg:emailTitleCancelled}{/title}
+{#cta}{msg:emailCtaCancelled}{/cta}
+{#footer}{org:closeSentence(msg:emailFooterCancelled(org:name(legalName ?: '', msg:emailOrganisationFallback)))}{/footer}
+{#body}
+    <p>{msg:emailGreeting(applicantName)}</p>
+    <p>{msg:emailOnboardingCancelledBody(org:name(legalName ?: '', msg:emailOrganisationFallback))}</p>
+    {#if note}
+    <p data-email-quote-label style="{#include marketplace/email/fragments/quote-label-style /}">{msg:emailOnboardingCancelledReason}</p>
+    <blockquote>{note}</blockquote>
+    {/if}
+    <p>{msg:emailOnboardingCancelledFooter}</p>
+{/body}
+{/include}

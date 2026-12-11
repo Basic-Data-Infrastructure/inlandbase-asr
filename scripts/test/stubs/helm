@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# helm stub for the release.sh bats suite: records its argv and renders a fixed
+# Application-plus-run-file manifest, so charts/render-argo-app.sh (which calls
+# `helm template`) runs for real against it and no chart is rendered.
+# STUB_HELM_NO_JOB=true renders no Job (masterUsers.runJob did not take effect);
+# STUB_HELM_JOB_HOOK=true gives the Job an Argo CD hook annotation;
+# STUB_HELM_JOB_INIT_IMAGE gives the Job an initContainer on that image.
+echo "helm $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+[[ "${1:-}" == template ]] || exit 0
+cat <<'YAML'
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-master-users
+spec:
+  target:
+    name: keycloak-master-users
+YAML
+[[ "${STUB_HELM_NO_JOB:-false}" != true ]] || exit 0
+cat <<'YAML'
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-master-users
+YAML
+if [[ "${STUB_HELM_JOB_HOOK:-false}" == true ]]; then
+  cat <<'YAML'
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+YAML
+fi
+cat <<'YAML'
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+YAML
+if [[ -n "${STUB_HELM_JOB_INIT_IMAGE:-}" ]]; then
+  cat <<YAML
+      initContainers:
+        - name: init
+          image: ${STUB_HELM_JOB_INIT_IMAGE}
+YAML
+fi
+cat <<'YAML'
+      containers:
+        - name: import
+          image: example.invalid/keycloak
+YAML

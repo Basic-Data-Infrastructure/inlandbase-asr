@@ -1,0 +1,43 @@
+# Every difference parity.sh tolerates between an environment's Kustomize render and its Argo CD
+# Application on the chart (parity.sh --argo-app), the render that replaces it in place. Each
+# entry is a yq expression applied to one side only, with its reason. No entry touches a
+# selector, a name, an ExternalSecret's spec or the migration, so every one of those must match
+# the objects Kustomize deployed.
+
+helmOnly:
+  - expr: select(.metadata.name != "asr-smoke")
+    reason: The PostSync smoke Job (smoke.enabled, files/smoke.sh) and the ServiceAccount, Role and RoleBinding it reads pods with exist only on the chart; Kustomize ships no post-sync check. They add objects and change no other. test-render.sh checks them.
+  - expr: del(.metadata.labels."helm.sh/chart")
+    reason: Helm's standard chart label; Kustomize renders none. Metadata only.
+  - expr: del(.metadata.labels."app.kubernetes.io/managed-by")
+    reason: Helm's standard release label; Kustomize renders none (the Quarkus-generated objects carry its own value, dropped on that side). Metadata only.
+  - expr: del(.metadata.labels."app.kubernetes.io/instance")
+    reason: Helm's standard release label; Kustomize renders none. Metadata only; Argo CD tracks by annotation.
+  - expr: del(.metadata.labels | select(length == 0))
+    reason: Objects that carry only Helm's labels would otherwise show an empty map.
+  - expr: del(select(.kind == "Deployment" and .metadata.name == "ctn-asr-api") | .metadata.annotations."ignore-check.kube-linter.io/env-var-secret")
+    reason: KubeLinter waiver for the init container's placeholder variable, which the chart lints and Kustomize does not. Deployment metadata only, not the pod template.
+  - expr: del(.metadata.annotations | select(length == 0))
+    reason: The waiver is the chart's only annotation on ctn-asr-api.
+  - expr: (.. | select(tag == "!!map" and has("image"))) |= (.image |= sub("@sha256:[0-9a-f]{64}$", "") | del(.imagePullPolicy))
+    reason: The Application pins every image by digest (IfNotPresent), Kustomize by tag (Always); the repository is still compared. test-render.sh checks the digests and the pull policy.
+  - expr: (select(.kind == "Deployment") | .spec.template.spec | (.containers[], .initContainers[]?) | .env) |= sort_by(.name)
+    reason: Env order carries no meaning here; both sides are sorted by name.
+
+kustomizeOnly:
+  - expr: del(.metadata.annotations | select(. != null) | .. | select(key | test("^app\\.quarkus\\.io/")))
+    reason: Build metadata (version, commit, timestamp) the Quarkus Kubernetes extension stamped into the generated base; the chart carries none.
+  - expr: del(.spec.template.metadata.annotations | select(. != null) | .. | select(key | test("^app\\.quarkus\\.io/")))
+    reason: The same build metadata on the pod template; dropping it changes the pod template, so ctn-asr-api rolls once (RollingUpdate).
+  - expr: del(.metadata.annotations | select(length == 0))
+    reason: The build metadata is the generated objects' only annotations.
+  - expr: del(.spec.template.metadata.annotations | select(length == 0))
+    reason: The build metadata is the pod template's only annotations.
+  - expr: del(.metadata.labels."app.kubernetes.io/managed-by" | select(. == "quarkus"))
+    reason: Label of the Quarkus-generated objects; Helm's release label is dropped on the other side.
+  - expr: del(.spec.template.metadata.labels."app.kubernetes.io/managed-by")
+    reason: Pod label of the Quarkus-generated Deployment, not part of its selector; the chart's pods carry the selector labels only.
+  - expr: (.. | select(tag == "!!map" and has("image"))) |= (.image |= sub(":[^:/@]+$", "") | del(.imagePullPolicy))
+    reason: Kustomize names the environment's mutable tag; the Application pins a digest.
+  - expr: (select(.kind == "Deployment") | .spec.template.spec | (.containers[], .initContainers[]?) | .env) |= sort_by(.name)
+    reason: Kustomize's patch merges leave the env in an order that depends on the patch sequence; both sides are sorted by name.

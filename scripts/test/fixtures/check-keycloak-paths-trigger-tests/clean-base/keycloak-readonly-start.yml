@@ -1,0 +1,7 @@
+name: keycloak-readonly-start
+on:
+  pull_request:
+    paths: ["**"]
+  push:
+    branches: [main]
+    paths: ["**"]

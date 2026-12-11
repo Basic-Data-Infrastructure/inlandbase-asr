@@ -1,0 +1,15 @@
+# Every difference between the Kustomize liquibase-update initContainer's env and the
+# chart's migration Job env that test-render.sh tolerates. Each entry carries its reason.
+
+# Env the Job carries and the Kustomize initContainer does not. None: both size the JVM's
+# heap with the same JAVA_MAX_MEM_RATIO, so the test compares it like any other entry.
+jobOnly: []
+
+# Env the Kustomize initContainer leaves unset, so it runs on the image's pinned default;
+# the Job must set it to that default. The default is read from
+# asr-service/src/main/resources/application.properties: %prod.<property> when present
+# (the image runs the prod profile), even with an empty value, else the bare <property>.
+imageDefaults:
+  - name: QUARKUS_LIQUIBASE_CONTEXTS
+    property: quarkus.liquibase.contexts
+    reason: Without a component widening it (preview), the initContainer inherits the image's pinned context.

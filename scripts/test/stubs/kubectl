@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# kubectl stub for the release.sh bats suite: records every call and succeeds
+# silently, so the AKS reachability probe passes and Argo lookups come back empty.
+# STUB_ARGO_APPS_ABSENT=true makes every Argo CD Application lookup fail, as for an
+# environment that is not switched on.
+echo "kubectl $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+if [[ "${STUB_ARGO_APPS_ABSENT:-false}" == true && "$*" == *" get application "* ]]; then
+  echo "Error from server (NotFound): applications.argoproj.io not found" >&2
+  exit 1
+fi
+# Argo CD Application fields, answered per requested jsonpath from env vars; unset -> empty.
+if [[ "$*" == *" get application "* ]]; then
+  case "$*" in
+    *"status.sync.revisions"*) printf '%s' "${STUB_ARGO_SYNC_REVISIONS:-}" ;;
+    *"status.sync.revision}"*) printf '%s' "${STUB_ARGO_SYNC_REVISION:-}" ;;
+    *"helm.fileParameters"*) printf '%s' "${STUB_ARGO_FILE_PARAMETERS:-}" ;;
+    *"helm.valueFiles"*) printf '%s' "${STUB_ARGO_VALUE_FILES:-}" ;;
+    *"spec.sources[*]}{.ref}"*) printf '%s' "${STUB_ARGO_SOURCES_REFS:-}" ;;
+    *"spec.sources"*) printf '%s' "${STUB_ARGO_SOURCES_PATHS:-}" ;;
+    *"spec.source.path"*) printf '%s' "${STUB_ARGO_SOURCE_PATH:-}" ;;
+  esac
+fi
+# The master-users step: `create -f -` keeps the manifest it is fed in STUB_CREATE_CAPTURE, and the
+# Job's terminal condition is STUB_JOB_STATUS (Complete, the default, Failed, or anything else for a Job still running).
+if [[ "$*" == *" create -f -"* ]]; then
+  cat >"${STUB_CREATE_CAPTURE:-/dev/null}"
+  echo "job.batch/created"
+fi
+# deployment/keycloak as the master-users step reads it: one `get deployment keycloak -o json`.
+# The container named keycloak runs STUB_KC_DEPLOY_IMAGE (default the stub helm's image,
+# example.invalid/keycloak). STUB_KC_DEPLOY_SIDECAR_IMAGE puts a container named sidecar on that
+# image FIRST in the list, so the keycloak one is not containers[0]. The rollout fields default to a
+# finished rollout and are STUB_KC_DEPLOY_GENERATION (2), _OBSERVED (2), _REPLICAS (1, spec),
+# _CURRENT (1, status.replicas), _UPDATED (1) and _AVAILABLE (1); an empty value leaves the field
+# out, as the API server does for a zero status count. STUB_KC_DEPLOY_ABSENT=true makes the get
+# fail, as for a Deployment that cannot be read.
+if [[ "$*" == *" get deployment keycloak -o json" ]]; then
+  if [[ "${STUB_KC_DEPLOY_ABSENT:-false}" == true ]]; then
+    echo 'Error from server (NotFound): deployments.apps "keycloak" not found' >&2
+    exit 1
+  fi
+  field() { [[ -z "$2" ]] || printf '"%s":%s,' "$1" "$2"; }
+  containers='{"name":"keycloak","image":"'"${STUB_KC_DEPLOY_IMAGE-example.invalid/keycloak}"'"}'
+  [[ -z "${STUB_KC_DEPLOY_SIDECAR_IMAGE:-}" ]] \
+    || containers='{"name":"sidecar","image":"'"$STUB_KC_DEPLOY_SIDECAR_IMAGE"'"},'"$containers"
+  meta="$(field generation "${STUB_KC_DEPLOY_GENERATION-2}")"
+  spec="$(field replicas "${STUB_KC_DEPLOY_REPLICAS-1}")"
+  status="$(field observedGeneration "${STUB_KC_DEPLOY_OBSERVED-2}")$(field replicas "${STUB_KC_DEPLOY_CURRENT-1}")"
+  status+="$(field updatedReplicas "${STUB_KC_DEPLOY_UPDATED-1}")$(field availableReplicas "${STUB_KC_DEPLOY_AVAILABLE-1}")"
+  printf '{"metadata":{%s"name":"keycloak"},"spec":{%s"strategy":{"type":"Recreate"},"template":{"spec":{"containers":[%s]}}},"status":{%s"conditions":[]}}\n' \
+    "$meta" "$spec" "$containers" "$status"
+fi
+if [[ "$*" == *" get job "* ]]; then printf '%s' "${STUB_JOB_STATUS:-Complete}"; fi
+# The Job's log: the partialImport counts, then its EXIT trap's line, as the real Job prints them.
+# STUB_JOB_LOG_NO_COUNTS=true prints the trap's line only.
+if [[ "$*" == *" logs job/"* ]]; then
+  if [[ "${STUB_JOB_LOG_NO_COUNTS:-false}" != true ]]; then
+    echo '"added" : 0'
+    echo '"skipped" : 3'
+  fi
+  echo 'removed temporary admin master-users-tmp-admin-1700000000-1'
+fi
+exit 0

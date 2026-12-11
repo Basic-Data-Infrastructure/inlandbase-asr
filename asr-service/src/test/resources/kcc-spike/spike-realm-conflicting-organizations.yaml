@@ -1,0 +1,16 @@
+# Spike fixture: two organizations claiming one domain, which Keycloak refuses for the second.
+# __REALM__ is replaced with the realm name the test uses.
+realm: "__REALM__"
+enabled: true
+organizationsEnabled: true
+organizations:
+  - name: "spike-first-org"
+    alias: "spike-first-org"
+    enabled: true
+    domains:
+      - name: "spike-shared.example"
+  - name: "spike-second-org"
+    alias: "spike-second-org"
+    enabled: true
+    domains:
+      - name: "spike-shared.example"

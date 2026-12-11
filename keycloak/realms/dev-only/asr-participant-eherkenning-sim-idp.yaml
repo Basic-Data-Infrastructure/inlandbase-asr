@@ -1,0 +1,60 @@
+# Realm asr-participant: the eherkenning-sim broker, loaded only where dev-only realms are on.
+# keycloak-config-cli applies this file (TDR-INLANDBASE-0090). Variable values: keycloak/realms/env/<environment>.yaml and the secret store.
+---
+realm: asr-participant
+identityProviders:
+- alias: eherkenning-sim
+  displayName: Simulated eHerkenning (broker)
+  providerId: oidc
+  enabled: true
+  updateProfileFirstLoginMode: 'off'
+  trustEmail: true
+  storeToken: false
+  addReadTokenRoleOnCreate: false
+  authenticateByDefault: false
+  linkOnly: false
+  firstBrokerLoginFlowAlias: first broker login
+  config:
+    _comment: Brokered eHerkenning identity provider (TDR-CORE-0108 Keycloak-as-broker), federating the sibling 'eherkenning-sim' realm as a faithful OIDC stand-in for Signicat's eHerkenning facade. storeToken=false and addReadTokenRoleOnCreate=false so the brokered token is NOT durably stored; the brokered eHerkenning claims travel the transient session-note path (identityProviderMappers), never a Keycloak user attribute (ADR-00003/00006 mutable-attribute anti-pattern, guards M16/M17). firstBrokerLoginFlowAlias is the standard 'first broker login' flow, which LINKS a brokered login onto an existing account by verified email rather than creating a duplicate user (ADR-00015 account-linked same-person login).
+    clientId: eherkenning-broker-client
+    clientSecret: $(env:EHERKENNING_SIM_CLIENT_SECRET)
+    clientAuthMethod: client_secret_post
+    _comment_urls: 'Split-horizon for the single-instance broker, PREVIEW variant (the dev-realm original uses localhost:8888/:8080 — this copy is the deployed one and diverges here only). authorizationUrl is front-channel: the BROWSER is redirected there, so it must be the public host $(env:KEYCLOAK_PUBLIC_HOST). tokenUrl/userInfoUrl/jwksUrl are back-channel: Keycloak calls its sibling realm from INSIDE its own pod, where http is bound on :8080 — localhost:8080 is correct here too, and avoids hairpinning through the Azure LoadBalancer. issuer must match the brokered token iss, which KC_HOSTNAME pins to the public url.'
+    authorizationUrl: https://$(env:KEYCLOAK_PUBLIC_HOST)/realms/eherkenning-sim/protocol/openid-connect/auth
+    tokenUrl: http://localhost:8080/realms/eherkenning-sim/protocol/openid-connect/token
+    userInfoUrl: http://localhost:8080/realms/eherkenning-sim/protocol/openid-connect/userinfo
+    jwksUrl: http://localhost:8080/realms/eherkenning-sim/protocol/openid-connect/certs
+    issuer: https://$(env:KEYCLOAK_PUBLIC_HOST)/realms/eherkenning-sim
+    useJwksUrl: 'true'
+    validateSignature: 'true'
+    syncMode: IMPORT
+    defaultScope: openid
+identityProviderMappers:
+- name: eherkenning-kvk-to-session-note
+  identityProviderAlias: eherkenning-sim
+  identityProviderMapper: oidc-user-session-note-idp-mapper
+  config:
+    _comment: 'Transient-claim chain step 1 (ADR-00014): copy the brokered KvK claim into a USER SESSION NOTE, never a persisted user attribute (ADR-00003/00006). KC26''s oidc-user-session-note-idp-mapper (class ClaimToUserSessionNoteMapper) is a claim MATCHER, not a free copier: it reads the ''claims'' map {claimName -> value-to-match} and on a match writes a session note KEYED BY THE CLAIM NAME (the note key is NOT configurable). are.claim.values.regex=true with ''.*'' matches any value, so the claim is always copied. CONSEQUENCE: the session-note key is the raw claim name, read verbatim by the step-2 protocol mapper, so the unverified Signicat claim-name guess is no longer isolated to this layer alone -- a real-broker swap now also touches the protocol mapper''s user.session.note. The claim name carries a dot (1.9), which Keycloak splits into a nested path on both emit and read, so it still resolves. Refs #49.'
+    claims: '[{"key":"urn:etoegang:1.9:EntityConcernedID:KvKnr","value":".*"}]'
+    are.claim.values.regex: 'true'
+- name: eherkenning-acting-subject-to-session-note
+  identityProviderAlias: eherkenning-sim
+  identityProviderMapper: oidc-user-session-note-idp-mapper
+  config:
+    _comment: 'Transient-claim chain step 1: copy the brokered acting-subject pseudonym into a session note (no user attribute). Match-all via regex; note key = the claim name (see kvk mapper). Refs #49.'
+    claims: '[{"key":"urn:etoegang:core:ActingSubjectID","value":".*"}]'
+    are.claim.values.regex: 'true'
+- name: eherkenning-acr-to-session-note
+  identityProviderAlias: eherkenning-sim
+  identityProviderMapper: oidc-user-session-note-idp-mapper
+  config:
+    _comment: 'Transient-claim chain step 1: copy the brokered LoA into a session note (no user attribute). Carried under the eHerkenning assurance-class URN, NOT ''acr'': the note key equals the claim name, and ''acr'' is reserved by Keycloak (its own LoA level shadows the brokered value). Match-all via regex; note key = the claim name (see kvk mapper). Refs #49.'
+    claims: '[{"key":"urn:etoegang:core:assurance-class","value":".*"}]'
+    are.claim.values.regex: 'true'
+- name: eherkenning-represents-to-session-note
+  identityProviderAlias: eherkenning-sim
+  identityProviderMapper: oidc-user-session-note-idp-mapper
+  config:
+    _comment: 'Transient-claim chain step 1: copy the brokered representation flag into a session note (no user attribute). ClaimToUserSessionNoteMapper SILENTLY SKIPS non-string claim values, so the sim emits this flag as a String ''true'' (jsonType String) rather than a JSON boolean; the step-2 protocol mapper re-types it to boolean for the issued token. Match-all via regex; note key = the claim name (see kvk mapper). Refs #49.'
+    claims: '[{"key":"urn:etoegang:1.9:Representation","value":".*"}]'
+    are.claim.values.regex: 'true'

@@ -1,0 +1,70 @@
+{{- if not (has .Values.exposure (list "ingress" "gateway")) }}
+{{- fail (printf "exposure must be ingress or gateway, not %q" (toString .Values.exposure)) }}
+{{- end }}
+{{- if and (eq .Values.exposure "gateway") .Values.certificate.enabled }}
+{{- fail "certificate.enabled must be false with exposure gateway: the Gateway terminates TLS with its own certificate" }}
+{{- end }}
+{{- if eq .Values.exposure "gateway" }}
+# The same routes as templates/ingress.yaml, on the shared Gateway: the participant host sends the
+# backend's API paths to ctn-asr-api and everything else to the participant portal; the admin
+# host sends everything to the admin portal. nginx's buffer and body-size annotations have no
+# counterpart here: Envoy's defaults are larger than nginx's for headers and set no body limit.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ctn-asr-api
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: {{ .Values.gateway.sectionName }}
+  hostnames:
+    - {{ include "bdi-asr.host" . }}
+  rules:
+    - matches:
+        {{- range $path := list "/v1" "/q" "/hello" }}
+        - path:
+            type: PathPrefix
+            value: {{ $path }}
+        {{- end }}
+      backendRefs:
+        - name: ctn-asr-api
+          port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: asr-frontend
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: asr-admin-portal
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: {{ .Values.gateway.sectionName }}
+  hostnames:
+    - {{ include "bdi-asr.adminHost" . }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: asr-admin-portal
+          port: 80
+{{- end }}

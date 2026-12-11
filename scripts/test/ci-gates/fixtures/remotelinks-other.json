@@ -1,0 +1,9 @@
+[
+  {
+    "id": 2,
+    "object": {
+      "url": "https://github.com/Basic-Data-Infrastructure/CNCL-BDI/actions/runs/1234",
+      "title": "another run"
+    }
+  }
+]

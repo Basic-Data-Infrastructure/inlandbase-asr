@@ -1,0 +1,13 @@
+{#include marketplace/email/layout}
+{#preheader}{msg:emailPreheaderConfirmApplication}{/preheader}
+{#title}{msg:emailTitleConfirmApplication}{/title}
+{#tone}#2f3ee0{/tone}
+{#eyebrow}{msg:emailEyebrowConfirmApplication}{/eyebrow}
+{#cta}{msg:emailCtaConfirmApplication}{/cta}
+{#footer}{msg:emailFooterConfirmApplication}{/footer}
+{#body}
+    <p>{msg:emailGreeting(applicantName)}</p>
+    <p>{msg:emailOnboardingConfirmApplicationBody(org:name(legalName ?: '', msg:emailOrganisationFallback))}</p>
+    <p>{msg:emailOnboardingConfirmApplicationFooter}</p>
+{/body}
+{/include}

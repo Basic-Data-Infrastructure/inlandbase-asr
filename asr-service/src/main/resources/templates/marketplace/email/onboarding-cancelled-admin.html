@@ -1,0 +1,11 @@
+{#include marketplace/email/layout}
+{#eyebrow}{msg:emailOnboardingStatusCancelled}{/eyebrow}
+{#signoff}{/signoff}
+{#title}{msg:emailAdminGreeting}{/title}
+{#body}
+    <p>{msg:emailOnboardingCancelledAdminBodyLead} <strong>{org:name(legalName ?: '', msg:emailOrganisationFallbackAdmin)}</strong> {msg:emailOnboardingCancelledAdminBodyTail}</p>
+    <p>{msg:emailOnboardingCancelledAdminApplicant} <strong>{applicantName}</strong></p>
+    <p>{msg:emailOnboardingCancelledAdminRequest} <strong>{requestId}</strong></p>
+    <p>{msg:emailOnboardingCancelledAdminFooter}</p>
+{/body}
+{/include}

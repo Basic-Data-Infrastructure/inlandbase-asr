@@ -1,0 +1,18 @@
+{
+  "import": {
+    "row": {
+      "noIdentifier": "Die Zeile enthält keine KvK-, KBO- oder Registernummer.",
+      "unknownRegisterart": "Die deutsche Zeile hat keine Registerart oder eine, die keine Registerart ist. Verwenden Sie eine von: {allowedValues}.",
+      "unknownRegistergericht": "Die deutsche Registerzeile hat kein Registergericht oder eines, das wir nicht kennen.",
+      "identifierRefused": "Die Registernummer in dieser Zelle ist nicht verwendbar: Sie enthält keine Nummer, oder eine Registernummer enthält ein Leerzeichen oder einen Doppelpunkt."
+    }
+  },
+  "enrichment": {
+    "names": {
+      "CtnBeSubmissionEnricher": "BE-Einreichungsanreicherung",
+      "CtnNlSubmissionEnricher": "NL-Einreichungsanreicherung",
+      "CtnBeReviewEnricher": "BE-Prüfungsanreicherung",
+      "CtnNlReviewEnricher": "NL-Prüfungsanreicherung"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# awaiting_holder_confirmation marks a Created request filed against an already-claimed account's email: it stays
+# Created until that account's owner confirms or declines it. cancellation_reason says why a request was cancelled
+# when the cancel was not the applicant's own withdrawal; it is null for a withdrawal and for every other status.
+databaseChangeLog:
+  - changeSet:
+      id: 003-onboarding-request-awaiting-holder-confirmation
+      author: COMP-1497
+      changes:
+        - addColumn:
+            tableName: onboarding_request
+            columns:
+              - column:
+                  name: awaiting_holder_confirmation
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cancellation_reason
+                  type: text

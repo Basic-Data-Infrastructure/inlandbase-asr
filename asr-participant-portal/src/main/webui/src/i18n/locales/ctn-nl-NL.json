@@ -1,0 +1,29 @@
+{
+  "public": {
+    "register": {
+      "marketing": {
+        "eyebrow": "Connected Trade Network",
+        "lead": "Registreer uw organisatie om veilig handelsdata te delen en te raadplegen met geverifieerde partners in het netwerk."
+      }
+    }
+  },
+  "participant": {
+    "overview": {
+      "leadActive": "Uw organisatie is een actieve deelnemer aan het Connected Trade Network.",
+      "leadSuspended": "De deelname van uw organisatie aan het Connected Trade Network is momenteel geschorst.",
+      "tiles": {
+        "systems": {
+          "body": "Geregistreerde systemen die met het Connected Trade Network communiceren."
+        }
+      }
+    },
+    "profile": {
+      "systemsPage": {
+        "lead": "Geregistreerde systemen die communiceren met het Connected Trade Network."
+      }
+    },
+    "suspendedBanner": {
+      "body": "De toegang van uw organisatie tot het Connected Trade Network is momenteel geschorst. U kunt CTN niet gebruiken zolang de schorsing duurt. Neem contact op met het ASR-team om de vervolgstappen voor uw organisatie te bespreken."
+    }
+  }
+}

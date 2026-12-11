@@ -1,0 +1,4 @@
+@test "run as the first stage of a pipeline" {
+  run echo hello | grep -c hello # flagged
+  [ "$status" -eq 0 ]
+}

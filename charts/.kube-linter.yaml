@@ -1,0 +1,14 @@
+# KubeLinter's default checks over every chart render, run by check-charts.sh.
+#
+# Every exclusion below names its check id, the objects it covers and the reason. A
+# per-object exclusion that needs no global switch is an ignore-check.kube-linter.io
+# annotation in the template instead (env-var-secret and job-ttl-seconds-after-finished on the
+# ctn-asr-db-migration Job; job-ttl-seconds-after-finished on the asr-smoke and keycloak-smoke Jobs).
+checks:
+  exclude:
+    # schema-validation: KubeLinter fetches the Kubernetes JSON schemas from GitHub at run
+    # time. The kubeconform stage validates every render against the same core schemas,
+    # checked in under charts/check-schemas/ with the CRD schemas, so this check adds no
+    # coverage. Objects: all.
+    - schema-validation
+

@@ -1,0 +1,57 @@
+<!-- @dsCard group="Components" name="Document rows" subtitle="Evidence list: file icon well, label, source, verdict" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document rows</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="flex max-w-[560px] flex-col gap-[10px] rounded-[13px] border border-line bg-white p-5">
+
+    <div class="flex items-center gap-[13px] rounded-[11px] border border-line px-4 py-[14px]">
+      <span class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] bg-status-rejected-soft">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="stroke-status-rejected" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
+      </span>
+      <span class="flex-1">
+        <span class="block text-[13.5px] font-semibold">Register extract</span>
+        <span class="block text-[12px] text-ink-muted">Automatic · 14 Jul 2026</span>
+      </span>
+      <span class="flex items-center gap-[5px] font-mono text-[10.5px] font-medium uppercase text-status-approved">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5" /></svg>
+        Approved
+      </span>
+    </div>
+
+    <div class="flex items-center gap-[13px] rounded-[11px] border border-line px-4 py-[14px]">
+      <span class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] bg-status-rejected-soft">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="stroke-status-rejected" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
+      </span>
+      <span class="flex-1">
+        <span class="block text-[13.5px] font-semibold">Terms &amp; conditions signature</span>
+        <span class="block text-[12px] text-ink-muted">Provided by participant · 15 Jul 2026</span>
+      </span>
+      <span class="flex items-center gap-[5px] font-mono text-[10.5px] font-medium uppercase text-status-review">Pending</span>
+    </div>
+
+    <div class="flex items-center gap-[13px] rounded-[11px] border border-line px-4 py-[14px]">
+      <span class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] bg-status-rejected-soft">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="stroke-status-rejected" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
+      </span>
+      <span class="flex-1">
+        <span class="block text-[13.5px] font-semibold">eHerkenning verification</span>
+        <span class="block text-[12px] text-ink-muted">Automatic · 15 Jul 2026</span>
+      </span>
+      <span class="flex items-center gap-[5px] font-mono text-[10.5px] font-medium uppercase text-status-sentback">Expired</span>
+    </div>
+
+    <p class="py-2 text-[13px] text-ink-muted">No documents have been provided yet.</p>
+  </div>
+  <p class="mt-4 max-w-[560px] text-[12px] text-ink-muted">
+    Evidence types: register extract, uploaded document, terms &amp; conditions signature,
+    eHerkenning / KvK / LEI / VAT checks. Sources: automatic, provided by participant, added by admin.
+    The empty-state line renders when the list is empty.
+  </p>
+</body>
+</html>

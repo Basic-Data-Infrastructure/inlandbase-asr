@@ -1,0 +1,9 @@
+name: fixture
+on:
+  push:
+    paths: ["ctn-deploy/[]\r::error::injected\t"]
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true

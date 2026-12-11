@@ -1,0 +1,83 @@
+{
+  "_comment": "New BrowserStack cases for the participant lifecycle stories COMP-30 (suspend), COMP-31 (reactivate) and COMP-71 (audit), created together with their Playwright tests in test-automation/tests/00_testAutomation/stories/ (COMP-1341). Each ref matches the [ref:...] tag in the Playwright test title and is replaced by the TC number once created.",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-30": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-30-N01",
+          "title": "The API refuses a suspension with a blank reason and the participant stays active",
+          "preconditions": "An Active participant (the zero-system audit fixture participant). Signed in to the API as an association admin.",
+          "steps": [
+            {"step": "Call POST /v1/participants/{id}/suspend without a reason.", "result": "The call is refused with 400."},
+            {"step": "Call it again with an empty reason, then with a reason of only spaces.", "result": "Both calls are refused with 400."},
+            {"step": "Check the participant's status in the admin Participants list.", "result": "The participant is still Active."}
+          ]
+        },
+        {
+          "ref": "COMP-30-N02",
+          "title": "Only an association admin can suspend a participant",
+          "preconditions": "An Active participant (the zero-system audit fixture participant).",
+          "steps": [
+            {"step": "As the requestor user (not an admin), call POST /v1/participants/{id}/suspend with a reason.", "result": "The call is refused with 403."},
+            {"step": "Call the same endpoint without a bearer token.", "result": "The call is refused with 401."},
+            {"step": "As the association admin, check the participant's status.", "result": "The participant is still Active."}
+          ]
+        }
+      ]
+    },
+    "COMP-31": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-31-N01",
+          "title": "The API refuses a reactivation with a blank reason or motivation and the participant stays suspended",
+          "preconditions": "A Suspended participant (the audit fixture participant, suspended for the test). Signed in to the API as an association admin.",
+          "steps": [
+            {"step": "Call POST /v1/participants/{id}/reactivate with no body fields, with only a reason, and with only a motivation.", "result": "Each call is refused with 400."},
+            {"step": "Call it with an empty reason, with an empty motivation, and with both containing only spaces.", "result": "Each call is refused with 400."},
+            {"step": "Check the participant's status.", "result": "The participant is still Suspended."}
+          ]
+        },
+        {
+          "ref": "COMP-31-N02",
+          "title": "Only an association admin can reactivate a participant",
+          "preconditions": "A Suspended participant (the audit fixture participant, suspended for the test).",
+          "steps": [
+            {"step": "As the requestor user (not an admin), call POST /v1/participants/{id}/reactivate with a reason and motivation.", "result": "The call is refused with 403."},
+            {"step": "Call the same endpoint without a bearer token.", "result": "The call is refused with 401."},
+            {"step": "As the association admin, check the participant's status.", "result": "The participant is still Suspended."}
+          ]
+        }
+      ]
+    },
+    "COMP-71": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-71-N01",
+          "title": "Admitting an organisation records a Participant Added audit entry with the deciding admin, role and timestamp",
+          "preconditions": "A new applicant has registered, uploaded a verification document and submitted the application.",
+          "steps": [
+            {"step": "As the association admin, approve the onboarding request and note the new participant id.", "result": "The organisation is admitted as an Active participant."},
+            {"step": "Call GET /v1/audit-records as the association admin and find the entries for that participant id.", "result": "Exactly one entry with entityType Participant and action Added exists."},
+            {"step": "Inspect that entry.", "result": "performedBy is the approving admin's Keycloak sub, actorRole is association-admin and createdAt is at or after the approval."}
+          ]
+        },
+        {
+          "ref": "COMP-71-N02",
+          "title": "A participant suspension audit entry records the admin's role, reason, object and timestamp",
+          "preconditions": "An Active participant without systems (the audit fixture participant).",
+          "steps": [
+            {"step": "As the association admin, suspend the participant with a unique reason.", "result": "The participant is Suspended."},
+            {"step": "Call GET /v1/audit-records and find the new Participant / Suspended entry for that participant id.", "result": "Exactly one new entry exists."},
+            {"step": "Inspect that entry.", "result": "entityKey is the participant id, performedBy is the admin's Keycloak sub, actorRole is association-admin, reason is the reason as entered and createdAt is at or after the suspension."},
+            {"step": "Reactivate the participant with a reason and motivation.", "result": "The participant is Active again."}
+          ]
+        }
+      ]
+    }
+  }
+}

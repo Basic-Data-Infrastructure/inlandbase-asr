@@ -1,0 +1,11 @@
+{
+  "issues": [
+    {
+      "id": "1",
+      "key": "NIGHT-1",
+      "fields": {
+        "summary": "nightly red"
+      }
+    }
+  ]
+}

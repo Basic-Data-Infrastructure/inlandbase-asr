@@ -1,0 +1,76 @@
+<!-- @dsCard group="Components" name="Check &amp; evidence markers" subtitle="Criterion outcomes, evidence verdicts, activity dots" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check &amp; evidence markers</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="flex max-w-[560px] flex-col gap-5">
+
+    <section class="rounded-[13px] border border-line bg-white p-5">
+      <h3 class="mb-[14px] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-ink-muted">Acceptance criteria (CheckOutcomeIcon.vue)</h3>
+      <div class="flex flex-col gap-[11px]">
+        <div class="flex items-center gap-[10px] text-[13.5px]">
+          <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-status-approved-soft">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" class="stroke-status-approved" stroke-width="3"><path d="M20 6 9 17l-5-5" /></svg>
+          </span>
+          Registry extract retrieved and matched — <span class="font-mono text-[11px] text-ink-muted">SATISFIED</span>
+        </div>
+        <div class="flex items-center gap-[10px] text-[13.5px] text-status-rejected">
+          <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-status-rejected-soft">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" class="stroke-status-rejected" stroke-width="3"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </span>
+          VAT number could not be verified — <span class="font-mono text-[11px]">FAILED</span>
+        </div>
+        <div class="flex items-center gap-[10px] text-[13.5px] text-status-review">
+          <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-status-review-soft">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" class="stroke-status-review" stroke-width="3"><path d="M12 5v9M12 18h.01" /></svg>
+          </span>
+          Terms &amp; conditions signature missing — <span class="font-mono text-[11px]">MISSING</span>
+        </div>
+        <div class="flex items-center gap-[10px] text-[13.5px] text-ink-muted">
+          <span class="h-5 w-5 shrink-0 rounded-full border-2 border-line-strong"></span>
+          eHerkenning check has not run yet (pending) — <span class="font-mono text-[11px]">PENDING</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-[13px] border border-line bg-white p-5">
+      <h3 class="mb-[14px] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-ink-muted">Evidence verdicts (document rows)</h3>
+      <div class="flex flex-wrap gap-x-7 gap-y-3">
+        <span class="flex items-center gap-[5px] font-mono text-[10.5px] font-medium uppercase text-status-approved">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5" /></svg>
+          Approved
+        </span>
+        <span class="flex items-center gap-[5px] font-mono text-[10.5px] font-medium uppercase text-status-review">Pending</span>
+        <span class="flex items-center gap-[5px] font-mono text-[10.5px] font-medium uppercase text-status-rejected">Rejected</span>
+        <span class="flex items-center gap-[5px] font-mono text-[10.5px] font-medium uppercase text-status-sentback">Expired</span>
+      </div>
+    </section>
+
+    <section class="rounded-[13px] border border-line bg-white p-5">
+      <h3 class="mb-[14px] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-ink-muted">Activity dots (7–9px, status colored)</h3>
+      <div class="flex flex-col gap-3">
+        <div class="flex gap-[10px]">
+          <span class="mt-[5px] h-[7px] w-[7px] shrink-0 rounded-full bg-accent"></span>
+          <div>
+            <div class="text-[13px]">Application submitted by J. van Dijk</div>
+            <div class="font-mono text-[11.5px] text-ink-faint">14 Jul 2026</div>
+          </div>
+        </div>
+        <div class="flex gap-[10px]">
+          <span class="mt-[5px] h-[7px] w-[7px] shrink-0 rounded-full bg-status-approved"></span>
+          <div>
+            <div class="text-[13px]">Rotterdam Cargo Services B.V. was approved</div>
+            <div class="font-mono text-[11.5px] text-ink-faint">16 Jul 2026</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!-- @dsCard group="Foundations" name="Shape &amp; radii" subtitle="Rounded family: 9px controls, 13px cards, 16px modals, pill chips" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape &amp; radii</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="flex max-w-[680px] flex-col gap-6">
+
+    <section class="rounded-[13px] border border-line bg-white p-[26px]">
+      <h2 class="mb-4 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Corner radii (design “Rounded”, rf=1)</h2>
+      <div class="flex flex-wrap items-end gap-5">
+        <div class="flex flex-col items-center gap-2">
+          <div class="h-[18px] w-[18px] rotate-45 rounded-[3px] bg-accent"></div>
+          <span class="font-mono text-[11px] text-ink-muted">3px · logo mark</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <div class="flex h-[42px] w-[120px] items-center justify-center rounded-[9px] border border-line-strong bg-white text-[12px] text-ink-muted">9px</div>
+          <span class="font-mono text-[11px] text-ink-muted">buttons · inputs</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <div class="flex h-[64px] w-[120px] items-center justify-center rounded-[13px] border border-line bg-canvas text-[12px] text-ink-muted">13px</div>
+          <span class="font-mono text-[11px] text-ink-muted">cards · panels</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <div class="flex h-[64px] w-[120px] items-center justify-center rounded-[16px] border border-line bg-white text-[12px] text-ink-muted shadow-2xl">16px</div>
+          <span class="font-mono text-[11px] text-ink-muted">modals</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <span class="inline-flex rounded-[20px] bg-accent-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-accent">pill</span>
+          <span class="font-mono text-[11px] text-ink-muted">20px · chips &amp; badges</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-[13px] border border-line bg-white p-[26px]">
+      <h2 class="mb-4 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Hairlines &amp; separators</h2>
+      <div class="flex flex-col gap-4">
+        <div><div class="h-px bg-line-soft"></div><span class="mt-1 block font-mono text-[11px] text-ink-muted">line-soft — row separators inside lists</span></div>
+        <div><div class="h-px bg-line"></div><span class="mt-1 block font-mono text-[11px] text-ink-muted">line — card borders, section dividers</span></div>
+        <div><div class="h-px bg-line-strong"></div><span class="mt-1 block font-mono text-[11px] text-ink-muted">line-strong — input borders, tab baselines</span></div>
+      </div>
+    </section>
+
+    <section class="rounded-[13px] border border-line bg-white p-[26px]">
+      <h2 class="mb-4 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Screen padding &amp; card body</h2>
+      <p class="text-[13px] leading-relaxed text-ink-secondary">
+        Routed screens sit on the canvas at <span class="font-mono text-[12px]">40px / 36px</span> padding.
+        Card bodies use <span class="font-mono text-[12px]">26px</span> (forms) or
+        <span class="font-mono text-[12px]">24px / 22px</span> (dashboard panels); list rows keep
+        <span class="font-mono text-[12px]">20px</span> horizontal.
+      </p>
+    </section>
+
+  </div>
+</body>
+</html>

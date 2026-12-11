@@ -1,0 +1,313 @@
+# Database-driven Document Types and Attestation Rules (TDR-CORE-0102).
+# Replaces hardcoded document_type_check constraint with document_type and document_type_attestation tables,
+# and makes document.document_type_code nullable to support uncategorised requested documents.
+databaseChangeLog:
+  - changeSet:
+      id: 026-document-type-and-attestation-rule-1
+      author: COMP-2437
+      changes:
+        - createTable:
+            tableName: document_type
+            columns:
+              - column:
+                  name: document_type_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: document_type_pkey
+              - column:
+                  name: code
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_document_type_code
+              - column:
+                  name: name
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expiry_policy
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sort_order
+                  type: INTEGER
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp(6) with time zone
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp(6) with time zone
+              - column:
+                  name: created_by
+                  type: UUID
+              - column:
+                  name: updated_by
+                  type: UUID
+              - column:
+                  name: is_deleted
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: >-
+              alter table document_type add constraint ck_document_type_expiry_policy
+              check (expiry_policy in ('REQUIRED', 'OPTIONAL', 'FORBIDDEN'))
+
+  - changeSet:
+      id: 026-document-type-and-attestation-rule-2
+      author: COMP-2437
+      changes:
+        - insert:
+            tableName: document_type
+            columns:
+              - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e01" }
+              - column: { name: code, value: "RegistryExtract" }
+              - column: { name: name, value: "Business Register Extract" }
+              - column: { name: expiry_policy, value: "OPTIONAL" }
+              - column: { name: active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 10 }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type
+            columns:
+              - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e02" }
+              - column: { name: code, value: "OrganisationProof" }
+              - column: { name: name, value: "Proof of Organisation" }
+              - column: { name: expiry_policy, value: "OPTIONAL" }
+              - column: { name: active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 20 }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type
+            columns:
+              - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e03" }
+              - column: { name: code, value: "IdentityProof" }
+              - column: { name: name, value: "Proof of Identity" }
+              - column: { name: expiry_policy, value: "OPTIONAL" }
+              - column: { name: active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 30 }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type
+            columns:
+              - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e04" }
+              - column: { name: code, value: "SigningAuthorityProof" }
+              - column: { name: name, value: "Proof of Signing Authority" }
+              - column: { name: expiry_policy, value: "OPTIONAL" }
+              - column: { name: active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 40 }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type
+            columns:
+              - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e05" }
+              - column: { name: code, value: "ContractAcceptance" }
+              - column: { name: name, value: "Contract Acceptance" }
+              - column: { name: expiry_policy, value: "FORBIDDEN" }
+              - column: { name: active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 50 }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type
+            columns:
+              - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e06" }
+              - column: { name: code, value: "TermsAndConditions" }
+              - column: { name: name, value: "Terms and Conditions" }
+              - column: { name: expiry_policy, value: "FORBIDDEN" }
+              - column: { name: active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 60 }
+              - column: { name: is_deleted, valueBoolean: false }
+
+  - changeSet:
+      id: 026-document-type-and-attestation-rule-3
+      author: COMP-2437
+      changes:
+        - createTable:
+            tableName: document_type_attestation
+            columns:
+              - column:
+                  name: rule_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: document_type_attestation_pkey
+              - column:
+                  name: document_type_code
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_doc_type_attestation_doc_type
+                    references: document_type(code)
+              - column:
+                  name: attestation_type
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: target_attribute
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp(6) with time zone
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp(6) with time zone
+              - column:
+                  name: created_by
+                  type: UUID
+              - column:
+                  name: updated_by
+                  type: UUID
+              - column:
+                  name: is_deleted
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: document_type_attestation
+            columnNames: document_type_code, attestation_type, target_attribute
+            constraintName: uq_doc_type_attestation
+        - createIndex:
+            tableName: document_type_attestation
+            indexName: ix_doc_type_attestation_doc_type
+            columns:
+              - column:
+                  name: document_type_code
+
+  - changeSet:
+      id: 026-document-type-and-attestation-rule-4
+      author: COMP-2437
+      changes:
+        - insert:
+            tableName: document_type_attestation
+            columns:
+              - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d01" }
+              - column: { name: document_type_code, value: "RegistryExtract" }
+              - column: { name: attestation_type, value: "present" }
+              - column: { name: target_attribute, value: "ORGANISATION" }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type_attestation
+            columns:
+              - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d02" }
+              - column: { name: document_type_code, value: "RegistryExtract" }
+              - column: { name: attestation_type, value: "active" }
+              - column: { name: target_attribute, value: "ORGANISATION" }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type_attestation
+            columns:
+              - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d03" }
+              - column: { name: document_type_code, value: "OrganisationProof" }
+              - column: { name: attestation_type, value: "present" }
+              - column: { name: target_attribute, value: "ORGANISATION" }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type_attestation
+            columns:
+              - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d04" }
+              - column: { name: document_type_code, value: "OrganisationProof" }
+              - column: { name: attestation_type, value: "active" }
+              - column: { name: target_attribute, value: "ORGANISATION" }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type_attestation
+            columns:
+              - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d05" }
+              - column: { name: document_type_code, value: "IdentityProof" }
+              - column: { name: attestation_type, value: "identity" }
+              - column: { name: target_attribute, value: "IDENTITY" }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type_attestation
+            columns:
+              - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d06" }
+              - column: { name: document_type_code, value: "SigningAuthorityProof" }
+              - column: { name: attestation_type, value: "signatory" }
+              - column: { name: target_attribute, value: "SIGNING_AUTHORITY" }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type_attestation
+            columns:
+              - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d07" }
+              - column: { name: document_type_code, value: "ContractAcceptance" }
+              - column: { name: attestation_type, value: "accepted" }
+              - column: { name: target_attribute, value: "CONTRACT_ACCEPTANCE" }
+              - column: { name: is_deleted, valueBoolean: false }
+        - insert:
+            tableName: document_type_attestation
+            columns:
+              - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d08" }
+              - column: { name: document_type_code, value: "TermsAndConditions" }
+              - column: { name: attestation_type, value: "accepted" }
+              - column: { name: target_attribute, value: "TERMS_AND_CONDITIONS" }
+              - column: { name: is_deleted, valueBoolean: false }
+
+  # The old document_type_check allowed 'Other', which has no seeded document_type row; it meant "no category", so it
+  # becomes NULL (uncategorised) before changeset 5 adds the foreign key, which would otherwise fail on such a row.
+  - changeSet:
+      id: 026-document-type-and-attestation-rule-4b
+      author: COMP-2437
+      changes:
+        - dropNotNullConstraint:
+            tableName: document
+            columnName: document_type
+            columnDataType: TEXT
+        - sql:
+            sql: >-
+              update document set document_type = null
+              where document_type is not null
+              and document_type not in (select code from document_type)
+
+  - changeSet:
+      id: 026-document-type-and-attestation-rule-5
+      author: COMP-2437
+      changes:
+        - sql:
+            sql: alter table document drop constraint if exists document_type_check
+        - dropNotNullConstraint:
+            tableName: document
+            columnName: document_type
+            columnDataType: TEXT
+        - renameColumn:
+            tableName: document
+            oldColumnName: document_type
+            newColumnName: document_type_code
+            columnDataType: VARCHAR(64)
+        - addForeignKeyConstraint:
+            baseTableName: document
+            baseColumnNames: document_type_code
+            referencedTableName: document_type
+            referencedColumnNames: code
+            constraintName: fk_document_document_type
+        - createIndex:
+            tableName: document
+            indexName: ix_document_document_type_code
+            columns:
+              - column:
+                  name: document_type_code

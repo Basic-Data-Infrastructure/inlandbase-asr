@@ -1,0 +1,16 @@
+@test "a negation that is not last in a subshell, a group or an if body" {
+  ( ! grep -q x "$BATS_TEST_TMPDIR/none"; true ) # flagged
+  { ! grep -q x "$BATS_TEST_TMPDIR/none"; } # flagged
+  if true; then
+    ! grep -q x "$BATS_TEST_TMPDIR/none" # flagged
+  fi
+  [ -z "" ]
+}
+
+@test "arithmetic does not hide a later negation" {
+  (( 1 + 1 == 2 ))
+  ! grep -q x "$BATS_TEST_TMPDIR/none" # flagged
+  [ -z "" ]
+}
+
+@test "a one-line body" { ! grep -q x "$BATS_TEST_TMPDIR/none"; [ -z "" ]; }

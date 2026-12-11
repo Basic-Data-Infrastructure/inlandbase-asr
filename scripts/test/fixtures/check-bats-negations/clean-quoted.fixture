@@ -1,0 +1,15 @@
+@test "pipes and bangs that are only text" {
+  run bash -c "printf '%s\n' a | tr a b"
+  [ "$status" -eq 0 ]
+  run echo 'run x | y ; ! z'
+  # ! commented | out
+  x="$(! false)"
+  grep -q 'if ! foo; then' "$BATS_TEST_TMPDIR/none" || true
+  cat >"$BATS_TEST_TMPDIR/h" <<'HEREDOC'
+! inside a heredoc
+run a | b
+HEREDOC
+  cat <<<"! here-string | not a pipe"
+  PATH="$PATH" run echo hi
+  [ "$status" -eq 0 ]
+}

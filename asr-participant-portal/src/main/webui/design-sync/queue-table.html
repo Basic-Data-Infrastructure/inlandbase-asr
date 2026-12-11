@@ -1,0 +1,66 @@
+<!-- @dsCard group="Components" name="Request queue table" subtitle="Grid list rows: mono header, chips, short refs, activity, row action" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request queue table</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="w-[880px]">
+    <div class="overflow-hidden rounded-[13px] border border-line bg-white">
+      <div class="grid grid-cols-[1.8fr_1fr_1.1fr_1fr_1.1fr_90px] gap-3 border-b border-line bg-canvas px-5 py-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">
+        <span>Organisation</span><span>Country</span><span>Reference</span><span>Status</span><span>Last activity</span><span></span>
+      </div>
+
+      <a href="#" class="grid grid-cols-[1.8fr_1fr_1.1fr_1fr_1.1fr_90px] items-center gap-3 border-b border-line-soft px-5 py-4">
+        <span class="text-[14px] font-semibold">Rotterdam Cargo Services B.V.</span>
+        <span class="text-[13.5px] text-ink-secondary">Netherlands</span>
+        <span class="font-mono text-[12px] text-ink-secondary">3c9f21ab</span>
+        <span><span class="inline-flex rounded-[20px] bg-accent-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-accent">Submitted</span></span>
+        <span class="text-[13px] font-medium text-ink">Today</span>
+        <span class="text-right text-[12.5px] font-semibold text-accent">Open →</span>
+      </a>
+
+      <a href="#" class="grid grid-cols-[1.8fr_1fr_1.1fr_1fr_1.1fr_90px] items-center gap-3 border-b border-line-soft px-5 py-4">
+        <span class="text-[14px] font-semibold">Antwerp Freight Alliance BV</span>
+        <span class="text-[13.5px] text-ink-secondary">Belgium</span>
+        <span class="font-mono text-[12px] text-ink-secondary">b04d77e2</span>
+        <span><span class="inline-flex rounded-[20px] bg-status-review-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-review">Under review</span></span>
+        <span class="text-[13px] font-medium text-ink">Yesterday</span>
+        <span class="text-right text-[12.5px] font-semibold text-accent">Open →</span>
+      </a>
+
+      <a href="#" class="grid grid-cols-[1.8fr_1fr_1.1fr_1fr_1.1fr_90px] items-center gap-3 border-b border-line-soft px-5 py-4">
+        <span class="text-[14px] font-semibold">Hamburg Logistik GmbH</span>
+        <span class="text-[13.5px] text-ink-secondary">Germany</span>
+        <span class="font-mono text-[12px] text-ink-secondary">9e12fc40</span>
+        <span><span class="inline-flex rounded-[20px] bg-status-sentback-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-sentback">Changes requested</span></span>
+        <span class="text-[13px] text-ink-muted">4 days ago</span>
+        <span class="text-right text-[12.5px] font-medium text-ink-faint">View</span>
+      </a>
+
+      <a href="#" class="grid grid-cols-[1.8fr_1fr_1.1fr_1fr_1.1fr_90px] items-center gap-3 border-b border-line-soft px-5 py-4">
+        <span class="text-[14px] font-semibold">Delta Terminal Holding B.V.</span>
+        <span class="text-[13.5px] text-ink-secondary">Netherlands</span>
+        <span class="font-mono text-[12px] text-ink-secondary">51ab03c7</span>
+        <span><span class="inline-flex rounded-[20px] bg-status-approved-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-approved">Approved</span></span>
+        <span class="text-[13px] text-ink-muted">6 days ago</span>
+        <span class="text-right text-[12.5px] font-medium text-ink-faint">View</span>
+      </a>
+
+      <a href="#" class="grid grid-cols-[1.8fr_1fr_1.1fr_1fr_1.1fr_90px] items-center gap-3 border-b border-line-soft px-5 py-4 last:border-b-0">
+        <span class="text-[14px] font-semibold">Nordsee Spedition GmbH</span>
+        <span class="text-[13.5px] text-ink-secondary">Germany</span>
+        <span class="font-mono text-[12px] text-ink-secondary">c7d90b13</span>
+        <span><span class="inline-flex rounded-[20px] bg-status-rejected-soft px-[9px] py-[3px] font-mono text-[10px] font-medium uppercase text-status-rejected">Rejected</span></span>
+        <span class="text-[13px] text-ink-muted">12 days ago</span>
+        <span class="text-right text-[12.5px] font-medium text-ink-faint">View</span>
+      </a>
+    </div>
+    <p class="mx-[2px] mt-3 text-[12px] text-ink-muted">Approved requests stay in this overview for 7 days after approval, then move to Participants.</p>
+    <p class="mx-[2px] mt-2 text-[12px] text-ink-muted">Activity within 2 days renders ink/medium; older rows drop to ink-muted. “Open →” only on rows needing review.</p>
+  </div>
+</body>
+</html>

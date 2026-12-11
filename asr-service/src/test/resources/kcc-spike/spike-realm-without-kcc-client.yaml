@@ -1,0 +1,11 @@
+# Spike fixture: spike-realm.yaml minus the client spike-kcc-client and the organizations section, like a structure
+# file; it names no ASR-provisioned object.
+realm: "__REALM__"
+enabled: true
+organizationsEnabled: true
+attributes:
+  spikeMarker: "from-file"
+clients:
+  - clientId: "spike-static-client"
+    enabled: true
+    publicClient: true

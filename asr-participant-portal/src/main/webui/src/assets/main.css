@@ -1,0 +1,73 @@
+/* Tailwind CSS v4 — CSS-first entry point (no tailwind.config.js, no PostCSS).
+   The @tailwindcss/vite plugin scans the sources and generates utilities.
+   Split into named layers (rather than the single `@import 'tailwindcss'`)
+   so PrimeVue's styled-mode CSS can be interleaved between Tailwind's base
+   and its utilities — see the cssLayer option in main.ts. Without an
+   explicit order, PrimeVue emits unlayered rules that always beat Tailwind's
+   layered ones regardless of specificity. */
+@layer tailwind-base, primevue, tailwind-utilities;
+
+@import 'tailwindcss/theme.css' layer(tailwind-theme);
+@import 'tailwindcss/preflight.css' layer(tailwind-base);
+@import 'tailwindcss/utilities.css' layer(tailwind-utilities);
+
+/* Shared components live in a dependency outside this portal's Vite root, where Tailwind's automatic source
+   detection does not look (ADR-00033, bdi-core/portal-shared/README.md). */
+@source '../../node_modules/@basic-data-infrastructure/core-ui/src';
+@source '../../node_modules/@basic-data-infrastructure/*-portal/src';
+
+/* IBM Plex, self-hosted via @fontsource (design uses Plex Sans for copy and
+   Plex Mono for overlines/reference ids). */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* PrimeVue's icon font (pi pi-* classes used by component icon props). */
+@import 'primeicons/primeicons.css';
+
+/* Design tokens: one file for both portals. */
+@import '@basic-data-infrastructure/core-ui/theme/tokens.css';
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/*
+ * One app-wide rule for interactive-element state changes, so hover/focus/active
+ * colour swaps ease in instead of snapping, without a transition utility on every
+ * individual button/link/input.
+ *
+ * In the tailwind-base layer (ahead of `primevue` in the @layer order declared
+ * above), so a PrimeVue component's own transition — which is unlayered or
+ * lands in the later `primevue` layer — always wins the cascade over this one;
+ * this rule only fills the gap for plain HTML controls PrimeVue does not touch.
+ * `:where(...)` keeps its specificity at zero for the same reason.
+ *
+ * Only background-color/border-color/filter — never a layout-affecting
+ * property (width/height/top/left/position) — so this never causes jank.
+ */
+@layer tailwind-base {
+  :where(a, button, input, select, textarea, [role='button'], [role='tab'], [role='menuitem']) {
+    transition-property: background-color, border-color, filter;
+    transition-duration: 0.12s;
+    transition-timing-function: ease;
+  }
+}
+
+/*
+ * Unlayered, so it beats the layered rule above regardless of cascade-layer
+ * order (an unlayered declaration always outranks any layered one) — the
+ * accessibility preference must win outright, not merely by selector order.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :where(a, button, input, select, textarea, [role='button'], [role='tab'], [role='menuitem']) {
+    transition: none;
+  }
+}

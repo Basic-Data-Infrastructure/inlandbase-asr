@@ -1,0 +1,7 @@
+# Offline checks and parity tooling stay in the repository; the packaged chart carries none of them.
+test-*.sh
+parity*.sh
+*-expected-differences.yaml
+master-users-run.yaml
+# CTN's parity fixtures: its environments' coordinates, registry and development tags.
+ci/

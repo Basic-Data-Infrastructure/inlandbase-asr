@@ -1,0 +1,50 @@
+<!-- @dsCard group="Components" name="Tabs" subtitle="Underline tabs with counts · full-width segment tabs" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs</title>
+<link rel="stylesheet" href="../src/assets/main.css">
+</head>
+<body class="p-8">
+  <div class="flex max-w-[640px] flex-col gap-8">
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Queue filter tabs — underline, count in ink-faint</h3>
+      <div class="flex gap-[6px] border-b border-line-strong/60" role="tablist">
+        <button role="tab" aria-selected="true" class="-mb-px mr-[14px] cursor-pointer border-b-2 border-accent px-1 py-[9px] text-[13.5px] font-semibold text-ink">All <span class="font-normal text-ink-faint">12</span></button>
+        <button role="tab" class="-mb-px mr-[14px] cursor-pointer border-b-2 border-transparent px-1 py-[9px] text-[13.5px] font-medium text-ink-secondary">Open <span class="font-normal text-ink-faint">5</span></button>
+        <button role="tab" class="-mb-px mr-[14px] cursor-pointer border-b-2 border-transparent px-1 py-[9px] text-[13.5px] font-medium text-ink-secondary">Needs review <span class="font-normal text-ink-faint">3</span></button>
+        <button role="tab" class="-mb-px mr-[14px] cursor-pointer border-b-2 border-transparent px-1 py-[9px] text-[13.5px] font-medium text-ink-secondary">Approved <span class="font-normal text-ink-faint">6</span></button>
+        <button role="tab" class="-mb-px mr-0 cursor-pointer border-b-2 border-transparent px-1 py-[9px] text-[13.5px] font-medium text-ink-secondary">Rejected <span class="font-normal text-ink-faint">1</span></button>
+      </div>
+      <p class="mt-2 text-[12px] text-ink-muted">Tab semantics: Open = Submitted + Under review + Changes requested · Needs review = Submitted + Under review.</p>
+    </section>
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Card segment tabs — full width, card header</h3>
+      <div class="overflow-hidden rounded-[13px] border border-line bg-white">
+        <div class="flex border-b border-line" role="tablist">
+          <span role="tab" aria-selected="true" class="flex-1 border-b-2 border-accent py-[14px] text-center text-[13.5px] font-semibold text-accent">Single form</span>
+          <a href="#" role="tab" class="flex-1 border-b-2 border-transparent py-[14px] text-center text-[13.5px] font-medium text-ink-secondary">Bulk upload</a>
+        </div>
+        <div class="p-[26px] text-[13px] text-ink-muted">Card body…</div>
+      </div>
+    </section>
+
+    <section>
+      <h3 class="mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-muted">Detail card tabs — left aligned inside card</h3>
+      <div class="overflow-hidden rounded-[13px] border border-line bg-white">
+        <div class="flex border-b border-line px-5" role="tablist">
+          <button role="tab" aria-selected="true" class="-mb-px mr-5 cursor-pointer border-b-2 border-accent px-1 py-[15px] text-[13.5px] font-semibold text-ink">Documents</button>
+          <button role="tab" class="-mb-px mr-5 cursor-pointer border-b-2 border-transparent px-1 py-[15px] text-[13.5px] font-medium text-ink-secondary">Activities</button>
+          <button role="tab" class="-mb-px mr-0 cursor-pointer border-b-2 border-transparent px-1 py-[15px] text-[13.5px] font-medium text-ink-secondary">Acceptance criteria</button>
+        </div>
+        <div class="p-5 text-[13px] text-ink-muted">Tab panel…</div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

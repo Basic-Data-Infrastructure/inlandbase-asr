@@ -1,0 +1,129 @@
+# Shell-script test gate: runs every bats suite in the repository (scripts/test/ and
+# infrastructure/bootstrap-runner/test/) on PRs and pushes to main that touch a script they
+# cover or a file they read (a chart values file, a portal package.json or lockfile), and on PRs that touch the
+# ctn-deploy/ files they read.
+# Kept apart from asr-service-ci on purpose: it needs no Java and no secrets, so a scripts-only change
+# gets a check without paying for a Maven build. Most suites finish in about a minute. One does not stub
+# Docker: design-preview-install-network.bats uses the runner's real daemon, pulls the pinned node images
+# and reaches registry.npmjs.org, which is why the job's timeout is 15 minutes and not 10.
+# gh, curl, az, helm, kubectl and openvpn (and Docker, in every other suite) are stubbed on PATH by the
+# suites themselves; the runner needs bash, git, Docker, and the three tools pinned below.
+#
+# The push paths must never admit ctn-deploy/ or ctn-deploy-prod/: check-deploy-dirs-trigger-nothing
+# (one of the suites run here) fails when any workflow's push trigger fires on those directories.
+name: bats
+
+# The two path lists match except for two entries, both only in pull_request. ctn-deploy/**: release.bats
+# and tickets-since.bats copy and read files under ctn-deploy/, so a PR that changes them must run the
+# suites; push must not, because check-deploy-dirs-trigger-nothing forbids a push trigger on deploy
+# dirs (it reads push triggers only). asr-service/src/test/**: check-keycloak-paths-trigger-tests reads
+# the test sources for the Keycloak files they read, so a PR that adds such a read must run it.
+# charts/check-charts.sh is listed because chart-checks-workflow.bats reads its image pins;
+# charts/render-argo-app.sh and the master-users run file are listed because preview_master_users.bats
+# runs the script and names the file; the two portals'
+# package.json and lockfile are listed because design-preview-lockfile.bats checks that the design-preview
+# guards accept them. Keep the lists
+# otherwise in step.
+on:
+  pull_request:
+    paths:
+      - "scripts/**"
+      - "preview.sh"
+      - "preview-lib.sh"
+      - "release.sh"
+      - "pin-release.sh"
+      - "pom.xml"
+      - "keycloak/**"
+      - "infrastructure/bootstrap-runner/**"
+      - "infrastructure/azure-cluster/**"
+      - "charts/bdi-asr/values.yaml"
+      - "charts/bdi-keycloak/values.yaml"
+      - "charts/bdi-keycloak/master-users-run.yaml"
+      - "charts/render-argo-app.sh"
+      - "charts/check-charts.sh"
+      - ".githooks/**"
+      - ".claude/skills/preview-test-notes/scripts/**"
+      - "tools/design-preview/**"
+      - "asr-participant-portal/src/main/webui/package.json"
+      - "asr-participant-portal/src/main/webui/package-lock.json"
+      - "asr-admin-portal/src/main/webui/package.json"
+      - "asr-admin-portal/src/main/webui/package-lock.json"
+      - ".github/workflows/**"
+      - "ctn-deploy/**"
+      - "asr-service/src/test/**"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "preview.sh"
+      - "preview-lib.sh"
+      - "release.sh"
+      - "pin-release.sh"
+      - "pom.xml"
+      - "keycloak/**"
+      - "infrastructure/bootstrap-runner/**"
+      - "infrastructure/azure-cluster/**"
+      - "charts/bdi-asr/values.yaml"
+      - "charts/bdi-keycloak/values.yaml"
+      - "charts/bdi-keycloak/master-users-run.yaml"
+      - "charts/render-argo-app.sh"
+      - "charts/check-charts.sh"
+      - ".githooks/**"
+      - ".claude/skills/preview-test-notes/scripts/**"
+      - "tools/design-preview/**"
+      - "asr-participant-portal/src/main/webui/package.json"
+      - "asr-participant-portal/src/main/webui/package-lock.json"
+      - "asr-admin-portal/src/main/webui/package.json"
+      - "asr-admin-portal/src/main/webui/package-lock.json"
+      - ".github/workflows/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# A tag or a release asset can be re-pointed after the fact, so the version names alone do not fix
+# the bytes: bats is checked out at the tag's commit, and jq/yq are checked against their sha256
+# (both match the checksum files published with those releases). Bump a version and its pin together.
+env:
+  BATS_VERSION: "1.14.0"
+  BATS_COMMIT: "eb7f42f8d608ac693d7a4b67474f6714ea68cfc5"
+  JQ_VERSION: "1.8.2"
+  JQ_SHA256: "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f"
+  YQ_VERSION: "4.54.1"
+  YQ_SHA256: "8e34fc298390875de416e6a4afcb8cabeceb25d9aa8506c1a2f9353cf702ea5f"
+
+jobs:
+  bats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # ubuntu-latest preinstalls jq and yq at whatever version the image carries this week; the
+      # pinned copies go first on PATH so a runner-image bump cannot change what the suites see.
+      - name: Install pinned bats, jq and yq
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          git clone --quiet --depth 1 --branch "v${BATS_VERSION}" https://github.com/bats-core/bats-core.git "$RUNNER_TEMP/bats-core"
+          test "$(git -C "$RUNNER_TEMP/bats-core" rev-parse HEAD)" = "$BATS_COMMIT"
+          "$RUNNER_TEMP/bats-core/install.sh" "$RUNNER_TEMP/bats"
+          ln -s "$RUNNER_TEMP/bats/bin/bats" "$bin/bats"
+          curl -fsSL -o "$bin/jq" "https://github.com/jqlang/jq/releases/download/jq-${JQ_VERSION}/jq-linux-amd64"
+          curl -fsSL -o "$bin/yq" "https://github.com/mikefarah/yq/releases/download/v${YQ_VERSION}/yq_linux_amd64"
+          printf '%s  %s\n' "$JQ_SHA256" "$bin/jq" "$YQ_SHA256" "$bin/yq" | sha256sum --check --strict
+          chmod +x "$bin/jq" "$bin/yq"
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Tool versions
+        run: |
+          bats --version
+          jq --version
+          yq --version
+
+      - name: Run bats suites
+        run: bats scripts/test/ infrastructure/bootstrap-runner/test/

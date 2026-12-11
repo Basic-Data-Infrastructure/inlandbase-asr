@@ -1,0 +1,117 @@
+{{- /* Rendered with smoke.enabled only. files/smoke.sh is the Job's script. */}}
+{{- if .Values.smoke.enabled }}
+# What the PostSync Job below may read: the pods of its own namespace, nothing else. The pod list
+# gives it the pod IPs (the backend's management port is on no Service) and the imageIDs it
+# compares with imageDigests.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: asr-smoke
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: asr-smoke
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+# Only the smoke pod mounts a token; it asks for one itself.
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: asr-smoke
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: asr-smoke
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: asr-smoke
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: asr-smoke
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: asr-smoke
+subjects:
+  - kind: ServiceAccount
+    name: asr-smoke
+    namespace: {{ .Values.namespace }}
+---
+# Read-only check after every sync: the backend answers ready, both portals answer, and the pods
+# run the images imageDigests names. It runs on the backend image, at the reference the
+# ctn-asr-api container renders (bdi-asr.apiImage); its base has bash and curl. A failed check fails the Job and with it the sync. Each
+# sync deletes the previous Job before it creates the next, so a failed run's pod and log stay
+# readable until then, which is why it has no ttlSecondsAfterFinished.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: asr-smoke
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: asr-smoke
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    ignore-check.kube-linter.io/job-ttl-seconds-after-finished: "An Argo CD hook: BeforeHookCreation replaces it on the next sync; a TTL would remove a failed run's pod and log."
+{{- /* Six checks (backend, two portals, three image digests) and seven requests per round of
+tries (the backend's pod list and its one replica's readiness, two portals, three pod lists),
+each request cut off after maxTimeSeconds; attempts rounds of those plus a pause per check, plus
+a minute: a total outage still prints every FAIL line. */}}
+{{- $s := .Values.smoke }}
+{{- $deadline := add 60 (mul $s.attempts (add (mul 6 $s.pauseSeconds) (mul 7 $s.maxTimeSeconds))) }}
+{{- if gt (int $deadline) 300 }}
+{{- fail (printf "smoke: the Job's deadline would be %d s, over 300; lower smoke.attempts, smoke.pauseSeconds or smoke.maxTimeSeconds" (int $deadline)) }}
+{{- end }}
+spec:
+  backoffLimit: 0
+  # attempts x (6 x pauseSeconds + 7 x maxTimeSeconds) + 60, at most 300.
+  activeDeadlineSeconds: {{ $deadline }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: asr-smoke
+    spec:
+      restartPolicy: Never
+      serviceAccountName: asr-smoke
+      automountServiceAccountToken: true
+      {{- include "bdi-asr.podSecurityContext" . | nindent 6 }}
+      containers:
+        - name: smoke
+          {{- include "bdi-asr.apiImage" . | nindent 10 }}
+          {{- include "bdi-asr.containerSecurityContext" . | nindent 10 }}
+          {{- include "bdi-asr.tmpMount" . | nindent 10 }}
+          command: [bash, -c]
+          args:
+            - |
+              {{- .Files.Get "files/smoke.sh" | nindent 14 }}
+          env:
+            - name: SMOKE_NAMESPACE
+              value: {{ .Values.namespace | quote }}
+            - name: SMOKE_PARTICIPANT_URL
+              value: http://asr-frontend.{{ .Values.namespace }}.svc/index.html
+            - name: SMOKE_ADMIN_URL
+              value: http://asr-admin-portal.{{ .Values.namespace }}.svc/index.html
+            - name: SMOKE_ATTEMPTS
+              value: {{ .Values.smoke.attempts | quote }}
+            - name: SMOKE_PAUSE
+              value: {{ .Values.smoke.pauseSeconds | quote }}
+            - name: SMOKE_MAX_TIME
+              value: {{ .Values.smoke.maxTimeSeconds | quote }}
+            - name: SMOKE_IMAGES
+              value: {{ include "bdi-asr.smokeImages" . | quote }}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+      {{- include "bdi-asr.tmpVolume" . | nindent 6 }}
+{{- end }}

@@ -1,0 +1,12 @@
+{
+  "total_count": 1,
+  "check_runs": [
+    {
+      "id": 99,
+      "name": "decoy",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/Basic-Data-Infrastructure/CNCL-BDI/runs/99"
+    }
+  ]
+}

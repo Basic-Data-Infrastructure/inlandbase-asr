@@ -1,0 +1,11 @@
+{#include marketplace/email/layout}
+{#preheader}{msg:emailPreheaderInProgress}{/preheader}
+{#title}{msg:emailTitleInProgress}{/title}
+{#cta}{msg:emailCtaInProgress}{/cta}
+{#footer}{org:closeSentence(msg:emailFooterInProgress(org:name(legalName ?: '', msg:emailOrganisationFallback)))}{/footer}
+{#body}
+    <p>{msg:emailGreeting(applicantName)}</p>
+    <p>{org:closeSentence(msg:emailOnboardingInProgressBody(org:name(legalName ?: '', msg:emailOrganisationFallback)))}</p>
+    <p>{msg:emailOnboardingInProgressFooter}</p>
+{/body}
+{/include}

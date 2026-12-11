@@ -1,0 +1,44 @@
+# The LEI is minted, stored, verified and displayed under its ISO 6523 identity urn:iso6523:0199 instead of the
+# BDI-private urn:bdi:legal-id:lei. This rewrites every stored old-form identifier, first merging an organisation's own
+# old+new duplicates of one LEI (never across organisations; the survivor takes over the losers' attestations).
+# The Keycloak half, each organization's legal_identifiers attribute, is LeiSchemeOrganizationSync's: the rewrite lists
+# the organizations to fix in lei_scheme_keycloak_pending, and the sync removes each one it has fixed, so once the list
+# is empty no start reaches Keycloak for it again.
+# The rewrite is a standalone SQL file so a test can re-run exactly the statements the changeset runs.
+databaseChangeLog:
+  - changeSet:
+      id: 024-lei-scheme-iso6523-0199-pending
+      author: COMP-2339
+      changes:
+        - createTable:
+            tableName: lei_scheme_keycloak_pending
+            columns:
+              - column:
+                  name: keycloak_organization_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: lei_scheme_keycloak_pending_pkey
+  # Runs on every deploy, not once: production migrates before the old pods are replaced, so an old pod can still
+  # mint or admit an old-form LEI after the first run. The precondition skips it outright once no old-form identifier
+  # is left (a single LIMIT 1 probe), so a deploy with nothing to fix scans nothing else. An enrichment run
+  # report naming the old scheme with no old-form identifier anywhere is then left as it is: reports are display-only.
+  # runOnChange lets a later fix to the SQL file apply instead of failing checksum validation where it already ran.
+  # Remove it (and the old prefix with it) once no environment can still run a build that writes the old scheme.
+  - changeSet:
+      id: 024-lei-scheme-iso6523-0199
+      author: COMP-2339
+      runAlways: true
+      runOnChange: true
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 1
+            sql: >-
+              select count(*) from (select 1 from legal_entity_identifier
+                                    where identifier_uri like 'urn:bdi:legal-id:lei:%' limit 1) old_form
+      changes:
+        - sqlFile:
+            path: sql/024-rewrite-lei-scheme.sql
+            relativeToChangelogFile: true

@@ -1,0 +1,29 @@
+# Universal editor defaults (ADR-00018). Java formatting itself is owned by the
+# build via Spotless + asr-service/config/eclipse-formatter.xml; the [*.java]
+# block here states the indentation contract, plus the one IntelliJ setting the
+# build depends on, so editors agree before the formatter runs. Non-Java files
+# get the universal settings below.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.java]
+indent_style = space
+indent_size = 4
+max_line_length = 120
+# Author owns the line breaks; the formatter never re-joins them (ADR-00018
+# amendment, mirrors join_wrapped_lines=false in the Eclipse profile). Stated
+# here rather than in .idea/codeStyles/Project.xml because IntelliJ serialises
+# only non-default options and silently strips this one on every rewrite.
+ij_java_keep_line_breaks = true
+
+[*.{yml,yaml,json,xml}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false

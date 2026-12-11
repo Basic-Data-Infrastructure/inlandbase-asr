@@ -1,0 +1,13 @@
+{#include marketplace/email/layout}
+{#preheader}{msg:emailPreheaderInvitation}{/preheader}
+{#title}{msg:emailTitleInvitation}{/title}
+{#eyebrow}{msg:emailEyebrowInvitation}{/eyebrow}
+{#cta}{msg:emailCtaInvitation}{/cta}
+{#footer}{#if org:named(legalName ?: '')}{msg:emailFooterInvitation(org:name(legalName ?: ''))}{#else}{msg:asrEmailAutomatedMessage}{/if}{/footer}
+{#body}
+    <p>{msg:emailGreeting(applicantName)}</p>
+    <p>{#if org:named(legalName ?: '')}{msg:emailInvitationBody(org:name(legalName ?: ''))}{#else}{msg:emailInvitationBodyNoName}{/if}</p>
+    <p>{msg:emailInvitationAction}</p>
+    <p>{msg:emailInvitationAccessCode}</p>
+{/body}
+{/include}

@@ -1,0 +1,4 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml, it is deliberately
+# wrong, and the isolation rules must report a 'image' finding for it.
+# expect: asr-admin-portal:[0-9A-Za-z.-]+-tst
+imageTag: 1.0.0-SNAPSHOT-tst   # another environment's image tag

@@ -1,0 +1,6 @@
+# Negative fixture for check-charts.sh: layered over ci/dev-values.yaml alone (the Application
+# render), it is deliberately wrong, and the isolation rules must report a 'master-users-app'
+# finding for it: the Job is an operator step and no Application render may hold it.
+# expect: dev: Application render holds Job keycloak-master-users
+masterUsers:
+  runJob: true   # renders the Job into what Argo CD would sync

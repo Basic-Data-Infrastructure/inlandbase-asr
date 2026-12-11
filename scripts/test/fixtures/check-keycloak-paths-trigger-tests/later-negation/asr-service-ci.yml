@@ -1,0 +1,7 @@
+name: asr-service-ci
+on:
+  pull_request:
+    paths: ["**", "!scripts/keycloak/**"]
+  push:
+    branches: [main]
+    paths: ["**", "!scripts/keycloak/**"]

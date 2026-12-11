@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-keycloak.appLabels" . | nindent 4 }}
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: keycloak
+  strategy:
+    # Keycloak schema migrations are not safe to run concurrently from two pods;
+    # recreate rather than surge a second instance during upgrades.
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        {{- include "bdi-keycloak.appLabels" . | nindent 8 }}
+      annotations:
+        checksum/realms: {{ include "bdi-keycloak.realmsData" . | sha256sum }}
+    spec:
+      {{- include "bdi-keycloak.podSecurityContext" . | nindent 6 }}
+      containers:
+        - name: keycloak
+          image: {{ include "bdi-keycloak.image" . }}
+          {{- if include "bdi-keycloak.digest" . }}
+          # A digest reference is immutable, so it pulls IfNotPresent.
+          {{- else }}
+          # The tag names the Keycloak version, not the build: the login theme is baked
+          # in, so the tag moves whenever the theme changes. Always pulls, so a rebuilt
+          # image deploys.
+          {{- end }}
+          imagePullPolicy: {{ include "bdi-keycloak.imagePullPolicy" . }}
+          {{- include "bdi-keycloak.containerSecurityContext" . | nindent 10 }}
+          # The image ENTRYPOINT is `kc.sh start --spi-theme-...`; args append to it.
+          # --import-realm imports any realm under /opt/keycloak/data/import that does not
+          # yet exist (idempotent on restart).
+          args:
+            - --import-realm
+          env:
+            {{- with include "bdi-keycloak.logLevelEnv" . }}
+            {{- . | nindent 12 }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- $own := printf "%s\n%s" (include "bdi-keycloak.logLevelEnv" $) (include "bdi-keycloak.env" $) }}
+            {{- include "bdi-keycloak.extraEnv" (dict "container" "keycloak" "own" $own "extra" .) | nindent 12 }}
+            {{- end }}
+            {{- include "bdi-keycloak.env" . | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 9000
+          volumeMounts:
+            - name: realms
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            # Narayana's transaction object store; its recovery manager cannot start on a
+            # read-only root. Only this directory: the rest of /opt/keycloak/data stays the
+            # image's (password blacklists) and the realm import mount.
+            - name: transaction-logs
+              mountPath: /opt/keycloak/data/transaction-logs
+          # Health and metrics are enabled in the image; Keycloak 26 serves them on the
+          # management port (9000).
+          startupProbe:
+            httpGet:
+              path: /health/started
+              port: management
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: management
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: management
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: realms
+          configMap:
+            name: keycloak-realms
+        - name: tmp
+          emptyDir: {}
+        - name: transaction-logs
+          emptyDir: {}

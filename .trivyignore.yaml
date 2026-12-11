@@ -1,0 +1,4 @@
+# Allowlist for the `-Pcve` dependency scans (asr-service, asr-admin-portal, asr-participant-portal).
+# Every entry needs a `statement` saying why the finding does not apply or what blocks the fix, and an
+# `expired_at` after which Trivy stops suppressing it. TrivyIgnoreAllowlistTest rejects an entry without either.
+vulnerabilities: []

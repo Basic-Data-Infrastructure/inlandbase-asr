@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# curl stub: prints the HTTP status for the realm named in the URL. STUB_CURL_STATUS is a
+# space-separated list of realm=code; any realm not listed answers STUB_CURL_DEFAULT (200).
+# The Jira REST calls of the Fix Version step are answered by release-stubs/curl, which holds the fake Jira.
+case "$*" in *"/rest/api/3/"*) exec "$(dirname "${BASH_SOURCE[0]}")/../release-stubs/curl" "$@" ;; esac
+url="${*: -1}"
+realm="${url#*/realms/}"; realm="${realm%%/*}"
+code="${STUB_CURL_DEFAULT:-200}"
+for kv in ${STUB_CURL_STATUS:-}; do [[ "${kv%%=*}" == "$realm" ]] && code="${kv#*=}"; done
+printf '%s' "$code"

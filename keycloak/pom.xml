@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>nl.bdi.asr</groupId>
+    <artifactId>bdi-aggregator</artifactId>
+    <version>${revision}</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>keycloak-image</artifactId>
+  <packaging>pom</packaging>
+  <name>BDI :: Keycloak image</name>
+
+  <!--
+    Builds bdi/keycloak:${keycloak.version}-${revision} from docker/Dockerfile. The theme jar is staged by the
+    keycloak-theme module, which the dependency below builds first; the reset-credentials and
+    magic-link provider jars are staged here from the single vendored copy under
+    asr-service/src/dev-services/keycloak, so dev and image cannot drift.
+  -->
+  <properties>
+    <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
+    <maven-clean-plugin.version>3.4.0</maven-clean-plugin.version>
+    <skip.keycloak.image>false</skip.keycloak.image>
+    <docker.executable>docker</docker.executable>
+    <!-- CTN image name and tag; point the name at a registry for a multi-arch push. -->
+    <kc.image>bdi/keycloak:${keycloak.version}-${revision}</kc.image>
+    <!-- A separate default tag prevents a base-target build from replacing the CTN image tag. -->
+    <kc.base.image>bdi/keycloak-base:${keycloak.version}-${revision}</kc.base.image>
+    <!-- Empty: build for the host architecture and load it into the local daemon. Set (e.g.
+         -Dkc.platforms=linux/amd64,linux/arm64): build those platforms and push to the selected
+         image property's registry (kc.image for CTN, kc.base.image for bdi-base); needs a buildx
+         builder on the docker-container driver. -->
+    <kc.platforms></kc.platforms>
+    <!-- ctn remains the existing release image; select bdi-base explicitly to build the generic image. -->
+    <kc.target>ctn</kc.target>
+    <!-- The image's org.opencontainers.image.revision label, the property the backend and portal
+         images read too (release.sh passes it). Empty: build-image.sh labels the image with the
+         checkout's commit, "-dirty" when tracked files differ. No git-commit-id-plugin here: in a
+         linked worktree it describes the main checkout. -->
+    <asr.image.revision></asr.image.revision>
+  </properties>
+
+  <dependencies>
+    <!-- Build order only: the reactor finishes keycloak-theme before this module, also under -T
+         and whatever the module order in the images profile. Building this module alone needs
+         -am (./mvnw -Pimages -pl keycloak -am package). -->
+    <dependency>
+      <groupId>nl.bdi.asr</groupId>
+      <artifactId>keycloak-theme</artifactId>
+      <version>${project.version}</version>
+      <type>pom</type>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <version>${maven-clean-plugin.version}</version>
+        <executions>
+          <!-- The Dockerfile copies the named provider inputs, so an older keycloak-magic-link
+               jar would still match and ship. This execution removes staged providers before
+               stage-provider-jars copies the current ones; release.sh's Keycloak step does the
+               same for its own build. It runs after keycloak-theme (build order), so it keeps the
+               theme jar that module just staged, and it keeps the tracked claims-mapper jar. -->
+          <execution>
+            <id>clean-staged-providers</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+            <configuration>
+              <skip>${skip.keycloak.image}</skip>
+              <excludeDefaultDirectories>true</excludeDefaultDirectories>
+              <filesets>
+                <fileset>
+                  <directory>${project.basedir}/docker/assets/providers</directory>
+                  <includes>
+                    <include>*.jar</include>
+                  </includes>
+                  <excludes>
+                    <exclude>keycloak-theme-for-kc-all-other-versions.jar</exclude>
+                    <exclude>external-claims-mapper-*.jar</exclude>
+                  </excludes>
+                </fileset>
+              </filesets>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>${maven-resources-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>stage-provider-jars</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <skip>${skip.keycloak.image}</skip>
+              <overwrite>true</overwrite>
+              <outputDirectory>${project.basedir}/docker/assets/providers</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/../asr-service/src/dev-services/keycloak</directory>
+                  <!-- Keep in step with KC_RESET_CREDENTIALS_JARS in preview-lib.sh and the %dev
+                       resource-mappings in the portals' application.properties. -->
+                  <includes>
+                    <include>keycloak-magic-link-*.jar</include>
+                    <include>kc-reset-credentials-user-by-id.jar</include>
+                  </includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>${exec-maven-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>keycloak-image</id>
+            <phase>package</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skip.keycloak.image}</skip>
+              <executable>${project.basedir}/build-image.sh</executable>
+              <arguments>
+                <argument>${docker.executable}</argument>
+                <argument>${kc.image}</argument>
+                <argument>${keycloak.version}</argument>
+                <argument>${kc.platforms}</argument>
+                <argument>${asr.image.revision}</argument>
+                <argument>${kc.target}</argument>
+                <argument>${kc.base.image}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

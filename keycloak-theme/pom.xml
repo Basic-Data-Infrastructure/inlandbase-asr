@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>nl.bdi.asr</groupId>
+    <artifactId>bdi-aggregator</artifactId>
+    <version>${revision}</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>keycloak-theme</artifactId>
+  <packaging>pom</packaging>
+  <name>BDI :: Keycloak login theme</name>
+
+  <!--
+    Builds the keycloakify login theme with a Node/Yarn that Maven installs under
+    keycloak-theme/node (gitignored), so no global node or yarn is needed. Then stages
+    the jar for the bdi/keycloak image build. asr-service's DevServices copy is a tracked file that
+    asr-service/testing-support/verify installs only when the theme's entries change.
+    Only part of the reactor under -Pimages (root pom); keycloak-theme/build.sh wraps it.
+  -->
+  <properties>
+    <frontend-maven-plugin.version>1.15.0</frontend-maven-plugin.version>
+    <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
+    <!-- node >= 20 as keycloak-theme/package.json engines requires -->
+    <theme.node.version>v22.14.0</theme.node.version>
+    <theme.yarn.version>v1.22.19</theme.yarn.version>
+    <theme.npm.version>10.2.4</theme.npm.version>
+    <skip.theme>false</skip.theme>
+    <!-- The yarn script that builds the theme; it runs vitest first. -DskipTests selects the
+         variant without it (profile below), as it does for every other module. -->
+    <theme.build.script>build-keycloak-theme</theme.build.script>
+    <theme.jar>keycloak-theme-for-kc-all-other-versions.jar</theme.jar>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>${frontend-maven-plugin.version}</version>
+        <configuration>
+          <skip>${skip.theme}</skip>
+          <installDirectory>${project.basedir}</installDirectory>
+          <workingDirectory>${project.basedir}</workingDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install-node-and-yarn</id>
+            <goals>
+              <goal>install-node-and-yarn</goal>
+            </goals>
+            <configuration>
+              <nodeVersion>${theme.node.version}</nodeVersion>
+              <yarnVersion>${theme.yarn.version}</yarnVersion>
+            </configuration>
+          </execution>
+          <!-- keycloakify shells out to `npx vite`; the yarn bundle has no npm/npx. -->
+          <execution>
+            <id>install-npm</id>
+            <goals>
+              <goal>install-node-and-npm</goal>
+            </goals>
+            <configuration>
+              <nodeVersion>${theme.node.version}</nodeVersion>
+              <npmVersion>${theme.npm.version}</npmVersion>
+            </configuration>
+          </execution>
+          <execution>
+            <id>yarn-install</id>
+            <goals>
+              <goal>yarn</goal>
+            </goals>
+            <configuration>
+              <!-- yarn.lock is authoritative; the registry is named so the npmjs-pinned
+                   lockfile is not rewritten by an ambient registry config. -->
+              <arguments>install --frozen-lockfile --registry https://registry.npmjs.org</arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>yarn-build-keycloak-theme</id>
+            <goals>
+              <goal>yarn</goal>
+            </goals>
+            <configuration>
+              <arguments>${theme.build.script}</arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>${maven-resources-plugin.version}</version>
+        <configuration>
+          <skip>${skip.theme}</skip>
+          <overwrite>true</overwrite>
+        </configuration>
+        <executions>
+          <!-- Only the KC-26+ ("all other versions") jar; the kc-22-to-25 jar targets older
+               Keycloak and would double-register the theme. -->
+          <execution>
+            <id>stage-theme-provider</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.basedir}/../keycloak/docker/assets/providers</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/dist_keycloak</directory>
+                  <includes>
+                    <include>${theme.jar}</include>
+                  </includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Only skipTests=true selects the vitest-free build; maven.test.skip=true does not, so the theme tests still run. -->
+    <profile>
+      <id>theme-skip-tests</id>
+      <activation>
+        <property>
+          <name>skipTests</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <theme.build.script>build-keycloak-theme-skip-tests</theme.build.script>
+      </properties>
+    </profile>
+  </profiles>
+</project>

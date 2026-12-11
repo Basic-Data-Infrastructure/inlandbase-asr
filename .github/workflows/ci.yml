@@ -1,0 +1,82 @@
+# Builds and tests the BDI Demonstrator on every pull request and every push to main: both portals with
+# their vitest suites, and asr-service with its unit and integration tests and the Spotless check. Publishes nothing.
+#
+# The application builds against BDI Core and BDI Marketplace checked out beside it, at their main:
+# both are installed into the runner's local Maven repository first, and the portals link
+# @basic-data-infrastructure/core-ui from the Core checkout. Once the application pins released Core
+# and Marketplace versions, these checkouts go.
+#
+# The database and Keycloak integration tests run against containers the runner's Docker starts.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bdi-demonstrator
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Basic-Data-Infrastructure/bdi-core
+          ref: main
+          path: bdi-core
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Basic-Data-Infrastructure/bdi-marketplace
+          ref: main
+          path: bdi-marketplace
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: bdi-demonstrator/.nvmrc
+
+      - name: Install BDI Core
+        working-directory: bdi-core
+        run: ./mvnw -B -ntp -DskipTests install
+
+      - name: Install BDI Marketplace
+        working-directory: bdi-marketplace
+        run: ./mvnw -B -ntp -DskipTests install
+
+      # The application reads Core and Marketplace at ./bdi-core and ./bdi-marketplace, as on a laptop.
+      - name: Link the library checkouts
+        working-directory: bdi-demonstrator
+        run: ln -s ../bdi-core bdi-core && ln -s ../bdi-marketplace bdi-marketplace
+
+      - name: Build, test and check formatting
+        working-directory: bdi-demonstrator
+        run: ./mvnw -B -ntp verify
+
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            bdi-demonstrator/*/target/surefire-reports/
+            bdi-demonstrator/*/target/vitest-reports/
+          if-no-files-found: ignore
+          retention-days: 7

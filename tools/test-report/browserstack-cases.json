@@ -1,0 +1,690 @@
+{
+  "_comment": "BrowserStack Test Management test cases (project ASR – Milestone 1.0) and the Jira stories they cover. Generated from the BrowserStack export on 2026-10-01 (COMP-1379); refresh when test cases move or new ones are added.",
+  "jiraBrowseUrl": "https://topsectorlogistiek.atlassian.net/browse/",
+  "browserstackFolderUrl": "https://test-management.browserstack.com/projects/4185270/folder/{folder}/test-cases",
+  "stories": {
+    "COMP-15": "Record and validate organisation details during public registration",
+    "COMP-16": "Demonstrate authority to represent the organisation through eHerkenning",
+    "COMP-17": "Accept or sign the participation terms on behalf of the organisation",
+    "COMP-18": "Support organisation details that cannot be verified automatically with evidence documents",
+    "COMP-20": "Apply country-specific onboarding checks and evidence requirements",
+    "COMP-21": "Review onboarding applications and record decisions",
+    "COMP-22": "Provide requested additions to the onboarding application",
+    "COMP-23": "Receive the decision and activation instructions",
+    "COMP-24": "Register organisations on behalf of applicants, including bulk import",
+    "COMP-25": "View the organisation's own profile",
+    "COMP-39": "Register an organisation's own IT system",
+    "COMP-42": "View and update an organisation's own IT systems",
+    "COMP-43": "Withdraw or suspend an organisation's own IT system",
+    "COMP-71": "Audit changes and decisions",
+    "COMP-119": "Validate basic details for Excel upload"
+  },
+  "cases": {
+    "TC-99": {
+      "story": "COMP-17",
+      "area": "Admin portal",
+      "folder": 58501021,
+      "testId": "E2E-ADMIN-TERMS-005"
+    },
+    "TC-100": {
+      "story": "COMP-17",
+      "area": "Admin portal",
+      "folder": 58501021,
+      "testId": "E2E-ADMIN-TERMS-005"
+    },
+    "TC-101": {
+      "story": "COMP-17",
+      "area": "Admin portal",
+      "folder": 58501021,
+      "testId": "E2E-ADMIN-TERMS-006"
+    },
+    "TC-102": {
+      "story": "COMP-17",
+      "area": "Admin portal",
+      "folder": 58501021,
+      "testId": "E2E-ADMIN-TERMS-007"
+    },
+    "TC-103": {
+      "story": "COMP-17",
+      "area": "Admin portal",
+      "folder": 58501021,
+      "testId": "E2E-ADMIN-TERMS-008"
+    },
+    "TC-104": {
+      "story": "COMP-17",
+      "area": "Admin portal",
+      "folder": 58501021,
+      "testId": "E2E-ADMIN-TERMS-009"
+    },
+    "TC-105": {
+      "story": "COMP-17",
+      "area": "Admin portal",
+      "folder": 58501021,
+      "testId": "E2E-ADMIN-TERMS-010"
+    },
+    "TC-106": {
+      "story": "COMP-23",
+      "area": "Onboarding",
+      "folder": 58501023,
+      "testId": "COMP-23-01"
+    },
+    "TC-107": {
+      "story": "COMP-23",
+      "area": "Onboarding",
+      "folder": 58501023,
+      "testId": "COMP-23-02"
+    },
+    "TC-108": {
+      "story": "COMP-23",
+      "area": "Onboarding",
+      "folder": 58501023,
+      "testId": "COMP-23-03"
+    },
+    "TC-109": {
+      "story": "COMP-23",
+      "area": "Onboarding",
+      "folder": 58501023,
+      "testId": "COMP-23-04"
+    },
+    "TC-110": {
+      "story": "COMP-23",
+      "area": "Onboarding",
+      "folder": 58501023,
+      "testId": "COMP-23-05"
+    },
+    "TC-111": {
+      "story": "COMP-23",
+      "area": "Onboarding",
+      "folder": 58501023,
+      "testId": "COMP-23-06"
+    },
+    "TC-112": {
+      "story": "COMP-17",
+      "area": "Participant portal",
+      "folder": 58501025,
+      "testId": "E2E-PARTICIPANT-TERMS-001"
+    },
+    "TC-113": {
+      "story": "COMP-17",
+      "area": "Participant portal",
+      "folder": 58501025,
+      "testId": "E2E-PARTICIPANT-TERMS-002"
+    },
+    "TC-114": {
+      "story": "COMP-17",
+      "area": "Participant portal",
+      "folder": 58501025,
+      "testId": "E2E-PARTICIPANT-TERMS-004"
+    },
+    "TC-115": {
+      "story": "COMP-17",
+      "area": "Participant portal",
+      "folder": 58501025,
+      "testId": "E2E-PARTICIPANT-TERMS-003"
+    },
+    "TC-116": {
+      "story": "COMP-21",
+      "area": "Admin portal",
+      "folder": 58502344,
+      "testId": "COMP-24-15"
+    },
+    "TC-117": {
+      "story": "COMP-21",
+      "area": "Admin portal",
+      "folder": 58502344,
+      "testId": "E2E-ADMIN-REVIEW-001"
+    },
+    "TC-118": {
+      "story": "COMP-21",
+      "area": "Admin portal",
+      "folder": 58502344,
+      "testId": "E2E-ADMIN-REVIEW-002"
+    },
+    "TC-119": {
+      "story": "COMP-21",
+      "area": "Admin portal",
+      "folder": 58502344,
+      "testId": "E2E-ADMIN-REVIEW-003"
+    },
+    "TC-120": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-01"
+    },
+    "TC-121": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-02"
+    },
+    "TC-122": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-03"
+    },
+    "TC-123": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-04"
+    },
+    "TC-124": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-05"
+    },
+    "TC-125": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-06"
+    },
+    "TC-126": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-07"
+    },
+    "TC-127": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-08"
+    },
+    "TC-128": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-09"
+    },
+    "TC-129": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-10"
+    },
+    "TC-130": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-11"
+    },
+    "TC-131": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-12"
+    },
+    "TC-132": {
+      "story": "COMP-24",
+      "area": "Admin portal",
+      "folder": 58502345,
+      "testId": "COMP-24-13"
+    },
+    "TC-133": {
+      "story": "COMP-71",
+      "area": "Admin portal",
+      "folder": 58502346,
+      "testId": "COMP-71-01"
+    },
+    "TC-134": {
+      "story": "COMP-71",
+      "area": "Admin portal",
+      "folder": 58502346,
+      "testId": "COMP-71-02"
+    },
+    "TC-135": {
+      "story": "COMP-71",
+      "area": "Admin portal",
+      "folder": 58502346,
+      "testId": "COMP-71-03"
+    },
+    "TC-136": {
+      "story": "COMP-71",
+      "area": "Admin portal",
+      "folder": 58502346,
+      "testId": "COMP-71-04"
+    },
+    "TC-137": {
+      "story": "COMP-71",
+      "area": "Admin portal",
+      "folder": 58502346,
+      "testId": "COMP-71-05"
+    },
+    "TC-138": {
+      "story": "COMP-71",
+      "area": "Admin portal",
+      "folder": 58502346,
+      "testId": "COMP-71-06"
+    },
+    "TC-139": {
+      "story": "COMP-71",
+      "area": "Admin portal",
+      "folder": 58502346,
+      "testId": "COMP-71-07"
+    },
+    "TC-140": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-001"
+    },
+    "TC-141": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-002"
+    },
+    "TC-142": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-003"
+    },
+    "TC-143": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-004"
+    },
+    "TC-144": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-005"
+    },
+    "TC-145": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-006"
+    },
+    "TC-146": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-007"
+    },
+    "TC-147": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-008"
+    },
+    "TC-148": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-009"
+    },
+    "TC-149": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-010"
+    },
+    "TC-150": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-011"
+    },
+    "TC-151": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-012"
+    },
+    "TC-152": {
+      "story": "COMP-119",
+      "area": "Excel upload",
+      "folder": 58502366,
+      "testId": "COMP-199-013"
+    },
+    "TC-153": {
+      "story": "COMP-15",
+      "area": "Onboarding",
+      "folder": 58502476,
+      "testId": "E2E-ONBOARDING-001"
+    },
+    "TC-154": {
+      "story": "COMP-15",
+      "area": "Onboarding",
+      "folder": 58502476,
+      "testId": "E2E-ONBOARDING-002"
+    },
+    "TC-155": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-01"
+    },
+    "TC-156": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-02"
+    },
+    "TC-157": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-03"
+    },
+    "TC-158": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-04"
+    },
+    "TC-159": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-05"
+    },
+    "TC-160": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-06"
+    },
+    "TC-161": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-07"
+    },
+    "TC-162": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-08"
+    },
+    "TC-163": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-09"
+    },
+    "TC-164": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-10"
+    },
+    "TC-165": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-11"
+    },
+    "TC-166": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-12"
+    },
+    "TC-167": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-13"
+    },
+    "TC-168": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-14"
+    },
+    "TC-169": {
+      "story": "COMP-20",
+      "area": "Onboarding",
+      "folder": 58502477,
+      "testId": "COMP-20-15"
+    },
+    "TC-170": {
+      "story": "COMP-42",
+      "area": "Participant portal",
+      "folder": 58505283,
+      "testId": "COMP-42-01"
+    },
+    "TC-171": {
+      "story": "COMP-42",
+      "area": "Participant portal",
+      "folder": 58505283,
+      "testId": "COMP-42-02"
+    },
+    "TC-172": {
+      "story": "COMP-42",
+      "area": "Participant portal",
+      "folder": 58505283,
+      "testId": "COMP-42-03"
+    },
+    "TC-173": {
+      "story": "COMP-42",
+      "area": "Participant portal",
+      "folder": 58505283,
+      "testId": "COMP-42-04"
+    },
+    "TC-174": {
+      "story": "COMP-42",
+      "area": "Participant portal",
+      "folder": 58505283,
+      "testId": "COMP-42-05"
+    },
+    "TC-175": {
+      "story": "COMP-42",
+      "area": "Participant portal",
+      "folder": 58505283,
+      "testId": "COMP-42-06"
+    },
+    "TC-176": {
+      "story": "COMP-42",
+      "area": "Participant portal",
+      "folder": 58505283,
+      "testId": "COMP-42-07"
+    },
+    "TC-177": {
+      "story": "COMP-42",
+      "area": "Participant portal",
+      "folder": 58505283,
+      "testId": "COMP-42-08"
+    },
+    "TC-178": {
+      "story": "COMP-43",
+      "area": "Participant portal",
+      "folder": 58505286,
+      "testId": "COMP-43-01"
+    },
+    "TC-179": {
+      "story": "COMP-43",
+      "area": "Participant portal",
+      "folder": 58505286,
+      "testId": "COMP-43-02"
+    },
+    "TC-180": {
+      "story": "COMP-43",
+      "area": "Participant portal",
+      "folder": 58505286,
+      "testId": "COMP-43-03"
+    },
+    "TC-181": {
+      "story": "COMP-43",
+      "area": "Participant portal",
+      "folder": 58505286,
+      "testId": "COMP-43-04"
+    },
+    "TC-182": {
+      "story": "COMP-43",
+      "area": "Participant portal",
+      "folder": 58505286,
+      "testId": "COMP-43-05"
+    },
+    "TC-183": {
+      "story": "COMP-43",
+      "area": "Participant portal",
+      "folder": 58505286,
+      "testId": "COMP-43-06"
+    },
+    "TC-184": {
+      "story": "COMP-43",
+      "area": "Participant portal",
+      "folder": 58505286,
+      "testId": "COMP-43-07"
+    },
+    "TC-185": {
+      "story": "COMP-43",
+      "area": "Participant portal",
+      "folder": 58505286,
+      "testId": "COMP-43-08"
+    },
+    "TC-186": {
+      "story": "COMP-39",
+      "area": "Participant portal",
+      "folder": 58505289,
+      "testId": "COMP-39-01"
+    },
+    "TC-187": {
+      "story": "COMP-39",
+      "area": "Participant portal",
+      "folder": 58505289,
+      "testId": "COMP-39-02"
+    },
+    "TC-188": {
+      "story": "COMP-39",
+      "area": "Participant portal",
+      "folder": 58505289,
+      "testId": "COMP-39-03"
+    },
+    "TC-189": {
+      "story": "COMP-39",
+      "area": "Participant portal",
+      "folder": 58505289,
+      "testId": "COMP-39-04"
+    },
+    "TC-190": {
+      "story": "COMP-39",
+      "area": "Participant portal",
+      "folder": 58505289,
+      "testId": "COMP-39-05"
+    },
+    "TC-191": {
+      "story": "COMP-39",
+      "area": "Participant portal",
+      "folder": 58505289,
+      "testId": "COMP-39-06"
+    },
+    "TC-192": {
+      "story": "COMP-39",
+      "area": "Participant portal",
+      "folder": 58505289,
+      "testId": "COMP-39-07"
+    },
+    "TC-193": {
+      "story": "COMP-24",
+      "area": "Participant portal",
+      "folder": 58506469,
+      "testId": "E2E-MEMBER-INPROGRESS-001"
+    },
+    "TC-194": {
+      "story": "COMP-16",
+      "area": "Participant portal",
+      "folder": 58506471,
+      "testId": "E2E-MEMBER-VERIFICATION-001"
+    },
+    "TC-195": {
+      "story": "COMP-18",
+      "area": "Participant portal",
+      "folder": 58506475,
+      "testId": "E2E-PARTICIPANT-VERIFICATION-003"
+    },
+    "TC-196": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "E2E-PARTICIPANT-VERIFICATION-004"
+    },
+    "TC-197": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "COMP-22-01"
+    },
+    "TC-198": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "COMP-22-02"
+    },
+    "TC-199": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "COMP-22-03"
+    },
+    "TC-200": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "COMP-22-04"
+    },
+    "TC-201": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "COMP-22-05"
+    },
+    "TC-202": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "COMP-22-06"
+    },
+    "TC-203": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "COMP-22-07"
+    },
+    "TC-204": {
+      "story": "COMP-22",
+      "area": "Participant portal",
+      "folder": 58506477,
+      "testId": "COMP-22-08"
+    },
+    "TC-205": {
+      "story": "COMP-25",
+      "area": "Participant portal",
+      "folder": 58506480,
+      "testId": "COMP-25-01"
+    },
+    "TC-206": {
+      "story": "COMP-25",
+      "area": "Participant portal",
+      "folder": 58506480,
+      "testId": "COMP-25-02"
+    },
+    "TC-207": {
+      "story": "COMP-25",
+      "area": "Participant portal",
+      "folder": 58506480,
+      "testId": "COMP-25-03"
+    },
+    "TC-208": {
+      "story": "COMP-25",
+      "area": "Participant portal",
+      "folder": 58506480,
+      "testId": "COMP-25-04"
+    },
+    "TC-209": {
+      "story": "COMP-25",
+      "area": "Participant portal",
+      "folder": 58506480,
+      "testId": "COMP-25-05"
+    }
+  }
+}

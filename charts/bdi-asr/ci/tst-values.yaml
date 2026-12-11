@@ -1,0 +1,16 @@
+# Parity fixture: the tst environment, as infrastructure/azure-cluster/envs/tst/asr renders it.
+namespace: asr-tst
+domainLabel: tst.preview
+keycloakNamespace: keycloak-tst
+mailpitNamespace: mailpit-tst
+keyVaultPrefix: tst
+imageTag: 1.0.0-SNAPSHOT-tst
+database:
+  name: asr_tst
+migrations:
+  contexts: prod,dev
+certificate:
+  enabled: true
+# Simulated data only, so it trusts the committed dev realm key (TDR-MARKETPLACE-0096, asr-env-contract.sh).
+eherkenning:
+  tokenPublicKeyLocation: eherkenning/dev-asr-participant-realm-public.pem

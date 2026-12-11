@@ -1,0 +1,2 @@
+# Fixture: names only a scratch file and a directory, so the derivation finds no read.
+scratch() { touch "$ROOT_COPY/bin/docker"; ls "$REPO_ROOT/tools"; }

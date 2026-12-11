@@ -1,0 +1,25 @@
+@test "a negation that ends an if body that ends the test" {
+  run echo hi
+  if [ "$status" -eq 0 ]; then
+    ! grep -q x "$BATS_TEST_TMPDIR/none"
+  else
+    ! grep -q y "$BATS_TEST_TMPDIR/none"
+  fi
+}
+
+@test "a negation that ends a subshell mid-test" {
+  ( ! grep -q x "$BATS_TEST_TMPDIR/none" )
+  [ -z "" ]
+}
+
+@test "arithmetic before a final negation" {
+  (( 1 + 1 == 2 ))
+  ! grep -q x "$BATS_TEST_TMPDIR/none"
+}
+
+spaced_helper () {
+  echo hi
+  ! grep -q x "$1"
+}
+
+@test "a one-line body that ends in a negation" { run echo hi; [ "$status" -eq 0 ]; ! grep -q x "$BATS_TEST_TMPDIR/none"; }

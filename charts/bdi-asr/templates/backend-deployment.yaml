@@ -1,0 +1,88 @@
+# The serving backend. With migrations.mode job it never migrates: the schema is applied by
+# the pre-install/pre-upgrade Job (migration-job.yaml). With migrations.mode initContainer the
+# liquibase-update init container applies it before the backend starts, as the Kustomize
+# overlays do. Its ctn-asr-db-runtime Secret carries the same pgadmin login as the migration's
+# Secret (external-secrets.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ctn-asr-api
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-asr.apiSelectorLabels" . | nindent 4 }}
+    {{- include "bdi-asr.labels" . | nindent 4 }}
+  {{- if eq (include "bdi-asr.migrationMode" .) "initContainer" }}
+  annotations:
+    # KubeLinter reads the init container's variable below as a secret; its value is a placeholder.
+    ignore-check.kube-linter.io/env-var-secret: "ASR_ADMIN_REALM_ADMIN_CLIENT_CLIENT_SECRET in liquibase-update is a placeholder the migration never reads, not a credential."
+  {{- end }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "bdi-asr.apiSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "bdi-asr.apiSelectorLabels" . | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: 10
+      {{- include "bdi-asr.podSecurityContext" . | nindent 6 }}
+      {{- if eq (include "bdi-asr.migrationMode" .) "initContainer" }}
+      initContainers:
+        {{- include "bdi-asr.migrationContainer" . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: ctn-asr-api
+          {{- include "bdi-asr.apiImage" . | nindent 10 }}
+          {{- include "bdi-asr.containerSecurityContext" . | nindent 10 }}
+          {{- include "bdi-asr.tmpMount" . | nindent 10 }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: management
+              containerPort: 9000
+              protocol: TCP
+          env:
+            {{- include "bdi-asr.apiEnv" . | nindent 12 }}
+            {{- with .Values.extraEnv }}
+            {{- include "bdi-asr.extraEnv" (dict "container" "ctn-asr-api" "own" (include "bdi-asr.apiEnv" $) "extra" .) | nindent 12 }}
+            {{- end }}
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 1Gi
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: 9000
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
+            timeoutSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: 9000
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
+            timeoutSeconds: 10
+          startupProbe:
+            httpGet:
+              path: /q/health/started
+              port: 9000
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
+            timeoutSeconds: 10
+      {{- include "bdi-asr.tmpVolume" . | nindent 6 }}

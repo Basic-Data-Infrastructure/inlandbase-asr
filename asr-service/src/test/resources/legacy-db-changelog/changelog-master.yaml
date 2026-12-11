@@ -1,0 +1,54 @@
+# Master changelog (TDR-CORE-0001: Liquibase owns the schema).
+# 001-base-schema.yaml is the squashed base schema (see its own header for how it was derived and verified). New
+# schema changesets slot in after it and before the pinned-last 999 dev seed, which re-applies whenever its SQL
+# changes and so needs every schema changeset it references to already have run. The CTN members seed acc alone
+# applies (ctn/) comes last for the same reason.
+databaseChangeLog:
+  - include:
+      file: 001-base-schema.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 002-onboarding-request-last-decided-at.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 003-onboarding-request-awaiting-holder-confirmation.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 015-participant-admitted-at.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 016-register-extract-extended-fields.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 017-audit-record-action-viewed.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 018-audit-record-reason.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 019-audit-record-actor-role.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 020-evidence-reason-code.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 021-contact-keycloak-user-id.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 022-background-task.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 023-legal-entity-country-backfill.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 024-lei-scheme-iso6523-0199.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 025-audit-record-entity-index.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 026-document-type-and-attestation-rule.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 999-dev-demo-seed.yaml
+      relativeToChangelogFile: true

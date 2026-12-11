@@ -1,0 +1,13 @@
+# actor_role is the single role under which the actor performed the audited action (TDR-CORE-0080); NULL on rows written
+# without the column and on records no authenticated identity of the actor wrote.
+databaseChangeLog:
+  - changeSet:
+      id: 019-audit-record-actor-role
+      author: COMP-1645 # ticket-tag-ok: Liquibase changeset author, the convention every changeset here follows
+      changes:
+        - addColumn:
+            tableName: audit_record
+            columns:
+              - column:
+                  name: actor_role
+                  type: TEXT

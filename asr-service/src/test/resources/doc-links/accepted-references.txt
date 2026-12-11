@@ -1,0 +1,64 @@
+# Internal document references DocReferenceLinkTest is allowed to leave unresolved.
+#
+# Format, one per line:   <citing file> -> <reference>  # <reason>
+# The key is the citing file and the reference text, never a line number: an edit above the citation
+# must not rot this list. A reason is mandatory — an unexplained exclusion cannot be told from rot.
+#
+# An entry whose finding has disappeared FAILS the build. That is deliberate: an allow-list that
+# outlives its findings rots exactly the way the prose pointers it covers do.
+
+.claude/skills/configure-grill-with-docs/SKILL.md -> docs/x.md  # an illustrative placeholder in the factual-correction rule's own example, not a pointer to any document
+.claude/skills/configure-grill-with-docs/SKILL.md -> docs/y.md  # an illustrative placeholder in the factual-correction rule's own example, not a pointer to any document
+.claude/hooks/tests/test-guard-bare-ticket-tag.sh -> docs/x.md  # a hook-test fixture path: the payload the guard is fed, not a pointer to any document
+.claude/hooks/tests/test-guard-test-and-doc-shapes.sh -> docs/x.md  # a hook-test fixture path: the payload the guard is fed, not a pointer to any document
+.githooks/tests/test-pre-commit.sh -> docs/x.md  # a hook-test fixture path: a file the pre-commit test writes into its throwaway repository, not a pointer to any document
+.claude/skills/launch-afkbuild/SKILL.md -> docs/afkbuild-ledger.md  # Class B: proposed ledger doc in upstream AfkBuild harness; not committed in this repository
+.claude/skills/onboard-offline-consumer/SKILL.md -> docs/consumer-update.md  # Class B: proposed but never written; tracked in COMP-1008
+.claude/skills/onboard-offline-consumer/SKILL.md -> docs/consumer-probe.md  # Class B: proposed but never written; tracked in COMP-1008
+.claude/workflows/AfkBuild.js -> docs/afkbuild-ledger.md  # Class B: proposed ledger doc in upstream AfkBuild harness; not committed in this repository
+.claude/workflows/AfkBuild.js -> docs/verification-ladder-proposal.md  # Class B: the proposal document was never committed; the harness text is kept as written
+asr-service/docs/CTN-M2M-API-extraction.md -> docs/ctn/README.md  # Class C: a path in another repository (Poort8 CTN / ctn-asr-demo), quoted deliberately; not resolvable here by design
+asr-service/docs/CTN-M2M-API-extraction.md -> docs/ctn/requesting-api-access.md  # Class C: a path in another repository (Poort8 CTN / ctn-asr-demo), quoted deliberately; not resolvable here by design
+asr-service/docs/CTN-M2M-API-extraction.md -> docs/ctn/validating-api-tokens.md  # Class C: a path in another repository (Poort8 CTN / ctn-asr-demo), quoted deliberately; not resolvable here by design
+asr-service/docs/CTN-M2M-API-extraction.md -> docs/ctn/validations.md  # Class C: a path in another repository (Poort8 CTN / ctn-asr-demo), quoted deliberately; not resolvable here by design
+asr-service/docs/CTN-M2M-API-extraction.md -> docs/noodlebar/README.md  # Class C: a path in another repository (Poort8 CTN / ctn-asr-demo), quoted deliberately; not resolvable here by design
+asr-service/docs/M2M-API-comparison.md -> docs/KEYCLOAK_M2M_AUTHENTICATION.md  # Class C: a path in another repository (Poort8 CTN / ctn-asr-demo), quoted deliberately; not resolvable here by design
+docs/ai/research/bff-token-rescoping-organization-scope-2026-08-03.md -> docs/documentation/server_admin/topics/clients/con-client-scopes.adoc  # Class D: an upstream Keycloak documentation path (keycloak/keycloak repo); indistinguishable from a genuine internal miss by path shape, so excluded explicitly
+docs/ai/research/bff-token-rescoping-organization-scope-2026-08-03.md -> docs/guides/securing-apps/token-exchange.adoc  # Class D: an upstream Keycloak documentation path (keycloak/keycloak repo); indistinguishable from a genuine internal miss by path shape, so excluded explicitly
+docs/ai/research/javadoc-quality-2026-07-29.md -> docs/arc42/05-building-blocks/enrichment-run.md  # Class B: a dated research snapshot proposing a building-block page that was never written
+docs/ai/research/keycloak-org-resolution-participant-admin-2026-08-03.md -> docs/documentation/server_admin/topics/organizations/mapping-organization-claims.adoc  # Class D: an upstream Keycloak documentation path (keycloak/keycloak repo); indistinguishable from a genuine internal miss by path shape, so excluded explicitly
+docs/ai/research/kvk-api-research.md -> docs/kadaster-api-research.md  # Class B: the companion Kadaster research was never written; kept visible rather than silently relabelled
+scripts/render-presentation.sh -> docs/my-presentation.md  # an illustrative placeholder in the usage instructions, not a pointer to any document
+.claude/skills/launch-afkbuild/SKILL.md -> docs/afkbuild-ledger.md  # Class C: the AfkBuild harness's own ledger, which lives in the afkbuild repository. This repo vendors the harness but not its records; the citation is correct where it was written.
+.claude/workflows/AfkBuild.js -> docs/afkbuild-ledger.md  # Class C: same ledger, cited from the vendored harness. AfkBuild.js is derived output — never hand-edit it to silence this; the reference belongs to the upstream source.
+.claude/workflows/AfkBuild.js -> TDR-0073  # Stale decision citation in vendored AfkBuild text; the source correction is pending upstream and this copy must not be hand-edited.
+.junie/plans/align-participant-attention-count-with-attributes.md -> TDR-0060  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/align-participant-attention-count-with-attributes.md -> TDR-0061  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/align-participant-attention-count-with-attributes.md -> TDR-0062  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/align-participant-attention-count-with-attributes.md -> docs/ai/adrs/TDR-0062-participant-profile-attention-count-derived-from-attribute-status.md  # Historical plan snapshot retains the pre-migration path; it is not current navigation.
+.junie/plans/auto-verify-terms-and-conditions-on-approval.md -> docs/ai/adrs/TDR-0060-auto-verify-primary-and-derived-identifiers-on-approval.md  # Historical plan snapshot retains the pre-migration path; it is not current navigation.
+.junie/plans/auto-verify-terms-and-conditions-on-approval.md -> docs/ai/adrs/TDR-0061-auto-verify-terms-and-conditions-on-approval.md  # Historical plan snapshot retains the pre-migration path; it is not current navigation.
+.junie/plans/auto-verify-terms-and-conditions-on-approval.md -> TDR-0060  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/auto-verify-terms-and-conditions-on-approval.md -> TDR-0061  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/decentralize-error-mapping-v2.md -> TDR-0045  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> docs/ai/adrs/TDR-0100-ontvlechting-package-mapping-and-module-boundaries.md  # Historical plan snapshot retains the pre-migration path; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0100  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> docs/ai/adrs/TDR-0097-generate-sbom-for-all-components.md  # Historical plan snapshot retains the pre-migration path; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0097  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0082  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0058  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0059  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0060  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0064  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0065  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-identifier-verified-checks.md -> TDR-0056  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-identifier-verified-checks.md -> TDR-0018  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-identifier-verified-checks.md -> docs/ai/adrs/TDR-0056-per-scheme-identifier-verification-checks.md  # Historical plan snapshot retains the pre-migration path; it is not current navigation.
+.junie/plans/split-cncl-bdi-repositories.md -> TDR-0001  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-identifier-verified-checks.md -> TDR-0016  # Historical plan snapshot intentionally retains pre-migration decision numbers; it is not current navigation.
+.junie/plans/split-identifier-verified-checks.md -> docs/arc42/09-decisions/00024-onboarding-evaluator-seam.md  # Historical plan snapshot retains the pre-migration path; it is not current navigation.
+scripts/test/check-library-isolation.bats -> docs/README.md  # a bats fixture path: a file the isolation-check test writes into its scratch tree, not a pointer to any document
+scripts/test/check-library-isolation.bats -> docs/A.md  # a bats fixture path: a file the isolation-check test writes into its scratch tree, not a pointer to any document
+scripts/test/check-library-isolation.bats -> docs/B.md  # a bats fixture path: a file the isolation-check test writes into its scratch tree, not a pointer to any document
+scripts/test/check-library-isolation.bats -> docs/C.md  # a bats fixture path: a file the isolation-check test writes into its scratch tree, not a pointer to any document
+scripts/test/check-library-isolation.bats -> docs/D.md  # a bats fixture path: a file the isolation-check test writes into its scratch tree, not a pointer to any document

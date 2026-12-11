@@ -1,0 +1,4 @@
+#!/bin/sh
+# keycloakify shells out to a system `mvn` (it checks `mvn --version` and later runs it to build the jar).
+# This shim hands that to the repository's Maven wrapper so a machine with only ./mvnw can build the theme.
+exec "$(cd "$(dirname "$0")/../.." && pwd)/mvnw" "$@"

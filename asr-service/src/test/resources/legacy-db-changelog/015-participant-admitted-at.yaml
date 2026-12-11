@@ -1,0 +1,18 @@
+# admitted_at is the instant a participant became active: the approval that admitted it, stamped by admission and
+# moved again only by a reactivation after a suspension. The backfill gives every existing participant a value; the column
+# stays nullable only because a row inserted outside admission sets none.
+# The backfill is a standalone SQL file so a test can re-run exactly the statement the changeset runs.
+databaseChangeLog:
+  - changeSet:
+      id: 015-participant-admitted-at
+      author: COMP-1499
+      changes:
+        - addColumn:
+            tableName: participant
+            columns:
+              - column:
+                  name: admitted_at
+                  type: timestamp(6) with time zone
+        - sqlFile:
+            path: sql/015-backfill-participant-admitted-at.sql
+            relativeToChangelogFile: true

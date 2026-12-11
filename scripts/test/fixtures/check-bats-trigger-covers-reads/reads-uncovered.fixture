@@ -1,0 +1,2 @@
+# Fixture: a read that no path list covers.
+read_doc() { cat "$REPO_ROOT/bdi-core/docs/agents/pr-stacks.md"; }

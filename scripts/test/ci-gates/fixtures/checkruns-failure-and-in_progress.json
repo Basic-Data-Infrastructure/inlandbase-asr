@@ -1,0 +1,19 @@
+{
+  "total_count": 2,
+  "check_runs": [
+    {
+      "id": 12,
+      "name": "unit tests",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/Basic-Data-Infrastructure/CNCL-BDI/runs/12"
+    },
+    {
+      "id": 15,
+      "name": "slow",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/Basic-Data-Infrastructure/CNCL-BDI/runs/15"
+    }
+  ]
+}

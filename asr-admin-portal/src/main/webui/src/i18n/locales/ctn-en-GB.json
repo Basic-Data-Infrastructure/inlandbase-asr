@@ -1,0 +1,18 @@
+{
+  "import": {
+    "row": {
+      "noIdentifier": "The row has no KvK, KBO or register number.",
+      "unknownRegisterart": "The German row has no Registerart, or one that is not a register type. Use one of: {allowedValues}.",
+      "unknownRegistergericht": "The German register row has no Registergericht, or one we don't recognise.",
+      "identifierRefused": "The register number in this cell can't be used: it holds no number, or a register number holds a space or a colon."
+    }
+  },
+  "enrichment": {
+    "names": {
+      "CtnBeSubmissionEnricher": "BE submission enrichment",
+      "CtnNlSubmissionEnricher": "NL submission enrichment",
+      "CtnBeReviewEnricher": "BE review enrichment",
+      "CtnNlReviewEnricher": "NL review enrichment"
+    }
+  }
+}

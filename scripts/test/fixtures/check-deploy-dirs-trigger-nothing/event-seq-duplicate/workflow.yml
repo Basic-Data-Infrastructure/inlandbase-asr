@@ -1,0 +1,7 @@
+name: fixture
+on: [push, push]
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: true

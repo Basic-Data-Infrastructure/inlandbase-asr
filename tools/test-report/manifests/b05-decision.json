@@ -1,0 +1,127 @@
+{
+  "_comment": "COMP-1341 batch b05-decision (COMP-21, COMP-140, COMP-23): new BrowserStack cases created with their Playwright tests under test-automation/tests/00_testAutomation/stories/. Each ref is in the test title as [ref:<ref>] and is replaced by the created TC number. COMP-23 has no new cases: its gaps were existing cases TC-221, TC-222 and TC-223.",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-21": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-21-N01",
+          "title": "Queue tabs partition every request and closed requests can be viewed",
+          "preconditions": "The admin portal is available and you can sign in as an association administrator. The environment holds onboarding requests.",
+          "steps": [
+            {"step": "Sign in to the admin portal and open Onboarding.", "result": "The queue shows the tabs Needs action, Open, Recently closed and Archive, each with a count."},
+            {"step": "Add up the four tab counts and compare them with the total number of onboarding requests.", "result": "Every request sits in exactly one tab: the counts add up to the total."},
+            {"step": "Click the Recently closed tab.", "result": "Only requests with status Approved, Declined or Cancelled are listed, or the text No recently closed requests. is shown."}
+          ]
+        },
+        {
+          "ref": "COMP-21-N02",
+          "title": "Search narrows the active tab to matching requests and reports no match",
+          "preconditions": "The admin portal is available and you can sign in as an association administrator. At least one tab holds requests.",
+          "steps": [
+            {"step": "Open Onboarding, click a tab with requests and type the organisation name of the first row in the search field.", "result": "Only rows whose organisation contains the typed text remain."},
+            {"step": "Type a text that matches no organisation.", "result": "No rows are shown and the text No requests match your search. appears."},
+            {"step": "Clear the search field.", "result": "All rows of the tab are shown again."}
+          ]
+        },
+        {
+          "ref": "COMP-21-N03",
+          "title": "Queue shows application dates and sorts by organisation both ways",
+          "preconditions": "The admin portal is available and you can sign in as an association administrator. At least one tab holds requests.",
+          "steps": [
+            {"step": "Open Onboarding and click a tab with requests.", "result": "Every row shows the date in the Created column."},
+            {"step": "Click the Organisation column header.", "result": "The rows are sorted A to Z by organisation and the header reports ascending order."},
+            {"step": "Click the Organisation column header again.", "result": "The rows are sorted Z to A and the header reports descending order."}
+          ]
+        },
+        {
+          "ref": "COMP-21-N04",
+          "title": "Queue shows priority tiles and the needs-review count matches the register",
+          "preconditions": "The admin portal is available and you can sign in as an association administrator.",
+          "steps": [
+            {"step": "Open Onboarding.", "result": "The tiles Newly added, Needs review, Overdue and Flagged are shown, each with a number."},
+            {"step": "Compare the Needs review tile with the number of requests in status Needs review.", "result": "Both numbers are equal."}
+          ]
+        },
+        {
+          "ref": "COMP-21-N05",
+          "title": "Only an association admin can read the review queue",
+          "preconditions": "API access to asr-service on the test environment. Seeded accounts: the requestor (arda) and the association administrator.",
+          "steps": [
+            {"step": "As the signed-in requestor, request the onboarding queue (GET /v1/onboarding-requests).", "result": "The service answers 403 Forbidden."},
+            {"step": "Request the same queue without signing in.", "result": "The service answers 401 Unauthorized."},
+            {"step": "Request the same queue as the association administrator.", "result": "The service answers 200 with the queue."}
+          ]
+        }
+      ]
+    },
+    "COMP-140": {
+      "area": "Admin portal",
+      "cases": [
+        {
+          "ref": "COMP-140-N01",
+          "title": "Request details show a traffic-light assessment per acceptance decision with its evidence",
+          "preconditions": "The admin portal is available and you can sign in as an association administrator. At least one request has status Needs review.",
+          "steps": [
+            {"step": "Open Onboarding and open a request with status Needs review.", "result": "The review screen lists the acceptance decisions."},
+            {"step": "Look at each decision row.", "result": "Every row shows a traffic light (green, attention, waiting or red) and lists the checks behind it."},
+            {"step": "Look at the Documents card.", "result": "The documents card is shown with the evidence of the request."}
+          ]
+        },
+        {
+          "ref": "COMP-140-N02",
+          "title": "Admin can filter the queue to requests whose checks are all accepted (ACK) or not (NACK)",
+          "preconditions": "The admin portal is available and you can sign in as an association administrator.",
+          "steps": [
+            {"step": "Open Onboarding.", "result": "The queue offers a filter on the assessment of the requests: all checks accepted (ACK) or not (NACK)."},
+            {"step": "Choose ACK, then NACK.", "result": "The queue shows only requests with all required checks accepted, then only requests with at least one required check not accepted."}
+          ]
+        },
+        {
+          "ref": "COMP-140-N03",
+          "title": "Approve, send back and decline each let the admin give a reason",
+          "preconditions": "The admin portal is available and you can sign in as an association administrator. A freshly submitted application in status Needs review.",
+          "steps": [
+            {"step": "Open the application and click Approve.", "result": "The dialog offers a reason field. Type a reason, then Cancel."},
+            {"step": "Click Send back for more information.", "result": "The dialog offers a reason field. Type a reason, then Cancel."},
+            {"step": "Click Decline without typing a reason.", "result": "The dialog offers a reason field and Confirm stays disabled until a reason is typed. Cancel."},
+            {"step": "Check the status of the application.", "result": "The status is still Needs review."}
+          ]
+        },
+        {
+          "ref": "COMP-140-N04",
+          "title": "Approval creates an active participant with a Keycloak organization and makes the applicant its admin",
+          "preconditions": "The admin portal and participant portal are available. A freshly submitted application in status Needs review; you know the applicant email and password.",
+          "steps": [
+            {"step": "In the admin portal, open the application, click Approve, give a reason, tick every waiver asked for and confirm.", "result": "The status changes to Approved."},
+            {"step": "Open Participants in the admin portal.", "result": "The organisation is listed as an Active participant."},
+            {"step": "Sign in to the participant portal as the applicant.", "result": "The applicant belongs to the new organization (Keycloak organization) and sees the new participant as their own."},
+            {"step": "Register a system for the new participant.", "result": "The system is registered: the applicant is the participant admin."}
+          ]
+        },
+        {
+          "ref": "COMP-140-N06",
+          "title": "Terms signature is an attribute with evidence that the admin accepts by hand",
+          "preconditions": "API access to asr-service on the test environment as an association administrator. A freshly submitted application in status Needs review.",
+          "steps": [
+            {"step": "As the association administrator, read the application (GET /v1/onboarding-requests/{id}).", "result": "It carries a terms-and-conditions attribute with exactly one TermsAndConditionsSignature evidence in status Pending."},
+            {"step": "Read the evaluation of the application.", "result": "The check terms.signature-accepted is AWAITING_JUDGEMENT."},
+            {"step": "Approve the signature evidence (POST /v1/onboarding-requests/{id}/evidence/{evidenceId}/approve).", "result": "The service answers 204 and the evidence is Approved."},
+            {"step": "Read the evaluation again.", "result": "The check terms.signature-accepted is SATISFIED."}
+          ]
+        },
+        {
+          "ref": "COMP-140-N05",
+          "title": "A requestor or anonymous caller cannot approve, decline or send back a request",
+          "preconditions": "API access to asr-service on the test environment. Seeded requestor account (arda).",
+          "steps": [
+            {"step": "As the signed-in requestor, call approve, reject and send-back on an onboarding request.", "result": "Each call answers 403 Forbidden."},
+            {"step": "Make the same calls without signing in.", "result": "Each call answers 401 Unauthorized."}
+          ]
+        }
+      ]
+    }
+  }
+}

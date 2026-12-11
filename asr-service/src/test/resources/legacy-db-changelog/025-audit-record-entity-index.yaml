@@ -1,0 +1,19 @@
+# Serves the entityType/entityKey filter of GET /v1/audit-records: the newest page of one object's records reads this
+# index in order instead of sorting the whole trail.
+databaseChangeLog:
+  - changeSet:
+      id: 025-audit-record-entity-index
+      author: COMP-1968
+      changes:
+        - createIndex:
+            tableName: audit_record
+            indexName: idx_audit_record_entity
+            using: btree
+            columns:
+              - column:
+                  name: entity_type
+              - column:
+                  name: entity_key
+              - column:
+                  name: created_at
+                  descending: true

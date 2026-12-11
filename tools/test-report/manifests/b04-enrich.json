@@ -1,0 +1,103 @@
+{
+  "_comment": "COMP-1341 batch b04-enrich: new BrowserStack cases for COMP-19, COMP-20 and COMP-310, each created together with its Playwright test under test-automation/tests/00_testAutomation/stories/. Refs are replaced by the real TC numbers once created.",
+  "tags": ["automated", "auto-generated", "needs-review"],
+  "description": "<p>Created with its Playwright test (COMP-1341); review steps against the app.</p>",
+  "stories": {
+    "COMP-19": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-19-N01",
+          "title": "Applicable enrichment differs by country: the KvK register lookup runs for NL only",
+          "preconditions": "The KvK connection is enabled on the environment. The association admin is signed in.",
+          "steps": [
+            {"step": "Create an NL onboarding request with a KvK test-register number and run the enrichment as admin.", "result": "The latest Enrichment Run succeeds with only the NL route's enrichers, the KvK register answer is archived on the KvK identifier, and the evaluation contains the register entry and VAT checks."},
+            {"step": "Create a BE onboarding request and run the enrichment as admin.", "result": "The Enrichment Run runs only the BE route's enrichers, nothing is looked up in the KvK register, and the evaluation contains the KBO check."},
+            {"step": "Create a DE onboarding request and run the enrichment as admin.", "result": "The Enrichment Run runs no NL or BE enricher, nothing is looked up in the KvK register, and the evaluation contains no register entry or VAT check."}
+          ]
+        },
+        {
+          "ref": "COMP-19-N02",
+          "title": "A failed register check stays an open item that blocks approval for the admin",
+          "preconditions": "A submitted NL onboarding request with a KvK number the register does not know.",
+          "steps": [
+            {"step": "Run the enrichment as admin.", "result": "The run succeeds; the register entry check is FAILED and blocks acceptance."},
+            {"step": "Click Approve without an override.", "result": "Approval is refused and the response names the register entry check."},
+            {"step": "Open the request again.", "result": "The request is still Needs review in the admin work queue."}
+          ]
+        },
+        {
+          "ref": "COMP-19-N03",
+          "title": "Successful enrichment leaves the decision to the admin: the request stays under review",
+          "preconditions": "A submitted NL onboarding request with a KvK test-register number.",
+          "steps": [
+            {"step": "Run the enrichment as admin.", "result": "The run succeeds and the register entry check is satisfied."},
+            {"step": "Open the request and its acceptance checks.", "result": "The request is still Needs review and the terms signature still awaits the admin's acceptance; nothing was approved automatically."}
+          ]
+        },
+        {
+          "ref": "COMP-19-N04",
+          "title": "Enrichment respects the same-country, name and conflict guards",
+          "preconditions": "A request whose register answer conflicts with an identifier already verified on it (foreign sister company, HRB collision or different LEI).",
+          "steps": [
+            {"step": "Run the enrichment as admin.", "result": "The conflicting identifier is not written; the run reports CONFLICT and lists the blocked write for the admin to decide on."}
+          ]
+        },
+        {
+          "ref": "COMP-19-N05",
+          "title": "A requestor cannot trigger enrichment or read the enrichment report",
+          "preconditions": "The requestor owns an onboarding request.",
+          "steps": [
+            {"step": "As the requestor, call the enrich action on the own request.", "result": "The call is refused with 403."},
+            {"step": "As the requestor, open the enrichment report of the own request.", "result": "The call is refused with 403."}
+          ]
+        }
+      ]
+    },
+    "COMP-20": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-20-N01",
+          "title": "A requestor cannot approve an onboarding request",
+          "preconditions": "The requestor has submitted an NL onboarding request.",
+          "steps": [
+            {"step": "As the requestor, call Approve on the own request.", "result": "The call is refused with 403."},
+            {"step": "Open the request as admin.", "result": "The request is still Needs review."}
+          ]
+        }
+      ]
+    },
+    "COMP-310": {
+      "area": "Onboarding",
+      "cases": [
+        {
+          "ref": "COMP-310-N01",
+          "title": "A participant who chose German receives system email in German",
+          "preconditions": "A freshly registered and activated applicant.",
+          "steps": [
+            {"step": "Choose Deutsch in the language menu of the participant portal.", "result": "The choice is stored for the account."},
+            {"step": "Complete and submit the application.", "result": "The application is Needs review."},
+            {"step": "Open the confirmation mail in Mailpit.", "result": "The subject is 'Wir haben Ihren Antrag erhalten' and the body is in German."}
+          ]
+        },
+        {
+          "ref": "COMP-310-N02",
+          "title": "English is the default when the browser language is not supported",
+          "preconditions": "A browser set to French (fr-FR), not signed in.",
+          "steps": [
+            {"step": "Open the public registration page.", "result": "The page is in English and the language menu shows en."}
+          ]
+        },
+        {
+          "ref": "COMP-310-N03",
+          "title": "A German browser opens the site in German without choosing a language",
+          "preconditions": "A browser set to German (de-DE), not signed in.",
+          "steps": [
+            {"step": "Open the public registration page.", "result": "The page is in German and the language menu shows de."}
+          ]
+        }
+      ]
+    }
+  }
+}

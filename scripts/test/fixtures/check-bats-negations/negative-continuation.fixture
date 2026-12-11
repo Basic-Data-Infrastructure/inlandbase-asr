@@ -1,0 +1,5 @@
+@test "a negation continued over lines, then more commands" {
+  ! grep -nE 'a|b' "$BATS_TEST_TMPDIR/none" \
+    | grep -v '^#'
+  [ -z "" ]
+}

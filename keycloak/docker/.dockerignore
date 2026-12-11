@@ -1,0 +1,5 @@
+# The Maven build (clean-staged-providers in keycloak/pom.xml) and release.sh's Keycloak step
+# remove earlier jars before staging, but a jar copied in by hand still reaches the image. The
+# kc-22-to-25 theme jar targets older Keycloak and would register the theme twice, so it never
+# enters the build context, whoever staged it there.
+assets/providers/*kc-22-to-25*

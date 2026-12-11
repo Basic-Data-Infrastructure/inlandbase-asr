@@ -1,0 +1,28 @@
+# Extends the register_extract table to capture additional business register facts:
+# registration_number, statutory_name, legal_form, rsin, establishment_number, and registration_start_date.
+databaseChangeLog:
+  - changeSet:
+      id: 016-register-extract-extended-fields
+      author: COMP-1500
+      changes:
+        - addColumn:
+            tableName: register_extract
+            columns:
+              - column:
+                  name: registration_number
+                  type: TEXT
+              - column:
+                  name: statutory_name
+                  type: TEXT
+              - column:
+                  name: legal_form
+                  type: TEXT
+              - column:
+                  name: rsin
+                  type: TEXT
+              - column:
+                  name: establishment_number
+                  type: TEXT
+              - column:
+                  name: registration_start_date
+                  type: date

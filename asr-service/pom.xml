@@ -1,0 +1,1173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>nl.bdi.asr</groupId>
+    <artifactId>asr-service</artifactId>
+    <version>${revision}</version>
+    <packaging>quarkus</packaging>
+
+    <properties>
+        <!-- Version of every module; the default applies when -Drevision is not given. -->
+        <revision>1.0.0-SNAPSHOT</revision>
+        <flatten-maven-plugin.version>1.7.0</flatten-maven-plugin.version>
+        <compiler-plugin.version>3.15.0</compiler-plugin.version>
+        <git-commit-id-plugin.version>10.0.1</git-commit-id-plugin.version>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
+        <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
+        <quarkus.platform.version>3.36.3</quarkus.platform.version>
+        <!-- Run integration tests (incl. @Tag("requires-database") via failsafe) by
+             default: a normal `./mvnw verify` exercises full coverage on any machine
+             with Docker. Docker-less environments (the AfkBuild sandbox, CI without a
+             container runtime) pass -DskipITs=true, which both skips the DB failsafe
+             execution AND activates the `no-docker` profile that lets Quarkus boot
+             without DevServices. -->
+        <skipITs>false</skipITs>
+        <surefire-plugin.version>3.5.4</surefire-plugin.version>
+        <!-- Metaspace cap for the failsafe fork. Quarkus's test classloader (FacadeClassLoader) keeps
+             one application open per distinct test stack (@TestProfile plus restricted test-resource
+             set) for the whole run, so a full GC frees none of their classes and metaspace grows
+             with the number of stacks (2.4 GB at the end of the DB tier on 2026-09-29). Uncapped,
+             that growth outran an 8 GiB CI runner and took the host down; capped, the fork fails fast
+             with OutOfMemoryError: Metaspace instead. 3g is that peak plus headroom. When a new
+             stack pushes past it, merge profiles rather than raise it. Override with
+             -Dfailsafe.maxMetaspaceSize=…; -DargLine does not reach the fork, because the Quarkus
+             plugin sets argLine itself. -->
+        <failsafe.maxMetaspaceSize>3g</failsafe.maxMetaspaceSize>
+        <!-- Heap cap for the same fork. Those open applications hold heap as well as metaspace, and
+             without -Xmx the fork gets the JVM default of a quarter of RAM, about 2 GiB on an 8 GiB
+             CI runner. The DB tier outgrew that on 2026-11-11 (OutOfMemoryError: Java heap space in
+             the Keycloak script ITs, which run last, at the high-water mark). 3g is that limit plus
+             headroom; the heap dump on OOM shows what filled it next time. When a new stack pushes
+             past it, merge profiles rather than raise it. Override with -Dfailsafe.maxHeapSize=…. -->
+        <failsafe.maxHeapSize>3g</failsafe.maxHeapSize>
+
+        <!-- Build-enforced Java formatting (ADR-00018). The eclipse-jdt version is the headless
+             formatter engine; keep it aligned with the IntelliJ "Adapter for Eclipse Code
+             Formatter" plugin's bundled engine so IDE and CI agree. Must parse Java 25. -->
+        <spotless-plugin.version>3.7.0</spotless-plugin.version>
+        <!-- 2.39.0, not 2.50.0: NullAway 0.12.7 (newest) still references EP-internal
+             classes that 2.50.0 removed; the pair must move in lockstep. -->
+        <error-prone.version>2.39.0</error-prone.version>
+        <nullaway.version>0.12.7</nullaway.version>
+        <!-- 4.40: 4.37 throws on Java 23+ `///` Markdown Javadoc comments; 4.40 handles them. -->
+        <spotless-eclipse-jdt.version>4.40</spotless-eclipse-jdt.version>
+
+        <open-api-generator.version>2.11.0</open-api-generator.version>
+        <assertj.version>3.27.7</assertj.version>
+        <!-- Playwright-for-Java drives the real-browser e2e tracer bullet (ADR-00015).
+             Not BOM-managed by the Quarkus platform, so the version is pinned here;
+             its Chromium browser is installed once in the e2e test's @BeforeAll, behind
+             the same Docker gate as the @Tag("requires-database") suite. -->
+        <playwright.version>1.48.0</playwright.version>
+        <commons-collections.version>4.6.0</commons-collections.version>
+        <jsoup.version>1.23.2</jsoup.version>
+        <!-- Security floors above what the Quarkus platform pins. A BOM imported first wins over the
+             platform BOM, so these two imports set the Netty and Jackson versions; drop an import once
+             the platform's own pin reaches the floor. -->
+        <netty-bom.version>4.1.137.Final</netty-bom.version>
+        <jackson-bom.version>2.21.7</jackson-bom.version>
+        <postgresql.driver.version>42.7.12</postgresql.driver.version>
+        <!-- `-Pcve` (Trivy dependency scan). Digest-pinned so a moved tag cannot change what the gate runs;
+             the same two properties sit in asr-service, asr-admin-portal and asr-participant-portal. -->
+        <trivy.image>sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c</trivy.image>
+        <trivy.severity>HIGH,CRITICAL</trivy.severity>
+        <!-- `-Pcoverage` floors: bundle-wide covered ratios (0.00-1.00) of the merged report. Raise them
+             when coverage rises. jacoco:check enforces them only with -Dcoverage.check.skip=false, so
+             -Pcoverage, which CI runs, stays report-only. -->
+        <coverage.line.minimum>0.94</coverage.line.minimum>
+        <coverage.branch.minimum>0.85</coverage.branch.minimum>
+        <coverage.check.skip>true</coverage.check.skip>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Before the platform BOM on purpose: Maven takes the first managed version it meets. -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>${quarkus.platform.artifact-id}</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Security floor above the platform's pin; drop once the platform reaches it. -->
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgresql.driver.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-core-runtime</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- Core's generic test fixtures (OnboardingFixtures, ParticipantFixtures, the @Mock fakes): marketplace-free,
+             shared with Core's own suite so neither keeps a copy. -->
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-core-runtime</artifactId>
+            <version>${revision}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-marketplace-kvk</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-marketplace-kbo</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-marketplace-gleif</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-marketplace-vies</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-marketplace-eherkenning</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-marketplace-document</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-marketplace-email</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bdinetwork</groupId>
+            <artifactId>bdi-marketplace-checks</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- Apache POI: server-side .xlsx parsing for the spreadsheet bulk import
+             (TDR-INLANDBASE-0003). poi-ooxml pulls in poi (the core) transitively. -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.4.1</version>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest-client-jackson</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest-jackson</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-oidc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-arc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-context-propagation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-keycloak-admin-rest-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-validator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-mailer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-qute</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-openapi</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-orm-panache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-liquibase</artifactId>
+        </dependency>
+        <!-- Build-time generation of Kubernetes manifests (target/kubernetes/) carrying
+             the TDR-CORE-0001 prod deployment shape: Liquibase init container + role-split
+             secrets. Image naming comes from quarkus-container-image-jib; the actual
+             image build stays opt-in via -Dquarkus.container-image.build=true. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-kubernetes</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-container-image-jib</artifactId>
+        </dependency>
+        <!-- /q/health/live + /q/health/ready endpoints; the kubernetes extension derives
+             the Deployment's liveness/readiness probes from them (management port). -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-health</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-oidc-client</artifactId>
+        </dependency>
+        <!-- JWT/JWS verification for the eHerkenning transient signed token
+             (ADR-00014 Option 2): ASR verifies signature/audience/freshness before
+             any claim feeds the provider. Brings the SmallRye JWT / Jose4j stack the
+             EHerkenningTokenVerifier builds on. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-jwt</artifactId>
+        </dependency>
+        <dependency>
+          <groupId>org.apache.commons</groupId>
+          <artifactId>commons-collections4</artifactId>
+          <version>${commons-collections.version}</version>
+        </dependency>
+        <!-- Mints self-signed tokens in-test only (no live broker / no Keycloak
+             round-trip), per the ADR: production transport format is deferred to
+             KEYC-1192, so #43 is driven by a self-signed token. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-jwt-build</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Parses the rendered mail HTML so the template tests assert on elements, not on regexes over the raw string. -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>${jsoup.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-test-security</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Real-browser e2e harness (ADR-00015): drives Chromium through the
+             packaged asr-participant-portal BFF so login, step-up and portal behaviour are
+             exercised, not just the HTTP/token layer. Test scope; pinned (not
+             BOM-managed). -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>${playwright.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Drives the Mailpit SMTP sink in KeycloakApplicantAccountProvisionerIT:
+             a plain GenericContainer started from a QuarkusTestResourceLifecycleManager.
+             Version is managed by the Quarkus BOM (the same Testcontainers the
+             Postgres/Keycloak DevServices already use), so none is pinned here. -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.4.2</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Stubs api.gleif.org in GleifLeiClientWireMockTest (COMP-204): the only way to exercise the MicroProfile
+             REST client's own wiring (JSON:API reader, bracketed @QueryParam encoding, base-URL config) without a
+             hand-rolled HttpClient or a real outbound call. Not BOM-managed by the Quarkus platform; pinned here. -->
+        <dependency>
+            <groupId>org.wiremock</groupId>
+            <artifactId>wiremock</artifactId>
+            <version>3.10.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <!-- Parses target/kubernetes/kubernetes.yml in KubernetesManifestIT. Declared
+             compile (its current effective scope via quarkus-smallrye-openapi) rather
+             than test, so this direct declaration cannot downgrade the runtime scope. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-yaml</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Shared by the `release` and `cve` profiles. -->
+                <plugin>
+                    <groupId>org.cyclonedx</groupId>
+                    <artifactId>cyclonedx-maven-plugin</artifactId>
+                    <version>2.9.1</version>
+                    <configuration>
+                        <outputFormat>json</outputFormat>
+                        <!-- Emit target/asr-service.cdx.json, the house *.cdx.json convention the CI
+                             workflow archives (matches the dashboard deploy SBOM naming). -->
+                        <outputName>asr-service.cdx</outputName>
+                        <!-- This module is not deployed to a Maven repo (packaging `quarkus`, deploy
+                             skipped), but its SBOM is still wanted, so opt out of the plugin's default
+                             "skip when not deployed" guard. -->
+                        <skipNotDeployed>false</skipNotDeployed>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>${flatten-maven-plugin.version}</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten-clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>quarkus-maven-plugin</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <extensions>true</extensions>
+            </plugin>
+            <!-- Writes git.properties into the jar so a deployed artefact names the revision it was
+                 built from: images go out under the mutable 1.0.0-SNAPSHOT tag, and nothing else
+                 records it. Only the listed keys are written — git.remote.origin.url can carry
+                 credentials. -->
+            <plugin>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
+                <version>${git-commit-id-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                    <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                    <includeOnlyProperties>
+                        <includeOnlyProperty>^git\.commit\.id(\.abbrev)?$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.commit\.time$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.branch$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.dirty$</includeOnlyProperty>
+                        <includeOnlyProperty>^git\.build\.time$</includeOnlyProperty>
+                    </includeOnlyProperties>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${compiler-plugin.version}</version>
+                <configuration>
+                    <parameters>true</parameters>
+                    <!-- Forked so the -J prefixed add-exports flags reach the compiler JVM
+                         from this pom alone; an in-process compiler would need them in
+                         .mvn/jvm.config, and the repo carries none. -->
+                    <fork>true</fork>
+                    <compilerArgs>
+                        <arg>-XDcompilePolicy=simple</arg>
+                        <arg>--should-stop=ifError=FLOW</arg>
+                        <!-- Only NullAway is armed: the JSpecify @NullMarked/@Nullable contracts
+                             (java-conventions §1) are load-bearing, so violating them fails the
+                             build instead of surfacing as an IDE-only warning. The rest of the
+                             Error Prone suite stays off — enabling it is a separate decision. -->
+                        <!-- ExternalInitAnnotations: Hibernate populates entity fields after the
+                             no-arg constructor, so @Entity/@Embeddable classes are externally
+                             initialized — without this every entity field trips the
+                             field-initialization check. -->
+                        <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:ExternalInitAnnotations=jakarta.persistence.Entity,jakarta.persistence.Embeddable,jakarta.persistence.MappedSuperclass -XepOpt:NullAway:HandleTestAssertionLibraries=true</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                        <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                        <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+                    </compilerArgs>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>com.google.errorprone</groupId>
+                            <artifactId>error_prone_core</artifactId>
+                            <version>${error-prone.version}</version>
+                        </path>
+                        <path>
+                            <groupId>com.uber.nullaway</groupId>
+                            <artifactId>nullaway</artifactId>
+                            <version>${nullaway.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire-plugin.version}</version>
+                <configuration>
+                    <argLine>@{argLine}</argLine>
+                    <!-- Each testcase is named by its @DisplayName in TEST-*.xml, so the CI test-results report
+                         reads as a sentence. Only the testcase name is phrased: file names and suite
+                         class names stay FQCNs, because tools/build-timing/analyze.py keys on the suite class
+                         and AfkBuild counts reports by file name (*BrowserE2EIT*.xml). -->
+                    <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+                        <usePhrasedFileName>false</usePhrasedFileName>
+                        <usePhrasedTestSuiteClassName>false</usePhrasedTestSuiteClassName>
+                        <usePhrasedTestCaseClassName>false</usePhrasedTestCaseClassName>
+                        <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+                    </statelessTestsetReporter>
+                    <!-- Exclude tests that require a live Postgres (DevServices / Docker).
+                         Those tests carry @Tag("requires-database") and run via failsafe
+                         when a container runtime is available (-DskipITs=false). -->
+                    <excludedGroups>requires-database</excludedGroups>
+                    <systemPropertyVariables>
+                        <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                        <maven.home>${maven.home}</maven.home>
+                        <!-- Secondary orderer for Quarkus's QuarkusTestProfileAwareClassOrderer: groups
+                             @QuarkusTest classes by the containers they need, so a shared stack starts once
+                             (COMP-370). Set here, NOT in a project junit-platform.properties — JUnit reads
+                             only the first such file on the classpath and a project copy would replace the
+                             one inside quarkus-junit, dropping both the orderer and extension autodetection.
+                             QuarkusTestClassOrderingTest guards all of that. -->
+                        <quarkus.test.class-orderer>org.bdinetwork.asr.TestStackClassOrderer</quarkus.test.class-orderer>
+                        <!-- Belt-and-suspenders alongside the application.properties default: the
+                             build-time Compose Dev Services @ConfigMapping does not pick up the
+                             application.properties value for the classloader that JUnit's own
+                             test-discovery step (ArchUnit, Jupiter) creates before any test runs, so a
+                             properties-only disable leaves that step racing every other container for
+                             the fixed host ports 1025/8025. A system property reaches that same
+                             classloader and is honored there. -->
+                        <quarkus.compose.devservices.enabled>false</quarkus.compose.devservices.enabled>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${surefire-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <!-- Skipped by default, so a plain verify spends no time here. Its **/*IT.java
+                             selection has no tag filter of its own: only the `live-smoke` profile below enables
+                             it, and that profile's <groups>live-smoke</groups> narrows it to the three
+                             *LiveSmokeIT classes. Every other *IT class carries @Tag("requires-database") and
+                             runs in database-integration-tests; KubernetesManifestIT runs in
+                             verify-kubernetes-manifest. TestConventionTest enforces that tagging. -->
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                            <skipITs>true</skipITs>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Database-dependent @QuarkusTest methods carry @Tag("requires-database")
+                             and are excluded from surefire (which runs without Docker). This
+                             execution gates them via failsafe when a Docker daemon / Postgres
+                             DevService is available. Activate with -DskipITs=false or via the
+                             -Pnative profile. -->
+                        <id>database-integration-tests</id>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <!-- Selection is by tag alone: the wildcards offer every test class and
+                                     <groups> below keeps only the requires-database ones — JUnit's tag
+                                     filter prunes the rest before any Quarkus boot, so the wildcards cost
+                                     discovery only. A hand-maintained class list here masked tagged tests
+                                     repeatedly (COMP-146; removed by COMP-394). DatabaseTierSelectionTest
+                                     pins this shape; TestConventionTest guards the tag placement. -->
+                                <include>**/*Test.java</include>
+                                <include>**/*IT.java</include>
+                            </includes>
+                            <groups>requires-database</groups>
+                            <!-- Opt-in classes: KeycloakConfigCliSpikeIT pulls a third-party image and needs the
+                                 network, so it runs only under -Pkeycloak-config-cli-spike. -->
+                            <excludedGroups>keycloak-config-cli-spike</excludedGroups>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Manifests are written by quarkus:build during package, AFTER
+                             surefire — only failsafe can see target/kubernetes/. Gated behind
+                             -Prelease (COMP-623): skipped by default here (skipITs=true)
+                             so a plain `verify` does not pay for it; the release profile
+                             below re-opens this execution by id and flips skipITs back to
+                             false so a release build still gates the deployment shape. -->
+                        <id>verify-kubernetes-manifest</id>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                            <skipITs>true</skipITs>
+                            <includes>
+                                <include>**/KubernetesManifestIT.java</include>
+                            </includes>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Runs the Jib-built backend image against a Testcontainers Postgres, so it needs
+                             the image that only -Pimages builds. Skipped by default; the images profile below
+                             re-opens it by id, and an absent image then FAILS the class rather than skipping it. -->
+                        <id>verify-backend-image-migration</id>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                            <skipITs>true</skipITs>
+                            <includes>
+                                <include>**/BackendImageMigrationIT.java</include>
+                            </includes>
+                            <systemPropertyVariables>
+                                <asr.backend.image>bdi/asr:${project.version}</asr.backend.image>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </execution>
+                </executions>
+                <configuration>
+                    <argLine>@{argLine} -XX:MaxMetaspaceSize=${failsafe.maxMetaspaceSize} -Xmx${failsafe.maxHeapSize} -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=${project.build.directory}</argLine>
+                    <!-- Same phrased testcase names as surefire above. -->
+                    <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+                        <usePhrasedFileName>false</usePhrasedFileName>
+                        <usePhrasedTestSuiteClassName>false</usePhrasedTestSuiteClassName>
+                        <usePhrasedTestCaseClassName>false</usePhrasedTestCaseClassName>
+                        <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+                    </statelessTestsetReporter>
+                    <systemPropertyVariables>
+                        <native.image.path>${project.build.directory}/${project.build.finalName}-runner</native.image.path>
+                        <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                        <maven.home>${maven.home}</maven.home>
+                        <!-- Same class orderer as surefire (see the note there). This is the execution where it
+                             pays: the browser-e2e stacks each carry a ~17 s Keycloak. -->
+                        <quarkus.test.class-orderer>org.bdinetwork.asr.TestStackClassOrderer</quarkus.test.class-orderer>
+                        <!-- Same Compose Dev Services guard as surefire (see the note there). -->
+                        <quarkus.compose.devservices.enabled>false</quarkus.compose.devservices.enabled>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <!-- JaCoCo (COMP-106) and CycloneDX (COMP-106) are NOT declared here: both moved under
+                 -Prelease (COMP-623), so a plain `./mvnw verify` no longer pays for coverage
+                 instrumentation/report generation or SBOM generation (~1-2 min). See the `release`
+                 profile below for their full declarations, unchanged from before the move. -->
+            <!-- Build-enforced Java formatting (ADR-00018; fills the #111 / TDR-INLANDBASE-0004 format gate).
+                 Single source of truth: config/eclipse-formatter.xml (profile asr-style) consumed
+                 identically by the build, Eclipse, IntelliJ (Adapter for Eclipse Code Formatter
+                 plugin) and VS Code. The <eclipse> step is pinned (<version>) to keep the headless
+                 CI engine aligned with the IntelliJ Adapter plugin's bundled engine. `check` is
+                 bound to `verify`, so `./mvnw verify` fails on any unformatted file; run
+                 `./mvnw spotless:apply` to fix. -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless-plugin.version}</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/main/java/**/*.java</include>
+                            <include>src/test/java/**/*.java</include>
+                        </includes>
+                        <removeUnusedImports/>
+                        <!-- Normalised, not preserved: java, javax, jakarta, org, com, others;
+                             static imports last (#). -->
+                        <importOrder>
+                            <order>java,javax,jakarta,org,com,\#</order>
+                        </importOrder>
+                        <!-- No wildcard imports; the build fails on any `import x.*`. -->
+                        <forbidWildcardImports/>
+                        <eclipse>
+                            <version>${spotless-eclipse-jdt.version}</version>
+                            <file>${project.basedir}/config/eclipse-formatter.xml</file>
+                        </eclipse>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <!-- `check` binds to the `verify` phase by default, so `./mvnw verify`
+                             fails on any unformatted file. Armed here (not in the plumbing-only
+                             baseline) now that the tree is fully compliant. -->
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- Builds the container image as part of `package`; the aggregator's -Pimages
+             activates it for every module that has one. -->
+        <profile>
+            <id>images</id>
+            <properties>
+                <quarkus.container-image.build>true</quarkus.container-image.build>
+                <!-- Jib's default application layers cache is one directory under java.io.tmpdir that every module
+                     shares; the modules build in parallel (-T), so each keeps its own. The modules declare no
+                     parent to inherit it from; JibLayersCachePerModuleTest holds every Jib module to it. -->
+                <quarkus.jib.application-layers-cache>${project.build.directory}/jib-application-layers-cache</quarkus.jib.application-layers-cache>
+            </properties>
+            <build>
+                <plugins>
+                    <!-- The image exists only under this profile, so the IT that runs it is enabled here. -->
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>verify-backend-image-migration</id>
+                                <configuration>
+                                    <skipITs>false</skipITs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Keeps the IDE build out of Maven's target/. m2e (and jdtls, the Java language server
+                 agents use, which embeds it) sets the `m2e.version` property during its workspace
+                 build; a plain `mvn` never does. Without this, m2e generates a .classpath whose
+                 output folders are target/classes and target/test-classes, so a language server
+                 starting or rebuilding while `verify` runs rewrites every class file under the test
+                 JVM, and the run goes red with NoClassDefFoundError on `Outer$1` classes that the
+                 same commit does not produce in isolation. Outside target/ on purpose: `mvn clean`
+                 must not delete the folders the language server's classpath points at. -->
+            <id>ide-build-directory</id>
+            <activation>
+                <property>
+                    <name>m2e.version</name>
+                </property>
+            </activation>
+            <build>
+                <directory>${project.basedir}/target-ide</directory>
+            </build>
+        </profile>
+        <profile>
+            <!-- Opt-in formatter: `./mvnw -Pformat <goal>` reformats the tree in place before
+                 compilation, instead of the default fail-fast `spotless:check` bound to `verify`.
+                 Bound to `process-sources` (the phase just before `compile`) so it runs on any
+                 compiling build with or without `clean`, ahead of javac. Inherits the plugin-level
+                 config (includes, eclipse-formatter.xml, import order). Deliberately NOT
+                 default-active: CI and a plain `./mvnw verify` keep the fail-on-unformatted gate so
+                 the formatter never silently churns a working tree or masks a misconfigured editor.
+                 `apply` here then `check` at verify is a no-op. -->
+            <id>format</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.diffplug.spotless</groupId>
+                        <artifactId>spotless-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>spotless-apply-before-compile</id>
+                                <phase>process-sources</phase>
+                                <goals>
+                                    <goal>apply</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Docker-less builds (AfkBuild sandbox, CI without a container runtime).
+                 Activated automatically whenever -DskipITs=true is passed, so a single
+                 flag both skips the DB-dependent failsafe tests and lets Quarkus boot
+                 for surefire: without these overrides the DevServices build step probes
+                 the Docker socket during augmentation and crashes the test-discovery JVM
+                 ("configure the datasource URL or ensure the Docker daemon is running").
+                 The 55 non-database tests (REST, validation, domain model) still run and
+                 still exercise the authenticated-by-default HTTP policy (enforced by
+                 Quarkus independently of OIDC). The @Tag("requires-database") tests are
+                 skipped here and run on any Docker-equipped machine via a plain
+                 `./mvnw verify`. -->
+            <id>no-docker</id>
+            <activation>
+                <property>
+                    <name>skipITs</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <systemPropertyVariables>
+                                <quarkus.devservices.enabled>false</quarkus.devservices.enabled>
+                                <quarkus.datasource.active>false</quarkus.datasource.active>
+                                <quarkus.hibernate-orm.active>false</quarkus.hibernate-orm.active>
+                                <quarkus.liquibase.enabled>false</quarkus.liquibase.enabled>
+                                <quarkus.oidc.enabled>false</quarkus.oidc.enabled>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>native</id>
+            <activation>
+                <property>
+                    <name>native</name>
+                </property>
+            </activation>
+            <properties>
+                <quarkus.package.jar.enabled>false</quarkus.package.jar.enabled>
+                <skipITs>false</skipITs>
+                <quarkus.native.enabled>true</quarkus.native.enabled>
+            </properties>
+        </profile>
+        <profile>
+            <!-- CI `build` job (SVP02; COMP-106): run the full DB failsafe tier but WITHOUT the
+                 real-browser Playwright tests. Re-opens the base `database-integration-tests`
+                 execution by id and sets its <excludedGroups> to @Tag("browser-e2e") plus the opt-in
+                 keycloak-config-cli-spike tag (a profile's <excludedGroups> replaces the base value, so
+                 the base exclusion is repeated here); failsafe
+                 maps that to a JUnit5 ExcludeTags filter that wins over the base
+                 <groups>requires-database</groups> IncludeTags, so the browser-e2e classes are
+                 dropped while every other requires-database test still runs. Tag-driven, so adding
+                 or renaming a browser e2e class needs no edit here. ADDITIVE only — when this
+                 profile is inactive (a plain local `./mvnw verify`) the base execution still runs
+                 the browser e2e classes once. Browser e2e no longer runs in CI at all (the former
+                 dedicated `e2e` job was removed); run them locally or via -Pci-only-browser-e2e. -->
+            <id>ci-skip-browser-e2e</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>database-integration-tests</id>
+                                <configuration>
+                                    <excludedGroups>browser-e2e,keycloak-config-cli-spike</excludedGroups>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- ON-DEMAND browser e2e (ADR-00015; COMP-106): run ONLY the @Tag("browser-e2e")
+                 Playwright tests, exactly ONCE. The real-browser tier no longer runs in CI (the
+                 former dedicated `e2e` job was removed per the "exclude from pipeline" decision);
+                 this profile stays so a developer can still drive them locally with
+                 `./mvnw -Pci-only-browser-e2e verify` (NO -Dit.test — that filter overrides the
+                 POM <includes>/<excludes> of EVERY failsafe execution, re-running each class across
+                 all three executions and colliding on the pinned Keycloak port).
+                 Re-opens each execution by id: SKIPS verify-kubernetes-manifest (the default *IT.java
+                 execution is already skipped by default — see its own comment), then narrows
+                 database-integration-tests to the browser-e2e tag via <groups> (overriding the base
+                 requires-database IncludeTags). Result: exactly ONE failsafe execution runs the browser
+                 e2e classes ONCE each, one Keycloak boot reused across them, no pinned-port collision.
+                 Tag-driven, so a new browser e2e class is picked up automatically once it carries
+                 @Tag("browser-e2e"). -->
+            <id>ci-only-browser-e2e</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <!-- Manifest gate: not part of the browser e2e run; skip. -->
+                                <id>verify-kubernetes-manifest</id>
+                                <configuration>
+                                    <skipITs>true</skipITs>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <!-- Run ONLY the @Tag("browser-e2e") classes, once. Overrides the
+                                     base <groups>requires-database</groups> IncludeTags with
+                                     browser-e2e; the base wildcard <includes> are inherited and
+                                     scanned, but only the browser-e2e-tagged classes match. -->
+                                <id>database-integration-tests</id>
+                                <configuration>
+                                    <groups>browser-e2e</groups>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- ON-DEMAND keycloak-config-cli spike (TDR-INLANDBASE-0090): run ONLY KeycloakConfigCliSpikeIT, which
+                 needs Docker and the network for the kcc image. Re-opens database-integration-tests by id,
+                 selects the keycloak-config-cli-spike tag and clears the base exclusion of that same tag
+                 (combine.self="override": an empty child would otherwise keep the parent's value), and
+                 skips surefire so no unit test runs. No -Dit.test: that filter overrides the includes of
+                 every failsafe execution at once. -->
+            <id>keycloak-config-cli-spike</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <skipTests>true</skipTests>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>database-integration-tests</id>
+                                <configuration>
+                                    <groups>keycloak-config-cli-spike</groups>
+                                    <excludedGroups combine.self="override"/>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- ON-DEMAND live smoke: run the @Tag("live-smoke") classes against the real
+                 external service each guards (GLEIF, kbodata.app, VIES) instead of the skip-gated default.
+                 Re-opens the base `default` execution by id (Maven's merge key for the failsafe execution
+                 that omits an <id>), flips skipITs back to false, and swaps its IncludeTags to live-smoke.
+                 Each *LiveSmokeIT class still carries its own class-level @EnabledIfSystemProperty, so
+                 `-Plive-smoke verify` alone reports every one of them skipped; naming the property for the
+                 one you want runs it for real, e.g. `-Plive-smoke verify -Dgleif.live.smoke=true` runs
+                 GleifLiveSmokeIT and reports the other two skipped. No -Dit.test: that filter overrides the
+                 POM <includes>/<excludes> of every failsafe execution at once (see the ci-only-browser-e2e
+                 comment above), which is unnecessary here — the tag alone already narrows this execution to
+                 the three live-smoke classes. -->
+            <id>live-smoke</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>default</id>
+                                <configuration>
+                                    <skipITs>false</skipITs>
+                                    <groups>live-smoke</groups>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Release/packaging checks (COMP-623): the CycloneDX SBOM and the KubernetesManifestIT
+                 deployment-shape gate cost wall-clock time that a plain local `./mvnw verify` should
+                 not pay for on every edit-compile-test loop. Activate with `-Prelease` for a release
+                 build or CI's build job (which archives the SBOM) — `testing-support/verify full`
+                 (COMP-622) always includes this profile. JaCoCo moved to its own `coverage` profile
+                 so coverage can be measured without the packaging checks; CI and `verify full`
+                 activate both. -->
+            <id>release</id>
+            <build>
+                <plugins>
+                    <!-- Re-opens the base execution by id (line ~378) and flips skipITs back to
+                         false so a release build still gates the deployment shape. -->
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>verify-kubernetes-manifest</id>
+                                <configuration>
+                                    <skipITs>false</skipITs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- CycloneDX SBOM (SVP07 SBOM + vuln scan; COMP-106). makeBom emits the application
+                         SBOM in JSON during package so CI can archive target/*.cdx.json as a build
+                         artifact. Report-only: the SBOM is generated and archived, never gated here;
+                         `-Pcve` gates on it. Version and configuration: see pluginManagement. -->
+                    <plugin>
+                        <groupId>org.cyclonedx</groupId>
+                        <artifactId>cyclonedx-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>cyclonedx-make-bom</id>
+                                <goals>
+                                    <goal>makeBom</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Coverage: `-Pcoverage` instruments every test tier with JaCoCo and writes
+                 target/jacoco.exec (import into IntelliJ via Run > Show Coverage Data) plus
+                 target/site/jacoco/{index.html,jacoco.xml,jacoco.csv}. tools/coverage/crap.py ranks
+                 methods by CRAP score from that jacoco.xml. Kept out of a plain `verify` because
+                 instrumentation slows every test JVM. -->
+            <id>coverage</id>
+            <dependencies>
+                <!-- Quarkus transforms CDI beans, Panache repositories and some resources and defines
+                     them without a code source. The plain agent skips those classes, or, with
+                     inclnolocationclasses, records them against bytes no report can match: about 90
+                     classes read 0% although tested. This extension instruments what Quarkus runs. -->
+                <dependency>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-jacoco</artifactId>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <!-- Two writers, one file each, merged at verify:
+                         - quarkus-jacoco covers every @QuarkusTest, in both tiers, into
+                           target/jacoco-quarkus.exec. reuse-data-file keeps the failsafe fork from
+                           deleting what the surefire fork wrote; its own report is off, the merged one
+                           below replaces it.
+                         - the agent covers the tests that never boot Quarkus, into target/jacoco-agent.exec.
+                           It ignores the QuarkusClassLoader so no class is counted twice.
+                         prepare-agent SETS the `argLine` property that surefire and failsafe reference as
+                         @{argLine} but is otherwise UNSET — do NOT hardcode argLine anywhere or it clobbers
+                         the agent. With -Dcoverage.check.skip=false, jacoco-check fails the build below the
+                         coverage.line.minimum and coverage.branch.minimum properties. -->
+                    <plugin>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <systemPropertyVariables>
+                                <quarkus.jacoco.reuse-data-file>true</quarkus.jacoco.reuse-data-file>
+                                <quarkus.jacoco.report>false</quarkus.jacoco.report>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <systemPropertyVariables>
+                                <quarkus.jacoco.reuse-data-file>true</quarkus.jacoco.reuse-data-file>
+                                <quarkus.jacoco.report>false</quarkus.jacoco.report>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <version>0.8.13</version>
+                        <executions>
+                            <execution>
+                                <id>jacoco-prepare-agent</id>
+                                <goals>
+                                    <goal>prepare-agent</goal>
+                                </goals>
+                                <configuration>
+                                    <destFile>${project.build.directory}/jacoco-agent.exec</destFile>
+                                    <exclClassLoaders>*QuarkusClassLoader</exclClassLoaders>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>jacoco-merge</id>
+                                <!-- Bind to verify so the merge runs AFTER the failsafe DB tier has written. -->
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>merge</goal>
+                                </goals>
+                                <configuration>
+                                    <fileSets>
+                                        <fileSet>
+                                            <directory>${project.build.directory}</directory>
+                                            <includes>
+                                                <include>jacoco-agent.exec</include>
+                                                <include>jacoco-quarkus.exec</include>
+                                            </includes>
+                                        </fileSet>
+                                    </fileSets>
+                                    <destFile>${project.build.directory}/jacoco.exec</destFile>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>jacoco-report</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>report</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>jacoco-check</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                                <configuration>
+                                    <skip>${coverage.check.skip}</skip>
+                                    <dataFile>${project.build.directory}/jacoco.exec</dataFile>
+                                    <rules>
+                                        <rule>
+                                            <element>BUNDLE</element>
+                                            <limits>
+                                                <limit>
+                                                    <counter>LINE</counter>
+                                                    <value>COVEREDRATIO</value>
+                                                    <minimum>${coverage.line.minimum}</minimum>
+                                                </limit>
+                                                <limit>
+                                                    <counter>BRANCH</counter>
+                                                    <value>COVEREDRATIO</value>
+                                                    <minimum>${coverage.branch.minimum}</minimum>
+                                                </limit>
+                                            </limits>
+                                        </rule>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Dependency CVE gate: `mvn -f asr-service/pom.xml -Pcve verify` fails on any fixed HIGH or CRITICAL finding in the
+                 module's CycloneDX SBOM that .trivyignore.yaml does not allow. Trivy runs from a digest-pinned Docker
+                 image, so the host needs Docker and nothing else. -->
+            <id>cve</id>
+            <build>
+                <plugins>
+                    <!-- The SBOM Trivy scans. Same execution id as the release profile, so the two profiles
+                         together still produce one SBOM. -->
+                    <plugin>
+                        <groupId>org.cyclonedx</groupId>
+                        <artifactId>cyclonedx-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>cyclonedx-make-bom</id>
+                                <goals>
+                                    <goal>makeBom</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <executions>
+                            <execution>
+                                <id>trivy-scan-sbom</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>docker</executable>
+                                    <arguments>
+                                        <argument>run</argument>
+                                        <argument>--rm</argument>
+                                        <argument>--volume</argument>
+                                        <argument>${project.basedir}/..:/work:ro</argument>
+                                        <argument>--volume</argument>
+                                        <argument>trivy-cache:/root/.cache</argument>
+                                        <argument>--workdir</argument>
+                                        <argument>/work</argument>
+                                        <argument>aquasec/trivy@${trivy.image}</argument>
+                                        <argument>sbom</argument>
+                                        <argument>--quiet</argument>
+                                        <argument>--severity</argument>
+                                        <argument>${trivy.severity}</argument>
+                                        <argument>--ignore-unfixed</argument>
+                                        <argument>--exit-code</argument>
+                                        <argument>1</argument>
+                                        <argument>--ignorefile</argument>
+                                        <argument>.trivyignore.yaml</argument>
+                                        <argument>asr-service/target/asr-service.cdx.json</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

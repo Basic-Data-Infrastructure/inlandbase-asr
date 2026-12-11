@@ -1,0 +1,16 @@
+# Parity fixture: the dev environment, as infrastructure/azure-cluster/envs/dev/asr renders it.
+namespace: asr-dev
+domainLabel: dev.preview
+keycloakNamespace: keycloak-dev
+mailpitNamespace: mailpit-dev
+keyVaultPrefix: devenv
+imageTag: 1.0.0-SNAPSHOT-dev
+database:
+  name: asr_dev
+migrations:
+  contexts: prod,dev
+certificate:
+  enabled: true
+# Simulated data only, so it trusts the committed dev realm key (TDR-MARKETPLACE-0096, asr-env-contract.sh).
+eherkenning:
+  tokenPublicKeyLocation: eherkenning/dev-asr-participant-realm-public.pem

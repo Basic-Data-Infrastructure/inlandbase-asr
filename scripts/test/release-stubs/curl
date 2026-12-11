@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# curl fake for release.bats: the three registry API calls pin-release.sh makes to read a revision
+# label, answered from FAKE_ACR (see the az fake). bdi/asr answers with a multi-arch index whose one
+# child is <digest>-child, as Jib's images do; the other repositories with a single manifest.
+#
+# And the Jira REST calls of release.sh's Fix Version step (rest/api/3/...), answered from the
+# directory FAKE_JIRA, which they mutate so that a re-run sees what the first run left:
+#   versions.json        the array project/COMP/versions returns ([{"id","name","released"}])
+#   issue-<KEY>.json     what issue/<KEY>?fields=fixVersions returns ({"fields":{"fixVersions":[{"name"}]}})
+# A call fails (exit 22, as curl --fail does on a 4xx) when FAKE_JIRA_FAIL, a space-separated list,
+# holds "all", the call's ticket key, or "version" (creating a version) or "versions"
+# (reading them). Every call is logged with its method and body, as the other fakes log theirs.
+echo "curl $*" >>"${STUB_LOG:?stub needs STUB_LOG}"
+url=""; method=GET; body=""; prev=""
+for a in "$@"; do
+  [[ "$a" == https://* ]] && url=$a
+  [[ "$prev" == --request ]] && method=$a
+  [[ "$prev" == --data ]] && body=$a
+  prev=$a
+done
+path=${url#https://*/}
+jira_fails() { [[ " ${FAKE_JIRA_FAIL:-} " == *" all "* || " ${FAKE_JIRA_FAIL:-} " == *" $1 "* ]]; }
+# A header passed with --config - (or a file) arrives on stdin, not on the command line.
+for a in "$@"; do [[ "$a" == --config ]] && { cat >/dev/null; break; }; done
+case "$path" in
+  oauth2/token) cat >/dev/null; echo '{"access_token":"fake-access-token"}' ;;   # body on stdin
+  v2/*/manifests/*)
+    repo=${path#v2/}; repo=${repo%/manifests/*}; ref=${path##*/manifests/}
+    if [[ "$repo" == bdi/asr && "$ref" != *-child ]]; then
+      printf '{"mediaType":"application/vnd.docker.distribution.manifest.list.v2+json","manifests":[{"digest":"%s-child"}]}\n' "$ref"
+    else
+      printf '{"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{"digest":"%s"}}\n' "${ref%-child}"
+    fi ;;
+  v2/*/blobs/*)
+    repo=${path#v2/}; repo=${repo%/blobs/*}; digest=${path##*/blobs/}
+    f="${FAKE_ACR:?}/digests/${repo//\//_}@$digest"
+    [[ -f "$f" ]] || exit 22
+    rev="$(cat "$f")"
+    if [[ -n "$rev" ]]; then
+      printf '{"config":{"Labels":{"org.opencontainers.image.revision":"%s"}}}\n' "$rev"
+    else
+      echo '{"config":{"Labels":{}}}'
+    fi ;;
+  rest/api/3/project/*/versions)
+    jira_fails versions && exit 22
+    cat "${FAKE_JIRA:?}/versions.json" ;;
+  rest/api/3/version)   # POST: a new version, the next id
+    jira_fails version && exit 22
+    f="${FAKE_JIRA:?}/versions.json"
+    jq --argjson b "$body" '. + [{id: ("v" + (length + 1 | tostring)), name: $b.name, released: $b.released}]' "$f" >"$f.new" && mv "$f.new" "$f"
+    echo '{}' ;;
+  rest/api/3/issue/*)
+    key=${path#rest/api/3/issue/}; key=${key%%\?*}
+    jira_fails "$key" && exit 22
+    f="${FAKE_JIRA:?}/issue-$key.json"
+    [[ -f "$f" ]] || exit 22
+    if [[ "$method" == PUT ]]; then   # only update.fixVersions[{add:{name}}] is understood
+      jq --argjson b "$body" '.fields.fixVersions += [$b.update.fixVersions[].add]' "$f" >"$f.new" && mv "$f.new" "$f"
+      echo '{}'
+    else
+      cat "$f"
+    fi ;;
+  *) exit 22 ;;
+esac

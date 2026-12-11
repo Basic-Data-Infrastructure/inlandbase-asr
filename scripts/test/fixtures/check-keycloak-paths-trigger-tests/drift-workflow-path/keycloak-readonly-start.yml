@@ -1,0 +1,13 @@
+name: keycloak-readonly-start
+on:
+  push:
+    branches: [main]
+    paths:
+      - "charts/bdi-keycloak/**"
+      - "keycloak-new/**"
+      - "pom.xml"
+jobs:
+  readonly-start:
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"

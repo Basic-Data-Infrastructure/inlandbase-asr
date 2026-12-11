@@ -1,0 +1,764 @@
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo
+<< /Registry (FigmaPDF)
+   /Ordering (FigmaPDF)
+   /Supplement 0
+>> def
+/CMapName /A-B-C def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+1 beginbfchar
+<00> <0056>
+endbfchar
+1 beginbfchar
+<01> <0065>
+endbfchar
+1 beginbfchar
+<02> <0020>
+endbfchar
+1 beginbfchar
+<03> <0054>
+endbfchar
+1 beginbfchar
+<04> <006D>
+endbfchar
+1 beginbfchar
+<05> <0061>
+endbfchar
+1 beginbfchar
+<06> <0042>
+endbfchar
+1 beginbfchar
+<07> <0064>
+endbfchar
+1 beginbfchar
+<08> <0072>
+endbfchar
+1 beginbfchar
+<09> <006F>
+endbfchar
+1 beginbfchar
+<0A> <0074>
+endbfchar
+1 beginbfchar
+<0B> <0052>
+endbfchar
+1 beginbfchar
+<0C> <006C>
+endbfchar
+1 beginbfchar
+<0D> <0069>
+endbfchar
+1 beginbfchar
+<0E> <0020>
+endbfchar
+1 beginbfchar
+<0F> <0065>
+endbfchar
+1 beginbfchar
+<10> <0064>
+endbfchar
+1 beginbfchar
+<11> <0079>
+endbfchar
+1 beginbfchar
+<12> <0070>
+endbfchar
+1 beginbfchar
+<13> <006E>
+endbfchar
+1 beginbfchar
+<14> <0074>
+endbfchar
+1 beginbfchar
+<15> <006F>
+endbfchar
+1 beginbfchar
+<16> <0073>
+endbfchar
+1 beginbfchar
+<17> <006D>
+endbfchar
+1 beginbfchar
+<18> <0061>
+endbfchar
+1 beginbfchar
+<19> <0043>
+endbfchar
+1 beginbfchar
+<1A> <0073>
+endbfchar
+1 beginbfchar
+<1B> <0065>
+endbfchar
+1 beginbfchar
+<1C> <0041>
+endbfchar
+1 beginbfchar
+<1D> <0074>
+endbfchar
+1 beginbfchar
+<1E> <0076>
+endbfchar
+1 beginbfchar
+<1F> <0069>
+endbfchar
+1 beginbfchar
+<20> <0063>
+endbfchar
+1 beginbfchar
+<21> <006E>
+endbfchar
+1 beginbfchar
+<22> <0065>
+endbfchar
+1 beginbfchar
+<23> <0075>
+endbfchar
+1 beginbfchar
+<24> <0063>
+endbfchar
+1 beginbfchar
+<25> <0074>
+endbfchar
+1 beginbfchar
+<26> <006F>
+endbfchar
+1 beginbfchar
+<27> <0073>
+endbfchar
+1 beginbfchar
+<28> <006D>
+endbfchar
+1 beginbfchar
+<29> <0044>
+endbfchar
+1 beginbfchar
+<2A> <0028>
+endbfchar
+1 beginbfchar
+<2B> <0020>
+endbfchar
+1 beginbfchar
+<2C> <0032>
+endbfchar
+1 beginbfchar
+<2D> <0073>
+endbfchar
+1 beginbfchar
+<2E> <0029>
+endbfchar
+1 beginbfchar
+<2F> <0065>
+endbfchar
+1 beginbfchar
+<30> <0074>
+endbfchar
+1 beginbfchar
+<31> <006F>
+endbfchar
+1 beginbfchar
+<32> <004E>
+endbfchar
+1 beginbfchar
+<33> <006E>
+endbfchar
+1 beginbfchar
+<34> <0069>
+endbfchar
+1 beginbfchar
+<35> <0075>
+endbfchar
+1 beginbfchar
+<36> <0061>
+endbfchar
+1 beginbfchar
+<37> <006F>
+endbfchar
+1 beginbfchar
+<38> <0074>
+endbfchar
+1 beginbfchar
+<39> <0076>
+endbfchar
+1 beginbfchar
+<3A> <006C>
+endbfchar
+1 beginbfchar
+<3B> <0045>
+endbfchar
+1 beginbfchar
+<3C> <0077>
+endbfchar
+1 beginbfchar
+<3D> <0069>
+endbfchar
+1 beginbfchar
+<3E> <0065>
+endbfchar
+1 beginbfchar
+<3F> <0020>
+endbfchar
+1 beginbfchar
+<40> <006F>
+endbfchar
+1 beginbfchar
+<41> <0072>
+endbfchar
+1 beginbfchar
+<42> <0076>
+endbfchar
+1 beginbfchar
+<43> <0071>
+endbfchar
+1 beginbfchar
+<44> <0074>
+endbfchar
+1 beginbfchar
+<45> <0073>
+endbfchar
+1 beginbfchar
+<46> <0075>
+endbfchar
+1 beginbfchar
+<47> <0052>
+endbfchar
+1 beginbfchar
+<48> <006B>
+endbfchar
+1 beginbfchar
+<49> <0067>
+endbfchar
+1 beginbfchar
+<4A> <0075>
+endbfchar
+1 beginbfchar
+<4B> <006F>
+endbfchar
+1 beginbfchar
+<4C> <0074>
+endbfchar
+1 beginbfchar
+<4D> <0020>
+endbfchar
+1 beginbfchar
+<4E> <0064>
+endbfchar
+1 beginbfchar
+<4F> <0069>
+endbfchar
+1 beginbfchar
+<50> <0066>
+endbfchar
+1 beginbfchar
+<51> <0072>
+endbfchar
+1 beginbfchar
+<52> <0068>
+endbfchar
+1 beginbfchar
+<53> <0065>
+endbfchar
+1 beginbfchar
+<54> <006E>
+endbfchar
+1 beginbfchar
+<55> <0076>
+endbfchar
+1 beginbfchar
+<56> <0020>
+endbfchar
+1 beginbfchar
+<57> <0066>
+endbfchar
+1 beginbfchar
+<58> <0062>
+endbfchar
+1 beginbfchar
+<59> <0064>
+endbfchar
+1 beginbfchar
+<5A> <006D>
+endbfchar
+1 beginbfchar
+<5B> <0069>
+endbfchar
+1 beginbfchar
+<5C> <0065>
+endbfchar
+1 beginbfchar
+<5D> <0079>
+endbfchar
+1 beginbfchar
+<5E> <0072>
+endbfchar
+1 beginbfchar
+<5F> <0061>
+endbfchar
+1 beginbfchar
+<60> <006E>
+endbfchar
+1 beginbfchar
+<61> <0076>
+endbfchar
+1 beginbfchar
+<62> <0073>
+endbfchar
+1 beginbfchar
+<63> <0062>
+endbfchar
+1 beginbfchar
+<64> <0064>
+endbfchar
+1 beginbfchar
+<65> <0076>
+endbfchar
+1 beginbfchar
+<66> <0072>
+endbfchar
+1 beginbfchar
+<67> <0070>
+endbfchar
+1 beginbfchar
+<68> <0041>
+endbfchar
+1 beginbfchar
+<69> <0020>
+endbfchar
+1 beginbfchar
+<6A> <0065>
+endbfchar
+1 beginbfchar
+<6B> <0079>
+endbfchar
+1 beginbfchar
+<6C> <0063>
+endbfchar
+1 beginbfchar
+<6D> <006C>
+endbfchar
+1 beginbfchar
+<6E> <0061>
+endbfchar
+1 beginbfchar
+<6F> <0075>
+endbfchar
+1 beginbfchar
+<70> <006F>
+endbfchar
+1 beginbfchar
+<71> <0074>
+endbfchar
+1 beginbfchar
+<72> <0069>
+endbfchar
+1 beginbfchar
+<73> <006D>
+endbfchar
+1 beginbfchar
+<74> <0063>
+endbfchar
+1 beginbfchar
+<75> <006C>
+endbfchar
+1 beginbfchar
+<76> <003A2028>
+endbfchar
+1 beginbfchar
+<77> <0073>
+endbfchar
+1 beginbfchar
+<78> <0061>
+endbfchar
+1 beginbfchar
+<79> <002F>
+endbfchar
+1 beginbfchar
+<7A> <0078>
+endbfchar
+1 beginbfchar
+<7B> <0074>
+endbfchar
+1 beginbfchar
+<7C> <0069>
+endbfchar
+1 beginbfchar
+<7D> <006D>
+endbfchar
+1 beginbfchar
+<7E> <0041>
+endbfchar
+1 beginbfchar
+<7F> <0020>
+endbfchar
+1 beginbfchar
+<80> <0062>
+endbfchar
+1 beginbfchar
+<81> <0064>
+endbfchar
+1 beginbfchar
+<82> <006F>
+endbfchar
+1 beginbfchar
+<83> <002E>
+endbfchar
+1 beginbfchar
+<84> <0065>
+endbfchar
+1 beginbfchar
+<85> <0079>
+endbfchar
+1 beginbfchar
+<86> <0053>
+endbfchar
+1 beginbfchar
+<87> <0072>
+endbfchar
+1 beginbfchar
+<88> <0070>
+endbfchar
+1 beginbfchar
+<89> <006E>
+endbfchar
+1 beginbfchar
+<8A> <0076>
+endbfchar
+1 beginbfchar
+<8B> <003A2028>
+endbfchar
+1 beginbfchar
+<8C> <0073>
+endbfchar
+1 beginbfchar
+<8D> <0061>
+endbfchar
+1 beginbfchar
+<8E> <002F>
+endbfchar
+1 beginbfchar
+<8F> <0078>
+endbfchar
+1 beginbfchar
+<90> <006E>
+endbfchar
+1 beginbfchar
+<91> <0063>
+endbfchar
+1 beginbfchar
+<92> <0069>
+endbfchar
+1 beginbfchar
+<93> <006D>
+endbfchar
+1 beginbfchar
+<94> <006F>
+endbfchar
+1 beginbfchar
+<95> <0020>
+endbfchar
+1 beginbfchar
+<96> <006A>
+endbfchar
+1 beginbfchar
+<97> <0041>
+endbfchar
+1 beginbfchar
+<98> <002E>
+endbfchar
+1 beginbfchar
+<99> <0064>
+endbfchar
+1 beginbfchar
+<9A> <0052>
+endbfchar
+1 beginbfchar
+<9B> <0065>
+endbfchar
+1 beginbfchar
+<9C> <0079>
+endbfchar
+1 beginbfchar
+<9D> <0070>
+endbfchar
+1 beginbfchar
+<9E> <0062>
+endbfchar
+1 beginbfchar
+<9F> <0074>
+endbfchar
+1 beginbfchar
+<A0> <006C>
+endbfchar
+1 beginbfchar
+<A1> <0072>
+endbfchar
+1 beginbfchar
+<A2> <0053>
+endbfchar
+1 beginbfchar
+<A3> <0074>
+endbfchar
+1 beginbfchar
+<A4> <003A>
+endbfchar
+1 beginbfchar
+<A5> <0075>
+endbfchar
+1 beginbfchar
+<A6> <0076>
+endbfchar
+1 beginbfchar
+<A7> <006E>
+endbfchar
+1 beginbfchar
+<A8> <0069>
+endbfchar
+1 beginbfchar
+<A9> <006D>
+endbfchar
+1 beginbfchar
+<AA> <0061>
+endbfchar
+1 beginbfchar
+<AB> <0065>
+endbfchar
+1 beginbfchar
+<AC> <0079>
+endbfchar
+1 beginbfchar
+<AD> <0020>
+endbfchar
+1 beginbfchar
+<AE> <0062>
+endbfchar
+1 beginbfchar
+<AF> <0064>
+endbfchar
+1 beginbfchar
+<B0> <0073>
+endbfchar
+1 beginbfchar
+<B1> <0043>
+endbfchar
+1 beginbfchar
+<B2> <006F>
+endbfchar
+1 beginbfchar
+<B3> <0063>
+endbfchar
+1 beginbfchar
+<B4> <006C>
+endbfchar
+1 beginbfchar
+<B5> <2713>
+endbfchar
+1 beginbfchar
+<B6> <0074>
+endbfchar
+1 beginbfchar
+<B7> <0064>
+endbfchar
+1 beginbfchar
+<B8> <0069>
+endbfchar
+1 beginbfchar
+<B9> <0045>
+endbfchar
+1 beginbfchar
+<BA> <0064>
+endbfchar
+1 beginbfchar
+<BB> <0066>
+endbfchar
+1 beginbfchar
+<BC> <0069>
+endbfchar
+1 beginbfchar
+<BD> <0072>
+endbfchar
+1 beginbfchar
+<BE> <0065>
+endbfchar
+1 beginbfchar
+<BF> <0076>
+endbfchar
+1 beginbfchar
+<C0> <0020>
+endbfchar
+1 beginbfchar
+<C1> <0074>
+endbfchar
+1 beginbfchar
+<C2> <006F>
+endbfchar
+1 beginbfchar
+<C3> <004E>
+endbfchar
+1 beginbfchar
+<C4> <0073>
+endbfchar
+1 beginbfchar
+<C5> <0079>
+endbfchar
+1 beginbfchar
+<C6> <0065>
+endbfchar
+1 beginbfchar
+<C7> <0068>
+endbfchar
+1 beginbfchar
+<C8> <0020>
+endbfchar
+1 beginbfchar
+<C9> <0061>
+endbfchar
+1 beginbfchar
+<CA> <006B>
+endbfchar
+1 beginbfchar
+<CB> <004D>
+endbfchar
+1 beginbfchar
+<CC> <006C>
+endbfchar
+1 beginbfchar
+<CD> <0063>
+endbfchar
+1 beginbfchar
+<CE> <0075>
+endbfchar
+1 beginbfchar
+<CF> <006E>
+endbfchar
+1 beginbfchar
+<D0> <006E>
+endbfchar
+1 beginbfchar
+<D1> <0069>
+endbfchar
+1 beginbfchar
+<D2> <0061>
+endbfchar
+1 beginbfchar
+<D3> <0067>
+endbfchar
+1 beginbfchar
+<D4> <0074>
+endbfchar
+1 beginbfchar
+<D5> <0057>
+endbfchar
+1 beginbfchar
+<D6> <0077>
+endbfchar
+1 beginbfchar
+<D7> <0069>
+endbfchar
+1 beginbfchar
+<D8> <0076>
+endbfchar
+1 beginbfchar
+<D9> <0072>
+endbfchar
+1 beginbfchar
+<DA> <0020>
+endbfchar
+1 beginbfchar
+<DB> <0065>
+endbfchar
+1 beginbfchar
+<DC> <0073>
+endbfchar
+1 beginbfchar
+<DD> <0064>
+endbfchar
+1 beginbfchar
+<DE> <004E>
+endbfchar
+1 beginbfchar
+<DF> <0074>
+endbfchar
+1 beginbfchar
+<E0> <0063>
+endbfchar
+1 beginbfchar
+<E1> <006A>
+endbfchar
+1 beginbfchar
+<E2> <0065>
+endbfchar
+1 beginbfchar
+<E3> <0052>
+endbfchar
+1 beginbfchar
+<E4> <0061>
+endbfchar
+1 beginbfchar
+<E5> <0063>
+endbfchar
+1 beginbfchar
+<E6> <0062>
+endbfchar
+1 beginbfchar
+<E7> <0053>
+endbfchar
+1 beginbfchar
+<E8> <0020>
+endbfchar
+1 beginbfchar
+<E9> <0064>
+endbfchar
+1 beginbfchar
+<EA> <006B>
+endbfchar
+1 beginbfchar
+<EB> <006E>
+endbfchar
+1 beginbfchar
+<EC> <0065>
+endbfchar
+1 beginbfchar
+<ED> <0020>
+endbfchar
+1 beginbfchar
+<EE> <0065>
+endbfchar
+1 beginbfchar
+<EF> <0076>
+endbfchar
+1 beginbfchar
+<F0> <0072>
+endbfchar
+1 beginbfchar
+<F1> <0069>
+endbfchar
+1 beginbfchar
+<F2> <0079>
+endbfchar
+1 beginbfchar
+<F3> <0075>
+endbfchar
+1 beginbfchar
+<F4> <006C>
+endbfchar
+1 beginbfchar
+<F5> <0077>
+endbfchar
+1 beginbfchar
+<F6> <0061>
+endbfchar
+1 beginbfchar
+<F7> <004D>
+endbfchar
+1 beginbfchar
+<F8> <006E>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end

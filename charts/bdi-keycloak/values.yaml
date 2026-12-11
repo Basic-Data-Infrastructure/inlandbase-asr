@@ -1,0 +1,103 @@
+# Defaults describe the preview environment. Realm JSON is not part of the chart: the
+# caller supplies it as `realms.<file name>` (helm --set-file), one entry per realm file.
+namespace: keycloak
+
+# Public host is id.<domainLabel>.inlandbase.com.
+domainLabel: preview
+
+image:
+  repository: cnclbdidashacr.azurecr.io/bdi/keycloak
+  tag: 26.8.2-1.0.0-SNAPSHOT
+  # Optional digest: 64 hex characters, with or without the sha256: prefix; when set it replaces the tag.
+  digest: ""
+
+# JDBC target on the shared Flexible Server (private access).
+database:
+  host: cncl-bdi-dev-pg.postgres.database.azure.com
+  name: keycloak
+
+# Sender of every mail Keycloak sends, "Display Name <address>"; the realms' smtpServer.from/fromDisplayName.
+# Same value as the asr chart's mailFrom.
+mailFrom: "Connected Trade Network <noreply@inlandbase.com>"
+
+# Leading segment of every Key Vault key the ExternalSecrets read.
+keyVaultPrefix: dev
+
+# realms.<file name>: realm JSON content. Files named in excludeRealms are not rendered.
+realms: {}
+excludeRealms: []
+
+# Certificate for the Ingress host, referenced from the Ingress TLS block.
+certificate:
+  enabled: false
+  secretName: keycloak-host-tls
+
+# How the public hosts are exposed. ingress: an Ingress for the host (ingress-nginx, the TSL estate).
+# gateway: an HTTPRoute per host on a shared Gateway API Gateway, which terminates TLS with its
+# own certificate (inlandbase/docs/arc42/09-decisions/tdr/TDR-INLANDBASE-0102-dual-cilium-gateways.md), so certificate.enabled must stay false; the
+# route's namespace needs the label the Gateway's listener admits (cncl.nl/gateway: public).
+exposure: ingress
+# The Gateway listener the HTTPRoutes attach to, when exposure is gateway.
+gateway:
+  name: public
+  namespace: gateways
+  sectionName: https
+
+# Security contexts of every workload. The Keycloak image runs as UID 1000, which is below 10000;
+# the image's own user is kept, so the runAsUser/runAsGroup checks stay waived. Keycloak writes
+# two paths, each an emptyDir: /tmp (the Vert.x cache, the JVM's perf data, the master-users Job's
+# kcadm session) and /opt/keycloak/data/transaction-logs (Narayana's object store); the rest of
+# /opt/keycloak/data is only read. Two writes it would make elsewhere are switched off or moved in
+# the templates: the service-account CA truststore (KC_TRUSTSTORE_KUBERNETES_ENABLED "false") and
+# kcadm's session file (--config). charts/bdi-keycloak/test-readonly-start.sh proves a render
+# starts under these conditions.
+securityContext:
+  pod:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  container:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+
+# The administrators' master-realm users. enabled renders the ExternalSecret that fetches the
+# user file from Key Vault, and makes the Job renderable; runJob renders the Job that imports the
+# file. runJob stays false in every values file an Argo CD Application reads: the Job is an
+# operator step (master-users-run.yaml, ./release.sh --env ENV master-users), never part of a sync.
+masterUsers:
+  enabled: false
+  runJob: false
+
+# Keycloak's log level, rendered as KC_LOG_LEVEL ahead of every other variable: a root level,
+# then category:level pairs, comma-separated (e.g. "info,org.keycloak.broker:debug"). Empty
+# renders no variable, so Keycloak logs at its own default (info).
+logLevel: ""
+
+# Extra environment variables for the Keycloak container, rendered after KC_LOG_LEVEL and ahead
+# of the rest of the chart's own. Each entry is a complete Kubernetes env item (name plus value or
+# valueFrom). An environment uses them to feed a realm's ${...} placeholder from a Secret.
+# A name the chart already sets for the container fails the render.
+extraEnv: []
+
+# Extra ExternalSecrets read from the hub Key Vault. Each entry: name (the Secret it creates)
+# and data, a list of secretKey plus vaultKeySuffix; the Key Vault key is
+# <keyVaultPrefix>-<vaultKeySuffix>.
+extraExternalSecrets: []
+
+# A read-only Argo CD PostSync Job (templates/smoke.yaml, files/smoke.sh): the master realm and
+# every realm the realms ConfigMap ships answer their OIDC discovery document. A failed check
+# fails the sync. It runs on the Deployment's image at its digest, reads no Kubernetes object and
+# carries no Secret.
+smoke:
+  enabled: false
+  # Tries per check, the pause between two tries, and the cut-off of one request. The Job's
+  # deadline, (1 + realms) x attempts x (maxTimeSeconds + pauseSeconds) + 60, must stay at most
+  # 300 s: the render fails otherwise.
+  attempts: 3
+  pauseSeconds: 5
+  maxTimeSeconds: 5

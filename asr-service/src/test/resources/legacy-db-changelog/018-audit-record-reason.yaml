@@ -1,0 +1,17 @@
+# reason is the actor's own statement of why they performed an audited action, held on the record itself rather than
+# inside the writer-shaped payload. The backfill copies the reasons earlier writers put in the payload and never
+# modifies a payload. It is a standalone SQL file so a test can re-run exactly the statement the changeset runs.
+databaseChangeLog:
+  - changeSet:
+      id: 018-audit-record-reason
+      author: COMP-1038 # ticket-tag-ok: Liquibase changeset author, the convention every changeset here follows
+      changes:
+        - addColumn:
+            tableName: audit_record
+            columns:
+              - column:
+                  name: reason
+                  type: TEXT
+        - sqlFile:
+            path: sql/018-backfill-audit-record-reason.sql
+            relativeToChangelogFile: true
