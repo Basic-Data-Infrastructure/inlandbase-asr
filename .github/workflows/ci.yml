@@ -57,6 +57,12 @@ jobs:
           path: ~/.m2/wrapper
           key: maven-wrapper-${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
 
+      # The wrapper fetches Maven with a single wget and no retry; one dropped connection to Maven Central
+      # failed whole runs. Fetched here, with retries, before any step needs it (a cache hit skips it).
+      - name: Fetch Maven
+        working-directory: inlandbase-asr
+        run: for attempt in 1 2 3; do ./mvnw -B -q --version && exit 0; sleep 20; done; exit 1
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: inlandbase-asr/.nvmrc
