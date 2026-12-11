@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
+import java.util.concurrent.ThreadLocalRandom;
 
 /// The localhost ports the real-browser e2e harness (issue #67, ADR-00015) runs on, shared between
 /// [EHerkenningBrowserE2EProfile] (which pins Keycloak and the Quarkus HTTP test port to them) and
@@ -23,15 +24,10 @@ import java.net.ServerSocket;
 /// flow from the chosen values.
 ///
 /// Keycloak's DevServices port and the Quarkus HTTP test port must be KNOWN before startup — they are passed to Quarkus
-/// as config — so they are chosen by RESERVE-THEN-RELEASE ([#reserveFreePort]): a `ServerSocket` is opened on port `0`,
-/// the OS-assigned port is read back, and the socket is closed so the port is free for Quarkus/DevServices to bind.
-/// There is an unavoidable reserve→bind window; the rare collision in it surfaces as a startup `BindException`.
-///
-/// The reserve→bind window cannot be closed for these two pre-startup ports (Quarkus/DevServices, not this class, does
-/// the eventual bind), so a lost race is absorbed one layer up: the dedicated browser-e2e CI job
-/// (`.github/workflows/asr-service-browser-e2e.yml`, COMP-104/#172) reruns the whole `-Pci-only-browser-e2e verify` once
-/// on failure, and a fresh boot picks new dynamic ports — self-healing a `BindException` without masking a deterministic
-/// regression, which fails both attempts (issue #171 fold-in).
+/// as config — so they are chosen by RESERVE-THEN-RELEASE ([#reserveFreePort]): a port is bound, then released for
+/// Quarkus/DevServices to bind. The reserve→bind window cannot be closed, since Quarkus, not this class, does the
+/// eventual bind; the port is therefore taken from below the ephemeral range, where neither the OS (for an outgoing
+/// connection) nor Docker (for a container's published port) hands one out during that window.
 ///
 /// The chosen ports are stored in JVM-wide **system properties** rather than plain static fields: Quarkus resolves a
 /// test's config overrides in its augmentation classloader but runs a
@@ -50,6 +46,14 @@ final class E2EPorts {
     /// same values (see the class memo).
     private static final String KEYCLOAK_PORT_PROPERTY = "e2e.keycloak.port";
     private static final String API_PORT_PROPERTY = "e2e.api.port";
+
+    /// The lowest port [#reserveFreePort] returns.
+    static final int FIRST_PORT = 20000;
+
+    /// The highest port [#reserveFreePort] returns: just below the Linux ephemeral range.
+    static final int LAST_PORT = 32767;
+
+    private static final int ATTEMPTS = 100;
 
     /// Keycloak's front-channel port for the e2e run (a free OS-assigned localhost port, distinct from the dev `:8888`
     /// a running `quarkus:dev` holds).
@@ -91,18 +95,24 @@ final class E2EPorts {
         }
     }
 
-    /// Reserves a free localhost port by binding a throwaway `ServerSocket` on port `0`, reading the OS-assigned port
-    /// and releasing the socket so the caller (Quarkus/DevServices) can bind it. The caller binds later, leaving a small
-    /// reserve→bind window in which another process could grab the port; callers that bind in-process should instead
-    /// bind `0` directly.
+    /// Returns a localhost port in [#FIRST_PORT] to [#LAST_PORT] that is free now, for a caller that binds it later.
+    /// Callers that bind in-process should bind `0` directly instead.
+    ///
+    /// @implNote The range lies below the ephemeral ranges of Linux (32768 up) and of macOS and Windows (49152 up),
+    ///           which the OS and Docker draw from while this caller waits to bind.
     static int reserveFreePort() {
-        try (var socket = new ServerSocket()) {
-            socket.setReuseAddress(true);
-            socket.bind(new InetSocketAddress("localhost", 0));
-            return socket.getLocalPort();
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot reserve a free localhost port for the e2e harness", e);
+        for (var attempt = 0; attempt < ATTEMPTS; attempt++) {
+            var port = ThreadLocalRandom.current().nextInt(FIRST_PORT, LAST_PORT + 1);
+            try (var socket = new ServerSocket()) {
+                socket.setReuseAddress(true);
+                socket.bind(new InetSocketAddress("localhost", port));
+                return port;
+            } catch (IOException taken) {
+                // another process holds this one; draw again
+            }
         }
+        throw new UncheckedIOException(new IOException(
+                "No free localhost port in " + FIRST_PORT + "-" + LAST_PORT + " after " + ATTEMPTS + " attempts"));
     }
 
     private E2EPorts() {
