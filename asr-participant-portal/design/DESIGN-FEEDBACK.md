@@ -201,8 +201,8 @@ from "Changes needed" above.
 12. **Registry identifier: read-only, editable only before submission.** The
     identifier is shown read-only as context; while the request is in `Created`
     or `InProgress` the applicant may change it via a dashed "change the register
-    identifier" panel in national format (validated inline on blur, and
-    duplicate-guarded server-side against other open requests); from `NeedsReview`
+    identifier" panel in national format (validated inline on blur; another
+    open request holding it is allowed since COMP-2469); from `NeedsReview`
     onwards — and in `SentBack`, where the other fields *are* editable — it is
     frozen. The identifier needs a read-only state plus a pre-submission-only
     "change identifier" affordance. (Written against the retired `Draft` /

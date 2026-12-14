@@ -191,8 +191,7 @@ class CtnBeOnboardingProviderTest {
     void edit_asRequestorOwner_returns204_ok() {
         var requestId = seed("0724456772", syntheticSub("owner-be"));
 
-        // A dotted enterprise number unique to THIS test: sibling BE tests seed open requests at other numbers, and the
-        // edit duplicate-guard hard-fails a collision with any other open request. Dots are stripped on mint.
+        // A dotted enterprise number, to show the dots are stripped on mint.
         var body = new HashMap<String, Object>();
         body.put("legalName", "Vlaanderen Logistiek BV");
         body.put("applicantName", "Bram Gecorrigeerd");

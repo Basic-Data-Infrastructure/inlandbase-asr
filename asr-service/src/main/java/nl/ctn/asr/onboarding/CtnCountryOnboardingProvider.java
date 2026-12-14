@@ -53,8 +53,8 @@ public abstract class CtnCountryOnboardingProvider implements OnboardingProvider
     protected static final String EDIT_DESCRIPTION_CORE = """
              onboarding request: updates the editable subset of the caller's own request. The
             business register identifier (in the national format) is changeable while the request
-            is Created or InProgress — re-minted server-side and duplicate-guarded against other open
-            requests — and frozen once submitted; the remaining fields stay editable while Created,
+            is Created or InProgress — re-minted server-side, and allowed when another open request
+            holds it — and frozen once submitted; the remaining fields stay editable while Created,
             InProgress or SentBack. This is a data update: status is not touched.""";
 
     protected static final String EDIT_204_DESCRIPTION = "Edits applied; status unchanged.";
@@ -65,7 +65,7 @@ public abstract class CtnCountryOnboardingProvider implements OnboardingProvider
 
     protected static final String EDIT_404_DESCRIPTION = "No onboarding request with that id.";
 
-    protected static final String EDIT_409_DESCRIPTION = "Identifier change on a request past Created/InProgress, request not in an editable state, an edited identifier already held by a participant, or an edited identifier that collides with another open request.";
+    protected static final String EDIT_409_DESCRIPTION = "Identifier change on a request past Created/InProgress, request not in an editable state, or an edited identifier already held by a participant.";
 
     /// The country this wizard onboards, stamped server-side on every intake as the request's intake country.
     private final String countryCode;
@@ -124,8 +124,7 @@ public abstract class CtnCountryOnboardingProvider implements OnboardingProvider
     }
 
     /// Applies the re-minted editable subset through the [OnboardingEditor] seam and answers 204. The ownership,
-    /// editable-state, pre-submission-only-identifier, participant-held and duplicate guards all run core-side behind
-    /// that seam.
+    /// editable-state, pre-submission-only-identifier and participant-held guards all run core-side behind that seam.
     ///
     /// @apiNote A concrete provider maps its per-country edit DTO to [EditOnboardingReq] and extracts the [Actor] via
     ///          [org.bdinetwork.asr.common.RequestorActor] before calling.

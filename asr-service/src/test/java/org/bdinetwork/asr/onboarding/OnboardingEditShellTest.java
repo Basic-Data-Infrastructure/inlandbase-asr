@@ -30,7 +30,6 @@ import org.bdinetwork.asr.onboarding.dto.EditOnboardingReq;
 import org.bdinetwork.asr.onboarding.entity.OnboardingRequest;
 import org.bdinetwork.asr.onboarding.entity.OnboardingRequest.Status;
 import org.bdinetwork.asr.onboarding.exceptions.ActiveParticipantExistsException;
-import org.bdinetwork.asr.onboarding.exceptions.DuplicateOnboardingRequestException;
 import org.bdinetwork.asr.onboarding.exceptions.OnboardingNotEditableException;
 import org.bdinetwork.asr.onboarding.internal.OnboardingTransitionsImpl;
 import org.bdinetwork.asr.onboarding.internal.persistence.OnboardingRequestRepository;
@@ -48,7 +47,7 @@ import io.quarkus.test.junit.TestProfile;
 
 /// DB-backed test of the edit shell ([OnboardingEditor#edit], renamed from `enrich` by D3/COMP-287): the editable
 /// subset persists, the lifecycle status is never written, read-only fields are untouched, and the
-/// Created/InProgress-only identifier rule plus the open-request duplicate guard hold. Ownership and editable-state
+/// Created/InProgress-only identifier rule holds while a duplicate open request is allowed. Ownership and editable-state
 /// guards are exercised here at the bean; HTTP wiring is covered in the per-country provider tests.
 @QuarkusTest
 @Tag("requires-database")
@@ -265,20 +264,38 @@ class OnboardingEditShellTest {
         assertThat(beforeUri).isEqualTo(new IdentifierUri(SCHEME_0106, "75845678"));
     }
 
-    /// The NEW duplicate-guard-on-edit collision (D3/COMP-287): editing a Created request's identifier to one already
-    /// held by another OPEN request is refused as a duplicate; the request keeps its own identifier.
+    /// Duplicate open requests are allowed, at intake and on edit alike: editing a Created request's identifier to one
+    /// another open request holds is accepted, and admission settles the rivalry later.
     @Test
-    void edit_identifierCollidingWithOtherOpenRequest_isRefusedAsDuplicate() {
+    void edit_identifierHeldByOtherOpenRequest_isAccepted() {
         var otherOwner = new Actor(UUID.randomUUID());
         seed("76045678", Status.NeedsReview, otherOwner.sub());
 
         var owner = new Actor(UUID.randomUUID());
         var requestId = seed("76145678", Status.Created, owner.sub());
 
-        assertThatThrownBy(() -> editor.edit(requestId, owner, withIdentifier("76045678")))
-                .isInstanceOf(DuplicateOnboardingRequestException.class);
-        assertThat(reload(requestId).legalEntityIdentifiersViaJoin().iterator().next().identifierUri)
-                .isEqualTo(new IdentifierUri(SCHEME_0106, "76145678"));
+        editor.edit(requestId, owner, withIdentifier("76045678"));
+
+        assertThat(reload(requestId).legalEntityIdentifiersViaJoin()).singleElement()
+                .extracting(identifier -> identifier.identifierUri)
+                .isEqualTo(new IdentifierUri(SCHEME_0106, "76045678"));
+    }
+
+    /// Duplicate open requests are allowed, so a request that intake placed on an identifier another open request holds
+    /// can leave that identifier and come back to it.
+    @Test
+    void edit_identifierBackToOneAnotherOpenRequestHolds_isAccepted() {
+        seed("79145678", Status.InProgress, UUID.randomUUID());
+
+        var owner = new Actor(UUID.randomUUID());
+        var requestId = seed("79145678", Status.InProgress, owner.sub());
+
+        editor.edit(requestId, owner, withIdentifier("79245678"));
+        editor.edit(requestId, owner, withIdentifier("79145678"));
+
+        assertThat(reload(requestId).legalEntityIdentifiersViaJoin()).singleElement()
+                .extracting(identifier -> identifier.identifierUri)
+                .isEqualTo(new IdentifierUri(SCHEME_0106, "79145678"));
     }
 
     /// An identifier edit to one a participant already holds is refused with intake's held-identifier error, whatever
@@ -328,8 +345,8 @@ class OnboardingEditShellTest {
         assertThat(stored.legalEntityIdentifiersViaJoin()).extracting(i -> i.identifierUri).containsExactly(heldUri);
     }
 
-    /// When the target identifier is held by a participant AND by another open request, the edit names the participant,
-    /// as intake does (TC-386), rather than the open duplicate.
+    /// When the target identifier is held by a participant AND by another open request, the edit is refused for the
+    /// participant, as intake does (TC-386).
     @Test
     void edit_identifierHeldByParticipantAndOtherOpenRequest_isRefusedAsActiveParticipant() {
         var heldUri = participantHeldUri();
