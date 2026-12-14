@@ -23,6 +23,8 @@ The generic admin-judgement evidence mechanism is proposed as [TDR-CORE-0114](..
 
 The provider-neutral email contract is proposed as [TDR-CORE-0115](../../../bdi-core/docs/arc42/09-decisions/tdr/TDR-CORE-0115-owner-supplied-email-provider-implementations.md), succeeding accepted [TDR-CORE-0103](../../../bdi-core/docs/arc42/09-decisions/tdr/TDR-CORE-0103-email-spi.md) for provider-selection scope.
 
+The release policy, candidates `x.y.z-rc.n` on every merge and a public version only after PO approval, is proposed as [TDR-CORE-0116](../../../bdi-core/docs/arc42/09-decisions/tdr/TDR-CORE-0116-release-candidates-and-po-approved-releases.md), amending [TDR-CORE-0092](../../../bdi-core/docs/arc42/09-decisions/tdr/TDR-CORE-0092-versioning-and-artifact-contract-after-the-split.md).
+
 ## Identifier conventions
 
 - Every TDR, including migrated historical records, uses its owner's prefix and one four-digit sequence across all directories belonging to that owner. Infrastructure decisions use Inlandbase's sequence.
