@@ -7,13 +7,10 @@ const tags = (languages: { languageTag: string }[]) => languages.map(l => l.lang
 
 describe("language menu order", () => {
     it("is the portals' LOCALE_OPTIONS order", () => {
-        // Read as text: core-ui's i18n module imports Vue, which this package does not have. core-ui is the package the
-        // participant portal installs; vitest runs from keycloak-theme/, so the path resolves from there.
+        // Read as text: core-ui's i18n module imports Vue, which this package does not have.
+        // vitest runs from keycloak-theme/, so the path resolves from there.
         const source = readFileSync(
-            resolve(
-                process.cwd(),
-                "../asr-participant-portal/src/main/webui/node_modules/@basic-data-infrastructure/core-ui/src/i18n/index.ts",
-            ),
+            resolve(process.cwd(), "node_modules/@basic-data-infrastructure/core-ui/src/i18n/index.ts"),
             "utf8",
         );
         const options = source.slice(source.indexOf("export const LOCALE_OPTIONS"));

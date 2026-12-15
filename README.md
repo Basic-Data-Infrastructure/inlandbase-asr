@@ -15,10 +15,13 @@ logistics organisations, built on [BDI Core](https://github.com/Basic-Data-Infra
 ## Building
 
 The application builds on one published BDI version: `bdi.version` in [`.mvn/maven.config`](.mvn/maven.config), the
-version of BDI Core and BDI Marketplace alike. Maven reads their artifacts, and the portals BDI Core's
-`@basic-data-infrastructure/*` packages, from GitHub Packages. The portals' `package.json` files repeat the version, and
-a test fails when one differs. To move to another BDI version, change all three and run `npm install` in each portal's
-`src/main/webui` to update its lockfile.
+version of BDI Core and BDI Marketplace alike. Maven reads their artifacts, and the portals and the Keycloak theme BDI
+Core's `@basic-data-infrastructure/*` packages, from GitHub Packages. Their `package.json` files repeat the version, and
+a test fails when one differs. To move to another BDI version, change all four and update the lockfiles: `npm install`
+in each portal's `src/main/webui`, `yarn install --registry https://registry.npmjs.org` in `keycloak-theme`.
+
+Maven asks the GitHub Packages repository only for group `org.bdinetwork` (`.mvn/rrf/groupId-github.txt`); every other
+artifact comes from Maven Central alone.
 
 GitHub Packages asks for a token even for public packages. Create a **classic** personal access token with the
 `read:packages` scope (GitHub Packages takes no fine-grained token), then:

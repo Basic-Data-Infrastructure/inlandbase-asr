@@ -16,9 +16,8 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css";
 
-/* The design tokens, the one file both portals import too: from BDI Core's core-ui package as the participant
-   portal installs it, so build that portal (npm ci) before the theme; the images build does. */
-@import "../../../asr-participant-portal/src/main/webui/node_modules/@basic-data-infrastructure/core-ui/src/theme/tokens.css";
+/* The design tokens, the one file both portals import too, from BDI Core's core-ui package. */
+@import "@basic-data-infrastructure/core-ui/theme/tokens.css";
 
 /* PatternFly and Keycloak's login.css carry their own font stack; point it at ours so every
    element they style (passkey lists, provider buttons) renders in IBM Plex too. */

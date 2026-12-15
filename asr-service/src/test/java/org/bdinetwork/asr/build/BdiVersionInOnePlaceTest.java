@@ -25,8 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /// Marketplace share one version, TDR-CORE-0116), which every `org.bdinetwork` Maven dependency uses and every
 /// `@basic-data-infrastructure/*` portal package repeats.
 ///
-/// @implNote npm cannot read a Maven property, so each portal's `package.json` names the version again; this class finds
-///           a portal that was not moved with the rest.
+/// @implNote npm cannot read a Maven property, so each portal's and the Keycloak theme's `package.json` names the
+///           version again; this class finds one that was not moved with the rest.
 class BdiVersionInOnePlaceTest {
 
     private static final Path REPOSITORY_ROOT = ModuleFiles.at("..");
@@ -58,11 +58,12 @@ class BdiVersionInOnePlaceTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = { "asr-admin-portal", "asr-participant-portal" })
+    @ValueSource(strings = { "asr-admin-portal/src/main/webui", "asr-participant-portal/src/main/webui",
+            "keycloak-theme" })
     @DisplayName("every BDI portal package is at bdi.version")
-    void bdiPackages_areAtTheBdiVersion(String portal) throws IOException {
-        JsonNode manifest = new ObjectMapper().readTree(REPOSITORY_ROOT.resolve(portal)
-                .resolve("src/main/webui/package.json").toFile());
+    void bdiPackages_areAtTheBdiVersion(String packageDirectory) throws IOException {
+        JsonNode manifest = new ObjectMapper().readTree(REPOSITORY_ROOT.resolve(packageDirectory)
+                .resolve("package.json").toFile());
         List<String> mismatches = new ArrayList<>();
         int packages = 0;
         for (String section : List.of("dependencies", "devDependencies")) {
@@ -76,8 +77,8 @@ class BdiVersionInOnePlaceTest {
             }
         }
 
-        assertThat(packages).as("BDI packages of " + portal).isPositive();
-        assertThat(mismatches).as("BDI packages of " + portal + " not at " + bdiVersion()).isEmpty();
+        assertThat(packages).as("BDI packages of " + packageDirectory).isPositive();
+        assertThat(mismatches).as("BDI packages of " + packageDirectory + " not at " + bdiVersion()).isEmpty();
     }
 
     @Test

@@ -154,7 +154,8 @@
     </dependencies>
 
     <!-- BDI Core and BDI Marketplace come from GitHub Packages at ${bdi.version}, set once for the whole build in
-         .mvn/maven.config. One URL serves every package of the organisation (the owner must be lowercase).
+         .mvn/maven.config. One URL serves every package of the organisation (the owner must be lowercase); Maven
+         asks it only for group org.bdinetwork (.mvn/rrf/groupId-github.txt), so no other artifact can come from it.
          GitHub Packages asks for a token even for public packages: a <server> with id github in
          ~/.m2/settings.xml (README), and in CI the workflow's GITHUB_TOKEN. -->
     <repositories>
