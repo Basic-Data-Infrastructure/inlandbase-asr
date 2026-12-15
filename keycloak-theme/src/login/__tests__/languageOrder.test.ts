@@ -7,9 +7,12 @@ const tags = (languages: { languageTag: string }[]) => languages.map(l => l.lang
 
 describe("language menu order", () => {
     it("is the portals' LOCALE_OPTIONS order", () => {
-        // Read as text: portal-shared's i18n module imports Vue, which this package does not have.
+        // Read as text: core-ui's i18n module imports Vue, which this package does not have.
         // vitest runs from keycloak-theme/, so the path resolves from there.
-        const source = readFileSync(resolve(process.cwd(), "../bdi-core/portal-shared/src/i18n/index.ts"), "utf8");
+        const source = readFileSync(
+            resolve(process.cwd(), "node_modules/@basic-data-infrastructure/core-ui/src/i18n/index.ts"),
+            "utf8",
+        );
         const options = source.slice(source.indexOf("export const LOCALE_OPTIONS"));
         const labels = [...options.slice(0, options.indexOf("]\n")).matchAll(/label: '([^']+)'/g)].map(m => m[1]);
         expect(labels).toEqual(PORTAL_LANGUAGE_ORDER);

@@ -57,3 +57,7 @@ docs/gen/
 # release.sh: the Keycloak Dockerfile without FROM --platform, for az acr build
 keycloak/docker/Dockerfile.acr
 /dist/
+
+# Local BDI checkouts, for a build against BDI Core source (README)
+/bdi-core
+/bdi-marketplace
