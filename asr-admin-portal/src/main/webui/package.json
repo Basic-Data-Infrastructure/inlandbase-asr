@@ -12,8 +12,7 @@
     "prebuild": "npm run generate:api",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint . --max-warnings 0 && npm run lint:shared",
-    "lint:shared": "cd ../../../../bdi-core/portal-shared && eslint -c \"$OLDPWD/eslint.config.ts\" --max-warnings 0 src",
+    "lint": "eslint . --max-warnings 0",
     "pretypecheck": "npm run generate:api",
     "typecheck": "vue-tsc -b",
     "pretest": "npm run generate:api",
@@ -25,8 +24,8 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@basic-data-infrastructure/admin-portal": "file:../../../../bdi-core/portal-admin",
-    "@basic-data-infrastructure/core-ui": "file:../../../../bdi-core/portal-shared",
+    "@basic-data-infrastructure/admin-portal": "1.0.4-rc.2",
+    "@basic-data-infrastructure/core-ui": "1.0.4-rc.2",
     "@fontsource/ibm-plex-mono": "^5.2.5",
     "@fontsource/ibm-plex-sans": "^5.2.5",
     "@primeuix/themes": "^2.0.3",

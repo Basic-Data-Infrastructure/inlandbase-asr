@@ -4,7 +4,7 @@
    zone — canvas page, white card, the brand row above it, a footer line under it.
 
    Compiled by Tailwind v4 like the portals' main.css, so every value comes from the portals'
-   design tokens (bdi-core/portal-shared/src/theme/tokens.css) by name: change a token there and this
+   design tokens (src/theme/tokens.css of BDI Core's core-ui package) by name: change a token there and this
    theme follows on its next build. `@apply` fails the build on a utility that does not exist,
    so a renamed or removed token cannot go unnoticed. Add a value by adding its token first.
 
@@ -16,8 +16,9 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css";
 
-/* The design tokens, the one file both portals import too. */
-@import "../../../bdi-core/portal-shared/src/theme/tokens.css";
+/* The design tokens, the one file both portals import too: from BDI Core's core-ui package as the participant
+   portal installs it, so build that portal (npm ci) before the theme; the images build does. */
+@import "../../../asr-participant-portal/src/main/webui/node_modules/@basic-data-infrastructure/core-ui/src/theme/tokens.css";
 
 /* PatternFly and Keycloak's login.css carry their own font stack; point it at ours so every
    element they style (passkey lists, provider buttons) renders in IBM Plex too. */

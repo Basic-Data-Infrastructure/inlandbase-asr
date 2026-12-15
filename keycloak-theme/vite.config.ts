@@ -8,7 +8,7 @@ export default defineConfig({
     plugins: [
         react(),
         // Compiles src/login/main.css, which imports the portals' design tokens
-        // (bdi-core/portal-shared/src/theme/tokens.css) instead of keeping a copy of them.
+        // (src/theme/tokens.css of BDI Core's core-ui package) instead of keeping a copy of them.
         tailwindcss(),
         keycloakify({
             // Two login themes in one jar (ADR-00033): the Participant Realm keeps the original

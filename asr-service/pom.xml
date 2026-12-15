@@ -119,56 +119,56 @@
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-core-runtime</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <!-- Core's generic test fixtures (OnboardingFixtures, ParticipantFixtures, the @Mock fakes): marketplace-free,
              shared with Core's own suite so neither keeps a copy. -->
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-core-runtime</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-kvk</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-kbo</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-gleif</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-vies</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-eherkenning</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-document</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-email</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-checks</artifactId>
-            <version>${revision}</version>
+            <version>${bdi.version}</version>
         </dependency>
         <!-- Apache POI: server-side .xlsx parsing for the spreadsheet bulk import
              (TDR-INLANDBASE-0003). poi-ooxml pulls in poi (the core) transitively. -->
@@ -356,6 +356,23 @@
             <artifactId>jackson-dataformat-yaml</artifactId>
         </dependency>
     </dependencies>
+
+    <!-- BDI Core and BDI Marketplace come from GitHub Packages at ${bdi.version}, set once for the whole build in
+         .mvn/maven.config. One URL serves every package of the organisation (the owner must be lowercase).
+         GitHub Packages asks for a token even for public packages: a <server> with id github in
+         ~/.m2/settings.xml (README), and in CI the workflow's GITHUB_TOKEN. -->
+    <repositories>
+        <repository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/basic-data-infrastructure/*</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
 
     <build>
         <pluginManagement>

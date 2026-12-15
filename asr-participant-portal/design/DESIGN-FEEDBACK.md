@@ -790,8 +790,8 @@ screen.
     states are in the 2026-08-17 drop); dev side
     `asr-admin-portal/src/main/webui/src/views/admin/BulkUploadPanel.vue` (header
     comment) and
-    `bdi-core/bdi-core-runtime/src/main/java/org/bdinetwork/asr/onboarding/internal/OnboardingRequestServiceImpl.java`
-    (`importAll`) (COMP-175, ADR-00024, COMP-432). Disposition: **keep —
+    BDI Core's [OnboardingRequestServiceImpl.java, method importAll](https://github.com/Basic-Data-Infrastructure/bdi-core/blob/main/bdi-core-runtime/src/main/java/org/bdinetwork/asr/onboarding/internal/OnboardingRequestServiceImpl.java)
+    (COMP-175, ADR-00024, COMP-432). Disposition: **keep —
     design should absorb it**._
 42. **The result model needs a third, warning tier — created-with-warnings.**
     The prototype's `bulkClean` is a boolean, so the screen has exactly two
@@ -1014,7 +1014,7 @@ same terms as the "Genuine gaps" section above — and one is verified-no-action
     COMP-722, button tokens COMP-788; the two-value model and its
     evidence are written up on COMP-1194 for whoever picks the work up;
     judgement mechanism in
-    `bdi-core/docs/arc42/09-decisions/tdr/TDR-CORE-0058-admin-judgement-recorded-as-evidence.md`).
+    BDI Core's [TDR-CORE-0058](https://github.com/Basic-Data-Infrastructure/bdi-core/blob/main/docs/arc42/09-decisions/tdr/TDR-CORE-0058-admin-judgement-recorded-as-evidence.md)).
     Disposition: **keep — design should absorb it** — please give the criterion
     card a place for the administrator's own answer, distinct from the derived
     pill, so a card can show both "what the checks suggest" and "what the
@@ -1246,7 +1246,7 @@ same pass found are Jira work items, not entries here. Items 57–69.
     product has not decided. The product offers one upload with volmacht
     guidance and a template download, for as many PDFs as the review needs.
     _Where: `src/views/applicant/wizard/StepVerification.vue` and
-    `bdi-core/bdi-core-runtime/src/main/java/org/bdinetwork/asr/document/DocumentTypes.java`.
+    BDI Core's [DocumentTypes.java](https://github.com/Basic-Data-Infrastructure/bdi-core/blob/main/bdi-core-runtime/src/main/java/org/bdinetwork/asr/document/DocumentTypes.java).
     Disposition: **keep for now — design owed** — the slot model needs a
     product decision first, and the ID-copy slot a privacy ruling._
 65. **Step 2's Next is gated on verification, and the two rule documents
