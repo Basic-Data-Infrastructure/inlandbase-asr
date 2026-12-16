@@ -80,6 +80,9 @@
         <coverage.line.minimum>0.94</coverage.line.minimum>
         <coverage.branch.minimum>0.85</coverage.branch.minimum>
         <coverage.check.skip>true</coverage.check.skip>
+        <!-- true skips the bdi-versions-converge check below, for a BDI Core and BDI Marketplace pair known to work
+             together although the Marketplace was built on another Core; set in .mvn/maven.config next to them. -->
+        <bdi.allow-mismatch>false</bdi.allow-mismatch>
     </properties>
 
     <dependencyManagement>
@@ -398,6 +401,33 @@
             </plugins>
         </pluginManagement>
         <plugins>
+            <!-- Each BDI Marketplace module depends on the BDI Core it was built on. When bdi-marketplace.version names
+                 a Marketplace built on another Core than bdi-core.version, two versions of a BDI Core artifact meet in
+                 the dependency tree, Maven silently picks the direct one, and the Marketplace runs against a Core it
+                 was not compiled for. This fails the build instead, unless bdi.allow-mismatch is true. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.6.2</version>
+                <executions>
+                    <execution>
+                        <id>bdi-versions-converge</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${bdi.allow-mismatch}</skip>
+                            <rules>
+                                <dependencyConvergence>
+                                    <includes>
+                                        <include>org.bdinetwork</include>
+                                    </includes>
+                                </dependencyConvergence>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>

@@ -16,7 +16,9 @@ logistics organisations, built on [BDI Core](https://github.com/Basic-Data-Infra
 
 The application builds on two published BDI versions in [`.mvn/maven.config`](.mvn/maven.config): `bdi-core.version`
 and `bdi-marketplace.version`. They are normally equal; a `bdi-marketplace.version` must be one built on the named
-`bdi-core.version`, which BDI Marketplace records as `bdi-core.version` in its published parent POM. Maven reads their
+`bdi-core.version`, which BDI Marketplace records as `bdi-core.version` in its published parent POM. The asr-service
+build fails when they do not fit (Maven Enforcer's dependency convergence on `org.bdinetwork`), unless
+`-Dbdi.allow-mismatch=true` is set in the same file for a pair known to work together. Maven reads their
 artifacts, and the portals and the Keycloak theme BDI Core's `@basic-data-infrastructure/*` packages, from GitHub
 Packages. Their `package.json` files repeat `bdi-core.version`, and a test fails when one differs. To move to another
 BDI Core version, change it in all four and update the lockfiles: `npm install` in each portal's `src/main/webui`,
