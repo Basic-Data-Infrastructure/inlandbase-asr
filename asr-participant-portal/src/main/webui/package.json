@@ -26,8 +26,8 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@basic-data-infrastructure/core-ui": "1.0.4-rc.3",
-    "@basic-data-infrastructure/participant-portal": "1.0.4-rc.3",
+    "@basic-data-infrastructure/core-ui": "1.0.4",
+    "@basic-data-infrastructure/participant-portal": "1.0.4",
     "@fontsource/ibm-plex-mono": "^5.2.5",
     "@fontsource/ibm-plex-sans": "^5.2.5",
     "@primeuix/themes": "^2.0.3",
@@ -50,7 +50,7 @@
     "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
   },
   "devDependencies": {
-    "@basic-data-infrastructure/admin-portal": "1.0.4-rc.3",
+    "@basic-data-infrastructure/admin-portal": "1.0.4",
     "@storybook/addon-a11y": "^10.6.2",
     "@storybook/addon-docs": "^10.6.2",
     "@storybook/vue3-vite": "^10.6.2",
