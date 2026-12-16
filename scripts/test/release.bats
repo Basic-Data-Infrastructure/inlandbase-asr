@@ -23,13 +23,13 @@ acr_put() {
   printf '%s' "$rev" >"$FAKE_ACR/digests/$r@$dig"
 }
 
-# The shared tags 1.0.0-SNAPSHOT and 26.8.2-1.0.0-SNAPSHOT point at a build of <revision>: the
+# The shared tags 1.0.0-SNAPSHOT and 26.8.3-1.0.0-SNAPSHOT point at a build of <revision>: the
 # digests <n>+0 (bdi/asr), +1 (asr-frontend), +2 (asr-admin-portal) and +3 (keycloak).
 shared_tags_build() { # n revision
   acr_put bdi/asr 1.0.0-SNAPSHOT "$(digest "$1")" "$2"
   acr_put bdi/asr-frontend 1.0.0-SNAPSHOT "$(digest $(($1 + 1)))" "$2"
   acr_put bdi/asr-admin-portal 1.0.0-SNAPSHOT "$(digest $(($1 + 2)))" "$2"
-  acr_put bdi/keycloak 26.8.2-1.0.0-SNAPSHOT "$(digest $(($1 + 3)))" "$2"
+  acr_put bdi/keycloak 26.8.3-1.0.0-SNAPSHOT "$(digest $(($1 + 3)))" "$2"
 }
 
 pinned() { # env file key -> what origin's main pins
@@ -718,7 +718,7 @@ release_msg() { git -C "$FAKE_ORIGIN" log -1 --format=%B main; }
   push_commit 102; r2=$REV; push_commit 103; r3=$REV
   # COMP-103 reaches the union only through Keycloak's range.
   shared_tags_build 141 "$r2"
-  acr_put bdi/keycloak 26.8.2-1.0.0-SNAPSHOT "$(digest 144)" "$r3"
+  acr_put bdi/keycloak 26.8.3-1.0.0-SNAPSHOT "$(digest 144)" "$r3"
   run "$RELEASE" --env dev --keycloak --yes
   echo "$output"
   [ "$status" -eq 0 ]
@@ -976,7 +976,7 @@ assert_nothing_built() {
   fake_deploy_repo
   run "$D/release.sh" --env dev deploy --no-version --dry-run --keycloak-only
   [ "$status" -eq 0 ]
-  [[ "$output" == *"DRY-RUN: would release: pin-release.sh --env dev --expect-revision "*" --image keycloak=26.8.2-1.0.0-SNAPSHOT"* ]]
+  [[ "$output" == *"DRY-RUN: would release: pin-release.sh --env dev --expect-revision "*" --image keycloak=26.8.3-1.0.0-SNAPSHOT"* ]]
   [[ "$output" != *"1.0.0-SNAPSHOT-"* ]]
   ! grep -q '^pin-release.sh' "$STUB_LOG"
 }

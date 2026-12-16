@@ -3,7 +3,7 @@ namespace: keycloak-acc
 domainLabel: acc.preview
 keyVaultPrefix: acc
 image:
-  tag: 26.8.2-1.0.0-SNAPSHOT-acc
+  tag: 26.8.3-1.0.0-SNAPSHOT-acc
 database:
   name: keycloak_acc
 certificate:
