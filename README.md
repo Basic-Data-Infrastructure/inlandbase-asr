@@ -14,11 +14,13 @@ logistics organisations, built on [BDI Core](https://github.com/Basic-Data-Infra
 
 ## Building
 
-The application builds on one published BDI version: `bdi.version` in [`.mvn/maven.config`](.mvn/maven.config), the
-version of BDI Core and BDI Marketplace alike. Maven reads their artifacts, and the portals and the Keycloak theme BDI
-Core's `@basic-data-infrastructure/*` packages, from GitHub Packages. Their `package.json` files repeat the version, and
-a test fails when one differs. To move to another BDI version, change all four and update the lockfiles: `npm install`
-in each portal's `src/main/webui`, `yarn install --registry https://registry.npmjs.org` in `keycloak-theme`.
+The application builds on two published BDI versions in [`.mvn/maven.config`](.mvn/maven.config): `bdi-core.version`
+and `bdi-marketplace.version`. They are normally equal; a `bdi-marketplace.version` must be one built on the named
+`bdi-core.version`, which BDI Marketplace records as `bdi-core.version` in its published parent POM. Maven reads their
+artifacts, and the portals and the Keycloak theme BDI Core's `@basic-data-infrastructure/*` packages, from GitHub
+Packages. Their `package.json` files repeat `bdi-core.version`, and a test fails when one differs. To move to another
+BDI Core version, change it in all four and update the lockfiles: `npm install` in each portal's `src/main/webui`,
+`yarn install --registry https://registry.npmjs.org` in `keycloak-theme`.
 
 Maven asks the GitHub Packages repository only for group `org.bdinetwork` (`.mvn/rrf/groupId-github.txt`); every other
 artifact comes from Maven Central alone.
@@ -59,7 +61,7 @@ git clone https://github.com/Basic-Data-Infrastructure/bdi-core.git
 git clone https://github.com/Basic-Data-Infrastructure/bdi-marketplace.git
 (cd bdi-core && ./mvnw -DskipTests install)
 (cd bdi-marketplace && ./mvnw -DskipTests install)
-cd inlandbase-asr && ./mvnw verify -Dbdi.version=1.0.0-SNAPSHOT
+cd inlandbase-asr && ./mvnw verify -Dbdi-core.version=1.0.0-SNAPSHOT -Dbdi-marketplace.version=1.0.0-SNAPSHOT
 ```
 
 A Maven build installs the portals' packages from GitHub Packages again (`npm ci`). To work on a portal against BDI

@@ -21,17 +21,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// A test that the application builds on one BDI version: `bdi.version` in `.mvn/maven.config` (BDI Core and BDI
-/// Marketplace share one version, TDR-CORE-0116), which every `org.bdinetwork` Maven dependency uses and every
-/// `@basic-data-infrastructure/*` portal package repeats.
+/// A test that the application names its BDI Core and BDI Marketplace versions once each, as `bdi-core.version` and
+/// `bdi-marketplace.version` in `.mvn/maven.config` (TDR-INLANDBASE-0103). Every `bdi-marketplace-*` Maven dependency
+/// uses the second; every other `org.bdinetwork` dependency and every `@basic-data-infrastructure/*` package the first.
 ///
-/// @implNote npm cannot read a Maven property, so each portal's and the Keycloak theme's `package.json` names the
-///           version again; this class finds one that was not moved with the rest.
-class BdiVersionInOnePlaceTest {
+/// @implNote npm cannot read a Maven property, so each portal's and the Keycloak theme's `package.json` names the BDI
+///           Core version again; this class finds one that was not moved with the rest.
+class BdiVersionsTest {
 
     private static final Path REPOSITORY_ROOT = ModuleFiles.at("..");
 
-    private static final Pattern BDI_VERSION = Pattern.compile("(?m)^-Dbdi\\.version=(\\S+)$");
+    private static final String BDI_CORE_VERSION = "bdi-core.version";
+
+    private static final String BDI_MARKETPLACE_VERSION = "bdi-marketplace.version";
+
+    private static final String BDI_MARKETPLACE_ARTIFACT_PREFIX = "bdi-marketplace-";
 
     private static final Pattern DEPENDENCY = Pattern.compile("<dependency>(.*?)</dependency>", Pattern.DOTALL);
 
@@ -39,29 +43,32 @@ class BdiVersionInOnePlaceTest {
 
     private static final String BDI_PACKAGE_SCOPE = "@basic-data-infrastructure/";
 
-    @Test
-    @DisplayName("maven.config sets one published BDI version")
-    void mavenConfig_setsOnePublishedVersion() throws IOException {
-        assertThat(bdiVersion()).as("bdi.version in .mvn/maven.config").matches("\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?");
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = { BDI_CORE_VERSION, BDI_MARKETPLACE_VERSION })
+    @DisplayName("maven.config sets each BDI version once, to a published version")
+    void mavenConfig_setsEachVersionOnceToAPublishedVersion(String property) throws IOException {
+        assertThat(mavenConfigVersion(property)).as(property + " in .mvn/maven.config")
+                .matches("\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?");
     }
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = { "asr-service", "asr-admin-portal", "asr-participant-portal" })
-    @DisplayName("every BDI Maven dependency uses bdi.version")
-    void bdiDependencies_useTheBdiVersion(String module) throws IOException {
+    @DisplayName("every BDI Maven dependency uses the version of the BDI library it comes from")
+    void bdiDependencies_useTheirLibrarysVersion(String module) throws IOException {
         Map<String, String> versions = bdiDependencyVersions(Files.readString(REPOSITORY_ROOT.resolve(module)
                 .resolve("pom.xml")));
 
         assertThat(versions).as("org.bdinetwork dependencies of " + module).isNotEmpty();
         assertThat(versions).as("their versions").allSatisfy((artifact, version) -> assertThat(version).as(artifact)
-                .isEqualTo("${bdi.version}"));
+                .isEqualTo(expectedVersion(artifact)));
     }
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = { "asr-admin-portal/src/main/webui", "asr-participant-portal/src/main/webui",
             "keycloak-theme" })
-    @DisplayName("every BDI portal package is at bdi.version")
-    void bdiPackages_areAtTheBdiVersion(String packageDirectory) throws IOException {
+    @DisplayName("every BDI portal package is at bdi-core.version")
+    void bdiPackages_areAtTheBdiCoreVersion(String packageDirectory) throws IOException {
+        String bdiCoreVersion = mavenConfigVersion(BDI_CORE_VERSION);
         JsonNode manifest = new ObjectMapper().readTree(REPOSITORY_ROOT.resolve(packageDirectory)
                 .resolve("package.json").toFile());
         List<String> mismatches = new ArrayList<>();
@@ -70,7 +77,7 @@ class BdiVersionInOnePlaceTest {
             for (var entry : manifest.path(section).properties()) {
                 if (entry.getKey().startsWith(BDI_PACKAGE_SCOPE)) {
                     packages++;
-                    if (!entry.getValue().asText().equals(bdiVersion())) {
+                    if (!entry.getValue().asText().equals(bdiCoreVersion)) {
                         mismatches.add(entry.getKey() + "@" + entry.getValue().asText());
                     }
                 }
@@ -78,7 +85,7 @@ class BdiVersionInOnePlaceTest {
         }
 
         assertThat(packages).as("BDI packages of " + packageDirectory).isPositive();
-        assertThat(mismatches).as("BDI packages of " + packageDirectory + " not at " + bdiVersion()).isEmpty();
+        assertThat(mismatches).as("BDI packages of " + packageDirectory + " not at " + bdiCoreVersion).isEmpty();
     }
 
     @Test
@@ -101,10 +108,30 @@ class BdiVersionInOnePlaceTest {
         assertThat(bdiDependencyVersions(pom)).containsExactly(Map.entry("bdi-core-runtime", "${revision}"));
     }
 
-    private static String bdiVersion() throws IOException {
-        Matcher matcher = BDI_VERSION.matcher(Files.readString(REPOSITORY_ROOT.resolve(".mvn/maven.config")));
-        assertThat(matcher.find()).as("-Dbdi.version=… in .mvn/maven.config").isTrue();
-        return matcher.group(1);
+    @Test
+    @DisplayName("a BDI Marketplace artifact takes bdi-marketplace.version, any other BDI artifact bdi-core.version")
+    void expectedVersion_followsTheArtifactsLibrary() {
+        assertThat(expectedVersion("bdi-marketplace-kvk")).isEqualTo("${bdi-marketplace.version}");
+        assertThat(expectedVersion("bdi-portal-bff")).isEqualTo("${bdi-core.version}");
+    }
+
+    /// @return the property reference an `org.bdinetwork` artifact's version must be, by the BDI library it comes from
+    private static String expectedVersion(String artifactId) {
+        String property = artifactId.startsWith(BDI_MARKETPLACE_ARTIFACT_PREFIX) ? BDI_MARKETPLACE_VERSION
+                : BDI_CORE_VERSION;
+        return "${" + property + "}";
+    }
+
+    /// @return the one value `.mvn/maven.config` sets the property to; fails when it sets it never or more than once
+    private static String mavenConfigVersion(String property) throws IOException {
+        Matcher matcher = Pattern.compile("(?m)^-D" + Pattern.quote(property) + "=(\\S+)$")
+                .matcher(Files.readString(REPOSITORY_ROOT.resolve(".mvn/maven.config")));
+        List<String> values = new ArrayList<>();
+        while (matcher.find()) {
+            values.add(matcher.group(1));
+        }
+        assertThat(values).as("-D" + property + "=… in .mvn/maven.config").hasSize(1);
+        return values.getFirst();
     }
 
     /// @return each `org.bdinetwork` dependency's artifactId with its declared version, `none` when it declares none
