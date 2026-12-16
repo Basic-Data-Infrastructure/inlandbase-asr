@@ -24,8 +24,8 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@basic-data-infrastructure/admin-portal": "1.0.4-rc.3",
-    "@basic-data-infrastructure/core-ui": "1.0.4-rc.3",
+    "@basic-data-infrastructure/admin-portal": "1.0.4",
+    "@basic-data-infrastructure/core-ui": "1.0.4",
     "@fontsource/ibm-plex-mono": "^5.2.5",
     "@fontsource/ibm-plex-sans": "^5.2.5",
     "@primeuix/themes": "^2.0.3",
