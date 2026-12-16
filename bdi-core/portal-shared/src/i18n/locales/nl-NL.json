@@ -1,0 +1,3076 @@
+{
+  "documentTitle": {
+    "admin": "ASR-beheerportaal",
+    "participant": "ASR-portaal"
+  },
+  "nav": {
+    "menu": "Menu",
+    "requests": "Aanvragen",
+    "requestsAwaiting": "een antwoord van u wordt verwacht",
+    "logOut": "Uitloggen",
+    "account": "Accountmenu"
+  },
+  "adminNav": {
+    "title": "Associatieregister",
+    "overline": "Beheer",
+    "dashboard": "Dashboard",
+    "onboarding": "Onboarding",
+    "participants": "Participanten",
+    "systems": "Systemen",
+    "users": "Gebruikers",
+    "openCountLabel": "{count} openstaande onboardingaanvragen",
+    "userRole": "Beheerder",
+    "signOut": "Uitloggen",
+    "settings": "Instellingen",
+    "language": "Taal",
+    "collapse": "Inklappen",
+    "collapseMenu": "Menu inklappen",
+    "expandMenu": "Menu uitklappen"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "lead": "Volg de voortgang van de onboarding en behandel de aanvragen die uw aandacht nodig hebben.",
+    "openTasks": "Open taken",
+    "openTasksChip": "{count} open",
+    "needsReviewTask": "{count} onboardingaanvraag wacht op beoordeling | {count} onboardingaanvragen wachten op beoordeling",
+    "needsReviewTaskHint": "Ingediende aanvragen die handmatig beoordeeld moeten worden",
+    "reviewCta": "Beoordelen →",
+    "noOpenTasks": "Er hoeft nu niets beoordeeld te worden.",
+    "openTasksLoading": "Open taken laden…",
+    "recentActivity": "Recente activiteit",
+    "actions": "Acties",
+    "newRequest": "Nieuwe aanvraag",
+    "noRecentActivity": "Nog geen activiteit vastgelegd.",
+    "overview": "Je werkvoorraad en het register in één overzicht.",
+    "waiting": "Wacht op input",
+    "adminTurn": "Jij bent aan zet",
+    "applicantTurn": "Organisatie aan zet",
+    "adminCount": "aanvraag wacht op jou | aanvragen wachten op jou",
+    "applicantCount": "aanvraag bij de aanvrager | aanvragen bij de aanvrager",
+    "older": "{count} langer dan {days} dagen",
+    "noneOlder": "Niets ouder dan {days} dagen",
+    "overdue": "{count} te laat",
+    "noneOverdue": "Niets te laat",
+    "adminEmpty": "Niets wacht op jou",
+    "adminEmptyContext": "Er staan geen taken open.",
+    "applicantEmpty": "Je wacht op niemand",
+    "applicantEmptyContext": "Er staan geen aanvragen bij organisaties open.",
+    "adminAll": "Alle open taken",
+    "applicantAll": "Alle wachtende aanvragen",
+    "waitColumn": "Wacht",
+    "requestsColumn": "Aanvragen",
+    "unconfirmed": "Account nog niet bevestigd",
+    "register": "Het register",
+    "figureFailed": "Kon niet laden.",
+    "importParticipants": "Participanten importeren (.xlsx)",
+    "allActivity": "Alles",
+    "activityToday": "Activiteit van vandaag",
+    "activeUsersCount": "{count} actieve gebruiker vandaag | {count} actieve gebruikers vandaag",
+    "loadingActivity": "Activiteit laden…",
+    "noActivityToday": "Nog geen activiteit vandaag.",
+    "activityTime": "Tijd",
+    "activityEvent": "Gebeurtenis",
+    "activityWho": "Wie",
+    "signedIn": "Ingelogd",
+    "actorUnknown": "Uitvoerder onbekend",
+    "retryFigure": "Opnieuw",
+    "metric": {
+      "participants": {
+        "title": "Actieve participanten",
+        "context": "Op dit moment",
+        "link": "Participanten"
+      },
+      "tokens": {
+        "title": "Uitgewisselde tokens",
+        "context": "Vandaag"
+      },
+      "users": {
+        "title": "Actieve gebruikers",
+        "context": "Unieke gebruikers vandaag",
+        "link": "Activiteit"
+      }
+    }
+  },
+  "requests": {
+    "title": "Onboardingaanvragen",
+    "lead": "Beoordeel en verwerk binnenkomende onboardingaanvragen.",
+    "newRequest": "Nieuwe aanvraag",
+    "tabs": {
+      "needsAction": "Actie nodig",
+      "open": "Open",
+      "recentlyClosed": "Recent afgesloten",
+      "archived": "Archief"
+    },
+    "columns": {
+      "organisation": "Organisatie",
+      "country": "Land",
+      "reference": "Referentie",
+      "status": "Status",
+      "created": "Aangemaakt",
+      "lastActivity": "Laatste wijziging",
+      "markers": "Markeringen",
+      "reminder": "Herinnering",
+      "updated": "Gewijzigd",
+      "owner": "Aan zet"
+    },
+    "kpi": {
+      "newlyAdded": "Nieuw toegevoegd",
+      "needsReview": "Te beoordelen",
+      "overdue": "Te laat",
+      "flagged": "Gemarkeerd"
+    },
+    "rowMenu": {
+      "trigger": "Rijacties",
+      "view": "Aanvraag bekijken",
+      "archive": "Archiveren",
+      "delete": "Verwijderen",
+      "flag": "Markeren",
+      "unflag": "Markering verwijderen",
+      "remind": "Herinnering sturen",
+      "sendBack": "Terugsturen"
+    },
+    "bulk": {
+      "selected": "{count} van {total} geselecteerd",
+      "clearSelection": "Selectie wissen",
+      "sendReminder": "Herinnering sturen",
+      "archive": "Archiveren",
+      "delete": "Verwijderen",
+      "reminderIneligible": "Geen van de geselecteerde aanvragen kan een herinnering ontvangen",
+      "archiveIneligible": "Geen van de geselecteerde aanvragen is in beoordeling, dus geen enkele kan worden gearchiveerd",
+      "deleteIneligible": "Geen van de geselecteerde aanvragen kan worden verwijderd",
+      "rowSuccess": "Herinnering verstuurd",
+      "rowArchived": "Gearchiveerd",
+      "rowDeleted": "Verwijderd",
+      "rowFailure": "Actie mislukt: {error}",
+      "deleteModalTitle": "{count} aanvraag definitief verwijderen | {count} aanvragen definitief verwijderen",
+      "deleteModalText": "De geselecteerde aanvragen worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt — ze zijn daarna niet meer te herstellen.",
+      "deleteModalConfirm": "Definitief verwijderen",
+      "toolbar": "Bulkacties",
+      "reminderModalTitle": "Herinnering sturen naar {count} aanvraag | Herinnering sturen naar {count} aanvragen",
+      "reminderModalText": "Elke aanvrager krijgt een herinnering per e-mail over de stilgevallen aanvraag. Deze actie wordt vastgelegd.",
+      "reminderModalNoneTitle": "Er kan geen herinnering worden verstuurd",
+      "reminderModalSkipped": "Geen e-mailadres, dus geen herinnering:",
+      "reminderModalMore": "en {count} andere | en {count} andere",
+      "reminderModalConfirm": "Herinnering sturen",
+      "reminderModalClose": "Sluiten"
+    },
+    "filter": {
+      "searchLabel": "Zoeken",
+      "searchPlaceholder": "Zoek op organisatie, contactpersoon of referentie…"
+    },
+    "emptyState": {
+      "filtered": "Geen aanvragen voor deze filters.",
+      "imported": "Geen van de aanvragen van deze import staat nog in de lijst."
+    },
+    "importFilter": {
+      "loading": "Aanvragen laden…",
+      "showing": "De {count} aanvraag van deze import wordt getoond. | De {count} aanvragen van deze import worden getoond.",
+      "unknown": "De aanvragen van deze import zijn niet gevonden.",
+      "showAll": "Alle aanvragen tonen"
+    },
+    "statusGuideButton": "Statusgids bekijken",
+    "footnote": "Goedgekeurde, afgewezen en geannuleerde aanvragen verhuizen 14 dagen na afsluiting naar Gearchiveerd. Een aanvraag die met Archiveren wordt afgewezen, wordt direct gearchiveerd.",
+    "loadFailed": "De onboardingwachtrij kon niet worden geladen:",
+    "loadingState": "Aanvragen laden…",
+    "toast": {
+      "flagged": "{name} gemarkeerd",
+      "unflagged": "Markering van {name} verwijderd",
+      "archived": "{name} gearchiveerd",
+      "deleted": "{name} verwijderd",
+      "reminderSent": "Herinnering verzonden naar {name}",
+      "sentBack": "{name} teruggestuurd",
+      "approved": "{name} goedgekeurd",
+      "declined": "{name} afgewezen"
+    },
+    "reminder": {
+      "sendTo": "Herinnering sturen aan {name}"
+    },
+    "noRequests": {
+      "heading": "Nog geen onboardingaanvragen",
+      "body": "Een aanvraag komt hier zodra een organisatie zich aanmeldt of je er zelf een aanmaakt."
+    },
+    "filters": {
+      "onlyThese": "Alleen deze",
+      "off": "Uit",
+      "resultCount": "{count} aanvraag | {count} aanvragen",
+      "removeChip": "Filter {name} verwijderen",
+      "chip": {
+        "datePreset": {
+          "last7": "laatste 7 dagen",
+          "last30": "laatste 30 dagen"
+        },
+        "dateRange": "{from} – {to}",
+        "dateOpen": "…"
+      },
+      "status": {
+        "label": "Status",
+        "group": {
+          "review": "In beoordeling",
+          "open": "Open",
+          "closed": "Afgesloten"
+        }
+      },
+      "markers": {
+        "label": "Markeringen",
+        "overdue": "Te laat",
+        "flagged": "Gemarkeerd",
+        "new": "Nieuw"
+      },
+      "country": {
+        "label": "Land"
+      },
+      "date": {
+        "label": "Datum",
+        "fieldTitle": "Datum van",
+        "field": {
+          "submitted": "Ingediend",
+          "updated": "Gewijzigd"
+        }
+      },
+      "reminder": {
+        "label": "Herinnering",
+        "note": "Alleen aanvragen die worden ingevuld of zijn teruggestuurd.",
+        "sent": "Ooit gestuurd",
+        "recent": "Afgelopen {days} dagen",
+        "older": "Langer dan {days} dagen geleden",
+        "never": "Nooit gestuurd"
+      },
+      "owner": {
+        "label": "Aan zet"
+      }
+    },
+    "notice": {
+      "missingEmail": "Geen e-mailadres",
+      "viewRequests": "Bekijk aanvragen",
+      "dismiss": "Melding sluiten",
+      "reminderSentTo": "Herinnering verstuurd naar {email}",
+      "bulk": {
+        "reminder": "Herinnering verstuurd naar {count} aanvraag | Herinnering verstuurd naar {count} aanvragen",
+        "archive": "{count} aanvraag gearchiveerd | {count} aanvragen gearchiveerd",
+        "delete": "{count} aanvraag verwijderd | {count} aanvragen verwijderd",
+        "failed": "{count} mislukt | {count} mislukt",
+        "noEmail": "{count} zonder e-mailadres | {count} zonder e-mailadres"
+      },
+      "noEmail": "Geen e-mailadres bekend voor {name}. Er is geen herinnering verstuurd."
+    },
+    "owner": {
+      "admin": "Jij",
+      "applicant": "Aanvrager"
+    }
+  },
+  "newRequest": {
+    "title": "Nieuwe aanvraag",
+    "lead": "Registreer aanvragers via het formulier of door een bestand te uploaden — ze worden participanten zodra ze zijn goedgekeurd.",
+    "tabs": {
+      "single": "Eén aanvraag",
+      "bulk": "Bulkupload"
+    },
+    "fields": {
+      "legalName": "Organisatienaam",
+      "legalNamePlaceholder": "Statutaire naam",
+      "country": "Land",
+      "kvkNumber": "KvK-nummer",
+      "enterpriseNumber": "Ondernemingsnummer",
+      "registerCourt": "Registergericht",
+      "registerType": "Registertype",
+      "registerNumber": "Registernummer",
+      "applicantName": "Contactpersoon",
+      "applicantNamePlaceholder": "Volledige naam",
+      "applicantEmail": "Contact-e-mailadres",
+      "applicantEmailHint": "Gebruik een zakelijk e-mailadres van de persoon die deze organisatie in het register gaat beheren. Dit wordt het beheerdersaccount van het bedrijf; vermijd persoonlijke of gedeelde mailboxen.",
+      "kvkNumberPlaceholder": "12345678",
+      "enterpriseNumberPlaceholder": "0123.456.789",
+      "registerCourtPlaceholder": "— Kies registergericht —",
+      "registerTypePlaceholder": "— Kies registertype —",
+      "registerCourtOptionsUnavailable": "De lijst met registerrechtbanken kon niet worden geladen. Probeer het opnieuw.",
+      "registerNumberPlaceholder": "12345",
+      "applicantEmailPlaceholder": "contact{'@'}organisatie.nl"
+    },
+    "submit": "Aanvraag indienen",
+    "info": {
+      "title": "Handige informatie",
+      "p1": "Welke velden verplicht zijn hangt af van het land van de organisatie. Na indiening ontvangt de contactpersoon een e-mail om het account te activeren en de aanvraag af te ronden.",
+      "p2": "Veel organisaties tegelijk onboarden? Gebruik",
+      "bulkLink": "bulkupload",
+      "p2End": "om een Excel-bestand te importeren."
+    },
+    "submitFailed": "De aanvraag kon niet worden ingediend. Probeer het opnieuw.",
+    "outcomeUnknown": "De server heeft de aanvraag niet op tijd bevestigd. Mogelijk is die toch aangemaakt: controleer de lijst met aanvragen voordat u deze opnieuw indient.",
+    "createdWithWarning": "De aanvraag is aangemaakt, met een waarschuwing",
+    "backToQueue": "Terug naar de wachtrij",
+    "unworded": {
+      "field": "Deze waarde wordt niet geaccepteerd.",
+      "request": "De aanvraag is niet geaccepteerd.",
+      "warning": "Bij deze aanvraag hoort een waarschuwing."
+    }
+  },
+  "status": {
+    "Created": "Aangemaakt",
+    "InProgress": "Wordt ingevuld",
+    "WAITING": "Wachtend",
+    "SentBack": "Teruggestuurd",
+    "NeedsReview": "In beoordeling",
+    "Approved": "Goedgekeurd",
+    "Declined": "Afgewezen",
+    "Cancelled": "Geannuleerd",
+    "Active": "Actief",
+    "Archived": "Gearchiveerd",
+    "Suspended": "Geschorst",
+    "Invited": "Uitgenodigd",
+    "Inactive": "Inactief",
+    "Terminated": "Beëindigd",
+    "Removed": "Verwijderd"
+  },
+  "statusGuide": {
+    "title": "Statusgids",
+    "close": "Sluiten",
+    "entries": {
+      "Created": "De aanvraag is aangemaakt en moet worden bevestigd door een geactiveerd account.",
+      "InProgress": "De aanvrager is de aanvraag nog aan het invullen — beoordeling kan nog niet starten.",
+      "WAITING": "Mijlpaal 2 — wachtend op een andere persoon (de ondertekenaar) om de voorwaarden rechtsgeldig te ondertekenen. Nog niet actief.",
+      "SentBack": "Teruggestuurd naar de aanvrager met een vraag of verzoek om documenten. Uw notitie wordt meegestuurd.",
+      "NeedsReview": "Ingediend en klaar voor uw beoordeling.",
+      "Approved": "Goedgekeurd — de organisatie is nu participant in het register.",
+      "Declined": "De aanvraag voldeed niet aan de toelatingscriteria.",
+      "Cancelled": "Door de aanvrager geannuleerd vóór een besluit, of niet herkend door de accounthouder bij wie ze is ingediend. Er kan een nieuwe aanvraag worden gestart.",
+      "Archived": "Door een beheerder geparkeerd, buiten de actieve wachtrij. Er wordt niets verwijderd."
+    },
+    "statusesHeading": "Statussen",
+    "markerEntries": {
+      "overdue": "Langer geen activiteit in dezelfde status dan voor die status is toegestaan. Verdwijnt bij de volgende activiteit.",
+      "new": "Een aanvraag met status Aangemaakt waar nog niemand iets mee heeft gedaan. De markering verdwijnt zodra de aanvraag wordt bijgewerkt of gemarkeerd, of er een herinnering wordt verstuurd. Er wordt niets opgeslagen.",
+      "flagged": "Door een beheerder gemarkeerd, met een reden."
+    },
+    "ownerEntries": {
+      "admin": "In beoordeling: je beoordeelt de volledige aanvraag en neemt een besluit.",
+      "applicant": "Aangemaakt, In behandeling of Teruggestuurd: de aanvrager moet de aanvraag bevestigen, invullen of aanvullen. Ook als de aanvraag te laat is."
+    }
+  },
+  "markers": {
+    "documentRejected": "Afgewezen",
+    "documentExpired": "Verlopen",
+    "overdue": "Te laat",
+    "overdueTooltip": "Meer dan {days} dag geen activiteit | Meer dan {days} dagen geen activiteit",
+    "flagged": "Gemarkeerd",
+    "flaggedByAdmin": "Gemarkeerd door beheerder",
+    "flaggedTooltip": "Gemarkeerd: {reason}",
+    "new": "Nieuw",
+    "newTooltip": "Nog geen activiteit",
+    "noSystem": "Nog geen systeem",
+    "noSystemTooltip": "Nog geen systeem gekoppeld",
+    "resetPending": "Wachtwoordreset open",
+    "resetPendingTooltip": "Er is een wachtwoordreset afgedwongen. De gebruiker heeft nog geen nieuw wachtwoord ingesteld."
+  },
+  "time": {
+    "today": "Vandaag",
+    "yesterday": "Gisteren",
+    "daysAgo": "{days} dagen geleden"
+  },
+  "details": {
+    "back": "← Onboardingaanvragen",
+    "actionError": {
+      "dismiss": "Sluiten"
+    },
+    "submittedOn": "Ingediend op {date}",
+    "head": {
+      "ref": "Ref. {ref}",
+      "created": "Aangemaakt",
+      "lastUpdate": "Laatste wijziging: {date}"
+    },
+    "approve": "Goedkeuren",
+    "reject": "Afwijzen",
+    "sendBack": "Terugsturen voor meer informatie",
+    "archive": "Archiveren",
+    "delete": "Verwijderen",
+    "flag": "Markeren",
+    "unflag": "Markering verwijderen",
+    "archivedBanner": "Deze aanvraag is gearchiveerd en is alleen-lezen. De aanvrager mag opnieuw aanvragen; deze aanvraag kan niet worden heropend, alleen definitief verwijderd.",
+    "tabs": {
+      "documents": "Documenten",
+      "activities": "Activiteit",
+      "criteria": "Toelatingscriteria",
+      "notes": "Notities"
+    },
+    "noDocuments": "Er zijn nog geen documenten aangeleverd.",
+    "evidenceReplaced": "Vervangen op {date}",
+    "termsVersion": "Versie {version}",
+    "termsSigned": "Getekend",
+    "termsSignatureRejected": "Handtekening afgewezen",
+    "termsSignatureExpired": "Handtekening verlopen",
+    "controlEvidence": {
+      "heading": "eHerkenning-controlebewijs",
+      "matched": "Overeenkomend",
+      "flagged": "Gemarkeerd",
+      "expired": "Verlopen",
+      "notYetVerified": "Nog niet geverifieerd"
+    },
+    "evidenceVerdict": {
+      "approve": "Goedkeuren",
+      "reject": "Afwijzen",
+      "expire": "Intrekken",
+      "acceptEvidence": "Bewijsstuk accepteren",
+      "rejectEvidence": "Bewijsstuk afwijzen",
+      "expireTitle": "Document intrekken",
+      "expireDescription": "Het document telt daarna niet meer als bewijs. Dit is niet terug te draaien."
+    },
+    "documentActions": {
+      "view": "Bekijken",
+      "download": "Downloaden",
+      "more": "Meer acties"
+    },
+    "identifiers": {
+      "title": "Identificatienummers van de rechtspersoon"
+    },
+    "identifierActions": {
+      "verify": "Verifiëren",
+      "reject": "Afwijzen"
+    },
+    "noIdentifiers": "Geen identificatienummers geregistreerd voor deze aanvraag.",
+    "enrichmentFailed": "Een of meer bronnen gaven geen antwoord.",
+    "enrichmentConflict": "Een conflict met een beschermd identificatienummer heeft de laatste verrijking gestopt, dus de latere stappen zijn niet uitgevoerd.",
+    "criteriaNoChecks": "Voor deze beslissing zijn nog geen controles uitgevoerd.",
+    "outcome": {
+      "title": "Uitkomst",
+      "noteLabel": "Beoordelingsnotitie",
+      "approved": {
+        "byOn": "Goedgekeurd door {actor} op {date}",
+        "on": "Goedgekeurd op {date}",
+        "plain": "Goedgekeurd",
+        "title": "Goedgekeurd"
+      },
+      "declined": {
+        "byOn": "Afgewezen door {actor} op {date}",
+        "on": "Afgewezen op {date}",
+        "plain": "Afgewezen",
+        "title": "Afgewezen"
+      },
+      "cancelled": {
+        "byOn": "Geannuleerd door de aanvrager op {date}",
+        "on": "Geannuleerd door de aanvrager op {date}",
+        "plain": "Geannuleerd door de aanvrager",
+        "title": "Geannuleerd"
+      },
+      "holderDeclined": {
+        "byOn": "Niet herkend door de accounthouder op {date}",
+        "on": "Niet herkend door de accounthouder op {date}",
+        "plain": "Niet herkend door de accounthouder",
+        "title": "Geannuleerd"
+      },
+      "archived": {
+        "byOn": "Gearchiveerd door {actor} op {date}",
+        "on": "Gearchiveerd op {date}",
+        "plain": "Gearchiveerd",
+        "title": "Gearchiveerd"
+      }
+    },
+    "criterionYes": "Ja",
+    "criterionNo": "Nee",
+    "criterionRedWarning": "U antwoordt Ja, terwijl een controle rood is: {message}",
+    "decisionOverride": {
+      "prompt": "Dit antwoord wijkt af van het advies. Waarom?"
+    },
+    "decisionReason": {
+      "prompt": "Waarom dit antwoord?"
+    },
+    "approveBlocked": "Deze aanvraag kan niet worden goedgekeurd zolang het volgende niet is opgelost: {reasons}",
+    "approveNotWaivable": "Goedkeuren is niet mogelijk: er moet eerst iets bij deze aanvraag worden opgelost en dat kan niet worden genegeerd.",
+    "sendBackUnavailable": "Terugsturen kan niet: identificatienummer afgewezen.",
+    "entryGateBlocker": "dit lost de aanvrager zelf op, geen beslissing van de beheerder",
+    "notes": {
+      "comingSoon": "Notities komen binnenkort.",
+      "label": "Notitie",
+      "placeholder": "Voeg een notitie toe, zichtbaar voor elke beheerder…",
+      "add": "Notitie toevoegen",
+      "empty": "Nog geen notities."
+    },
+    "address": {
+      "street": "Straat",
+      "houseNumber": "Huisnummer",
+      "addition": "Toevoeging",
+      "postalCode": "Postcode",
+      "city": "Plaats"
+    },
+    "representative": {
+      "name": "Naam",
+      "role": "Functie",
+      "phone": "Telefoonnummer",
+      "email": "E-mail"
+    },
+    "activity": {
+      "empty": "Nog geen activiteit geregistreerd.",
+      "actor": "Door {actor}",
+      "overridden": "{label} — reden voor afwijking: {overrideReason}",
+      "verdictReason": "Reden: {reason}",
+      "withReason": "{label}: {reason}",
+      "kind": {
+        "created": "Aanvraag aangemaakt",
+        "inProgress": "Aanvraag wordt ingevuld",
+        "needsReview": "Ingediend ter beoordeling",
+        "sentBack": "Teruggestuurd",
+        "approved": "Goedgekeurd",
+        "declined": "Afgewezen",
+        "cancelled": "Geannuleerd",
+        "flagged": "Gemarkeerd",
+        "unflagged": "Markering verwijderd",
+        "archived": "Gearchiveerd",
+        "unarchived": "Uit archief gehaald",
+        "deleted": "Verwijderd",
+        "reminderSent": "Herinnering verstuurd",
+        "noteAdded": "Notitie toegevoegd",
+        "decisionVerified": "Beslissing geverifieerd",
+        "decisionRejected": "Beslissing afgewezen",
+        "evidenceApproved": "Bewijsstuk goedgekeurd",
+        "evidenceRejected": "Bewijsstuk afgewezen",
+        "eherkenningVerified": "eHerkenning: geverifieerd",
+        "eherkenningMismatch": "eHerkenning: KvK-nummer komt niet overeen",
+        "evidenceExpired": "Bewijsstuk vervallen",
+        "evidenceUploaded": "Bewijsstuk geüpload: {fileName}",
+        "evidenceReplaced": "Bewijsstuk vervangen: {fileName}",
+        "identifierVerified": "Identificatienummer geverifieerd",
+        "identifierRejected": "Identificatienummer afgewezen",
+        "documentViewed": "Document gelezen: {fileName} ({count}x)",
+        "unknown": "Activiteit geregistreerd",
+        "decisionReopened": "Beslissing heropend"
+      },
+      "reminderType": {
+        "activate-account": "Accountactivatie"
+      }
+    },
+    "admission": {
+      "participant": "{name} is nu een actieve participant ({participantId}).",
+      "superseded": "Andere aanvragen voor hetzelfde registeridentificatienummer zijn afgewezen:"
+    },
+    "banner": {
+      "fetchFailed": {
+        "title": "Gegevens ophalen mislukt"
+      },
+      "created": {
+        "title": "Aangemaakt",
+        "text": "Account nog niet bevestigd door de aanvrager."
+      },
+      "inProgress": {
+        "title": "Wordt ingevuld",
+        "text": "Aanvrager vult de aanvraag nog in."
+      },
+      "approved": {
+        "title": "Goedgekeurd",
+        "text": "De organisatie is nu een actieve participant en is per e-mail geïnformeerd."
+      },
+      "declined": {
+        "title": "Afgewezen",
+        "text": "De aanvrager is geïnformeerd dat deze aanvraag niet aan de toelatingscriteria voldeed."
+      },
+      "sentBack": {
+        "title": "Teruggestuurd",
+        "text": "De aanvrager is om meer informatie gevraagd — de beoordeling kan pas doorgaan als de aanvrager opnieuw indient."
+      },
+      "archived": {
+        "title": "Gearchiveerd"
+      },
+      "cancelled": {
+        "title": "Ingetrokken",
+        "text": "Door de aanvrager."
+      },
+      "holderDeclined": {
+        "title": "Niet herkend",
+        "text": "Door de accounthouder."
+      },
+      "decidedBy": {
+        "byOn": "Door {actor} op {date}",
+        "on": "Op {date}",
+        "bySystemOn": "Door het systeem op {date}"
+      }
+    },
+    "modal": {
+      "cancel": "Annuleren",
+      "close": "Sluiten",
+      "waiveTitle": "Afzien van deze controles om goed te keuren:",
+      "waiveText": "Het register meldt deze nog als niet voldaan. Door er een aan te vinken legt u vast dat er naar uw oordeel op andere wijze aan is voldaan; de reden hieronder wordt daarbij bewaard.",
+      "noteLabel": "Beslissingsnotitie",
+      "notePlaceholder": "Licht de beslissing toe voor de aanvrager en de audittrail…",
+      "reasonPlaceholder": "Geef een reden op — deze wordt vastgelegd in het auditlog.",
+      "approve": {
+        "title": "Onboardingaanvraag goedkeuren",
+        "text": "{name} wordt geactiveerd als participant en per e-mail geïnformeerd. Deze actie wordt vastgelegd.",
+        "confirm": "Goedkeuring bevestigen"
+      },
+      "reject": {
+        "title": "Onboardingaanvraag afwijzen",
+        "text": "{name} wordt geïnformeerd dat de aanvraag niet aan de toelatingscriteria voldeed. Deze actie wordt vastgelegd.",
+        "confirm": "Afwijzing bevestigen"
+      },
+      "sendBack": {
+        "title": "Aanvraag terugsturen",
+        "text": "{name} wordt gevraagd aanvullende informatie aan te leveren en kan daarna opnieuw indienen. Deze actie wordt vastgelegd.",
+        "confirm": "Terugsturen"
+      },
+      "archive": {
+        "title": "Onboardingaanvraag archiveren",
+        "text": "{name} verhuist naar Gearchiveerd: de aanvraag gaat nu niet door, maar de aanvrager mag later opnieuw aanvragen. Dit is definitief — een gearchiveerde aanvraag kan niet worden heropend.",
+        "confirm": "Archiveren"
+      },
+      "delete": {
+        "title": "Onboardingaanvraag definitief verwijderen",
+        "text": "{name} wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt — herstellen is daarna niet meer mogelijk.",
+        "confirm": "Definitief verwijderen"
+      },
+      "flag": {
+        "title": "Onboardingaanvraag markeren",
+        "text": "{name} krijgt een markering die elke beheerder ziet, met uw reden in de tooltip. De status verandert hierdoor niet. Deze actie wordt vastgelegd.",
+        "confirm": "Markeren"
+      },
+      "unflag": {
+        "title": "Markering verwijderen",
+        "text": "De markering wordt verwijderd bij {name}. De status verandert hierdoor niet.",
+        "confirm": "Markering verwijderen"
+      },
+      "remind": {
+        "title": "Herinnering sturen",
+        "text": "{name} ontvangt een e-mailherinnering over deze stilliggende aanvraag. Deze actie wordt vastgelegd.",
+        "confirm": "Herinnering sturen"
+      },
+      "approveOverride": "Niet elk acceptatiecriterium is geverifieerd. Kies per controle het bewijs waarop u toch goedkeurt.",
+      "waiveEvidenceLabel": "Bewijs",
+      "waiveEvidenceNone": "Geen passend document op deze aanvraag.",
+      "waiveEvidenceReason": "Bewijs: {document} — {reason}",
+      "stepEvidenceReason": "Bewijs voor {step}: {document}",
+      "waiveEvidencePlaceholder": "Kies documenten…",
+      "overriddenStep": "Stap {step} met de hand goedgekeurd, {why}.",
+      "overriddenWhy": {
+        "registerUnavailable": "het registeruittreksel kon niet worden opgehaald",
+        "checksOpen": "niet alle controles waren goed"
+      },
+      "overriddenStepDocuments": "Stap {step} goedgekeurd met documentatie, {why}."
+    },
+    "notFound": "Geen onboardingaanvraag met deze referentie.",
+    "actionFailed": "De actie kon niet worden uitgevoerd. Herlaad de pagina en probeer het opnieuw.",
+    "reviewTitle": "Beoordeling",
+    "reviewStatus": {
+      "pending": "Te beoordelen",
+      "confirmed": "Bevestigd",
+      "flagged": "Gemarkeerd"
+    },
+    "evidenceModal": {
+      "title": "{label}",
+      "restatable": "Beheerder kan wijzigen",
+      "noEvidence": "Hiervoor is nog geen bewijs aangeleverd.",
+      "computedSource": "Berekend door ASR uit eigen gegevens · live gecontroleerd",
+      "otherIdentifiers": "Identificatienummers in deze aanvraag",
+      "namedRepresentative": "Genoemde vertegenwoordiger",
+      "logged": "Elke beslissing wordt vastgelegd in de audittrail.",
+      "field": {
+        "actingSubjectPseudonym": "Pseudoniem handelend subject",
+        "address": "Adres",
+        "alternativeNames": "Alternatieve namen",
+        "assuranceLevel": "Betrouwbaarheidsniveau",
+        "claims": "Claims",
+        "documentId": "Document-ID",
+        "establishmentNumber": "Vestigingsnummer",
+        "evidenceHash": "Bewijshash",
+        "examinedEvidenceId": "Onderzocht bewijs-ID",
+        "fileName": "Bestandsnaam",
+        "judgedAt": "Beoordeeld op",
+        "judgedBy": "Beoordeeld door",
+        "legalForm": "Rechtsvorm",
+        "officialName": "Officiële naam",
+        "rationale": "Motivering",
+        "reason": "Reden",
+        "registrationEndDate": "Einddatum registratie",
+        "registrationNumber": "Registratienummer",
+        "registrationStartDate": "Datum aanvang",
+        "represents": "Vertegenwoordigt",
+        "signedBy": "Geaccepteerd door",
+        "signerUserId": "Ondertekenaar-ID",
+        "statutoryName": "Statutaire naam",
+        "version": "Versie"
+      },
+      "judgement": {
+        "rationaleLabel": "Motivering (verplicht)",
+        "recorded": "{verdict} door {author} op {timestamp} — {rationale}",
+        "alreadyDecided": "Al beoordeeld. Het oordeelrecord voor deze controle is niet beschikbaar op deze pagina.",
+        "change": "Beoordeling wijzigen"
+      }
+    },
+    "decisionActions": {
+      "more": "Beantwoord deze beslissing"
+    },
+    "reviewGuide": {
+      "acceptanceCriteria": "Stappen",
+      "yourDecision": "Uw besluit",
+      "criteria": {
+        "valid-registered-company": {
+          "title": "Organisatie",
+          "body": "Staat de organisatie actief in het handelsregister, en is ze nog geen participant? Waar het kan, controleert het systeem dit zelf. Anders beoordeelt u het geüploade uittreksel."
+        },
+        "contact-person-identity": {
+          "title": "Identiteit contactpersoon",
+          "body": "Is de contactpersoon wie hij of zij zegt te zijn? Het e-mailadres wordt automatisch bevestigd, de identiteit via eHerkenning of geüploade documenten."
+        },
+        "terms-and-conditions-accepted": {
+          "title": "Tekenbevoegdheid",
+          "body": "Zijn de actuele algemene voorwaarden getekend, en mag de ondertekenaar het bedrijf vertegenwoordigen? Dat blijkt uit eHerkenning of de aangeleverde volmacht."
+        }
+      },
+      "decisions": {
+        "approve": {
+          "title": "Goedkeuren",
+          "body": "maakt de organisatie participant. Dit kan pas als stap 1 Goed is. Is een andere stap nog niet Goed, dan kiest u welke u overslaat en geeft u een reden. Die wordt vastgelegd in de audittrail."
+        },
+        "decline": {
+          "title": "Afwijzen",
+          "body": "weigert toelating. De aanvrager krijgt bericht en kan niet opnieuw indienen."
+        },
+        "sendBack": {
+          "title": "Terugsturen voor meer informatie",
+          "body": "stuurt de aanvraag met uw notitie terug naar de aanvrager; die kan daarna opnieuw indienen."
+        }
+      },
+      "order": "Stap 1 gaat voor. Zolang stap 1 niet Goed is, staan de andere stappen op slot."
+    },
+    "company": {
+      "title": "Bedrijfsgegevens",
+      "registeredName": "Geregistreerde naam",
+      "registerIdentifier": "Handelsregisternummer",
+      "country": "Land",
+      "website": "Website",
+      "verificationMethod": "Verificatiemethode",
+      "verificationMethods": {
+        "eHerkenning": "eHerkenning",
+        "documents": "Geüploade documenten"
+      },
+      "terms": "Algemene voorwaarden"
+    },
+    "menu": {
+      "more": "Meer acties",
+      "flagHint": "Markeert de aanvraag ter attentie, zichtbaar voor alle beheerders.",
+      "remindHint": "Mailt de aanvrager om verder te gaan met de aanvraag.",
+      "remindNoEmailHint": "Geen e-mailadres van de aanvrager bekend, dus geen herinnering.",
+      "archiveHint": "Uit de actieve wachtrij, gegevens en audittrail blijven bewaard.",
+      "deleteHint": "Verwijdert de aanvraag definitief. Kan niet ongedaan worden gemaakt."
+    },
+    "howReviewWorks": {
+      "link": "Hoe de beoordeling werkt",
+      "title": "Hoe de beoordeling werkt",
+      "close": "Sluiten"
+    },
+    "review": {
+      "title": "Beoordeling",
+      "refetch": {
+        "busy": "Gegevens worden opgehaald uit het register…",
+        "done": "Gegevens opnieuw opgehaald uit het register.",
+        "down": "Het register is nu niet bereikbaar. Probeer het later opnieuw."
+      },
+      "blocked": {
+        "title": "Goedkeuren geblokkeerd"
+      },
+      "tone": {
+        "good": "Goed",
+        "toReview": "In beoordeling",
+        "locked": "Op slot",
+        "rejected": "Afgewezen"
+      },
+      "step": {
+        "1": {
+          "title": "Organisatie"
+        },
+        "2": {
+          "signatoryTitle": "Identiteit tekenbevoegde",
+          "title": "Identiteit tekenbevoegde"
+        },
+        "3": {
+          "title": "Tekenbevoegdheid"
+        }
+      },
+      "check": {
+        "signatoryIdentity": {
+          "title": "Identiteit ondertekenaar is geverifieerd",
+          "manual": "Handmatige documentcontrole",
+          "descManual": "Controleer de identiteit van de ondertekenaar met de geüploade identificatiedocumenten. Koppel de bewijsstukken en leg uw beoordeling vast."
+        },
+        "registerActive": {
+          "title": "Controle uittreksel",
+          "desc": "Automatisch opgehaald uit het register op {date}.",
+          "inactiveDesc": "Uitgeschreven per {end}. Opgehaald uit het register op {date}.",
+          "inactiveDescNoDate": "Niet actief volgens het register. Opgehaald op {date}.",
+          "pendingDesc": "Nog niet opgehaald uit het register.",
+          "fetchFailedDesc": "Ophalen uit het register is mislukt. Haal het opnieuw op of vraag de aanvrager om een uittreksel.",
+          "expiredDesc": "Het uittreksel is verlopen. Haal het opnieuw op."
+        },
+        "registerManual": {
+          "title": "Controle uittreksel",
+          "desc": "Geen automatische registercheck. Zie uittreksel in Documenten."
+        },
+        "notYetParticipant": {
+          "title": "Nog geen participant",
+          "desc": "Gecontroleerd in het register: geen participant en geen andere open aanvraag met dit nummer.",
+          "failedDesc": "Dit nummer is al van een actieve participant in het register."
+        },
+        "emailConfirmed": {
+          "title": "E-mailadres bevestigd",
+          "desc": "Bevestigd met een e-mailcode."
+        },
+        "contactIdentity": {
+          "title": "Bevestigen identiteit",
+          "descEh": "Bevestigd via eHerkenning.",
+          "descMandate": "Machtiging in Documenten.",
+          "descMissing": "Er is nog geen eHerkenning of machtiging aangeleverd."
+        },
+        "termsSigned": {
+          "title": "Algemene voorwaarden",
+          "desc": "Getekend in de aanvraag."
+        },
+        "signatureAccepted": {
+          "title": "Handtekening onder de algemene voorwaarden klopt",
+          "desc": "De handtekening is van de contactpersoon op de aanvraag."
+        },
+        "signatoryAuthorised": {
+          "title": "Ondertekenaar is bevoegd",
+          "descEh": "Automatisch bevestigd via eHerkenning ({level}).",
+          "descMandate": "Via eHerkenning of via een machtiging.",
+          "descDocuments": "Via de documenten die tekenbevoegdheid aantonen."
+        }
+      },
+      "field": {
+        "signatory": "Ondertekenaar",
+        "method": "Identificatiemethode",
+        "statutoryName": "Statutaire naam",
+        "tradeName": "Handelsnaam",
+        "legalForm": "Rechtsvorm",
+        "address": "Adres",
+        "registrationStatus": "Inschrijvingsstatus",
+        "registered": "Ingeschreven",
+        "registeredOn": "Ingeschreven sinds {date}",
+        "establishmentNumber": "Vestigingsnummer",
+        "deregisteredOn": "Uitgeschreven per {date}",
+        "authorisedSignatory": "Tekenbevoegde",
+        "eHerkenning": "eHerkenning",
+        "mandate": "Machtiging",
+        "version": "Versie",
+        "signedBy": "Getekend door",
+        "nameEntered": "Naam (ingevuld)",
+        "registerEntered": "Register (ingevuld)",
+        "notUsed": "niet gebruikt",
+        "supplied": "aangeleverd op {date}",
+        "notSupplied": "nog niet aangeleverd",
+        "ehLine": "{person} namens {company} · {level}",
+        "representedCompany": "Handelt namens",
+        "addressEntered": "Ingevuld adres",
+        "addressEnteredHint": "Wijkt af van het register.",
+        "enteredName": "Ingevulde naam",
+        "enteredNameHint": "Wijkt af van het register."
+      },
+      "splitter": {
+        "label": "Breedte van de kolommen",
+        "hint": "Sleep om de kolommen breder of smaller te maken. Dubbelklik om te herstellen."
+      },
+      "minor": {
+        "notFound": "niet gevonden",
+        "euid": "EUID",
+        "lei": "LEI",
+        "vat": "btw",
+        "conflicts": "geen conflicten",
+        "heading": "Ook opgehaald",
+        "kbo": "KBO",
+        "source": {
+          "euid": "Opgehaald uit het Europese ondernemingsregister",
+          "lei": "Opgehaald bij GLEIF",
+          "vat": "Gecontroleerd bij VIES",
+          "kbo": "Opgehaald uit de KBO"
+        }
+      },
+      "action": {
+        "accept": "Accepteren",
+        "reject": "Afwijzen",
+        "refetch": "Opnieuw ophalen uit het register",
+        "refetchShort": "Opnieuw ophalen",
+        "refetching": "Bezig met ophalen…",
+        "approveStep1": "Organisatie goedkeuren",
+        "approveStep": "Stap goedkeuren"
+      },
+      "foot": {
+        "allGood": "Alle controles zijn goed. Keur de stap goed om verder te gaan.",
+        "acceptFirst": "Accepteer eerst de controles hierboven.",
+        "doneOverride": "Stap handmatig op Goed gezet"
+      },
+      "final": {
+        "ready": "Alle stappen goed. Rond de aanvraag af.",
+        "notReady": "Goedkeuren kan als alle stappen Goed zijn.",
+        "override": "Nog niet alle stappen zijn Goed. Goedkeuren vraagt om een reden."
+      },
+      "reason": {
+        "label": "Reden",
+        "placeholder": "Waarom accepteert of wijst u dit af? (verplicht)",
+        "placeholderStep": "Waarom keurt u deze stap goed? (verplicht)",
+        "required": "Vul eerst een reden in",
+        "placeholderDocuments": "Waarom accepteert of wijst u dit af? Accepteren vraagt een document als bewijs."
+      },
+      "head": {
+        "registerOk": "{id} klopt met het register",
+        "registerOkTip": "Automatisch gecontroleerd in het handelsregister: ingeschreven, actief en de naam klopt.",
+        "registerInactive": "{id} niet actief in het register",
+        "registerInactiveTip": "Volgens het handelsregister is dit bedrijf niet meer actief.",
+        "registerManual": "{id} · geen automatische registercheck"
+      },
+      "documents": {
+        "title": "Documenten",
+        "enlarge": "Vergroten",
+        "show": "{name} tonen",
+        "hide": "{name} verbergen",
+        "previewLabel": "Voorbeeld van {name}",
+        "idCopy": "ID-kopie",
+        "type": {
+          "Mandate": "Machtiging",
+          "Document": "Document"
+        },
+        "noPage": "Elektronisch bewijs, geen document",
+        "upload": "Document uploaden",
+        "uploadTitle": "Document",
+        "rename": "Naam van het document",
+        "renameAction": "naam wijzigen"
+      },
+      "details": {
+        "title": "Bedrijfsgegevens",
+        "subtitle": "zoals ingevuld door de aanvrager",
+        "organisation": "Organisatie",
+        "contact": "Contactpersoon",
+        "enteredHeading": "Ingevuld door de aanvrager",
+        "signatoryEnteredHeading": "Ingevuld door de tekenbevoegde"
+      },
+      "activity": {
+        "title": "Activiteit"
+      },
+      "notes": {
+        "title": "Notities",
+        "subtitle": "intern, alleen beheerders"
+      },
+      "blocker": {
+        "identifierMissing": "Er is geen registratienummer opgegeven.",
+        "schemeMissing": "Het registratienummer dat dit land vraagt, ontbreekt.",
+        "schemeTwice": "Er zijn meerdere registratienummers van het soort dat dit land vraagt.",
+        "euidOpen": "Het EUID is nog niet geverifieerd.",
+        "euidRejected": "Het EUID is afgewezen.",
+        "registerNotFound": "Het bedrijf staat niet in het register.",
+        "registerOpen": "Het register is nog niet geraadpleegd.",
+        "termsMissing": "De algemene voorwaarden zijn niet getekend.",
+        "signatureOpen": "De handtekening onder de algemene voorwaarden is nog niet beoordeeld.",
+        "signatureRejected": "De handtekening onder de algemene voorwaarden is afgewezen.",
+        "generic": "Nog niet in orde: {check}."
+      },
+      "eh": {
+        "meta": "Automatisch · {date} · niveau {level}"
+      },
+      "registerFailed": {
+        "meta": "Ophalen mislukt · {date}",
+        "status": "Mislukt"
+      },
+      "extractStatus": {
+        "expired": "Verlopen",
+        "deregistered": "Bedrijf is uitgeschreven uit register"
+      },
+      "sortStep": {
+        "title": "Documenten controleren",
+        "lead": "Geef elk document een soort in het documentenpaneel. De soort bepaalt in welke stap het document als bewijs telt.",
+        "progress": "{tagged} van {total} met soort",
+        "untagged": "1 zonder soort | {count} zonder soort",
+        "showInPanel": "Toon in het paneel"
+      },
+      "tagging": {
+        "typeLabel": "Wat voor document is dit?",
+        "searchPlaceholder": "Zoek op naam…",
+        "searchLabel": "Documenten zoeken",
+        "filter": "Filter",
+        "filterKind": "Soort",
+        "filterStep": "Telt voor stap",
+        "filterUploader": "Geüpload door",
+        "result": "{shown} van {total} documenten",
+        "openAll": "Alles open",
+        "closeAll": "Alles dicht",
+        "noKind": "Geen soort",
+        "otherNote": {
+          "title": "Notitie bij Overig",
+          "description": "Wat zit er in dit document? De notitie verschijnt als tooltip bij de tag.",
+          "label": "Notitie (optioneel)",
+          "save": "Opslaan",
+          "skip": "Overslaan"
+        },
+        "countsNowhere": "Telt nog nergens voor",
+        "uploaderApplicant": "Aanvrager",
+        "uploaderAdmin": "Beheerder",
+        "noMatch": "Geen documenten gevonden.",
+        "stepName": {
+          "1": "Organisatie",
+          "2": "Identiteit",
+          "3": "Tekenbevoegdheid"
+        }
+      },
+      "participantStep": {
+        "title": "Participant-check",
+        "free": "Geen participant",
+        "taken": "Al participant",
+        "terminatedBefore": "Eerder beëindigd",
+        "terminatedBeforeDesc": "{name} had dit nummer en is beëindigd op {date}."
+      },
+      "proof": {
+        "heading": "Bewijs voor deze stap",
+        "count": "{picked} van {total}",
+        "add": "Document",
+        "more": "{count} meer"
+      },
+      "identifier": {
+        "heading": "Opgehaalde identifiers",
+        "meta": "Automatisch · {date}",
+        "metaNoDate": "Automatisch",
+        "sourceLine": "Bron: {source}",
+        "source": {
+          "kbo": "KBO",
+          "euid": "Europees ondernemingsregister",
+          "lei": "GLEIF",
+          "vat": "VIES"
+        },
+        "state": {
+          "verified": "Geverifieerd",
+          "pending": "In afwachting",
+          "invalid": "Ongeldig",
+          "notFound": "Niet gevonden"
+        },
+        "why": {
+          "pending": "Nog niet bevestigd door {source}",
+          "invalid": "Niet geldig volgens {source}",
+          "notFound": "Niets gevonden bij {source}"
+        },
+        "refetch": {
+          "title": "Opnieuw ophalen bij het Europese ondernemingsregister, GLEIF en VIES",
+          "busy": "Identifiers worden opgehaald…",
+          "done": "Identifiers opnieuw opgehaald.",
+          "down": "De bronnen zijn nu niet bereikbaar. Probeer het later opnieuw."
+        }
+      }
+    },
+    "loading": "Gegevens laden…",
+    "sendBackUnavailableDeregistered": "Terugsturen kan niet: het bedrijf is uitgeschreven."
+  },
+  "settings": {
+    "title": "Instellingen",
+    "lead": "Upload nieuwe versies van de algemene voorwaarden en kies per taal welke versie de huidige is.",
+    "tabsLabel": "Onderdelen van instellingen",
+    "tabs": {
+      "termsAndConditions": "Algemene voorwaarden"
+    }
+  },
+  "termsAndConditions": {
+    "title": "Algemene voorwaarden",
+    "lead": "Beheer de versies van de algemene voorwaarden per taal. Alleen de huidige versie wordt getoond aan aanvragers.",
+    "upload": "Nieuwe versie uploaden",
+    "version": "Versie",
+    "versionPlaceholder": "bijv. 1.0.0",
+    "uploading": "Uploaden...",
+    "locale": "Taal",
+    "language": "Taal",
+    "file": "PDF-bestand",
+    "dropzone": {
+      "title": "Algemene voorwaarden",
+      "hint": "PDF · max 10 MB",
+      "dropHere": "Zet de pdf hier neer",
+      "choose": "Bestand kiezen",
+      "notPdf": "{fileName} is geen pdf. Kies een pdf-bestand.",
+      "tooLarge": "{fileName} is groter dan 10 MB. Kies een kleinere pdf.",
+      "manyRejected": "{count} bestanden zijn niet toegevoegd. Kies pdf-bestanden van max. 10 MB.",
+      "view": "{fileName} bekijken",
+      "remove": "{fileName} verwijderen",
+      "ready": "Gereed",
+      "withImages": {
+        "hint": "PDF, PNG of JPG · max 10 MB",
+        "dropHere": "Zet het bestand hier neer",
+        "notPdf": "{fileName} is geen pdf of afbeelding. Kies een pdf, png of jpg.",
+        "tooLarge": "{fileName} is groter dan 10 MB. Kies een kleiner bestand.",
+        "manyRejected": "{count} bestanden zijn niet toegevoegd. Kies pdf-, png- of jpg-bestanden van max. 10 MB."
+      }
+    },
+    "submit": "Uploaden",
+    "uploadFailed": "Uploaden mislukt",
+    "setCurrent": "Als huidig instellen",
+    "isCurrent": "Huidig",
+    "fileName": "Bestand",
+    "createdAt": "Geüpload",
+    "createdBy": "Geüpload door",
+    "statusColumn": "Status",
+    "actions": "Acties",
+    "rowMenu": "Meer acties voor versie {version}, {language}",
+    "list": {
+      "empty": "Geen algemene voorwaarden gevonden."
+    },
+    "status": {
+      "active": "Actief",
+      "inactive": "Inactief"
+    }
+  },
+  "activity": {
+    "created": "is een aanvraag begonnen",
+    "inProgress": "vult de aanvraag aan",
+    "sentBack": "is teruggestuurd",
+    "needsReview": "heeft een aanvraag ingediend",
+    "approved": "is goedgekeurd",
+    "declined": "is afgewezen",
+    "cancelled": "heeft de aanvraag geannuleerd",
+    "archived": "heeft de aanvraag gearchiveerd"
+  },
+  "bulk": {
+    "step1": "Kies land",
+    "step1Hint": "Het sjabloon en de verplichte kolommen hangen af van het land van de organisatie.",
+    "selectCountry": "Kies een land…",
+    "step2": "Sjabloon downloaden en bestand uploaden",
+    "lockedTitle": "Kies eerst een land",
+    "lockedHint": "Kies hierboven het land om het bijbehorende sjabloon te downloaden en uw bestand te uploaden.",
+    "dropTitle": "Sleep uw Excel-bestand hierheen",
+    "dropHint": "Of klik hieronder om een bestand te kiezen.",
+    "chooseFile": "Bestand kiezen",
+    "downloadTemplate": "Sjabloon downloaden",
+    "templateFailed": "Het sjabloon kon niet worden gedownload. Probeer het opnieuw.",
+    "fileReady": "Klaar om in te dienen",
+    "removeFile": "Verwijderen",
+    "step3": "Onboardingaanvragen indienen",
+    "submit": "Aanvragen indienen",
+    "submitHint": "Kies een land en upload een bestand om te kunnen indienen.",
+    "viewRequests": "Aanvragen bekijken →",
+    "warningsTitle": "{count} rij geïmporteerd met een waarschuwing | {count} rijen geïmporteerd met een waarschuwing",
+    "errorsTitle": "{count} rij vraagt aandacht — er is niets geïmporteerd | {count} rijen vragen aandacht — er is niets geïmporteerd",
+    "errorsFootnote": "Corrigeer deze rijen in uw bestand en upload het volledige bestand opnieuw; de import is alles-of-niets.",
+    "row": "Rij {row}",
+    "fileError": "Dit bestand kon niet worden gelezen. Upload het .xlsx-sjabloon met de verwachte kolommen.",
+    "rejected": {
+      "notXlsx": "Niet-ondersteund bestandsformaat. Upload een .xlsx-bestand.",
+      "empty": "\"{name}\" is leeg. Upload het ingevulde .xlsx-sjabloon.",
+      "notRead": "{name} is niet gelezen, dus er zijn geen rijen verwerkt."
+    },
+    "info": {
+      "p1": "Gebruik het meegeleverde sjabloon zodat kolommen goed worden toegewezen. Elke rij wordt een afzonderlijke onboardingaanvraag.",
+      "p2": "Elke contactpersoon ontvangt na de import een eigen activatiemail."
+    },
+    "uploadFailed": "De upload kon niet worden voltooid. Er is niets geïmporteerd; probeer het opnieuw.",
+    "taskRunning": "Rijen gecontroleerd. {total} aanvraag wordt nu op de achtergrond geïmporteerd — u kunt verder werken. De voortgang staat onderaan het scherm. | Rijen gecontroleerd. {total} aanvragen worden nu op de achtergrond geïmporteerd — u kunt verder werken. De voortgang staat onderaan het scherm.",
+    "outcomeUnknown": "De server heeft de import niet op tijd bevestigd. Mogelijk is die toch verwerkt: controleer de lijst met aanvragen voordat u het bestand opnieuw uploadt.",
+    "unworded": {
+      "error": "Deze rij is afgewezen.",
+      "warning": "Bij deze rij hoort een waarschuwing.",
+      "identifier": "identificatienummer"
+    }
+  },
+  "appError": {
+    "error": {
+      "title": "Er is iets misgegaan",
+      "message": "We konden deze pagina niet laden. Probeer het opnieuw en laat het het registerteam weten als het blijft gebeuren."
+    },
+    "notFound": {
+      "title": "Pagina niet gevonden",
+      "message": "Dat adres komt niet overeen met iets in het register."
+    },
+    "retry": "Probeer opnieuw",
+    "home": "Terug naar het begin",
+    "invitationEnded": {
+      "title": "U heeft geen toegang meer tot deze aanvraag",
+      "message": "Uw uitnodiging is ingetrokken. Neem contact op met de persoon die u uitnodigde."
+    },
+    "invitationExpired": {
+      "title": "Deze uitnodiging is verlopen",
+      "message": "Vraag een nieuwe link aan. Die sturen we naar hetzelfde e-mailadres.",
+      "newLink": "Stuur mij een nieuwe link",
+      "sent": "Er is een nieuwe link verstuurd. Kijk in uw mailbox."
+    }
+  },
+  "forbidden": {
+    "title": "Geen toegang",
+    "message": "U bent ingelogd, maar uw account heeft niet de beheerdersrol voor dit portaal.",
+    "signOut": "Uitloggen en van account wisselen"
+  },
+  "users": {
+    "title": "Gebruikers",
+    "comingSoon": "Gebruikersbeheer komt binnenkort",
+    "comingSoonDetail": "Gebruikers worden momenteel beheerd in de identity provider. Een aparte pagina om ze hier te beheren is in de maak."
+  },
+  "participantsList": {
+    "actions": {
+      "trigger": "Acties voor {name}"
+    },
+    "title": "Participanten",
+    "lead": "Organisaties die tot het netwerk zijn toegelaten. Een participant schorsen pauzeert zijn toegang en die van zijn gekoppelde systemen.",
+    "columns": {
+      "organisation": "Organisatie",
+      "signals": "Signalen",
+      "location": "Locatie",
+      "status": "Status",
+      "users": "Gebruikers",
+      "systems": "Systemen",
+      "registered": "Geregistreerd"
+    },
+    "viewProfile": "Bekijk profiel",
+    "emptyTitle": "Nog geen participanten",
+    "emptyState": "Organisaties verschijnen hier zodra hun aanvraag is goedgekeurd onder Onboardingaanvragen.",
+    "searchPlaceholder": "Zoek op naam, ID, KvK of gebruiker",
+    "searchLabel": "Participanten zoeken",
+    "filters": {
+      "status": "Status",
+      "signals": "Signalen",
+      "country": "Land",
+      "registered": "Geregistreerd"
+    },
+    "resultCount": "{count} participant | {count} participanten",
+    "kpi": {
+      "register": "In het register",
+      "growth": "Toegelaten per maand, laatste 12 maanden",
+      "growthBar": "{month}: {count}",
+      "new": "Nieuw in 30 dagen",
+      "suspended": "Geschorst",
+      "noSystems": "Nog geen systeem"
+    },
+    "newTooltip": "Toegelaten in de laatste 30 dagen",
+    "loading": "Participanten laden…",
+    "noResults": "Geen participanten gevonden",
+    "notGiven": "Nog niet bekend",
+    "usersOf": "Gebruikers: {names}",
+    "scheduledTermination": "Beëindiging gepland op {date}",
+    "terminatedOn": "Beëindigd op {date}"
+  },
+  "systemsList": {
+    "title": "Systemen",
+    "lead": "Elk systeem in het register en de participant namens wie het handelt. Een systeem handelt alleen namens de participant die het beheert, vanaf registratie tot archivering.",
+    "columns": {
+      "system": "Systeem",
+      "participant": "Participant",
+      "type": "Type",
+      "status": "Status",
+      "validFrom": "Geldig vanaf",
+      "validUntil": "Geldig tot",
+      "activity": "Activiteit"
+    },
+    "searchPlaceholder": "Zoek systeem, ID of participant",
+    "searchLabel": "Systemen zoeken",
+    "filters": {
+      "owner": "Eigenaar",
+      "participant": "Participant",
+      "status": "Status",
+      "type": "Type",
+      "validFrom": "Geldig vanaf"
+    },
+    "owner": {
+      "association": "Associatie",
+      "participant": "Participanten"
+    },
+    "status": {
+      "ACTIVE": "Actief",
+      "SUSPENDED": "Geschorst",
+      "ARCHIVED": "Gearchiveerd"
+    },
+    "kinds": {
+      "CLIENT": "Clientsysteem",
+      "GENERAL": "Algemeen systeem"
+    },
+    "relationshipTypes": {
+      "OWN": "Eigen systeem"
+    },
+    "resultCount": "{count} systeem | {count} systemen",
+    "kpi": {
+      "active": "Actieve systemen",
+      "client": "Clientsystemen",
+      "general": "Algemene systemen",
+      "association": "Van de associatie zelf",
+      "suspended": "{count} geschorst",
+      "archived": "{count} gearchiveerd"
+    },
+    "associationTag": "Associatie",
+    "associationTagTip": "Beheerd door de associatie zelf",
+    "copyId": "Systeem-ID kopiëren",
+    "copied": "Systeem-ID gekopieerd",
+    "loading": "Systemen laden…",
+    "noResults": "Geen systemen gevonden",
+    "emptyTitle": "Nog geen systemen",
+    "emptyState": "Systemen verschijnen hier zodra een participant er een registreert."
+  },
+  "usersList": {
+    "title": "Gebruikers",
+    "lead": "Elke gebruiker in het register, met de participanten waar die bij hoort en de rollen daar.",
+    "columns": {
+      "user": "Gebruiker",
+      "signals": "Signalen",
+      "participant": "Participant en rol",
+      "status": "Status",
+      "mfa": "MFA",
+      "lastSignIn": "Laatst ingelogd",
+      "actions": "Acties"
+    },
+    "searchPlaceholder": "Zoek op naam of e-mailadres",
+    "searchLabel": "Gebruikers zoeken",
+    "filters": {
+      "participant": "Participant",
+      "role": "Rol",
+      "status": "Status",
+      "signals": "Signalen"
+    },
+    "roles": {
+      "PARTICIPANT_ADMIN": "Beheerder",
+      "IT_RESPONSIBLE": "IT-verantwoordelijke",
+      "SIGNATORY": "Tekenbevoegde"
+    },
+    "status": {
+      "ACTIVE": "Actief",
+      "INVITED": "Uitgenodigd",
+      "INACTIVE": "Inactief"
+    },
+    "resultCount": "{count} gebruiker | {count} gebruikers",
+    "kpi": {
+      "active": "Actieve gebruikers",
+      "invitedCount": "{count} uitgenodigd",
+      "inactiveCount": "{count} inactief",
+      "invited": "Uitnodiging open",
+      "resetPending": "Wachtwoordreset open",
+      "noMfa": "Geen MFA ingesteld"
+    },
+    "noName": "Nog geen naam",
+    "never": "Nooit",
+    "invitedOn": "Uitgenodigd {date}",
+    "mfa": {
+      "setUp": "Ingesteld",
+      "notSetUp": "Niet ingesteld",
+      "notApplicable": "Niet van toepassing: alleen een actief account kan MFA instellen."
+    },
+    "noMfaTip": "Nog geen authenticator-app of passkey ingesteld.",
+    "moreParticipants": "+{count}",
+    "moreParticipantsLabel": "Ook bij {names}",
+    "loading": "Gebruikers laden…",
+    "noResults": "Geen gebruikers gevonden",
+    "emptyTitle": "Nog geen gebruikers",
+    "emptyState": "Gebruikers verschijnen hier zodra een participant is toegelaten en zijn mensen zijn uitgenodigd.",
+    "actions": {
+      "trigger": "Acties voor {name}",
+      "passwordReset": "Wachtwoordreset afdwingen",
+      "passwordResetHint": "Gebruiker stelt per e-mail een nieuw wachtwoord in",
+      "credentialsReset": "MFA en passkeys resetten",
+      "credentialsResetHint": "Authenticator-app, passkeys of herstelcodes",
+      "changeEmail": "E-mailadres wijzigen",
+      "notYet": "Nog niet beschikbaar",
+      "notForInvited": "Uitnodiging nog niet geaccepteerd",
+      "notForInactive": "Account is inactief",
+      "noCredentials": "Niets ingesteld om te resetten",
+      "resendInvitation": "Uitnodiging opnieuw sturen",
+      "resendInvitationHint": "Nieuwe link; de oude werkt niet meer",
+      "revokeAccess": "Toegang intrekken",
+      "revokeAccessHint": "Alleen voor deze participant",
+      "onlyInvited": "Alleen voor een uitnodiging die nog niet is geaccepteerd"
+    },
+    "dialog": {
+      "passwordReset": {
+        "title": "Wachtwoordreset afdwingen?",
+        "text": "{name} krijgt een e-mail met een link om een nieuw wachtwoord in te stellen. Alle sessies stoppen, en inloggen kan pas weer daarna. Een e-mail bevestigt wanneer dat gelukt is.",
+        "confirm": "Reset afdwingen"
+      },
+      "credentialsReset": {
+        "title": "MFA en passkeys resetten?",
+        "text": "Kies wat je verwijdert. {name} stelt het opnieuw in bij de volgende keer inloggen.",
+        "legend": "Verwijderen",
+        "confirm": "Resetten"
+      },
+      "keeps": "Rollen en participanten blijven hetzelfde.",
+      "keepsPassword": "Wachtwoord, rollen en participanten blijven hetzelfde.",
+      "severalParticipants": "Dit is één account bij {count} participanten: {names}.",
+      "notice": "We mailen {email} hierover en leggen het vast in het auditlog.",
+      "cancel": "Annuleren",
+      "failed": "Dit is niet gelukt. Er is niets veranderd voor {name}. Probeer het zo opnieuw.",
+      "retry": "Opnieuw proberen",
+      "resendInvitation": {
+        "title": "Uitnodiging opnieuw sturen?",
+        "text": "{name} krijgt een nieuwe uitnodiging. De oude link werkt niet meer.",
+        "confirm": "Opnieuw sturen"
+      },
+      "revokeAccess": {
+        "title": "Toegang intrekken?",
+        "text": "{name} verliest de toegang tot {participant} en kan daarvoor niet meer inloggen. Toegang tot andere participanten blijft hetzelfde.",
+        "confirm": "Toegang intrekken",
+        "reasonLabel": "Reden"
+      }
+    },
+    "credentials": {
+      "AUTHENTICATOR": "Authenticator-app",
+      "PASSKEY": "Passkeys",
+      "RECOVERY_CODES": "Herstelcodes"
+    },
+    "toast": {
+      "passwordReset": "Wachtwoordreset verstuurd naar {email}",
+      "credentialsReset": "Inlogmethoden gereset voor {name}",
+      "resendInvitation": "Nieuwe uitnodiging verstuurd naar {email}",
+      "revokeAccess": "Toegang ingetrokken voor {name}"
+    },
+    "signals": {
+      "resetPending": "Wachtwoordreset open",
+      "moreParticipants": "Bij meer participanten"
+    }
+  },
+  "systemActivity": {
+    "open": "Activiteit",
+    "title": "Activiteit van {name}",
+    "by": "door {name}",
+    "close": "Sluiten",
+    "empty": "Nog geen activiteit vastgelegd."
+  },
+  "systemAudit": {
+    "actions": {
+      "added": "Systeem geregistreerd",
+      "nameUpdated": "Naam bijgewerkt",
+      "noteUpdated": "Notitie bijgewerkt",
+      "nameAndNoteUpdated": "Naam en notitie bijgewerkt",
+      "systemUpdated": "Systeem bijgewerkt",
+      "deleted": "Systeem gearchiveerd",
+      "suspended": "Systeem geschorst",
+      "unsuspended": "Schorsing opgeheven",
+      "unknown": "Systeemgebeurtenis"
+    }
+  },
+  "participantDetail": {
+    "moreActions": "Meer acties",
+    "menu": {
+      "suspend": "Participant schorsen",
+      "reactivate": "Participant heractiveren",
+      "terminate": "Deelname beëindigen",
+      "cancelTermination": "Beëindiging annuleren"
+    },
+    "identifiers": "Identificatienummers",
+    "tabs": {
+      "details": "Details",
+      "documents": "Documenten",
+      "identifiers": "Identificatienummers",
+      "contact": "Contact",
+      "systems": "Systemen",
+      "activities": "Activiteiten",
+      "users": "Gebruikers"
+    },
+    "activity": {
+      "empty": "Nog geen activiteit vastgelegd.",
+      "by": "Door {actor}",
+      "motivation": "Motivatie: {motivation}",
+      "kind": {
+        "suspended": "Participant geschorst",
+        "reactivated": "Participant geheractiveerd",
+        "systemSuspended": "Systeem geschorst",
+        "systemUnsuspended": "Systeem geheractiveerd",
+        "unknown": "Activiteit vastgelegd",
+        "admitted": "Aanvraag goedgekeurd, nu participant",
+        "termsSigned": "Voorwaarden getekend",
+        "invited": "Uitnodiging verstuurd",
+        "requestCreated": "Aanvraag aangemaakt",
+        "systemCreated": "Systeem geregistreerd",
+        "systemArchived": "Systeem gearchiveerd",
+        "terminated": "Deelname beëindigd",
+        "terminationCancelled": "Beëindiging geannuleerd"
+      },
+      "title": "Activiteit",
+      "about": "{label}: {name}"
+    },
+    "systems": {
+      "openDetails": "Toon details van {name}",
+      "lastActivity": "Laatste activiteit",
+      "empty": "Nog geen systemen.",
+      "title": "Systemen",
+      "inList": "Systemenlijst",
+      "count": {
+        "active": "{count} actief",
+        "suspended": "{count} geschorst",
+        "inactive": "{count} inactief"
+      },
+      "columns": {
+        "system": "Systeem",
+        "type": "Type",
+        "status": "Status",
+        "validFrom": "Geldig vanaf",
+        "activity": "Activiteit",
+        "actions": "Acties"
+      },
+      "inactive": "Inactief",
+      "menu": {
+        "trigger": "Acties voor {name}",
+        "suspend": "Systeem schorsen",
+        "lift": "Schorsing opheffen",
+        "liftLocked": "Kan pas als de participant weer actief is",
+        "activity": "Activiteit bekijken",
+        "open": "Openen in systemenlijst"
+      },
+      "suspendModal": {
+        "title": "{name} schorsen?",
+        "body": "Het systeem kan geen tokens meer ophalen. Alleen de vereniging kan deze schorsing opheffen.",
+        "confirm": "Systeem schorsen",
+        "reasonLabel": "Reden"
+      },
+      "liftModal": {
+        "title": "Schorsing van {name} opheffen?",
+        "body": "Het systeem kan weer tokens ophalen.",
+        "confirm": "Schorsing opheffen",
+        "reasonLabel": "Reden"
+      }
+    },
+    "suspendedBanner": {
+      "title": "Deze participant is geschorst",
+      "reason": "Reden",
+      "effectiveDate": "Ingangsdatum",
+      "decidedBy": "Besloten door",
+      "since": "Geschorst sinds {date}",
+      "line": "Reden: {reason} · Besloten door {actor}",
+      "systems": "De systemen zijn mee geschorst en blijven geschorst na heractiveren."
+    },
+    "registeredSince": "Geregistreerd sinds {date}",
+    "notFound": {
+      "title": "Deze participant is niet beschikbaar",
+      "body": "Deze bestaat niet of staat niet meer in het register."
+    },
+    "users": {
+      "empty": "Geen actieve of uitgenodigde gebruikers.",
+      "hidden": "{count} inactieve gebruiker niet getoond. | {count} inactieve gebruikers niet getoond.",
+      "allOnUsersPage": "Openen op de gebruikerspagina",
+      "notAvailable": "Gebruikers kunnen hier nog niet worden beheerd.",
+      "loadFailed": "De gebruikers konden niet worden geladen."
+    },
+    "activeSince": "Actief sinds {date}",
+    "actionFailed": "Dit is niet gelukt. Er is niets veranderd. Probeer het zo opnieuw.",
+    "people": {
+      "title": "Mensen",
+      "usersPage": "Gebruikerspagina",
+      "empty": "Nog geen gebruikers.",
+      "fields": {
+        "role": "Rol",
+        "contactType": "Contacttype",
+        "email": "E-mail",
+        "phone": "Telefoon",
+        "mfa": "MFA",
+        "lastSignIn": "Laatst ingelogd",
+        "invited": "Uitgenodigd",
+        "linkExpires": "Link verloopt",
+        "otherContact": "Overig contact"
+      },
+      "invitedBy": "{date} · {name}",
+      "noAccount": "Geen account"
+    },
+    "company": {
+      "title": "Bedrijfsgegevens",
+      "tradeName": "Handelsnaam",
+      "kind": "Soort"
+    },
+    "registration": {
+      "title": "Registratie",
+      "participantId": "Participant-ID",
+      "extract": "Registeruittreksel",
+      "retrievedOn": "Opgehaald op {date}",
+      "terms": "Voorwaarden",
+      "signedOn": "Getekend op {date}"
+    },
+    "documents": {
+      "title": "Documenten",
+      "empty": "Nog geen documenten.",
+      "proves": "bewijst {detail}",
+      "notes": "{count} notitie | {count} notities",
+      "provedDetail": {
+        "registrationNumber": "registratienummer",
+        "signingAuthority": "tekenbevoegdheid",
+        "terms": "participantenvoorwaarden"
+      },
+      "meta": {
+        "register": "Opgehaald uit het register · {date}",
+        "upload": "Geüpload · {date}",
+        "terms": "Getekend · {date}"
+      },
+      "signed": "Getekend"
+    },
+    "scheduledTermination": {
+      "title": "Beëindiging gepland op {date}",
+      "line": "Reden: {reason} · Besloten door {actor}"
+    },
+    "terminatedBanner": {
+      "title": "Beëindigd op {date}",
+      "line": "Reden: {reason} · Besloten door {actor}"
+    }
+  },
+  "public": {
+    "brand": "Associatieregister",
+    "landing": {
+      "title": "Sluit u aan bij het associatieregister",
+      "lead": "Registreer uw organisatie om participant te worden in de dataruimte, of log in om een reeds gestarte aanvraag te volgen.",
+      "countryLabel": "Land",
+      "registerCta": "Nu registreren",
+      "loginPrompt": "Al geregistreerd?",
+      "loginCta": "Inloggen",
+      "adminAffordance": "Inloggen als beheerder",
+      "registerError": "Registratie is niet beschikbaar voor het gekozen land. Kies een ander land."
+    },
+    "register": {
+      "title": "Registreer uw organisatie",
+      "lead": "Registratie voor {country}. Vul de gegevens van uw organisatie in om deelname aan te vragen.",
+      "marketing": {
+        "eyebrow": "Associatieregister",
+        "lead": "Registreer uw organisatie om veilig gegevens te delen en te raadplegen met geverifieerde partners in het netwerk.",
+        "bullet1": "Alleen geverifieerde participanten",
+        "bullet2": "Veilige, controleerbare gegevensuitwisseling",
+        "bullet3": "Gratis onboarding voor in aanmerking komende organisaties"
+      },
+      "formLead": "Duurt ongeveer 5 minuten.",
+      "back": "← Terug naar start",
+      "countryLabel": "Land",
+      "fields": {
+        "legalName": "Naam organisatie",
+        "legalNamePlaceholder": "Voorbeeld B.V.",
+        "contactEmail": "Contact-e-mailadres",
+        "contactEmailHint": "We gebruiken dit adres om contact met u op te nemen en uw account aan te maken.",
+        "contactEmailPlaceholder": "naam{'@'}organisatie.nl",
+        "kvkNumber": "KvK-nummer",
+        "enterpriseNumber": "Ondernemingsnummer",
+        "registerCourt": "Registerrechtbank",
+        "registerCourtPlaceholder": "Zoek een rechtbank…",
+        "registerType": "Registertype",
+        "registerTypePlaceholder": "— Kies registertype —",
+        "registerNumber": "Registernummer"
+      },
+      "submit": "Registratie verzenden",
+      "submitCta": "Nu registreren",
+      "errorFallback": "Uw registratie kon niet worden verzonden. Controleer de gegevens en probeer het opnieuw.",
+      "errorNetwork": "De registratieservice is niet bereikbaar. Probeer het opnieuw.",
+      "errors": {
+        "kvkNumber": "Het KvK-nummer moet precies 8 cijfers zijn.",
+        "enterpriseNumber": "Het ondernemingsnummer moet 10 cijfers zijn (punten optioneel).",
+        "registerNumber": "Het registernummer mag alleen cijfers bevatten.",
+        "enterpriseNumberChecksum": "Vul een geldig ondernemingsnummer in.",
+        "registerCourtOptionsUnavailable": "De lijst met registerrechtbanken kon niet worden geladen. Probeer het opnieuw.",
+        "activeParticipantExists": "{label} {identifier} is al geregistreerd als participant.",
+        "fieldInvalid": "Dit veld is niet geldig."
+      }
+    },
+    "country": {
+      "nl": "Nederland",
+      "de": "Duitsland",
+      "be": "België"
+    }
+  },
+  "applicant": {
+    "brand": "Associatieregister",
+    "signOut": "Uitloggen",
+    "approvedRelogin": {
+      "body": "Uw aanvraag is goedgekeurd. Log uit en opnieuw in om uw organisatie te openen.",
+      "action": "Uitloggen en opnieuw inloggen"
+    },
+    "myRequests": {
+      "title": "Aanvragen",
+      "lead": "Uw aanvragen om deel te nemen aan het associatieregister.",
+      "empty": "U heeft nog geen organisaties geregistreerd.",
+      "emptyHeading": "Nog geen aanvragen",
+      "submittedOn": "Ingediend op {date}",
+      "lastSaved": "Laatst opgeslagen op {date}",
+      "view": "Bekijken →",
+      "review": "Bekijken →",
+      "continue": "Doorgaan →",
+      "sentBackOn": "Teruggestuurd op {date}",
+      "cancelledOn": "Geannuleerd op {date}",
+      "cancelledToast": {
+        "named": "Aanvraag voor {name} geannuleerd.",
+        "plain": "Aanvraag geannuleerd.",
+        "dismiss": "Sluiten"
+      },
+      "footerLead": "Wilt u een andere organisatie registreren? Ga naar de",
+      "footerLink": "openbare website",
+      "waitingForSignatory": "Wacht op ondertekenaar",
+      "asSignatory": "Als ondertekenaar"
+    },
+    "holderConfirmation": {
+      "titleOne": "Nieuwe aanvraag gekoppeld aan uw account",
+      "titleMany": "Nieuwe aanvragen gekoppeld aan uw account",
+      "bodyOne": "Deze registratie is namens u ingediend met uw e-mailadres. Bevestig of de aanvraag bij uw account hoort.",
+      "bodyMany": "Deze registraties zijn namens u ingediend met uw e-mailadres. Geef per aanvraag aan of die bij uw organisatie hoort.",
+      "hint": "Zet alles wat niet van u is op \"Nee\" — het wordt van uw account verwijderd. Verwachtte u deze registraties niet, neem dan contact op met het registerteam.",
+      "country": "Land",
+      "kvk": "KvK-nummer",
+      "belongs": "Hoort bij onze organisatie",
+      "yes": "Ja",
+      "no": "Nee",
+      "accept": "Ja, toevoegen aan mijn account",
+      "deny": "Nee, dit is niet van mij",
+      "confirm": "Bevestigen",
+      "and": " en ",
+      "addedOne": "{names} is toegevoegd aan uw aanvragen",
+      "addedMany": "{names} zijn toegevoegd aan uw aanvragen",
+      "removedOne": "{names} is van uw account verwijderd",
+      "removedMany": "{names} zijn van uw account verwijderd",
+      "failed": "We konden uw antwoord niet opslaan. Probeer het opnieuw.",
+      "alreadyAnswered": "Een of meer aanvragen hebben uw bevestiging niet meer nodig. De lijst is bijgewerkt",
+      "noLongerNeeded": "Een of meer aanvragen hebben uw bevestiging niet meer nodig. De lijst is bijgewerkt.",
+      "dismiss": "Sluiten",
+      "answerAria": "Hoort {organisation} bij uw organisatie?"
+    },
+    "apply": {
+      "next": "Volgende stap →",
+      "previous": "Vorige stap",
+      "cancel": "Annuleren",
+      "autosaveNote": "Uw antwoorden worden automatisch opgeslagen, dus u kunt op elk moment weggaan en later terugkomen.",
+      "breadcrumb": "Mijn aanvragen",
+      "submit": "Aanvraag indienen",
+      "notFound": "We konden die aanvraag niet vinden.",
+      "blockers": {
+        "heading": "Herstel het volgende:",
+        "stepPrefix": "Stap {step}:",
+        "checks": {
+          "addressLine1Present": "Het statutaire adres is verplicht.",
+          "identifierPresent": "Een registeridentificatienummer is verplicht.",
+          "aliasScheme": "Er is precies één registratienummer uit het handelsregister van uw land vereist.",
+          "termsSigned": "De consortiumvoorwaarden moeten worden geaccepteerd.",
+          "verificationOnFile": "Verifieer uw organisatie met eHerkenning of upload een machtigingsdocument.",
+          "legalName": "De statutaire naam is verplicht.",
+          "legalNameTooLong": "De statutaire naam is te lang.",
+          "applicantName": "De naam van de gemachtigde vertegenwoordiger is verplicht.",
+          "websiteUrl": "Vul een webadres in, zoals www.voorbeeld.nl of https://voorbeeld.nl."
+        }
+      },
+      "card": {
+        "title": "Mijn aanvraag",
+        "cancel": "Aanvraag annuleren",
+        "cancelConfirm": {
+          "title": "Deze aanvraag annuleren?",
+          "body": "Dit kan niet ongedaan worden gemaakt. U kunt daarna een nieuwe aanvraag starten als u van gedachten verandert.",
+          "confirm": "Annuleren",
+          "dismiss": "Behouden"
+        }
+      },
+      "nav": {
+        "yourDetails": "Bedrijfsgegevens",
+        "verification": "Verificatie",
+        "complete": "Afronden"
+      },
+      "yourDetails": {
+        "heading": "Uw gegevens",
+        "lead": "Bedrijfsgegevens invoeren",
+        "signatoryHeading": "Gegevens controleren",
+        "signatoryLead": "Controleer de gegevens van uw organisatie.",
+        "legalName": "Geregistreerde naam",
+        "country": "Land",
+        "registryId": "Registeridentificatienummer",
+        "registeredAddress": "Geregistreerd adres",
+        "street": "Straat",
+        "houseNumber": "Huisnummer",
+        "addition": "Toevoeging",
+        "postalCode": "Postcode",
+        "city": "Plaats",
+        "representativeName": "Volledige naam",
+        "representativeRole": "Functie",
+        "representativePhone": "Telefoonnummer",
+        "website": "Website",
+        "optional": "(optioneel)",
+        "sections": {
+          "organisation": "Organisatie",
+          "contact": "Uw gegevens",
+          "contactHint": "Dit is de persoon die de aanvraag start."
+        },
+        "contactEmail": "Contact-e-mailadres",
+        "contactNote": "We gebruiken deze gegevens alleen om de vertegenwoordiger te bereiken als er vragen zijn over de registratie.",
+        "required": "(verplicht)",
+        "requiredError": "Dit veld is verplicht.",
+        "lookup": {
+          "heading": "Bedrijfsgegevens",
+          "legalName": "Statutaire naam",
+          "tradingName": "Handelsnaam",
+          "checking": "Controleren bij de {register}…",
+          "found": "Gecontroleerd bij de {register}",
+          "wrong-format": "Dit is geen geldig {register}-nummer. Controleer het nummer.",
+          "not-found": "Dit nummer staat niet bij de {register}. Controleer het nummer.",
+          "inactive": "Dit nummer is niet actief bij de {register}. Controleer het nummer.",
+          "participant": "Deze organisatie kan niet worden geregistreerd. Neem contact op met de beheerder van het associatieregister.",
+          "unavailable": "De {register} is nu niet bereikbaar. Vul de gegevens zelf in; de beheerder van het associatieregister controleert ze later.",
+          "check": "Controleren",
+          "toast": {
+            "wrong-format": "Geen geldig {register}-nummer",
+            "not-found": "Niet gevonden bij de {register}",
+            "inactive": "Niet actief bij de {register}",
+            "participant": "Kan niet worden geregistreerd",
+            "unavailable": "{register} niet bereikbaar"
+          },
+          "notChecked": "Nog niet gecontroleerd"
+        },
+        "requiredSummary": "Deze gegevens ontbreken nog:",
+        "addressSearch": {
+          "placeholder": "Zoek op postcode en huisnummer of straat",
+          "empty": "Geen adressen gevonden",
+          "results": "{0} adressen gevonden",
+          "notFound": "Adres niet gevonden. Vul het hieronder in."
+        }
+      },
+      "verification": {
+        "heading": "Verificatie",
+        "lead": "Kies hoe u uw organisatie wilt verifiëren.",
+        "verificationRequiredHint": "Voltooi de verificatie hierboven om verder te gaan.",
+        "verifyFirst": "Verifieer eerst uw organisatie. Daarna kunt u de voorwaarden opnieuw ondertekenen.",
+        "tiles": {
+          "recommended": "AANBEVOLEN",
+          "eherkenning": {
+            "title": "Verifiëren met eHerkenning",
+            "text": "Log in met de eHerkenning van uw organisatie en verifieer direct — geen documenten nodig."
+          },
+          "nfc": {
+            "title": "Paspoort of ID-kaart en selfie",
+            "text": "Scan de chip van uw paspoort of ID-kaart met uw telefoon en maak een selfie."
+          },
+          "document": {
+            "title": "Documenten uploaden",
+            "text": "Upload documenten, zoals een uittreksel, die het registerteam beoordeelt."
+          }
+        },
+        "yourOrganisation": "uw organisatie",
+        "eherkenning": {
+          "title": "Verifiëren met eHerkenning",
+          "description": "U wordt doorgestuurd naar uw eHerkenning-leverancier om uw identiteit te bevestigen en daarna teruggeleid naar deze pagina.",
+          "descriptionAgain": "Uw identiteit is geverifieerd. U kunt de eHerkenning-controle opnieuw uitvoeren als er iets is gewijzigd.",
+          "start": "Doorgaan met eHerkenning",
+          "again": "Opnieuw verifiëren met eHerkenning"
+        },
+        "nfc": {
+          "title": "Verifiëren met uw paspoort of ID-kaart",
+          "description": "U wordt doorgestuurd naar een verificatiedienst. Daar scant u de chip van uw paspoort of ID-kaart met uw telefoon en maakt u een selfie. Daarna komt u terug op deze pagina.",
+          "start": "Doorgaan naar de identiteitscontrole"
+        },
+        "registerExtract": {
+          "title": "Uittreksel uit het register (KBO)",
+          "description": "Konden we uw onderneming niet uitlezen uit de Kruispuntbank van Ondernemingen? Upload een recent KBO-uittreksel als PDF, dan controleert het register het.",
+          "choose": "Uittreksel kiezen",
+          "upload": "Uittreksel uploaden"
+        },
+        "document": {
+          "title": "Verificatiedocument uploaden",
+          "description": {
+            "nl": "Upload een machtigingsdocument (volmacht), los of naast eHerkenning. U kunt zoveel documenten uploaden als de beoordeling nodig heeft.",
+            "be": "Upload een machtigingsdocument (volmacht). U kunt zoveel documenten uploaden als de beoordeling nodig heeft.",
+            "de": "Upload een machtigingsdocument (volmacht). U kunt zoveel documenten uploaden als de beoordeling nodig heeft."
+          },
+          "choose": "Kies een document",
+          "chooseAnother": "Kies nog een document",
+          "remove": "Verwijderen",
+          "upload": "Document uploaden",
+          "uploading": "Uploaden…",
+          "chooseFirst": "Kies een PDF-document om te kunnen uploaden.",
+          "hintStatic": "PDF · max 10 MB",
+          "invalidFile": "{fileName} wordt niet ondersteund. Upload een PDF.",
+          "noIdentifier": "Deze aanvraag heeft geen registeridentificatienummer om een document aan te hangen.",
+          "unnamed": "Verificatiedocument",
+          "uploaded": "1 verificatiedocument geüpload — het wordt door het register beoordeeld. | {count} verificatiedocumenten geüpload — ze worden door het register beoordeeld.",
+          "guidance": {
+            "recency": "Het uittreksel of machtigingsdocument mag niet ouder zijn dan drie maanden.",
+            "volmachtCondition": "Een volmacht is alleen nodig wanneer de vertegenwoordiger niet op het uittreksel staat vermeld.",
+            "downloadTemplate": "Volmachtsjabloon downloaden"
+          },
+          "tagging": {
+            "title": "Documenten uploaden",
+            "lead": {
+              "organisation": "Upload uw documenten en geef bij elk document aan wat het is. Het registerteam controleert daarmee uw organisatie.",
+              "signatory": "Upload uw documenten en geef bij elk document aan wat het is. Het registerteam controleert daarmee wie u bent en dat u namens uw organisatie mag tekenen.",
+              "identity": "Upload een bewijs van uw identiteit en geef aan wat het is. Een beheerder controleert uw identiteit na het versturen."
+            },
+            "needsTitle": "Wat uw documenten moeten aantonen",
+            "needs": {
+              "organisation": "Uw organisatie bestaat en is actief",
+              "signingAuthority": "Wie namens uw organisatie mag tekenen",
+              "identity": "Bewijs van identiteit"
+            },
+            "covered": "Document toegevoegd",
+            "notCovered": "Nog geen document",
+            "dropTitle": "Documenten toevoegen",
+            "dropHere": "Zet de pdf's hier neer",
+            "choose": "Bestanden kiezen",
+            "hint": "PDF · max. 10 MB per bestand · uittreksels niet ouder dan drie maanden",
+            "listLabel": "Uw documenten",
+            "typeLabel": "Wat voor document is dit?",
+            "why": "Zo ziet het registerteam meteen wat elk document aantoont. Dat maakt de controle van uw aanvraag sneller.",
+            "typeMissing": "Geef aan wat voor document dit is.",
+            "view": "{fileName} bekijken",
+            "remove": "{fileName} verwijderen",
+            "removeTitle": "Dit document verwijderen?",
+            "removeText": "{fileName} wordt uit uw aanvraag verwijderd. Het registerteam ziet het niet.",
+            "removeTextEarlier": "{fileName} komt uit stap 1 en wordt ook daar verwijderd. Het registerteam ziet het niet.",
+            "removeConfirm": "Verwijderen",
+            "cancel": "Annuleren",
+            "untaggedHint": "Geef bij elk document aan wat het is.",
+            "types": {
+              "registerExtractNl": "KvK-uittreksel",
+              "registerExtractBe": "KBO-uittreksel",
+              "registerExtractDe": "Handelsregisteruittreksel",
+              "shareholderRegister": "Aandeelhoudersregister",
+              "articles": "Statuten / oprichtingsakte",
+              "identity": "Identiteit",
+              "signingAuthority": "Tekenbevoegdheid",
+              "other": "Overig"
+            }
+          }
+        },
+        "outcome": {
+          "matched": {
+            "title": "KvK-nummer bevestigd",
+            "detail": "Betrouwbaarheidsniveau {level}"
+          },
+          "mismatch": {
+            "title": "Het eHerkenning-account hoort niet bij {org}",
+            "detail": "We konden dit eHerkenning-account niet koppelen aan uw organisatie, dus er is niets geverifieerd. Probeer het opnieuw met een account voor {org}, of upload in plaats daarvan documenten."
+          },
+          "abandoned": {
+            "title": "eHerkenning is niet voltooid",
+            "detail": "U keerde terug voordat de controle klaar was, dus er is nog niets geverifieerd. U kunt het opnieuw oppakken, of in plaats daarvan documenten uploaden.",
+            "retry": "eHerkenning opnieuw proberen"
+          },
+          "insufficientAssurance": {
+            "title": "Het betrouwbaarheidsniveau van dit eHerkenning-account is te laag",
+            "detail": "Voor de verificatie van uw organisatie is eHerkenning op betrouwbaarheidsniveau 3 (substantieel) of hoger nodig. Het account waarmee u inlogde heeft een lager niveau, dus er is niets geverifieerd. Gebruik een account op niveau 3 of hoger, of upload in plaats daarvan documenten."
+          }
+        },
+        "signatory": {
+          "title": "Wie tekent de aanvraag?",
+          "lead": "Tekent u zelf namens {organisation}, of nodigt u iemand uit die dat mag?",
+          "self": "Ik teken zelf",
+          "selfHint": "U mag namens de organisatie tekenen. Daarna bevestigt u uw identiteit.",
+          "other": "Iemand anders tekent",
+          "otherHint": "U nodigt die persoon uit. Die controleert de aanvraag, tekent en verstuurt hem.",
+          "fullName": "Naam",
+          "email": "E-mailadres",
+          "send": "Uitnodiging versturen",
+          "errors": {
+            "nameMissing": "Vul de naam in.",
+            "emailMissing": "Vul het e-mailadres in.",
+            "emailInvalid": "Vul een geldig e-mailadres in.",
+            "choose": "Kies wie de aanvraag tekent.",
+            "idMissing": "Voeg een kopie van uw ID toe.",
+            "notSent": "Verstuur eerst de uitnodiging."
+          },
+          "identity": {
+            "title": "Kopie van uw ID",
+            "lead": "Een beheerder van het associatieregister controleert uw identiteit na het versturen. Dek uw BSN en documentnummer af.",
+            "how": "Hoe doe ik dat?",
+            "howText": "Gebruik bijvoorbeeld de app KopieID van de Rijksoverheid. Die dekt uw BSN af en zet \"kopie\" op de afbeelding.",
+            "exampleBsn": "BSN",
+            "exampleStrip": "BSN in de strook",
+            "dropTitle": "ID-kopie toevoegen",
+            "hint": "Paspoort of ID-kaart · PDF · max 10 MB",
+            "dropHere": "Zet uw ID-kopie hier neer",
+            "pending": "Een beheerder controleert dit na het versturen. U kunt de aanvraag nu al versturen."
+          },
+          "sent": "Uitnodiging verstuurd",
+          "expired": "Uitnodiging verlopen",
+          "toast": "Uitnodiging verstuurd naar {email}",
+          "confirm": {
+            "title": "Klopt dit e-mailadres?",
+            "text": "Controleer het goed. De uitnodiging gaat naar dit adres.",
+            "send": "Ja, versturen",
+            "edit": "Aanpassen"
+          },
+          "hint": "Geef aan wie de aanvraag tekent.",
+          "resend": "Opnieuw versturen",
+          "switchConfirm": {
+            "title": "Uitnodiging intrekken?",
+            "text": "U tekent dan zelf. {name} heeft daarna geen toegang meer tot de aanvraag.",
+            "send": "Ja, zelf tekenen"
+          },
+          "resendConfirm": {
+            "title": "Uitnodiging opnieuw versturen?",
+            "text": "De huidige uitnodiging werkt daarna niet meer. Kiest u iemand anders, dan heeft {name} geen toegang meer tot de aanvraag.",
+            "send": "Ja, opnieuw versturen"
+          },
+          "resent": "Uitnodiging opnieuw verstuurd naar {email}"
+        }
+      },
+      "complete": {
+        "documentsUploaded": "Documenten geüpload",
+        "documents": "Documenten",
+        "signatory": "Wie tekent",
+        "signatorySelf": "U zelf",
+        "idCopy": "ID-kopie",
+        "invitationSentTo": "Uitnodiging verstuurd naar {email}",
+        "heading": "Rond uw aanvraag af",
+        "lead": "Bekijk de samenvatting en ga akkoord met de voorwaarden om in te dienen.",
+        "summaryTitle": "Overzicht van uw gegevens",
+        "changeDetails": "Uw gegevens wijzigen",
+        "terms": "Ik heb de algemene voorwaarden van het associatieregister gelezen en ga ermee akkoord.",
+        "viewTerms": "Algemene voorwaarden bekijken",
+        "viewTermsError": "De algemene voorwaarden konden niet worden geopend. Probeer het opnieuw.",
+        "reviewTerms": "Bekijken en ondertekenen",
+        "viewTermsShort": "Bekijken",
+        "termsSignedBy": "Ondertekend door {name} op {date} om {time} · versie {version}",
+        "termsSignedByNoVersion": "Ondertekend door {name} op {date} om {time}",
+        "viewTermsAgain": "Opnieuw bekijken",
+        "termsAccepted": "U heeft versie {version} ondertekend.",
+        "termsAcceptedNoVersion": "U heeft de voorwaarden ondertekend.",
+        "termsNotAccepted": "Lees en onderteken de voorwaarden om de aanvraag in te dienen.",
+        "termsRequired": "Accepteer de consortiumvoorwaarden om te kunnen indienen.",
+        "termsModalTitle": "Algemene voorwaarden",
+        "termsModalVersion": "Versie {version}",
+        "downloadTerms": "Downloaden",
+        "acceptTerms": "Ondertekenen",
+        "closeTerms": "Sluiten",
+        "signAgain": "Opnieuw ondertekenen",
+        "termsTitle": "Algemene voorwaarden",
+        "termsSigned": "Ondertekend",
+        "signFirst": "Onderteken eerst de algemene voorwaarden.",
+        "idCopyUploaded": "ID-kopie geüpload",
+        "inviteLead": "Bekijk de samenvatting. De ondertekenaar tekent de voorwaarden en dient de aanvraag in."
+      },
+      "resubmit": "Aanvraag opnieuw indienen",
+      "sentBack": {
+        "bar": "Teruggestuurd",
+        "viewMessage": "Bericht bekijken",
+        "title": "Uw aanvraag is teruggestuurd",
+        "close": "Sluiten",
+        "toDocument": "Naar het document",
+        "toTerms": "Naar de voorwaarden",
+        "summary": {
+          "documents": "1 document vervangen | {count} documenten vervangen",
+          "terms": "voorwaarden opnieuw ondertekenen"
+        }
+      },
+      "signatoryWelcome": {
+        "title": "Welkom bij het associatieregister",
+        "text": "U bent uitgenodigd om de aanvraag van {organisation} te ondertekenen. Controleer alle gegevens en dien de aanvraag daarna in.",
+        "invitedBy": "Uitgenodigd door",
+        "name": "Naam",
+        "role": "Functie",
+        "organisation": "Organisatie"
+      },
+      "finish": "Afronden"
+    },
+    "requestDetails": {
+      "title": "Aanvraag",
+      "breadcrumbList": "Mijn aanvragen",
+      "notFound": "We konden die aanvraag niet vinden.",
+      "meta": "Aanvraag",
+      "reference": "Referentie",
+      "submitted": "Ingediend",
+      "decided": "Besloten",
+      "started": "Gestart",
+      "lastSaved": "Laatst opgeslagen",
+      "footer": {
+        "questions": "Heeft u vragen?",
+        "withdraw": "Wilt u deze aanvraag annuleren?",
+        "refuse": "Wilt u deze aanvraag niet ondertekenen?"
+      },
+      "submittedDetails": {
+        "title": "Uw ingediende gegevens",
+        "subtitle": "De organisatiegegevens die we voor deze aanvraag hebben vastgelegd."
+      },
+      "fields": {
+        "status": "Status",
+        "organisation": "Organisatie",
+        "country": "Land",
+        "identifier": "Identificatienummer",
+        "street": "Straat",
+        "houseNumber": "Huisnummer",
+        "addition": "Toevoeging",
+        "postalCode": "Postcode",
+        "city": "Plaats",
+        "representative": "Vertegenwoordiger",
+        "email": "Contact-e-mail"
+      },
+      "feedback": {
+        "title": "Bericht van de registerbeheerder",
+        "flag": "controleer dit"
+      },
+      "documents": {
+        "title": "Documenten"
+      },
+      "updateApplication": "Uw aanvraag bijwerken",
+      "continueApplication": "Ga verder met uw aanvraag",
+      "contact": "Neem contact op met het registerteam",
+      "contactAction": "Contact opnemen",
+      "contactSubject": "Vraag over aanvraag {ref}",
+      "reason": "Reden van het registerteam",
+      "rejectedItems": {
+        "terms": "Algemene voorwaarden: opnieuw ondertekenen",
+        "document": "{name}: upload een vervangend document"
+      },
+      "people": {
+        "title": "Betrokkenen",
+        "role": {
+          "requestor": "Aanvrager",
+          "signatory": "Ondertekenaar"
+        },
+        "status": {
+          "pending": "Uitnodiging open",
+          "accepted": "Geaccepteerd",
+          "expired": "Verlopen",
+          "revoked": "Ingetrokken"
+        },
+        "revoked": {
+          "replaced": "Vervangen op {date}",
+          "refused": "Geweigerd op {date}"
+        }
+      },
+      "viewApplication": "Aanvraag inzien",
+      "refuse": {
+        "action": "Ik teken niet",
+        "confirm": {
+          "title": "Deze aanvraag niet ondertekenen?",
+          "noteLabel": "Reden",
+          "text": "U heeft daarna geen toegang meer tot de aanvraag. {name} krijgt bericht en kan iemand anders uitnodigen."
+        },
+        "done": "U tekent deze aanvraag niet."
+      }
+    },
+    "appStatus": {
+      "Created": {
+        "headline": "Maak uw aanvraag af",
+        "body": "Uw aanvraag is begonnen maar uw account is nog niet geactiveerd. Vul uw gegevens aan en dien de aanvraag in wanneer u klaar bent — in dit stadium kunt u het registeridentificatienummer nog wijzigen."
+      },
+      "InProgress": {
+        "headline": "Uw aanvraag is nog niet afgerond",
+        "body": "Uw aanvraag is nog niet ingediend. Voltooi de resterende stappen en dien haar in, zodat het registerteam de beoordeling kan starten."
+      },
+      "NeedsReview": {
+        "headline": "We hebben uw aanvraag ontvangen",
+        "body": "Uw aanvraag is ingediend en staat in de wachtrij voor beoordeling door het registerteam. We mailen u zodra er een update is — u hoeft nu niets te doen."
+      },
+      "SentBack": {
+        "headline": "Meer gegevens nodig",
+        "body": "Werk uw aanvraag bij op basis van de onderstaande opmerking en dien haar daarna opnieuw in."
+      },
+      "Approved": {
+        "headline": "Goed nieuws — uw aanvraag is goedgekeurd",
+        "body": "Uw organisatie is nu een actieve participant in het associatieregister."
+      },
+      "Declined": {
+        "headline": "Uw aanvraag is niet goedgekeurd",
+        "body": "Deze aanvraag voldeed niet aan de toelatingscriteria."
+      },
+      "Cancelled": {
+        "headline": "U heeft deze aanvraag geannuleerd",
+        "body": "U heeft deze aanvraag geannuleerd, dus ze wordt niet meer verwerkt. U kunt een nieuwe starten wanneer u er klaar voor bent."
+      },
+      "HolderDeclined": {
+        "headline": "De accounthouder herkent deze aanvraag niet",
+        "body": "De houder van het account dat in deze aanvraag wordt genoemd, heeft aangegeven dat de aanvraag niet van hem of haar is, dus ze wordt niet meer verwerkt. Denkt u dat dit een vergissing is, neem dan contact op met de accounthouder. U kunt een nieuwe aanvraag starten wanneer u er klaar voor bent."
+      },
+      "Archived": {
+        "headline": "Voorlopig geen toelating",
+        "body": "Deze aanvraag gaat voorlopig niet door. U mag later opnieuw een aanvraag doen."
+      },
+      "waitingForSignatory": {
+        "headline": "Uw aanvraag wacht op de ondertekenaar",
+        "body": "{name} ({email}) controleert de aanvraag, ondertekent de voorwaarden en dient haar in.",
+        "expiredBody": "De uitnodiging aan {name} ({email}) is verlopen. Stuur een nieuwe, zodat {name} de aanvraag kan controleren en ondertekenen."
+      },
+      "cancelledByOther": {
+        "headline": "{name} heeft deze aanvraag geannuleerd",
+        "body": "De aanvraag wordt niet meer verwerkt."
+      },
+      "sentBackWithSignatory": {
+        "body": "Werk de aanvraag bij op basis van de onderstaande opmerking. {name} dient haar daarna opnieuw in."
+      },
+      "signatoryRefused": {
+        "headline": "{name} tekent deze aanvraag niet",
+        "body": "Nodig iemand anders uit om te tekenen, of teken zelf."
+      }
+    }
+  },
+  "documentPreview": {
+    "title": "Documentvoorbeeld",
+    "close": "Sluiten",
+    "download": "Downloaden",
+    "loadError": "Dit document kon niet worden geladen.",
+    "notPreviewable": "Dit bestandstype kan hier niet worden bekeken. Gebruik Downloaden om het te openen.",
+    "metaLine": "{type} · {size}",
+    "genericFileType": "BESTAND"
+  },
+  "evidenceDetails": {
+    "title": "Bewijsdetails",
+    "badge": "BEWIJS",
+    "close": "Sluiten",
+    "noDetails": "Geen details vastgelegd voor dit bewijsstuk.",
+    "fields": {
+      "registrationNumber": "Registratienummer",
+      "officialName": "Officiële naam",
+      "statutoryName": "Statutaire naam",
+      "legalForm": "Rechtsvorm",
+      "establishmentNumber": "Vestigingsnummer",
+      "address": "Adres",
+      "registrationStartDate": "Datum aanvang",
+      "registrationEndDate": "Datum einde",
+      "alternativeNames": "Alternatieve namen",
+      "reason": "Reden",
+      "actingSubjectPseudonym": "Pseudoniem handelend subject",
+      "assuranceLevel": "Betrouwbaarheidsniveau",
+      "claims": "Claims",
+      "documentId": "Document-ID",
+      "evidenceHash": "Bewijshash",
+      "examinedEvidenceId": "Onderzocht bewijs-ID",
+      "fileName": "Bestandsnaam",
+      "judgedAt": "Beoordeeld op",
+      "judgedBy": "Beoordeeld door",
+      "rationale": "Motivering",
+      "represents": "Vertegenwoordigt",
+      "signedBy": "Geaccepteerd door",
+      "signerUserId": "Ondertekenaar-ID",
+      "version": "Versie"
+    }
+  },
+  "evidence": {
+    "reasonCode": {
+      "NotFoundInRegister": "Niet gevonden in het register",
+      "RejectedByRegister": "Nummer door het register afgewezen als ongeldig"
+    },
+    "type": {
+      "KvkCheck": "KvK-controle",
+      "LeiCheck": "LEI-controle",
+      "VatCheck": "Btw-controle",
+      "VatValidation": "Btw-nummer gevalideerd via VIES",
+      "VatDerivation": "Btw-nummer afgeleid uit het KBO-nummer",
+      "DnsVerification": "Verificatie van de domeinnaam",
+      "EmailVerification": "Verificatie van het e-mailadres",
+      "EHerkenning": "eHerkenning-verificatie",
+      "EuidDerivation": "EUID afgeleid uit het handelsregister",
+      "RegisterExtract": "Registeruittreksel",
+      "Mandate": "Geüpload document",
+      "RegisterExtractDocument": "Geüpload registeruittreksel",
+      "TermsAndConditionsSignature": "Ondertekening algemene voorwaarden",
+      "OnboardingApproval": "Geaccepteerd door het register",
+      "unknown": "Verificatiegegeven"
+    },
+    "status": {
+      "Pending": "In afwachting",
+      "Approved": "Goedgekeurd",
+      "Rejected": "Afgewezen",
+      "Expired": "Verlopen"
+    },
+    "source": {
+      "Automatic": "Automatisch",
+      "ByParticipant": "Aangeleverd door participant",
+      "ByAdmin": "Toegevoegd door beheerder"
+    },
+    "sourceSelf": {
+      "Automatic": "Automatisch gecontroleerd",
+      "ByParticipant": "Door u aangeleverd"
+    },
+    "addedBy": "Toegevoegd door {name}",
+    "addedByFormerUser": "Toegevoegd door voormalige gebruiker ({id})",
+    "addedByUnavailable": "Toegevoegd door: naam momenteel niet beschikbaar ({id})",
+    "uploadedBy": "Geüpload door {name}",
+    "uploadedByFormerUser": "Geüpload door voormalige gebruiker ({id})",
+    "uploadedByUnavailable": "Geüpload door: naam momenteel niet beschikbaar ({id})",
+    "acceptedBy": "Geaccepteerd door {name}",
+    "acceptedByFormerUser": "Geaccepteerd door voormalige gebruiker ({id})",
+    "acceptedByUnavailable": "Geaccepteerd door: naam momenteel niet beschikbaar ({id})"
+  },
+  "actor": {
+    "formerUser": "voormalige gebruiker ({id})",
+    "unavailable": "naam momenteel niet beschikbaar ({id})"
+  },
+  "participant": {
+    "brand": "Participantenportaal",
+    "signOut": "Uitloggen",
+    "nav": {
+      "overview": "Overzicht",
+      "profile": "Organisatie",
+      "systems": "Systemen",
+      "requests": "Mijn aanvragen",
+      "sectionOrg": "Organisatie",
+      "sectionYou": "U",
+      "users": "Gebruikers"
+    },
+    "overview": {
+      "title": "Welkom terug, {org}",
+      "titleAnonymous": "Welkom terug",
+      "leadActive": "Uw organisatie is een actieve participant in het register.",
+      "leadSuspended": "De deelname van uw organisatie aan het register is momenteel geschorst.",
+      "tiles": {
+        "profile": {
+          "title": "Organisatie",
+          "body": "De gegevens die voor uw organisatie zijn geregistreerd, en wat u kunt wijzigen.",
+          "cta": "Organisatie bekijken"
+        },
+        "systems": {
+          "title": "Systemen",
+          "body": "Geregistreerde systemen die met het register communiceren.",
+          "cta": "Systemen bekijken"
+        }
+      }
+    },
+    "profile": {
+      "page": {
+        "title": "Organisatie",
+        "lead": "De gegevens die voor uw organisatie zijn geregistreerd.",
+        "detailsFootnote": "Wilt u gegevens wijzigen die hier niet te bewerken zijn, neem dan contact op met het registerteam."
+      },
+      "attentionOne": "1 punt vraagt uw aandacht",
+      "attentionMany": "{count} punten vragen uw aandacht",
+      "allCurrent": "Alles wat het register heeft vastgelegd is actueel",
+      "verifiedOn": "Oudste verificatie: {date}",
+      "identifierStatus": {
+        "Pending": "In afwachting",
+        "Verified": "Geverifieerd",
+        "Rejected": "Afgewezen"
+      },
+      "sections": {
+        "basics": "Gegevens",
+        "identifiers": "Identifiers",
+        "contacts": "Contact",
+        "status": "Status",
+        "verification": "Verificatiestatus",
+        "documents": "Documenten",
+        "systems": "Gekoppelde systemen",
+        "basicsGeneral": "Algemeen",
+        "basicsAddress": "Adres",
+        "basicsOther": "Overig",
+        "company": "Bedrijfsgegevens",
+        "identification": "Identificatie",
+        "people": "Contactpersonen"
+      },
+      "fields": {
+        "legalName": "Statutaire naam",
+        "street": "Straat",
+        "houseNumber": "Huisnummer",
+        "addition": "Toevoeging",
+        "address": "Adres",
+        "postalCode": "Postcode",
+        "city": "Plaats",
+        "country": "Land",
+        "participantId": "Participantkenmerk",
+        "status": "Status",
+        "signedOn": "Ondertekend op",
+        "name": "Naam",
+        "lastUpdated": "Bijgewerkt",
+        "howValidated": "Hoe het is gecontroleerd",
+        "website": "Website"
+      },
+      "contactType": {
+        "Primary": "Primair contact",
+        "Billing": "Facturatiecontact",
+        "Technical": "Technisch contact",
+        "Other": "Overig contact"
+      },
+      "status": {
+        "activeSince": "Actieve participant sinds {date}",
+        "Active": {
+          "label": "Actieve participant",
+          "body": "{name} kan handelsdata delen met en ophalen bij geverifieerde partners in het netwerk."
+        },
+        "Suspended": {
+          "label": "Geschorst",
+          "body": "De toegang tot het netwerk is gepauzeerd. Het registerteam kan u vertellen wat nodig is om die te hervatten."
+        }
+      },
+      "terms": "Toetredingsvoorwaarden",
+      "identifierScheme": {
+        "kvk": {
+          "name": "KvK-nummer",
+          "description": "Kamer van Koophandel-nummer, Nederland"
+        },
+        "kbo": {
+          "name": "KBO-nummer",
+          "description": "Ondernemingsnummer (Kruispuntbank van Ondernemingen), België"
+        },
+        "lei": {
+          "name": "LEI",
+          "description": "Identificatiecode voor rechtspersonen"
+        },
+        "euid": {
+          "name": "EUID",
+          "description": "European Unique Identifier"
+        }
+      },
+      "documentsView": "Bekijken",
+      "documentsDownload": "Downloaden",
+      "documentsType": "Type",
+      "documentsSharedOn": "gedeeld",
+      "empty": {
+        "contacts": "Er zijn nog geen contacten vastgelegd. Het register voegt ze toe zodra contactbeheer beschikbaar is.",
+        "systems": "Er zijn nog geen systemen gekoppeld. Voeg uw eerste systeem toe om te beginnen.",
+        "systemsHeading": "Nog geen systemen geregistreerd",
+        "evidence": "Geen verificatiegegevens voor dit onderdeel.",
+        "documents": "Er zijn nog geen documenten geüpload."
+      },
+      "systemsPage": {
+        "title": "Systemen",
+        "lead": "Geregistreerde systemen die verbinding maken met het netwerk.",
+        "search": "Zoek op naam of systeem-ID",
+        "actionFailed": "We konden die actie niet voltooien. Er is niets gewijzigd – probeer het opnieuw."
+      },
+      "addSystem": "Systeem toevoegen",
+      "addSystemModal": {
+        "title": "Een nieuw systeem toevoegen",
+        "body": "Uw TMS, WMS of integratie gebruikt dit systeem om verbinding te maken met het netwerk.",
+        "nameLabel": "Systeemnaam",
+        "namePlaceholder": "bijv. Productie-TMS",
+        "submit": "Systeem toevoegen",
+        "submitting": "Toevoegen...",
+        "cancel": "Annuleren",
+        "noteLabel": "Notitie / referentie",
+        "notePlaceholder": "bijv. intern activanummer"
+      },
+      "notFound": {
+        "title": "Deze organisatie is niet beschikbaar",
+        "body": "Deze bestaat niet, of is niet aan uw account gekoppeld."
+      },
+      "loading": "Uw organisatie wordt geladen…",
+      "viewSystem": "Bekijk systeem",
+      "suspend": "Schorsen",
+      "reactivate": "Heractiveren",
+      "actionFailed": "Actie mislukt. Probeer het opnieuw.",
+      "suspendModal": {
+        "title": "{name} schorsen?",
+        "body": "Schorsing is tijdelijk. De toegang van de participant wordt gepauzeerd en de gekoppelde systemen worden geschorst met de reden \"participant geschorst\". De participant ontvangt hiervan een e-mail. Heractiveren van de participant heractiveert de systemen niet — die moeten handmatig worden geheractiveerd.",
+        "confirm": "Participant schorsen",
+        "confirming": "Bezig met schorsen...",
+        "cancel": "Annuleren",
+        "reasonLabel": "Reden",
+        "reasonPlaceholder": "Waarom wordt deze participant geschorst?"
+      },
+      "reactivateModal": {
+        "title": "{name} heractiveren?",
+        "body": "De participant krijgt weer toegang en ontvangt hiervan een e-mail. De gekoppelde systemen blijven geschorst en moeten handmatig door de participant worden geheractiveerd. De reden wordt met uw naam in het logboek vastgelegd.",
+        "confirm": "Participant heractiveren",
+        "confirming": "Bezig met heractiveren...",
+        "cancel": "Annuleren",
+        "reasonLabel": "Reden",
+        "reasonPlaceholder": "Waarom wordt deze participant geheractiveerd?"
+      },
+      "activeSince": "Actief sinds {date}",
+      "acceptedOn": "Geaccepteerd op {date}",
+      "documentSharedOn": "Gedeeld op {date}",
+      "edit": {
+        "tradingName": "Handelsnaam",
+        "locked": "Statutaire naam, land en identificatie wijzigt u via het registerteam.",
+        "saved": "Bedrijfsgegevens opgeslagen",
+        "failed": "Opslaan is niet gelukt. Uw wijzigingen staan nog in het formulier."
+      },
+      "terminateModal": {
+        "title": "{name} beëindigen?",
+        "body": "Beëindigen is definitief. De gebruikers verliezen hun toegang en de systemen worden uitgeschakeld. De gebruikers krijgen een e-mail met de reden en de datum.",
+        "reasonLabel": "Reden",
+        "reasonPlaceholder": "Waarom wordt deze participant beëindigd?",
+        "dateLabel": "Datum",
+        "typeLabel": "Typ {name} om te bevestigen",
+        "confirm": "Deelname beëindigen",
+        "confirming": "Bezig met beëindigen...",
+        "cancel": "Annuleren"
+      },
+      "cancelTerminationModal": {
+        "title": "Beëindiging van {name} annuleren?",
+        "body": "{name} blijft geschorst.",
+        "confirm": "Beëindiging annuleren",
+        "confirming": "Bezig met annuleren...",
+        "cancel": "Beëindiging houden"
+      }
+    },
+    "systemDetail": {
+      "loading": "Systeemgegevens laden...",
+      "breadcrumb": {
+        "systems": "Systemen"
+      },
+      "reasonHint": "De reden wordt getoond bij Recente activiteit van dit systeem.",
+      "back": "Terug naar overzicht",
+      "archivedBanner": "Dit systeem is gearchiveerd. Het wordt bewaard als referentie en kan niet meer worden gebruikt.",
+      "notFound": {
+        "title": "Systeem niet gevonden",
+        "body": "Het systeem dat u zoekt bestaat niet of u heeft geen toestemming om het te bekijken."
+      },
+      "general": {
+        "title": "Algemene informatie",
+        "nameLabel": "Systeemnaam",
+        "systemIdLabel": "Interne systeem-ID",
+        "noteLabel": "Notitie / referentie"
+      },
+      "credentials": {
+        "title": "API-inloggegevens",
+        "lead": "Gebruik deze gegevens om uw systeem te authenticeren bij het netwerk via de client credentials flow.",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "tokenEndpoint": "Token-endpoint",
+        "clientIdCopied": "Client-ID succesvol gekopieerd",
+        "secretCopied": "Secret succesvol gekopieerd",
+        "tokenEndpointCopied": "Tokenendpoint succesvol gekopieerd",
+        "curlCopied": "cURL-voorbeeld succesvol gekopieerd",
+        "copyFailed": "Kopiëren mislukt. Probeer het opnieuw.",
+        "copyClientId": "Client-ID kopiëren",
+        "copyClientSecret": "Client secret kopiëren",
+        "copyTokenEndpoint": "Token-endpoint kopiëren",
+        "revoked": "Inloggegevens ongeldig gemaakt. Dit systeem is gearchiveerd en kan zich niet meer authenticeren.",
+        "suspendedNotice": "Dit systeem is geschorst. De inloggegevens worden geweigerd totdat de schorsing is opgeheven.",
+        "secretWithheld": "Achtergehouden wegens schorsing",
+        "secretWithheldCopyReason": "Achtergehouden zolang uw participant is geschorst",
+        "secretHint": "Bewaar het geheim veilig. Iedereen die het heeft, kan handelen als dit systeem.",
+        "exampleTitle": "Gebruik (curl-voorbeeld)",
+        "exampleToggleShow": "Toon curl-voorbeeld",
+        "exampleToggleHide": "Verberg curl-voorbeeld"
+      },
+      "archive": {
+        "title": "Systeem archiveren",
+        "lead": "Het archiveren van een systeem schakelt de API-inloggegevens definitief uit en verwijdert het uit uw actieve systemen. Deze actie kan niet ongedaan worden gemaakt.",
+        "archivedLead": "Dit systeem is gearchiveerd en de inloggegevens zijn ongeldig gemaakt.",
+        "button": "Systeem archiveren",
+        "confirm": "Weet u zeker dat u dit systeem wilt archiveren? Dit schakelt de API-inloggegevens definitief uit.",
+        "modalTitle": "{name} archiveren?",
+        "reasonLabel": "Reden",
+        "reasonPlaceholder": "Waarom wordt dit systeem gearchiveerd?",
+        "checkboxLabel": "Ik begrijp dat het archiveren van {name} de inloggegevens definitief ongeldig maakt en niet ongedaan kan worden gemaakt.",
+        "cancel": "Annuleren",
+        "confirmButton": "Systeem archiveren",
+        "confirming": "Archiveren…",
+        "reasonRequired": "Vul een reden in voor het archiveren van dit systeem.",
+        "ackRequired": "Vink dit vakje aan om te bevestigen dat u het systeem wilt archiveren."
+      },
+      "errors": {
+        "update": "Systeemnaam bijwerken mislukt. Probeer het opnieuw.",
+        "archive": "Systeem archiveren mislukt. Probeer het opnieuw.",
+        "suspend": "Systeem schorsen mislukt. Probeer het opnieuw.",
+        "unsuspend": "Schorsing opheffen mislukt. Probeer het opnieuw."
+      },
+      "suspend": {
+        "title": "Systeem schorsen",
+        "activeLead": "Schorsing pauzeert tijdelijk de toegang van een systeem tot het netwerk. De inloggegevens blijven geldig maar worden geweigerd tijdens authenticatie totdat de schorsing wordt opgeheven.",
+        "suspendedLead": "Dit systeem is momenteel geschorst. Het kan niet inloggen totdat de schorsing wordt opgeheven.",
+        "suspendButton": "Systeem schorsen",
+        "unsuspendButton": "Schorsing opheffen",
+        "confirm": "Weet u zeker dat u dit systeem wilt schorsen? Het verliest de toegang tot het netwerk totdat de schorsing wordt opgeheven.",
+        "modalTitle": "{name} schorsen?",
+        "reasonLabel": "Reden voor schorsing",
+        "reasonPlaceholder": "Waarom wordt dit systeem geschorst?",
+        "cancel": "Annuleren",
+        "confirmButton": "Systeem schorsen",
+        "confirming": "Schorsen…",
+        "reasonRequired": "Vul een reden in voor het schorsen van dit systeem.",
+        "unsuspendReasonRequired": "Vul een reden in voor het opheffen van de schorsing.",
+        "unsuspendModalTitle": "Schorsing van {name} opheffen?",
+        "unsuspendLead": "Het opheffen van de schorsing herstelt de toegang van het systeem tot het netwerk. De inloggegevens werken direct weer.",
+        "unsuspendReasonLabel": "Reden voor opheffing",
+        "unsuspendReasonPlaceholder": "Waarom wordt de schorsing van dit systeem opgeheven?",
+        "unsuspendConfirming": "Schorsing opheffen…",
+        "associationSuspendedTooltip": "Alleen de associatie kan deze schorsing opheffen."
+      },
+      "dates": {
+        "title": "Registratie",
+        "created": "Geregistreerd op",
+        "suspended": "Geschorst op",
+        "archived": "Gearchiveerd op"
+      },
+      "audit": {
+        "title": "Recente activiteit",
+        "empty": "Nog geen activiteit geregistreerd.",
+        "byAdmin": "door beheerder"
+      },
+      "participantSuspendedTooltip": "Systeembeheeracties zijn geblokkeerd zolang uw organisatie is geschorst.",
+      "subline": {
+        "active": "Geregistreerd op {date} · verbonden met het netwerk",
+        "activeNoDate": "Geregistreerd · verbonden met het netwerk",
+        "suspended": "Geschorst op {date} · toegang gepauzeerd",
+        "suspendedNoDate": "Geschorst · toegang gepauzeerd",
+        "archived": "Gearchiveerd op {date} · alleen-lezen",
+        "archivedNoDate": "Gearchiveerd · alleen-lezen"
+      }
+    },
+    "orgChip": {
+      "ariaLabel": "Actieve organisatie",
+      "blocked": "Uw account is bij deze organisatie geblokkeerd."
+    },
+    "suspendedBanner": {
+      "title": "Uw deelname is geschorst",
+      "body": "De toegang van uw organisatie tot dit register is momenteel geschorst. U kunt de diensten van het register niet gebruiken zolang de schorsing duurt. Neem contact op met uw registerteam om de vervolgstappen voor uw organisatie te bespreken."
+    },
+    "users": {
+      "title": "Gebruikers",
+      "lead": "Mensen met toegang tot {organisation}",
+      "you": "Jij",
+      "columns": {
+        "user": "Naam",
+        "role": "Rol",
+        "status": "Status",
+        "joined": "Lid sinds",
+        "signals": "Signalen"
+      },
+      "emptyTitle": "Nog geen andere gebruikers",
+      "emptyAdmin": "Uitgenodigde collega’s verschijnen hier.",
+      "empty": "Collega’s verschijnen hier zodra ze toegang hebben.",
+      "unavailableTitle": "Gebruikers niet beschikbaar",
+      "unavailable": "De gebruikers van deze participant kunnen nog niet worden getoond.",
+      "actions": {
+        "changeRole": "Rollen wijzigen",
+        "changeOwnRole": "Mijn rollen wijzigen",
+        "changeRoleHint": "Beheerder, IT-verantwoordelijke of tekenbevoegde",
+        "deactivate": "Deactiveren",
+        "deactivateHint": "Gebruiker kan niet meer inloggen",
+        "resendInvitation": "Uitnodiging opnieuw sturen",
+        "resendInvitationHint": "Naam, e-mailadres en rollen aanpassen",
+        "revokeInvitation": "Uitnodiging intrekken",
+        "revokeInvitationHint": "De uitnodigingslink werkt niet meer",
+        "reactivate": "Heractiveren",
+        "reactivateHint": "Gebruiker kan weer inloggen",
+        "lastAdmin": "Laatste actieve beheerder participant",
+        "self": "Je eigen account"
+      },
+      "deactivated": "Gedeactiveerd op {date}",
+      "deactivatedWithReason": "Gedeactiveerd op {date}: {reason}",
+      "invitationExpired": "Uitnodiging verlopen op {date}",
+      "inviteButton": "Gebruiker uitnodigen",
+      "invite": {
+        "title": "Gebruiker uitnodigen",
+        "description": "Er gaat een uitnodiging per e-mail naar dit adres.",
+        "fullName": "Volledige naam",
+        "email": "E-mailadres",
+        "emailPlaceholder": "naam{'@'}bedrijf.nl",
+        "role": "Rollen",
+        "roleHint": {
+          "PARTICIPANT_ADMIN": "Beheert de gegevens, gebruikers en rollen van de participant",
+          "IT_RESPONSIBLE": "Registreert en beheert de systemen van de participant",
+          "SIGNATORY": "Tekent namens de participant"
+        },
+        "send": "Uitnodiging versturen",
+        "sending": "Versturen…",
+        "cancel": "Annuleren",
+        "errors": {
+          "nameMissing": "Vul een naam in",
+          "emailMissing": "Vul een e-mailadres in",
+          "emailInvalid": "Vul een geldig e-mailadres in",
+          "alreadyUser": "Al gebruiker van {organisation}",
+          "alreadyInvited": "Al uitgenodigd",
+          "roleMissing": "Kies minstens één rol",
+          "failed": "De uitnodiging is niet verstuurd. Probeer het opnieuw."
+        }
+      },
+      "details": {
+        "open": "Details van {name} tonen",
+        "close": "Sluiten",
+        "general": "Algemene gegevens",
+        "name": "Naam",
+        "email": "E-mailadres",
+        "role": "Rol",
+        "status": "Status",
+        "invitedBy": "Uitgenodigd door",
+        "invitedOn": "Uitgenodigd op",
+        "acceptedOn": "Geaccepteerd op",
+        "deactivatedOn": "Gedeactiveerd op",
+        "history": "Activiteit",
+        "noActivity": "Nog geen activiteit.",
+        "events": {
+          "ONBOARDED": "Account aangemaakt tijdens de aanmelding",
+          "ONBOARDED_ROLE": "Werd {role} tijdens de aanmelding",
+          "INVITED": "Uitgenodigd",
+          "INVITED_ROLE": "Uitgenodigd als {role}",
+          "ACCEPTED": "Uitnodiging geaccepteerd",
+          "ROLE_CHANGED": "Rol gewijzigd",
+          "ROLE_CHANGED_ROLE": "Rol gewijzigd naar {role}",
+          "ROLE_CHANGED_FROM": "Rol gewijzigd van {previous} naar {role}",
+          "INVITATION_RESENT": "Uitnodiging opnieuw verstuurd",
+          "DEACTIVATED": "Gedeactiveerd",
+          "REACTIVATED": "Opnieuw geactiveerd"
+        }
+      },
+      "confirm": {
+        "cancel": "Annuleren",
+        "changeRole": "De toegang van {name} wijzigt. De gebruiker krijgt hierover een e-mail.",
+        "changeOwnRole": "Je toegang wijzigt. Je krijgt hierover een e-mail.",
+        "deactivate": "{name} kan hierna niet meer inloggen.",
+        "revokeInvitation": "De uitnodigingslink voor {name} werkt hierna niet meer.",
+        "reactivate": "{name} kan hierna weer inloggen."
+      },
+      "notice": {
+        "changeRole": "Rollen van {name} gewijzigd",
+        "deactivate": "{name} gedeactiveerd",
+        "invite": "Uitnodiging verstuurd naar {name}",
+        "revokeInvitation": "Uitnodiging voor {name} ingetrokken",
+        "reactivate": "{name} opnieuw geactiveerd",
+        "failed": "Dat is niet gelukt. Probeer het opnieuw."
+      }
+    }
+  },
+  "onboarding": {
+    "evaluation": {
+      "address": {
+        "line1-present": "Statutair adres is aanwezig"
+      },
+      "identifier": {
+        "alias-scheme": "Geldig registratienummer voor het land van intake",
+        "available": "Dit bedrijf is nog geen participant",
+        "present": "Bedrijfsregistratienummer is aanwezig",
+        "vat-valid": "Btw-nummer is geldig",
+        "kvk": {
+          "verified": "KvK-nummer is geverifieerd"
+        },
+        "kbo": {
+          "verified": "KBO-nummer is geverifieerd"
+        },
+        "euid": {
+          "verified": "EUID is geverifieerd"
+        },
+        "lei": {
+          "verified": "LEI is geverifieerd"
+        },
+        "verified": "Registratienummer is geverifieerd"
+      },
+      "register": {
+        "active": "Bedrijf staat als actief ingeschreven in het handelsregister",
+        "entry-present": "Bedrijf staat ingeschreven in het handelsregister",
+        "manual-judgement": "Handmatige controle van registergegevens",
+        "name-match": "Bedrijfsnaam komt overeen met het register",
+        "no-blocked-writes": "Geen conflicten gevonden bij het verrijken",
+        "vat-valid": "Btw-nummer is geldig"
+      },
+      "terms": {
+        "signatory-authorized": "Ondertekenaar is bevoegd om het bedrijf te vertegenwoordigen",
+        "signatory-authorized-eherkenning": "Ondertekenaar is bevoegd via eHerkenning",
+        "signatory-authorized-mandate": "Ondertekenaar is bevoegd via een machtiging",
+        "signature-accepted": "Ondertekening van de algemene voorwaarden is geaccepteerd",
+        "signed": "Algemene voorwaarden zijn ondertekend"
+      },
+      "verification-on-file": "Er is een gematchte eHerkenning-verificatie of een machtigingsdocument aanwezig",
+      "decision": {
+        "valid-registered-company": "Bedrijfsregistratie is geldig",
+        "contact-person-identity": "Identiteit van de contactpersoon",
+        "terms-and-conditions-accepted": "Algemene voorwaarden getekend",
+        "registration-confirmed": "Bedrijfsregistratie bevestigd"
+      }
+    },
+    "validation": {
+      "applicantEmail": {
+        "email": "moet een geldig e-mailadres zijn"
+      },
+      "enterpriseNumber": {
+        "notNull": "mag niet leeg zijn",
+        "pattern": "moet uit 10 cijfers bestaan (punten optioneel)",
+        "checksum": "{enterpriseNumber} is geen geldig ondernemingsnummer"
+      },
+      "identifiers": {
+        "notEmpty": "moet minstens één identificatie bevatten",
+        "notNull": "mag niet leeg zijn"
+      },
+      "kvkNumber": {
+        "notNull": "mag niet leeg zijn",
+        "pattern": "moet uit 8 cijfers bestaan",
+        "patternValue": "{kvkNumber} moet uit 8 cijfers bestaan"
+      },
+      "registerCourt": {
+        "notBlank": "mag niet leeg zijn"
+      },
+      "registerIdentifier": {
+        "incomplete": "registergerecht, type en nummer moeten samen worden opgegeven, geen ervan leeg"
+      },
+      "registerNumber": {
+        "notNull": "mag niet leeg zijn",
+        "pattern": "moet uit cijfers bestaan",
+        "patternValue": "{registerNumber} moet uit cijfers bestaan"
+      },
+      "registerType": {
+        "notNull": "mag niet leeg zijn",
+        "pattern": "moet een van HRA, HRB, GnR, PR, VR, GsR zijn"
+      },
+      "isoCountryCode": "moet een ISO-landcode van twee letters zijn, bijv. NL",
+      "address": {
+        "postalCode": {
+          "pattern": "moet een geldige postcode zijn"
+        }
+      },
+      "judgementVerdict": {
+        "notNull": "mag niet leeg zijn"
+      },
+      "resolvableRegisterCourt": "moet een Registergericht zijn dat naar een BRIS/EUID-gerechtscode leidt",
+      "website": {
+        "noWhitespace": "mag geen spaties bevatten",
+        "url": "moet een webadres zijn, zoals www.voorbeeld.nl of https://voorbeeld.nl"
+      }
+    },
+    "request": {
+      "activeParticipantExists": "Er bestaat al een participant met {label} {identifier}.",
+      "duplicateInProgress": "Er loopt al een onboardingaanvraag met {label} {identifier}.",
+      "previouslyTerminated": "Er was eerder een participant met {label} {identifier}; die deelname is beëindigd.",
+      "registerEntry": "registerinschrijving"
+    }
+  },
+  "enrichment": {
+    "awaitingStep": "wacht op {step}",
+    "stepNotConfigured": "hiervoor is geen verrijkingsstap geconfigureerd",
+    "names": {
+      "ViesEnricher": "VIES btw-controle",
+      "NlEuidEnricher": "NL EUID-opzoeking",
+      "BeEuidEnricher": "BE EUID-opzoeking",
+      "BeVatEnricher": "BE btw-afleiding",
+      "GleifEnricher": "GLEIF (LEI) opzoeking",
+      "BeKboEnricher": "KBO/BCE-registeropzoeking",
+      "NlKvkEnricher": "KvK-registeropzoeking",
+      "unknown": "Verrijkingsstap"
+    },
+    "errors": {
+      "vies-ms-unavailable": "De btw-controle bij VIES is tijdelijk niet beschikbaar bij de lidstaat; probeer het later opnieuw.",
+      "vies-service-unavailable": "De btw-controle bij VIES is tijdelijk niet beschikbaar; probeer het later opnieuw.",
+      "vies-service-busy": "De btw-controle bij VIES is momenteel druk; probeer het later opnieuw.",
+      "vies-timeout": "De btw-controle bij VIES reageert niet op tijd; probeer het later opnieuw.",
+      "vies-invalid-input": "Het opgegeven btw-nummer is ongeldig of onjuist geformatteerd.",
+      "vies-interrupted": "De btw-controle bij VIES is onderbroken; probeer het later opnieuw.",
+      "vies-check-failed": "De btw-controle bij VIES kon niet worden uitgevoerd.",
+      "unknown": "Deze stap kon niet worden uitgevoerd."
+    }
+  },
+  "errors": {
+    "bulk-import-header-mismatch": {
+      "default": "De kolommen komen niet overeen met het sjabloon. Download het sjabloon opnieuw en wijzig de naam, volgorde of kolommen niet."
+    },
+    "bulk-import-invalid-workbook": {
+      "default": "Dit bestand is geen geldige .xlsx-werkmap."
+    },
+    "bulk-import-missing-file": {
+      "default": "Er is geen bestand geüpload. Kies een .xlsx-bestand en probeer het opnieuw."
+    },
+    "bulk-import-missing-header": {
+      "default": "Het werkblad heeft geen koprij."
+    },
+    "bulk-import-row-too-wide": {
+      "default": "Rij {row} bevat gegevens voorbij de laatste sjabloonkolom."
+    },
+    "bulk-import-multiple-sheets": {
+      "default": "De werkmap mag slechts één werkblad bevatten."
+    },
+    "bulk-import-too-many-rows": {
+      "default": "Het werkblad bevat te veel rijen."
+    },
+    "bulk-import-upload-too-large": {
+      "default": "Het geüploade bestand overschrijdt de maximaal toegestane bestandsgrootte.",
+      "withLimit": "Het geüploade bestand overschrijdt de maximaal toegestane bestandsgrootte van {maxSize}."
+    },
+    "upstream-timeout": {
+      "default": "De server heeft niet op tijd geantwoord. Uw actie is mogelijk toch verwerkt; controleer dit voordat u het opnieuw probeert."
+    },
+    "upstream-unreachable": {
+      "default": "De server is op dit moment niet bereikbaar. Probeer het later opnieuw."
+    },
+    "approval-blocked": {
+      "default": "U kunt deze aanvraag niet goedkeuren omdat er nog punten zijn die moeten worden opgelost: {blockers}"
+    },
+    "enrichment-incomplete": {
+      "default": "De onboardingaanvraag is onvolledig en kan niet worden ingediend: {blockers}"
+    },
+    "marker-already-applied": {
+      "default": "Deze actie is al toegepast.",
+      "flag": "Deze aanvraag is al gemarkeerd.",
+      "unflag": "Deze aanvraag is al niet meer gemarkeerd."
+    },
+    "marker-not-applicable": {
+      "default": "Deze actie kan nu niet worden uitgevoerd.",
+      "delete": "Deze aanvraag kan pas definitief worden verwijderd zodra deze is gearchiveerd.",
+      "remind": "Deze aanvraag is gesloten, dus er is voor de aanvrager niets meer te doen."
+    },
+    "send-back-blocked": {
+      "default": "Deze aanvraag kan niet worden teruggestuurd: de aanvrager kan een afgewezen identificatienummer niet wijzigen. Wijs de aanvraag in plaats daarvan af."
+    },
+    "account-provisioning-failed": {
+      "default": "Het account van de aanvrager kon niet worden aangemaakt. Probeer het later opnieuw."
+    },
+    "active-participant-exists": {
+      "default": "Er bestaat al een actieve participant met deze identificatie."
+    },
+    "bulk-import-validation": {
+      "default": "Het bestand bevat rijen met fouten. Corrigeer de genoemde rijen en upload het opnieuw."
+    },
+    "cross-site-request": {
+      "default": "Het verzoek is geblokkeerd omdat het niet van deze site afkomstig was. Laad de pagina opnieuw en probeer het nog eens."
+    },
+    "decision-override-blocked": {
+      "default": "Deze beslissing kan niet worden overschreven: {blockers}"
+    },
+    "disallowed-mime-type": {
+      "default": "Dit bestandstype is niet toegestaan."
+    },
+    "document-not-found": {
+      "default": "Het document is niet gevonden."
+    },
+    "document-too-large": {
+      "default": "Het document is te groot."
+    },
+    "duplicate-request": {
+      "default": "Er is al een aanvraag voor deze organisatie in behandeling."
+    },
+    "duplicate-terms-and-conditions-version": {
+      "default": "Deze versie van de algemene voorwaarden bestaat al."
+    },
+    "eherkenning-key-source-unavailable": {
+      "default": "De eHerkenning-aanmelding kan op dit moment niet worden gecontroleerd. Probeer het over een paar minuten opnieuw."
+    },
+    "eherkenning-token": {
+      "default": "De eHerkenning-aanmelding kon niet worden geverifieerd. Meld u opnieuw aan."
+    },
+    "expiry-policy-violation": {
+      "default": "De vervaldatum voldoet niet aan het beleid voor dit documenttype."
+    },
+    "identifier-already-held": {
+      "default": "Deze identificatie is al in gebruik bij een andere participant."
+    },
+    "illegal-attribute-transition": {
+      "default": "Deze actie is niet mogelijk voor het kenmerk in de huidige status."
+    },
+    "illegal-evidence-transition": {
+      "default": "Deze actie is niet mogelijk voor het bewijsstuk in de huidige status."
+    },
+    "illegal-transition": {
+      "default": "Deze actie is niet mogelijk voor de aanvraag in de huidige status."
+    },
+    "insufficient-assurance": {
+      "default": "Het zekerheidsniveau van uw aanmelding is onvoldoende voor deze actie."
+    },
+    "invalid-override": {
+      "default": "Deze overschrijving is niet geldig."
+    },
+    "member-of-suspended-participant": {
+      "default": "Uw organisatie is opgeschort, waardoor haar systemen niet kunnen worden gewijzigd. Neem contact op met de beheerder van de associatie."
+    },
+    "missing-kvk-number": {
+      "default": "Uw eHerkenning-aanmelding bevatte geen KvK-nummer en kan daarom niet aan deze organisatie worden gekoppeld. Meld u aan met een eHerkenningsmiddel dat het KvK-nummer van de organisatie bevat."
+    },
+    "not-editable": {
+      "default": "Deze aanvraag kan niet meer worden bewerkt."
+    },
+    "override-reason-required": {
+      "default": "Voor deze overschrijving is een reden verplicht."
+    },
+    "ownership-denied": {
+      "default": "U heeft geen toegang tot dit onderdeel."
+    },
+    "participant-busy": {
+      "default": "Er loopt nog een andere wijziging aan deze organisatie of haar systemen. Probeer het zo opnieuw."
+    },
+    "participant-suspended": {
+      "default": "Deze organisatie is opgeschort. Heractiveer haar voordat u een systeem registreert of de opschorting van een systeem opheft."
+    },
+    "reason-required": {
+      "default": "Geef een reden op voor deze beoordeling."
+    },
+    "single-request-validation": {
+      "default": "De aanvraag is niet geldig. Controleer de velden en probeer het opnieuw."
+    },
+    "system-archived": {
+      "default": "Dit systeem is gearchiveerd en kan niet worden gewijzigd."
+    },
+    "system-suspended-by-association": {
+      "default": "Dit systeem is door de associatie opgeschort. Alleen een beheerder van de associatie kan de opschorting opheffen."
+    },
+    "terms-and-conditions-invalid-upload": {
+      "default": "Deze upload van de algemene voorwaarden is niet geldig."
+    },
+    "terms-and-conditions-not-published": {
+      "default": "De algemene voorwaarden zijn niet gepubliceerd."
+    },
+    "terms-and-conditions-unsupported-media-type": {
+      "default": "Dit bestandstype voor de algemene voorwaarden wordt niet ondersteund. Upload een pdf."
+    },
+    "terms-and-conditions-version-not-found": {
+      "default": "Deze versie van de algemene voorwaarden is niet gevonden."
+    }
+  },
+  "common": {
+    "breadcrumb": "Kruimelpad",
+    "signingIn": "U wordt ingelogd…",
+    "save": "Opslaan",
+    "saving": "Opslaan...",
+    "loading": "Laden...",
+    "cancel": "Annuleren",
+    "edit": "Bewerken",
+    "copy": "Kopiëren",
+    "archiving": "Archiveren...",
+    "archived": "Gearchiveerd",
+    "form": {
+      "required": "Verplicht",
+      "optional": "(optioneel)"
+    },
+    "errors": {
+      "fieldRequired": "Dit veld is verplicht.",
+      "summaryTitle": "Een paar gegevens hebben nog aandacht nodig:",
+      "legalNameTooLong": "De organisatienaam mag maximaal {max} tekens bevatten.",
+      "applicantNameNotBlank": "De naam van de vertegenwoordiger is verplicht.",
+      "applicantNameTooLong": "De naam van de vertegenwoordiger mag maximaal {max} tekens bevatten.",
+      "addressStreetTooLong": "De straatnaam mag maximaal {max} tekens bevatten.",
+      "addressHouseNumberTooLong": "Het huisnummer mag maximaal {max} tekens bevatten.",
+      "addressAdditionTooLong": "De toevoeging mag maximaal {max} tekens bevatten.",
+      "addressPostalCodeTooLong": "De postcode mag maximaal {max} tekens bevatten.",
+      "addressCityTooLong": "De plaatsnaam mag maximaal {max} tekens bevatten.",
+      "postalCodePattern": "Vul een geldige postcode in (bijv. {example}).",
+      "emailDomainMissing": "Vul een e-mailadres met domein in, bijv. naam{'@'}organisatie.nl.",
+      "websiteTooLong": "De website mag maximaal {max} tekens bevatten."
+    },
+    "reveal": "Tonen",
+    "hide": "Verbergen",
+    "serviceUnavailable": {
+      "title": "Dienst niet beschikbaar",
+      "body": "We kunnen het register nu niet bereiken. Probeer het zo meteen opnieuw.",
+      "retry": "Opnieuw proberen"
+    },
+    "showAll": "Alles tonen ({count})",
+    "showLess": "Minder tonen"
+  },
+  "importTask": {
+    "running": "{total} aanvraag importeren… | {total} aanvragen importeren…",
+    "moreRunning": "(+{n} nog bezig)",
+    "details": "Details",
+    "hideDetails": "Verbergen",
+    "dismiss": "Sluiten",
+    "steps": {
+      "checked": "{total} rij gecontroleerd | {total} rijen gecontroleerd",
+      "importing": "Importeren",
+      "done": "Klaar"
+    },
+    "invitations": "De uitnodigingen worden naar de contactpersonen verstuurd.",
+    "outcomes": {
+      "bulkImport": {
+        "succeeded": {
+          "headline": "{count} aanvraag geïmporteerd | {count} aanvragen geïmporteerd"
+        },
+        "rowsRejected": {
+          "headline": "Import mislukt — er is niets geïmporteerd."
+        },
+        "identityServiceUnavailable": {
+          "headline": "Import mislukt — er is niets geïmporteerd.",
+          "detail": "De accountservice reageerde niet; upload het bestand later opnieuw."
+        }
+      },
+      "backgroundTask": {
+        "failed": {
+          "headline": "Import mislukt — er is niets geïmporteerd.",
+          "detail": "Upload het bestand opnieuw."
+        },
+        "outcomeUnknown": {
+          "headline": "De uitkomst van deze import is onbekend.",
+          "detail": "Controleer de aanvragenlijst voordat u opnieuw uploadt."
+        }
+      }
+    }
+  },
+  "calendar": {
+    "chooseDate": "Kies een datum",
+    "chooseMonth": "Kies een maand",
+    "chooseYear": "Kies een jaar",
+    "prevMonth": "Vorige maand",
+    "nextMonth": "Volgende maand",
+    "prevYear": "Vorig jaar",
+    "nextYear": "Volgend jaar",
+    "prevDecade": "Vorige tien jaar",
+    "nextDecade": "Volgende tien jaar"
+  },
+  "filters": {
+    "activeCount": "{count} actief",
+    "clearAll": "Alles wissen",
+    "removeChip": "Filter {name} verwijderen",
+    "chip": {
+      "kpiName": "Kaart",
+      "datePreset": {
+        "last7": "laatste 7 dagen",
+        "last30": "laatste 30 dagen"
+      },
+      "dateRange": "{from} – {to}",
+      "dateOpen": "…"
+    },
+    "country": {
+      "unknown": "Onbekend"
+    },
+    "date": {
+      "periodTitle": "Periode",
+      "preset": {
+        "all": "Altijd",
+        "last7": "Laatste 7 dagen",
+        "last30": "Laatste 30 dagen",
+        "day": "Eén dag",
+        "custom": "Eigen periode"
+      },
+      "now": "nu"
+    },
+    "sort": {
+      "ascending": "oplopend gesorteerd",
+      "descending": "aflopend gesorteerd"
+    },
+    "optionSearch": {
+      "participantPlaceholder": "Zoek participant",
+      "noMatch": "Niets gevonden"
+    }
+  }
+}

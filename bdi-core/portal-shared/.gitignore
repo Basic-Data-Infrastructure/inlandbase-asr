@@ -1,0 +1,4 @@
+# Generated OpenAPI types (TDR-0010): never hand-edited, regenerated from the
+# committed openapi/ snapshot by the portals and before the package is packed.
+src/data/api-types.gen.d.ts
+/node_modules/

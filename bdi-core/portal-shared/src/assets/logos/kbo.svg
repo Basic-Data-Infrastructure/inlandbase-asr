@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- The KBO's mark (Kruispuntbank van Ondernemingen): four arrows meeting in the middle. Redrawn, the colour part only. -->
+  <title>KBO</title>
+  <defs>
+    <g id="arrow" fill="none" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt">
+      <path d="M8 8 L40 40" />
+      <path d="M40 14.5 V40 H14.5" />
+    </g>
+  </defs>
+  <use href="#arrow" stroke="#F6A623" />
+  <use href="#arrow" stroke="#1A9DB3" transform="matrix(-1 0 0 1 100 0)" />
+  <use href="#arrow" stroke="#C0162C" transform="matrix(1 0 0 -1 0 100)" />
+  <use href="#arrow" stroke="#E8601C" transform="rotate(180 50 50)" />
+</svg>

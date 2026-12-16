@@ -1,0 +1,382 @@
+/* The ASR design tokens, declared once for both portals: each portal's main.css
+   imports this file, so a value changed here changes it everywhere. Tailwind
+   @theme syntax, so no package @import may live here (portal-shared has no
+   node_modules; see portal-shared/README.md).
+
+   Values are the Claude Design export (2026-07-15-onboarding) where they sit on
+   Tailwind's scale, and a Tailwind step where the export was near-identical
+   (DESIGN-FEEDBACK items 77-78). The portal ships ONE fixed scheme: light
+   content surfaces + a dark sidebar zone, no light/dark toggle. The PrimeVue
+   preset (asrPreset.ts, next to this file) reads its brand scale from the brand
+   block below and carries the other values for components. */
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* The portal's two breakpoints. Tailwind's stock scale is dropped so a stray
+     `md:` generates no rule and shows up as a build-visible mistake instead of
+     a silent one; `desktop:` and `wide:` are the only responsive prefixes this
+     app has, both written mobile-first.
+     431px because the design prototypes' `mobileWidth` control ranges 320–430px
+     (default 390) — 430px is therefore still a MOBILE canvas, and the desktop
+     layout starts one pixel above that ceiling. 835px is where the design's
+     Tablet frames end and the full participant shell begins. Which surfaces may
+     carry either prefix is TDR-CORE-0048. */
+  --breakpoint-*: initial;
+  --breakpoint-desktop: 431px;
+  --breakpoint-wide: 835px;
+
+  /* ── brand ── The client's colour. This block is the one place to change it
+     for another client: every brand colour in the portals, the PrimeVue preset
+     and the Keycloak login theme is read from here.
+
+     --color-brand-50 … -950 is the PrimeVue primary scale, slot 600 the
+     brand colour itself. asrPreset.ts reads these eleven values from this
+     file. They are hand-picked tints, not a formula: replace all of them.
+
+     Some copies cannot read a CSS variable and hold the hex themselves: the
+     favicons (SVG, ICO, PNG), the Keycloak e-mail template and the ASR service
+     e-mails. brandCopies.spec.ts (participant portal) fails while any of them
+     differs from this block, and names the file. */
+  --color-brand-50: #eef0fe;
+  --color-brand-100: #dfe3fd;
+  --color-brand-200: #c3cafb;
+  --color-brand-300: #a3adf8;
+  --color-brand-400: #7a86f2;
+  --color-brand-500: #4553e8;
+  --color-brand-600: #2f3ee0;
+  --color-brand-700: #2732bd;
+  --color-brand-800: #212a97;
+  --color-brand-900: #1e2678;
+  --color-brand-950: #131740;
+  /* The focus ring: brand-600 at 8%. Written out, not mixed, so it renders
+     the exact value the design specifies; brandCopies.spec.ts checks it is brand-600. */
+  --color-accent-ring: rgba(47, 62, 224, 0.08);
+  /* Hover steps on the accent, one per zone, taken from the accent link hover
+     the design drops specify for each: #2531b4 in the light participant/public
+     zone, #1f2bb0 in the admin zone. Neither is on the scale above, so each is
+     a brand value of its own. `hover:bg-accent-dark` darkens a solid
+     accent fill in the participant portal, `hover:text-accent-raised` darkens
+     accent-coloured text in the admin portal. Both have use sites, so removing
+     either token leaves that hover painting nothing at all. */
+  --color-accent-dark: #2531b4;
+  --color-accent-raised: #1f2bb0;
+  /* ── end brand ── */
+
+  /* accent: the names the views use, over the brand scale */
+  --color-accent: var(--color-brand-600);
+  --color-accent-soft: var(--color-brand-50);
+
+  /* content zone: canvas + ink + hairlines */
+  --color-canvas: #f7f8fa;
+  --color-ink: #2b2f3a;
+  --color-ink-secondary: #667085;
+  /* ink-muted is the lightest ink for readable text (4.5:1 on the canvas,
+     WCAG AA). ink-faint is 3:1: disabled text, icons and other non-text marks only. */
+  --color-ink-muted: #6d7280;
+  --color-ink-faint: #8b909e;
+  --color-line: #eceef2;
+  --color-line-soft: #f1f2f5;
+  --color-line-strong: #d8dbe2;
+  /* Surfaces that sit ON the canvas: `surface` is the design's card white,
+     `surface-muted` the neutral chip/well fill — the same #eef0f3 the neutral
+     status chip already uses, so the two cannot drift apart. */
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef0f3;
+  /* The strongest ink, for a selected control on the light content zone (the
+     Settings tab strip). Distinct from `sidebar-ink-active`, which is the dark
+     zone's counterpart. It IS the body ink, referenced rather than restated so
+     the two cannot drift apart. */
+  --color-ink-active: var(--color-ink);
+  /* Error text on the light zone. Reuses the rejected status colour
+     deliberately: one red in the palette, not two that nearly match — which
+     only holds while this references the status token instead of copying it. */
+  --color-danger: var(--color-status-rejected);
+
+  /* sidebar zone (dark, AdminNav) */
+  --color-sidebar: #14161c;
+  --color-sidebar-raised: #23252e;
+  --color-sidebar-ink: #9599a8;
+  --color-sidebar-ink-dim: #7c8091;
+  --color-sidebar-ink-faint: #565a68;
+  --color-sidebar-ink-active: #f4f5f8;
+  /* danger text and its hover wash on a dark surface (the sidebar ramp, the bulk toolbar) */
+  --color-danger-on-dark: #ff8a80;
+  --color-danger-on-dark-soft: #2c1d1d;
+
+  /* request status chips (canonical names, ADR-00004; design "Declined" is
+     our Rejected — see design/DESIGN-FEEDBACK.md) */
+  --color-status-review: #a86400;
+  --color-status-review-soft: #fdf1dd;
+  --color-status-approved: #17864f;
+  --color-status-approved-soft: #e7f5ee;
+  --color-status-rejected: #c33a2e;
+  --color-status-rejected-soft: #fbebe9;
+  /* The quieter red of an error box's supporting line, under a title in
+     status-rejected. */
+  --color-status-rejected-muted: #a1443a;
+  --color-status-sentback: #7a4fbf;
+  --color-status-sentback-soft: #f3ecfb;
+  /* The two closed greys (Statuses & Tabs proposal): Cancelled is the lighter wash, Archived the darker ink, so the two
+     closed statuses tell apart in a list. */
+  --color-status-cancelled: #667085;
+  --color-status-cancelled-soft: #f1f2f5;
+  --color-status-archived: #5b6270;
+  --color-status-archived-soft: #eef0f3;
+  /* Markers: small tinted icons beside the status chip (status-model.md §3). Their own tokens, so a status colour
+     change never recolours a marker. */
+  --color-marker-overdue: #c33a2e;
+  --color-marker-overdue-soft: #fbebe9;
+  --color-marker-flagged: #a86400;
+  --color-marker-flagged-soft: #fdf1dd;
+  --color-marker-new: #17864f;
+  --color-marker-new-soft: #e7f5ee;
+  /* Responsibility labels: teal distinguishes the applicant from the administrator's accent blue. */
+  --color-owner-applicant: #0f6b66;
+  --color-owner-applicant-soft: #e5f5f2;
+  /* Document type tags (DocumentTypeTags): one hue per type, kept apart from the status colours so a type never reads
+     as approved, in review or rejected. Text on its own soft fill stays above 4.5:1. */
+  --color-tag-sky: #0b6a9e;
+  --color-tag-sky-soft: #e3f2fa;
+  --color-tag-teal: #0f6b66;
+  --color-tag-teal-soft: #e5f5f2;
+  --color-tag-plum: #8a3f8f;
+  --color-tag-plum-soft: #f7eaf7;
+  --color-tag-slate: #4b5565;
+  --color-tag-slate-soft: #eef0f3;
+  --color-tag-indigo: #4a4fb0;
+  --color-tag-indigo-soft: #eceefb;
+  --color-tag-brown: #7a4e2d;
+  --color-tag-brown-soft: #f6ede6;
+
+  /* Country flags, in their official colours: the three countries a request can come from. */
+  --color-flag-nl-red: #ae1c28;
+  --color-flag-nl-blue: #21468b;
+  --color-flag-be-yellow: #fdda24;
+  --color-flag-be-red: #ef3340;
+  --color-flag-de-red: #dd0000;
+  --color-flag-de-gold: #ffce00;
+  --color-flag-black: #000000;
+
+  /* Geometry and type contract from the design export (COMP-786/787). Named
+     radii, size-valued type scale, mono scale and leading/tracking — the
+     counterpart the design has always had but src/ did not, so 36 of 39 .vue
+     files hand-type these as arbitrary Tailwind literals today. This ticket
+     lands the table only; existing literals are swept opportunistically as
+     later tickets touch each file (COMP-786). See design/DESIGN-FEEDBACK.md
+     for every name that diverges from the design's own. */
+
+  /* Semantic radii: a role name over a step of Tailwind's own radius scale
+     (sm 4 · lg 8 · xl 12 · 2xl 16px · full), so the roles share four sizes
+     instead of eight near-identical ones. Never redeclare --radius-sm/-lg/…
+     themselves: that would silently restyle every rounded-sm/-lg site. */
+  --radius-mark: var(--radius-sm);
+  --radius-icon: var(--radius-lg);
+  --radius-control: var(--radius-lg);
+  --radius-tile: var(--radius-lg);
+  --radius-row: var(--radius-xl);
+  --radius-card: var(--radius-xl);
+  --radius-modal: var(--radius-2xl);
+  --radius-pill: calc(infinity * 1px);
+
+  /* The reading column of the request screens above the desktop breakpoint,
+     as `desktop:max-w-content`; below it they run full width. */
+  --container-content: 880px;
+  /* The modal that shows a document: wide enough to read a page, no wider than an A4 page at 90vh can use. */
+  --container-modal-document: 48rem;
+  /* One width for every dialog that asks for a decision or a reason, and for the evidence lists,
+     so no confirm reads cramped beside another. */
+  --container-modal: 40rem;
+  /* A portrait A4 page, so an inline document preview shows the whole page rather than its top third. */
+  --aspect-a4: 210 / 297;
+
+  /* Elevation, as Tailwind steps: menus and popovers float at shadow-lg,
+     modals at shadow-2xl. The overlay is the sidebar ink at half opacity
+     behind a modal. */
+  --shadow-menu: var(--shadow-lg);
+  --shadow-modal: var(--shadow-2xl);
+  --color-overlay: rgb(20 22 28 / 0.5);
+
+  /* New code uses these semantic radius classes
+     (rounded-mark/-icon/-control/-tile/-row/-card/-modal/-pill), never an
+     arbitrary rounded-[Npx] literal. src/__tests__/comp787Tokens.spec.ts fails
+     closed on a literal outside its documented exception table. */
+
+  /* Size-valued type scale. */
+  --text-hero-title: 44px;
+  --text-hero-title-phone: 8.4vw; /* below the desktop breakpoint: as big as the longest hero word ("Assoziationsregisters") allows, 360px screen and up */
+  --text-confirm-title: 28px;
+  --text-page-title: 26px;
+  --text-page-title-phone: 22px; /* below the desktop breakpoint: a status headline keeps to two lines in a phone card */
+  --text-detail-title: 24px;
+  --text-modal-title: 19px;
+  --text-empty-title: 17px;
+  --text-body-lg: 15px;
+  --text-panel-title: 15px;
+  --text-body: 14px;
+  --text-lead: 14px;
+  --text-body-sm: 13.5px;
+  --text-meta: 13px;
+  --text-label: 12.5px;
+  --text-note: 12px;
+  --text-hint: 11.5px;
+
+  /* Mono scale. The design names these --mono-*, which is not a Tailwind v4
+     namespace and would generate no utility at all. Landed instead under
+     --text-mono-* (--text-* IS the font-size namespace) so each still
+     compiles to a real text-mono-* utility — see design/DESIGN-FEEDBACK.md. */
+  --text-mono-overline: 12px;
+  --text-mono-ref: 12px;
+  --text-mono-eyebrow: 11px;
+  --text-mono-table-header: 10.5px;
+  --text-mono-chip: 10px;
+
+  /* Leading. */
+  --leading-hero: 1.05;
+  --leading-tight: 1.2;
+  --leading-hint: 1.45;
+  --leading-normal: 1.5;
+  --leading-lead: 1.55;
+  --leading-relaxed: 1.625;
+  --leading-none: 1;
+
+  /* Tracking. */
+  --tracking-title: -0.02em;
+  --tracking-title-tight: -0.025em;
+  --tracking-title-soft: -0.01em;
+  --tracking-mono: 0.08em;
+  --tracking-mono-sm: 0.06em;
+  --tracking-mono-lg: 0.1em;
+  --tracking-mono-xl: 0.14em;
+
+  /* Container widths (`@max-request-list/list:`): below this the request list switches to its narrow columns. */
+  --container-request-list: 67rem;
+  /* `@kpi-split:`: a KPI card this wide has room for a side note next to its count (the systems list's Active card). */
+  --container-kpi-split: 13.5rem;
+  /* `@max-participant-list/list:`: below this the participants list switches to its narrow columns, at the request
+     list's width, so the lists change shape together. */
+  --container-participant-list: 67rem;
+  /* `@max-system-list/list:`: the same width for the systems list, whose type and Activity button then show only
+     their icons. */
+  --container-system-list: 67rem;
+  /* `@max-user-list/list:`: the users page and a participant's users tab switch to their narrow columns below this;
+     the MFA column then shows only its shield. */
+  --container-user-list: 67rem;
+  /* `@system-detail/detail:`: the participant's system details body splits into main + side column from this width;
+     narrower, the side column is too thin for its labels and buttons, so the body stacks. */
+  --container-system-detail: 56rem;
+  /* At this main-pane width, a three-fifths card has about 39rem left for the task table after gutters and padding. */
+  --container-dashboard-split: 76rem;
+  /* The task table can keep all six columns readable down to this width. */
+  --container-dashboard-table: 38rem;
+  /* Keep the register figures together while three cards have room for their labels and links. */
+  --container-dashboard-figures: 42rem;
+}
+
+/* Plain CSS custom properties: no Tailwind namespace generates a utility for
+   these (control/spacing dimensions), so they resolve only via arbitrary-value
+   syntax, e.g. `h-(--control-h)`. Declared on :root rather than inside
+   `@theme` so Tailwind never mistakes them for a utility-generating token. */
+:root {
+  --control-h: 40px;
+  --control-h-md: 42px;
+  --control-h-lg: 44px;
+  --control-h-xl: 46px;
+
+  /* The review's decision bar: a control, its py-4 padding and its border. A decided request's banner takes the
+     bar's place at the same height. */
+  --decision-bar-h: calc(var(--control-h) + 2rem + 2px);
+
+  /* A label column beside its value, as `grid-cols-(--field-grid-…)`: the request review's rows (company details and
+     the register's data in the steps), and the fields of one piece of evidence. Both are the same role at two widths
+     today; they stay apart until a design decision unifies them. */
+  --field-grid-review: 170px 1fr;
+  --field-grid-evidence: 180px 1fr;
+  /* The same label column in a narrow card: a participant's details and people, side by side on one page. */
+  --field-grid-compact: 6.75rem minmax(0, 1fr);
+  /* Below the desktop breakpoint: the label column only as wide as its longest label (up to 8rem), so the values get the room. */
+  --field-grid-phone: fit-content(8rem) minmax(0, 1fr);
+  /* Where a cut-off line starts to fade (as `mask-r-from-(--fade-tail)`): only its last 1.25rem, so a line that fits stays whole. */
+  --fade-tail: calc(100% - 1.25rem);
+
+  /* The line between two activity entries. */
+  --activity-line-w: 1.5px;
+
+  /* The request page's loading skeleton, side by side: the review and the documents at the layout's own 6 : 5. */
+  --review-skeleton-columns: minmax(0, 6fr) minmax(0, 5fr);
+
+  /* How tall a modal may grow: the evidence modal of a check, a stored document's preview (a fixed height, so the
+     page has room to render), and the details of one piece of evidence. */
+  --check-evidence-modal-max-h: 88vh;
+  --modal-document-h: 90vh;
+  --modal-details-max-h: 90vh;
+
+  --card-padding: 26px;
+  --panel-padding-x: 24px;
+  --panel-padding-y: 22px;
+  --row-padding-x: 20px;
+
+  --screen-padding: 40px;
+  --screen-padding-y: 36px;
+
+  --sidebar-width: 216px;
+  --aside-width: 300px;
+
+  /* The request list's columns: checkbox, organisation, markers, responsibility, country (a flag), status, reminder,
+     updated, menu. The markers column fits three marker icons. Narrow (below --container-request-list) the
+     responsibility label stays readable, and every column but the organisation gets a fixed width, so nothing spills
+     into its neighbour. */
+  --request-list-cols: 24px minmax(0, 1.7fr) 6rem minmax(0, 1.2fr) 68px minmax(0, 1.05fr) minmax(0, 0.8fr)
+    minmax(0, 1fr) 40px;
+  --request-list-cols-narrow: 24px minmax(0, 1fr) 5rem 6rem 3.5rem 7.5rem 5.5rem 6.5rem 40px;
+
+  /* The participants list's columns: organisation, signals, location (flag and city), status, users, systems, registered,
+     row menu (suspend or reactivate). Same table style as the request list; no checkbox, since the list has no bulk actions. */
+  --participant-list-cols: minmax(0, 2.2fr) 68px minmax(0, 1.4fr) minmax(0, 0.9fr) 5.5rem 5.5rem minmax(8.5rem, 0.9fr) 40px;
+  /* Narrow, the location is only its flag (the city on hover), as the request list's country column, so the
+     organisation keeps its name. */
+  --participant-list-cols-narrow: minmax(0, 1fr) 4.5rem 4rem 6.5rem 5.5rem 5.5rem 7.5rem 40px;
+
+  /* Participant details: people, systems, company, registration and activity left, documents right, a splitter between.
+     The page sets the left share inline as the admin drags; this is its default. */
+  --participant-detail-columns: minmax(47rem, 66%) 1.5rem minmax(22rem, 1fr);
+  /* A participant's systems on its detail page: system, type, status, valid from, last activity, ⋮. */
+  --participant-system-cols: minmax(9rem, 1.6fr) minmax(7.5rem, 1fr) 6.75rem 6rem minmax(6.5rem, 0.9fr) 2rem;
+  /* My systems: identity, status, validity dates and the ⋮ menu. Narrow, hide the dates. */
+  --my-system-cols: minmax(0, 1fr) 6rem 6.5rem 6.5rem 2rem;
+  --my-system-cols-narrow: minmax(0, 1fr) 5.5rem var(--control-h-lg);
+  /* Admin systems: identity, participant, type, status, valid from and the ⋮ menu. */
+  --system-list-cols: minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(9.5rem, 1fr) minmax(0, 0.9fr) 6.5rem 2rem;
+  /* Narrow, the type is only its icon (the words on hover), as the request list's
+     waiting-on label, so the system and its participant keep their names. */
+  --system-list-cols-narrow: minmax(0, 1fr) minmax(0, 1.3fr) 2.5rem 6.75rem 6rem 2.5rem;
+
+  /* The users page's columns: user (name and email), signals, participant and role, status, MFA, last sign-in, and the ⋮ menu.
+     Same table style as the request list. Signals holds three marks (two circles and a +n). MFA is wide enough for "Not set up" with its mark, in every locale. */
+  --user-list-cols: minmax(0, 1.6fr) 5rem minmax(0, 1.8fr) minmax(0, 0.9fr) minmax(7.75rem, 0.7fr) minmax(0, 0.9fr) 2.5rem;
+  /* The users tab on a participant's detail: the same columns, with the role at this participant for the participant.
+     The roles get the room, so two of them stay whole at 1100. */
+  --participant-user-cols: minmax(0, 1.3fr) minmax(0, 1.7fr) 6.5rem minmax(7.75rem, 0.7fr) minmax(0, 0.8fr) 2.5rem;
+  /* Narrow, MFA is only its shield (the words on hover), so names, participants and roles stay whole. */
+  --user-list-cols-narrow: minmax(0, 1fr) 4.5rem minmax(0, 1.35fr) 7rem 2.5rem 8.5rem 2.5rem;
+  --participant-user-cols-narrow: minmax(0, 0.9fr) minmax(0, 1.6fr) 6.5rem 2.5rem 7.5rem 2.5rem;
+
+  /* The participant portal's users page, for a participant admin: user (name and email), signals (the admin users
+     page's marks), role, status, joined, and the ⋮ menu. Joined fits "Uitgenodigd 14 nov 2026". Same table style as the admin users page. */
+  --org-user-cols: minmax(0, 1.6fr) 4rem minmax(0, 1.3fr) 8rem 11rem 2.5rem;
+  /* The same page for every other role: no status column and no menu, as they see only active users and act on none. */
+  /* A participant's people on its admin detail page: person (name and email), roles, status, last sign-in, ⋮. */
+  --participant-people-cols: minmax(0, 1.6fr) minmax(0, 1.3fr) 8rem minmax(0, 1fr) 2rem;
+  --org-user-cols-member: minmax(0, 1.6fr) minmax(0, 1.4fr) 11rem;
+
+  /* Compact tables on the admin dashboard and the register activity drill-down. */
+  --dashboard-task-cols: minmax(0, 1fr) 5.25rem 2.25rem 7.5rem 5.5rem 4.5rem;
+  --dashboard-reminder-cols: minmax(0, 1fr) 5.5rem;
+  --dashboard-activity-cols: 2rem minmax(0, 1fr) 5rem;
+  --register-activity-cols: 4rem minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+
+  /* The status guide drawer: wide enough for a label and its explanation side by side. */
+  --guide-w: 460px;
+  /* A guide row: the label as the list draws it, then its explanation. */
+  --guide-row-cols: 11rem 1fr;
+}
