@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { onMounted } from 'vue'
 
+import ActionNotice from '@/components/ActionNotice.vue'
 import CheckOutcomeIcon from '@/components/CheckOutcomeIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ServiceUnavailable from '@/components/ServiceUnavailable.vue'
+import Toast from '@/components/Toast.vue'
+import { useToasts } from '@/composables/useToasts'
 
 const meta = { title: 'Shared/Feedback' } satisfies Meta
 
@@ -35,5 +39,42 @@ export const ServiceUnavailableState: Story = {
   render: () => ({
     components: { ServiceUnavailable },
     template: `<ServiceUnavailable />`,
+  }),
+}
+
+/**
+ * What happened after an action, on the dark bottom bar (the requests list's bulk bar rolls over into it). A success,
+ * a failure, and a result with a follow-up and a dismiss. The bar around it is the caller's.
+ */
+export const ActionNotices: Story = {
+  name: 'Action notice',
+  render: () => ({
+    components: { ActionNotice },
+    template: `
+      <div class="flex flex-col items-start gap-4 p-4">
+        <div class="w-max rounded-card bg-sidebar shadow-modal">
+          <ActionNotice text="Acme Logistics B.V. flagged" :ok="true" />
+        </div>
+        <div class="w-max rounded-card bg-sidebar shadow-modal">
+          <ActionNotice text="2 reminders not sent" :ok="false" />
+        </div>
+        <div class="w-max rounded-card bg-sidebar shadow-modal">
+          <ActionNotice text="Reminder sent to 3 requests. 2 have no email address" :ok="true" action-label="View requests" dismiss-label="Dismiss" />
+        </div>
+      </div>`,
+  }),
+}
+
+export const Toasts: Story = {
+  render: () => ({
+    components: { AppToast: Toast },
+    setup: () => {
+      const { push } = useToasts()
+      onMounted(() => {
+        push('Request approved')
+        push('Could not save the note', 'error')
+      })
+    },
+    template: `<AppToast />`,
   }),
 }

@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config'
 import EvidenceDetailsModal from '@/components/EvidenceDetailsModal.vue'
 import {i18n} from '@/i18n'
 import type {Evidence} from '@/data'
+import * as wire from '@/data/mock/wire'
 
 function modal() {
     return document.querySelector<HTMLElement>('[data-testid="evidence-details-modal"]')
@@ -48,7 +49,7 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('renders all electronic register extract fields in ordered key/value rows', async () => {
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
             id: 'ev-1',
             type: 'RegisterExtract',
             source: 'Automatic',
@@ -65,7 +66,7 @@ describe('EvidenceDetailsModal', () => {
                 registrationEndDate: '2028-12-31',
                 alternativeNames: 'Donald Duck\nDonald B.V.',
             },
-        }
+        })
 
         mountModal(evidence)
         await settle()
@@ -115,14 +116,17 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('renders alternativeNames as list elements when separated by newlines', async () => {
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'Automatic',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-2',
             type: 'RegisterExtract',
             details: {
                 officialName: 'Belgian Enterprise',
                 alternativeNames: 'First Name\nSecond Name',
             },
-        }
+        })
 
         mountModal(evidence)
         await settle()
@@ -136,11 +140,14 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('renders empty message when details object has no non-empty values', async () => {
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'Automatic',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-3',
             type: 'RegisterExtract',
             details: {},
-        }
+        })
 
         mountModal(evidence)
         await settle()
@@ -149,11 +156,14 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('emits close and restores focus on close button click', async () => {
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'Automatic',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-4',
             type: 'RegisterExtract',
             details: {officialName: 'Test'},
-        }
+        })
 
         const {wrapper, trigger} = mountModal(evidence)
         await settle()
@@ -169,11 +179,14 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('closes on backdrop click', async () => {
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'Automatic',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-6',
             type: 'RegisterExtract',
             details: {officialName: 'Test'},
-        }
+        })
 
         const {wrapper} = mountModal(evidence)
         await settle()
@@ -190,7 +203,10 @@ describe('EvidenceDetailsModal', () => {
     it('supports Dutch locale translations', async () => {
         i18n.global.locale.value = 'nl-NL'
 
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'Automatic',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-5',
             type: 'RegisterExtract',
             details: {
@@ -198,7 +214,7 @@ describe('EvidenceDetailsModal', () => {
                 registrationNumber: '12345678',
                 registrationEndDate: '2030-01-01',
             },
-        }
+        })
 
         mountModal(evidence)
         await settle()
@@ -213,7 +229,10 @@ describe('EvidenceDetailsModal', () => {
     it('renders Dutch labels for eHerkenning and admin-judgement fields', async () => {
         i18n.global.locale.value = 'nl-NL'
 
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'Automatic',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-nl-fields',
             type: 'EHerkenning',
             details: {
@@ -224,7 +243,7 @@ describe('EvidenceDetailsModal', () => {
                 judgedAt: '2026-10-01',
                 rationale: 'Gecontroleerd',
             },
-        }
+        })
 
         mountModal(evidence)
         await settle()
@@ -243,7 +262,10 @@ describe('EvidenceDetailsModal', () => {
         ['nl-NL', 'FormerUser', 'voormalige gebruiker (usr-12345)'],
     ] as const)('names an unresolved signer in %s as %s, showing their id once', async (locale, resolution, expected) => {
         i18n.global.locale.value = locale
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'ByParticipant',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-signer',
             type: 'TermsAndConditionsSignature',
             details: {
@@ -251,7 +273,7 @@ describe('EvidenceDetailsModal', () => {
                 signerUserId: 'usr-12345',
                 signedBy: {id: 'usr-12345', name: null, resolution},
             },
-        }
+        })
 
         mountModal(evidence)
         await settle()
@@ -262,7 +284,10 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('keeps the signer id when the signer cannot be named, so a signer is never lost entirely', async () => {
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'ByParticipant',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-signer-unknown',
             type: 'TermsAndConditionsSignature',
             details: {
@@ -271,7 +296,7 @@ describe('EvidenceDetailsModal', () => {
                 // A resolution this portal does not know yet: the actor row is left out.
                 signedBy: {id: 'usr-12345', name: null, resolution: 'SomethingNew'},
             },
-        }
+        })
 
         mountModal(evidence)
         await settle()
@@ -281,11 +306,14 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('recognises any actor-shaped details field, with no list of actor keys', async () => {
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'Automatic',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-reviewer',
             type: 'EHerkenning',
             details: {reviewedBy: {id: 'usr-999', name: null, resolution: 'FormerUser'}},
-        }
+        })
 
         mountModal(evidence)
         await settle()
@@ -296,12 +324,15 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('heads the fields with the translated reason code, even without details', async () => {
-        const evidence: Evidence = {
+        const evidence: Evidence = wire.evidence({
+            validationStatus: 'Approved',
+            source: 'Automatic',
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'ev-7',
             type: 'RegisterExtract',
             reason: 'Not found in the register',
             reasonCode: 'NotFoundInRegister',
-        }
+        })
         i18n.global.locale.value = 'nl-NL'
 
         mountModal(evidence)
@@ -313,7 +344,7 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('shows the free-text reason verbatim when the code is unknown to the portal', async () => {
-        mountModal({id: 'ev-8', type: 'RegisterExtract', reason: 'Struck off', reasonCode: 'SomeFutureCode'})
+        mountModal(wire.evidence({ validationStatus: 'Approved', source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'ev-8', type: 'RegisterExtract', reason: 'Struck off', reasonCode: 'SomeFutureCode'}))
         await settle()
 
         expect(document.querySelector('[data-testid="evidence-field-reason"]')?.textContent).toContain('Struck off')
@@ -321,7 +352,7 @@ describe('EvidenceDetailsModal', () => {
 
     it('shows an admin judgement rationale once, not again as a reason row', async () => {
         const rationale = 'Confirmed by phone with the chamber.'
-        mountModal({id: 'ev-10', type: 'AdminJudgement', reason: rationale, details: {rationale}})
+        mountModal(wire.evidence({ validationStatus: 'Approved', source: 'ByAdmin', createdAt: '2026-07-01T09:00:00Z', id: 'ev-10', type: 'AdminJudgement', reason: rationale, details: {rationale}}))
         await settle()
 
         expect(document.querySelector('[data-testid="evidence-field-reason"]')).toBeNull()
@@ -329,7 +360,7 @@ describe('EvidenceDetailsModal', () => {
     })
 
     it('never translates a register value that happens to be a message key', async () => {
-        mountModal({id: 'ev-9', type: 'RegisterExtract', details: {officialName: 'evidence.type.KvkCheck'}})
+        mountModal(wire.evidence({ validationStatus: 'Approved', source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'ev-9', type: 'RegisterExtract', details: {officialName: 'evidence.type.KvkCheck'}}))
         await settle()
 
         expect(document.querySelector('[data-testid="evidence-field-officialName"]')?.textContent).toContain(
@@ -348,7 +379,7 @@ describe('EvidenceDetailsModal', () => {
             )
         const meta = () =>
             document.querySelector('[data-testid="evidence-details-meta"]')?.textContent?.replace(/\s+/g, ' ').trim()
-        const upload: Evidence = {
+        const upload: Evidence = wire.evidence({
             id: 'ev-11',
             type: 'Mandate',
             source: 'ByParticipant',
@@ -356,7 +387,7 @@ describe('EvidenceDetailsModal', () => {
             createdAt: UPLOADED_AT,
             createdBy: {id: ARDA_ID, name: 'Arda Yilmaz', resolution: 'Known'},
             details: {fileName: 'mandate.pdf', documentId: 'doc-11'},
-        }
+        })
 
         it('reads "Uploaded by <name> · <date>, <time>" in en-GB', async () => {
             mountModal(upload)
@@ -379,21 +410,21 @@ describe('EvidenceDetailsModal', () => {
         })
 
         it('keeps the source text, and names nobody, when no uploader is known', async () => {
-            mountModal({...upload, id: 'ev-12', source: 'Automatic', createdBy: undefined})
+            mountModal({...upload, id: 'ev-12', source: 'Automatic', createdBy: null})
             await settle()
 
             expect(meta()).toBe(`Automatic · 13 Oct 2026, ${clock('en-GB')}`)
         })
 
         it('keeps the source text on an applicant upload whose uploader is unknown, as the dev seed has', async () => {
-            mountModal({...upload, id: 'ev-14', createdBy: undefined})
+            mountModal({...upload, id: 'ev-14', createdBy: null})
             await settle()
 
             expect(meta()).toBe(`Provided by participant · 13 Oct 2026, ${clock('en-GB')}`)
         })
 
         describe('names a former user by id when the backend no longer knows the uploader', () => {
-            const FORMER: Evidence = {...upload, id: 'ev-15', createdBy: {id: ARDA_ID, resolution: 'FormerUser'}}
+            const FORMER: Evidence = {...upload, id: 'ev-15', createdBy: {id: ARDA_ID, name: null, resolution: 'FormerUser'}}
 
             it('in en-GB', async () => {
                 mountModal(FORMER)
@@ -425,7 +456,7 @@ describe('EvidenceDetailsModal', () => {
         // A Keycloak outage says nothing about whether the uploader still exists, so a
         // living user is not called a former one while the name cannot be looked up.
         describe('says the name is unavailable, with the id, while the identity provider does not answer', () => {
-            const UNAVAILABLE: Evidence = {...upload, id: 'ev-16', createdBy: {id: ARDA_ID, resolution: 'Unavailable'}}
+            const UNAVAILABLE: Evidence = {...upload, id: 'ev-16', createdBy: {id: ARDA_ID, name: null, resolution: 'Unavailable'}}
 
             it('in en-GB', async () => {
                 mountModal(UNAVAILABLE)
@@ -477,14 +508,14 @@ describe('EvidenceDetailsModal', () => {
             })
 
             it('as a former user by id when the backend no longer knows the signer', async () => {
-                mountModal({...SIGNATURE, createdBy: {id: FORMER_ID, resolution: 'FormerUser'}})
+                mountModal({...SIGNATURE, createdBy: {id: FORMER_ID, name: null, resolution: 'FormerUser'}})
                 await settle()
 
                 expect(meta()).toBe(`Accepted by former user (${FORMER_ID}) · 13 Oct 2026, ${clock('en-GB')}`)
             })
 
             it('with the name unavailable, by id, while the identity provider does not answer', async () => {
-                mountModal({...SIGNATURE, createdBy: {id: FORMER_ID, resolution: 'Unavailable'}})
+                mountModal({...SIGNATURE, createdBy: {id: FORMER_ID, name: null, resolution: 'Unavailable'}})
                 await settle()
 
                 expect(meta()).toBe(
@@ -524,14 +555,14 @@ describe('EvidenceDetailsModal', () => {
             })
 
             it('as a former user by id when the backend no longer knows the admin', async () => {
-                mountModal({...RECORDED, createdBy: {id: ARDA_ID, resolution: 'FormerUser'}})
+                mountModal({...RECORDED, createdBy: {id: ARDA_ID, name: null, resolution: 'FormerUser'}})
                 await settle()
 
                 expect(meta()).toBe(`Added by former user (${ARDA_ID}) · 13 Oct 2026, ${clock('en-GB')}`)
             })
 
             it('says only that an admin added it when the view names no one, as a non-admin reader\'s does', async () => {
-                mountModal({...RECORDED, createdBy: undefined})
+                mountModal({...RECORDED, createdBy: null})
                 await settle()
 
                 expect(meta()).toBe(`Added by admin · 13 Oct 2026, ${clock('en-GB')}`)

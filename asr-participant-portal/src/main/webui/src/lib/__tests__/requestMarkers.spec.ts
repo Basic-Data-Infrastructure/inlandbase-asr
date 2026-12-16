@@ -12,12 +12,13 @@ import {
   isSendBackEligible,
 } from '@/lib/requestMarkers'
 import { FILTERABLE_STATUSES, TERMINAL_STATUSES } from '@/lib/requestQueue'
+import * as wire from '@/data/mock/wire'
 
 const NOW = new Date('2026-08-10T12:00:00Z')
 const DAY_MS = 24 * 60 * 60 * 1000
 const isoAgo = (days: number) => new Date(NOW.getTime() - days * DAY_MS).toISOString()
 
-const request = (overrides: Partial<AdminOnboardingRequest>): AdminOnboardingRequest => ({
+const request = (overrides: Partial<AdminOnboardingRequest>): AdminOnboardingRequest => wire.adminOnboardingRequest({
   id: '99999999-9999-9999-9999-999999999999',
   status: 'NeedsReview',
   createdAt: isoAgo(30),
@@ -211,8 +212,8 @@ describe('isSendBackEligible', () => {
 
   it('is not eligible when any one identifier is rejected, even among valid ones', () => {
     const identifiers = [
-      { id: 'aaaa0000-0000-0000-0000-000000000001', validationStatus: 'Verified' as const },
-      { id: 'aaaa0000-0000-0000-0000-000000000002', validationStatus: 'Rejected' as const },
+      wire.identifier({ id: 'aaaa0000-0000-0000-0000-000000000001', label: 'KvK 68750110', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, validationStatus: 'Verified' }),
+      wire.identifier({ id: 'aaaa0000-0000-0000-0000-000000000002', label: 'KvK 68750110', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, validationStatus: 'Rejected' }),
     ]
 
     expect(isSendBackEligible(request({ status: 'NeedsReview', identifiers }))).toBe(false)
@@ -220,8 +221,8 @@ describe('isSendBackEligible', () => {
 
   it('stays eligible while identifiers are only Pending or Verified', () => {
     const identifiers = [
-      { id: 'aaaa0000-0000-0000-0000-000000000001', validationStatus: 'Verified' as const },
-      { id: 'aaaa0000-0000-0000-0000-000000000002', validationStatus: 'Pending' as const },
+      wire.identifier({ id: 'aaaa0000-0000-0000-0000-000000000001', label: 'KvK 68750110', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, validationStatus: 'Verified' }),
+      wire.identifier({ id: 'aaaa0000-0000-0000-0000-000000000002', label: 'KvK 68750110', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, validationStatus: 'Pending' }),
     ]
 
     expect(isSendBackEligible(request({ status: 'NeedsReview', identifiers }))).toBe(true)

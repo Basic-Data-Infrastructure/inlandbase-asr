@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useAdminAccess } from '@/composables/useAdminAccess'
 import { useDismissable } from '@/composables/useDismissable'
 import { useNavCollapsed } from '@/composables/useNavCollapsed'
+import { isMockBuild } from '@/data'
 import { initials } from '@/lib/format'
 import AccountMenu from '@/components/AccountMenu.vue'
 
@@ -84,13 +85,17 @@ const rowClass = (active: boolean) =>
 /** The label a collapsed link still announces; expanded, the visible text is the name. */
 const collapsedName = (label: string) => (collapsed.value ? label : undefined)
 
+const onboardingCount = computed(() =>
+  isMockBuild(import.meta.env) ? requests.dashboardOpenTasks.length : requests.needsActionCount,
+)
+
 /**
  * The collapsed Onboarding link's name. An `aria-label` on the link replaces its content, so the badge's own
  * label is not announced with it; the open count is folded into the name instead.
  */
 const onboardingName = computed(() => {
   const label = t('adminNav.onboarding')
-  const count = requests.needsActionCount
+  const count = onboardingCount.value
   if (!collapsed.value) return undefined
   return count > 0 ? `${label}, ${t('adminNav.openCountLabel', { count })}` : label
 })
@@ -167,11 +172,11 @@ const toggleIconPath = computed(() => (collapsed.value ? 'M9 18l6-6-6-6' : 'M15 
       </svg>
       <span v-if="!collapsed">{{ t('adminNav.onboarding') }}</span>
       <span
-        v-if="requests.needsActionCount > 0"
+        v-if="onboardingCount > 0"
         data-testid="nav-open-count"
         :class="badgeClass"
-        :aria-label="t('adminNav.openCountLabel', { count: requests.needsActionCount })"
-        >{{ requests.needsActionCount }}</span
+        :aria-label="t('adminNav.openCountLabel', { count: onboardingCount })"
+        >{{ onboardingCount }}</span
       >
     </RouterLink>
 

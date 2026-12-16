@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { resetMockOnboardingData } from '@/data/mock'
+import { IN_PROGRESS_REQUEST_ID, mockOnboardingDataSource, resetMockOnboardingData } from '@/data/mock'
 import { participantScenarios } from '@/mockScenarios'
 import { routes } from '@/router'
 import {
@@ -12,6 +12,7 @@ import {
   seedScenario,
   type Scenario,
 } from '@/mockToolbar/scenario'
+import { duplicateScreenNames, screensMissingFromToolbar } from '@/mockToolbar/screens'
 
 /** Every phase, page and state the toolbar offers, as the scenario that picks it. */
 const everyScenario: Scenario[] = participantScenarios.phases.flatMap((phase) =>
@@ -42,12 +43,33 @@ describe('participant mock scenarios', () => {
     },
   )
 
+  it('fails the submit in the "Error [submit failed]" wizard state, and only there', async () => {
+    const wizard = { phase: 'applicant', page: 'application-wizard-nl' }
+    await seedScenario(participantScenarios, { ...wizard, state: 'step-3-submit-failed' })
+    await expect(mockOnboardingDataSource.submitMyOnboardingRequest(IN_PROGRESS_REQUEST_ID)).rejects.toThrow()
+
+    await seedScenario(participantScenarios, { ...wizard, state: 'step-3' })
+    await expect(mockOnboardingDataSource.submitMyOnboardingRequest(IN_PROGRESS_REQUEST_ID)).resolves.toBeUndefined()
+  })
+
   it('opens a phase on its first page, in that page first state', () => {
     expect(scenarioForPhase(participantScenarios, 'participant')).toEqual({
       phase: 'participant',
       page: 'landing',
       state: 'default',
     })
+  })
+
+  it('restores a saved suspended-participant overview using its original page id', async () => {
+    const saved = { phase: 'participant-suspended', page: 'landing', state: 'default' }
+
+    await seedScenario(participantScenarios, saved)
+    const route = routeOf(saved)
+    const snapshot = await participantScenarios.snapshot(route)
+
+    expect(snapshot.participantStatus).toBe('Suspended')
+    expect(route.meta.screenName).toBe('Overview')
+    expect(deriveSelection(participantScenarios, String(route.name), snapshot)).toEqual(saved)
   })
 
   it('resets the state when the page changes', () => {
@@ -62,12 +84,51 @@ describe('participant mock scenarios', () => {
     expect(pathOf(participantScenarios, { phase: 'applicant', page: 'requests', state: 'empty' })).toBe('/my-requests')
   })
 
+  // The toolbar is where designer and developers look up a screen's name, so it must offer every screen.
+  it('offers every screen of the route table in the toolbar', () => {
+    expect(screensMissingFromToolbar(routes, participantScenarios)).toEqual([])
+  })
+
+  it('gives no two screens the same name', () => {
+    expect(duplicateScreenNames(routes)).toEqual([])
+  })
+
+  it('leaves the post-login hop out, since it paints no screen of its own', () => {
+    const listed = participantScenarios.phases.flatMap((phase) => phase.pages.flatMap((page) => page.routeNames))
+
+    expect(listed).not.toContain('home')
+  })
+
+  it('reports a route that no page lists as missing', () => {
+    const unlisted = [...routes, { path: '/new-screen', name: 'new-screen', component: {}, meta: { screenName: 'New' } }]
+
+    expect(screensMissingFromToolbar(unlisted, participantScenarios)).toEqual(['new-screen'])
+  })
+
+  it('reports two routes with the same screen name', () => {
+    const doubled = [...routes, { path: '/other', name: 'other', component: {}, meta: { screenName: 'Overview' } }]
+
+    expect(duplicateScreenNames(doubled)).toEqual(['Overview'])
+  })
+
+  it('shows the public register under the public phase, whoever the mock data says is signed in', async () => {
+    await seedScenario(participantScenarios, scenarioForPhase(participantScenarios, 'applicant'))
+
+    const snapshot = await participantScenarios.snapshot({ params: { country: 'be' } })
+
+    expect(deriveSelection(participantScenarios, 'register', snapshot)).toEqual({
+      phase: 'public',
+      page: 'public-register',
+      state: 'be',
+    })
+  })
+
   it('names no page for a screen the toolbar does not list', async () => {
     await seedScenario(participantScenarios, scenarioForPhase(participantScenarios, 'applicant'))
 
     const snapshot = await participantScenarios.snapshot({ params: {} })
 
-    expect(deriveSelection(participantScenarios, 'my-request-apply', snapshot)).toEqual({
+    expect(deriveSelection(participantScenarios, 'home', snapshot)).toEqual({
       phase: 'applicant',
       page: undefined,
       state: undefined,

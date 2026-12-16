@@ -25,10 +25,10 @@ describe('activityPresentation', () => {
   })
 
   it('still names the kinds it does recognise, including the new decision kinds', () => {
-    expect(activityLabel(t, { kind: 'approved', reason: undefined })).toBe('details.activity.kind.approved')
+    expect(activityLabel(t, { kind: 'approved', reason: null })).toBe('details.activity.kind.approved')
     expect(activityDot({ kind: 'approved' })).toBe('bg-status-approved')
 
-    expect(activityLabel(t, { kind: 'decision-verified', reason: undefined }))
+    expect(activityLabel(t, { kind: 'decision-verified', reason: null }))
       .toBe('details.activity.kind.decisionVerified')
     expect(activityDot({ kind: 'decision-verified' })).toBe('bg-status-approved')
   })
@@ -112,8 +112,8 @@ describe('activityPresentation', () => {
     i18n.global.locale.value = 'en-GB'
     const real = (key: string, params?: Record<string, unknown>) => i18n.global.t(key, params ?? {})
 
-    expect(activityLabel(real, { kind, reason: undefined })).toBe(expected)
-    expect(activityLabel(real, { kind, reason: null as unknown as undefined })).toBe(expected)
+    expect(activityLabel(real, { kind, reason: null })).toBe(expected)
+    expect(activityLabel(real, { kind, reason: undefined as unknown as null })).toBe(expected)
     expect(activityLabel(real, { kind, reason: '' })).toBe(expected)
     expect(activityLabel(real, { kind, reason: '  ' })).toBe(expected)
   })
@@ -141,9 +141,9 @@ describe('activityPresentation', () => {
   })
 
   it('labels an applicant document upload and replacement under their own kinds', () => {
-    expect(activityLabel(t, { kind: 'evidence-uploaded', reason: undefined }))
+    expect(activityLabel(t, { kind: 'evidence-uploaded', reason: null }))
       .toBe('details.activity.kind.evidenceUploaded')
-    expect(activityLabel(t, { kind: 'evidence-replaced', reason: undefined }))
+    expect(activityLabel(t, { kind: 'evidence-replaced', reason: null }))
       .toBe('details.activity.kind.evidenceReplaced')
     expect(activityDot({ kind: 'evidence-uploaded' })).toBe('bg-accent')
   })
@@ -152,9 +152,9 @@ describe('activityPresentation', () => {
     i18n.global.locale.value = 'en-GB'
     const real = (key: string, params?: Record<string, unknown>) => i18n.global.t(key, params ?? {})
 
-    expect(activityLabel(real, { kind: 'evidence-uploaded', reason: undefined, fileName: 'kvk-extract.pdf' }))
+    expect(activityLabel(real, { kind: 'evidence-uploaded', reason: null, fileName: 'kvk-extract.pdf' }))
       .toBe('Evidence item uploaded: kvk-extract.pdf')
-    expect(activityLabel(real, { kind: 'evidence-replaced', reason: undefined, fileName: 'kvk-extract-2.pdf' }))
+    expect(activityLabel(real, { kind: 'evidence-replaced', reason: null, fileName: 'kvk-extract-2.pdf' }))
       .toBe('Evidence item replaced: kvk-extract-2.pdf')
   })
 
@@ -165,7 +165,7 @@ describe('activityPresentation', () => {
     expect(
       activityLabel(real, {
         kind: 'document-viewed',
-        reason: undefined,
+        reason: null,
         fileName: 'mandate.pdf',
         readCount: 3,
       }),
@@ -209,7 +209,7 @@ describe('activityPresentation', () => {
           passed = Object.keys(params ?? {}).sort()
           return ''
         },
-        { kind: 'document-viewed', reason: undefined },
+        { kind: 'document-viewed', reason: null },
       )
       expect(placeholders).toEqual(passed)
       expect(placeholders).toEqual(['count', 'fileName'])
@@ -220,8 +220,8 @@ describe('activityPresentation', () => {
     i18n.global.locale.value = 'en-GB'
     const real = (key: string, params?: Record<string, unknown>) => i18n.global.t(key, params ?? {})
 
-    expect(activityLabel(real, { kind: 'eherkenning-verified', reason: undefined })).toBe('eHerkenning: verified')
-    expect(activityLabel(real, { kind: 'eherkenning-mismatch', reason: undefined })).toBe('eHerkenning: KvK mismatch')
+    expect(activityLabel(real, { kind: 'eherkenning-verified', reason: null })).toBe('eHerkenning: verified')
+    expect(activityLabel(real, { kind: 'eherkenning-mismatch', reason: null })).toBe('eHerkenning: KvK mismatch')
     expect(activityDot({ kind: 'eherkenning-verified' })).toBe('bg-status-approved')
     expect(activityDot({ kind: 'eherkenning-mismatch' })).toBe('bg-status-rejected')
   })
@@ -239,8 +239,8 @@ describe('activityPresentation', () => {
     i18n.global.locale.value = 'en-GB'
     const real = (key: string, params?: Record<string, unknown>) => i18n.global.t(key, params ?? {})
 
-    expect(activityLabel(real, { kind: 'unknown', reason: undefined })).toBe('Activity recorded')
-    expect(activityLabel(real, { kind: 'unknown', reason: undefined })).not.toBe('details.activity.kind.unknown')
+    expect(activityLabel(real, { kind: 'unknown', reason: null })).toBe('Activity recorded')
+    expect(activityLabel(real, { kind: 'unknown', reason: null })).not.toBe('details.activity.kind.unknown')
     expect(activityDot({ kind: 'unknown' })).toBe('bg-line-strong')
   })
 
@@ -268,13 +268,13 @@ describe('activityVerdictReason', () => {
     ['nl-NL', 'Reden: Matches the extract'],
   ] as const)('puts the reason under the event in %s', (locale, expected) => {
     i18n.global.locale.value = locale
-    expect(activityVerdictReason((key, params) => i18n.global.t(key, params ?? {}), { verdictReason: 'Matches the extract' })).toBe(
+    expect(activityVerdictReason((key, params) => i18n.global.t(key, params ?? {}), { verdictReason: 'Matches the extract', overrideReason: null })).toBe(
       expected,
     )
   })
 
   it('shows nothing for an event without a reason', () => {
-    expect(activityVerdictReason((key) => key, {})).toBeUndefined()
+    expect(activityVerdictReason((key) => key, { verdictReason: null, overrideReason: null })).toBeUndefined()
   })
 
   it('shows nothing when the reason is the override reason the label already carries', () => {

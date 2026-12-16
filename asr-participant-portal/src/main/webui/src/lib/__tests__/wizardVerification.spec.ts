@@ -10,6 +10,7 @@ import {
   uploadedRegisterExtracts,
 } from '@/lib/wizardVerification'
 import type { Evidence, OnboardingRequest } from '@/data'
+import * as wire from '@/data/mock/wire'
 
 type EvidenceDetailsResp = NonNullable<OnboardingRequest['evidenceDetails']>
 
@@ -20,11 +21,12 @@ type EvidenceDetailsResp = NonNullable<OnboardingRequest['evidenceDetails']>
  * that has not been replaced.
  */
 function request(overrides: Partial<OnboardingRequest> = {}): OnboardingRequest {
-  return {
+  return wire.onboardingRequest({
     id: 'req-1',
     status: 'NeedsReview',
+    createdAt: '2026-07-01T09:00:00Z',
     ...overrides,
-  } as OnboardingRequest
+  })
 }
 
 function matchedEvidenceDetails(): EvidenceDetailsResp {
@@ -44,14 +46,17 @@ describe('uploadedDocuments', () => {
     const documents = uploadedDocuments(
       request({
         identifiers: [
-          {
+          wire.identifier({
+            label: 'KvK 68750110',
+            validationStatus: 'Pending',
+            identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
             id: 'id-1',
             evidences: [
-              { id: 'ev-1', type: 'RegisterExtract' },
-              { id: 'ev-2', type: 'Mandate' },
+              wire.evidence({ validationStatus: 'Pending', source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'ev-1', type: 'RegisterExtract' }),
+              wire.evidence({ validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-2', type: 'Mandate' }),
             ],
-          },
-          { id: 'id-2', evidences: [{ id: 'ev-3', type: 'Mandate' }] },
+          }),
+          wire.identifier({ label: 'KvK 68750110', validationStatus: 'Pending', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, id: 'id-2', evidences: [wire.evidence({ validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-3', type: 'Mandate' })] }),
         ],
       }),
     )
@@ -64,13 +69,16 @@ describe('uploadedDocuments', () => {
     // applicant's verification document.
     const enrichedOnly = request({
       identifiers: [
-        {
+        wire.identifier({
+          label: 'KvK 68750110',
+          validationStatus: 'Pending',
+          identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
           id: 'id-1',
           evidences: [
-            { id: 'ev-1', type: 'RegisterExtract' },
-            { id: 'ev-2', type: 'KvkCheck' },
+            wire.evidence({ validationStatus: 'Pending', source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'ev-1', type: 'RegisterExtract' }),
+            wire.evidence({ validationStatus: 'Pending', source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'ev-2', type: 'KvkCheck' }),
           ],
-        },
+        }),
       ],
     })
     expect(uploadedDocuments(enrichedOnly)).toEqual([])
@@ -124,7 +132,7 @@ describe('hasVerificationOnFile', () => {
     expect(
       hasVerificationOnFile(
         request({
-          identifiers: [{ id: 'id-1', evidences: [{ id: 'ev-1', type: 'Mandate' }] }],
+          identifiers: [wire.identifier({ label: 'KvK 68750110', validationStatus: 'Pending', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, id: 'id-1', evidences: [wire.evidence({ validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-1', type: 'Mandate' })] })],
         }),
       ),
     ).toBe(true)
@@ -135,13 +143,16 @@ describe('hasVerificationOnFile', () => {
       hasVerificationOnFile(
         request({
           identifiers: [
-            {
+            wire.identifier({
+              label: 'KvK 68750110',
+              validationStatus: 'Pending',
+              identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
               id: 'id-1',
               evidences: [
-                { id: 'ev-1', type: 'Mandate', validationStatus: 'Rejected' },
-                { id: 'ev-2', type: 'Mandate', validationStatus: 'Expired' },
+                wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-1', type: 'Mandate', validationStatus: 'Rejected' }),
+                wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-2', type: 'Mandate', validationStatus: 'Expired' }),
               ],
-            },
+            }),
           ],
         }),
       ),
@@ -153,19 +164,24 @@ describe('hasVerificationOnFile', () => {
       hasVerificationOnFile(
         request({
           identifiers: [
-            {
+            wire.identifier({
+              label: 'KvK 68750110',
+              validationStatus: 'Pending',
+              identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
               id: 'id-1',
               evidences: [
-                {
+                wire.evidence({
+                  source: 'ByParticipant',
+                  createdAt: '2026-07-01T09:00:00Z',
                   id: 'ev-1',
                   type: 'Mandate',
                   validationStatus: 'Rejected',
                   supersededAt: '2026-08-01T00:00:00Z',
-                },
+                }),
                 // The replacement that superseded it: a replaced upload never counts on its own.
-                { id: 'ev-2', type: 'Mandate', validationStatus: 'Pending' },
+                wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-2', type: 'Mandate', validationStatus: 'Pending' }),
               ],
-            },
+            }),
           ],
         }),
       ),
@@ -177,10 +193,13 @@ describe('hasVerificationOnFile', () => {
       hasVerificationOnFile(
         request({
           identifiers: [
-            {
+            wire.identifier({
+              label: 'KvK 68750110',
+              validationStatus: 'Pending',
+              identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
               id: 'id-1',
-              evidences: [{ id: 'ev-1', type: 'RegisterExtract' }],
-            },
+              evidences: [wire.evidence({ validationStatus: 'Pending', source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'ev-1', type: 'RegisterExtract' })],
+            }),
           ],
         }),
       ),
@@ -188,8 +207,19 @@ describe('hasVerificationOnFile', () => {
   })
 })
 
-const VAT_ID = { id: 'id-vat', identifierUri: { scheme: { value: 'urn:bdi:legal-id:vat' }, value: 'BE0899123456' } }
-const KBO_ID = { id: 'id-kbo', identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0899123456' } }
+const VAT_ID = wire.identifier({
+  id: 'id-vat',
+  label: 'VAT BE0899123456',
+  identifierUri: { scheme: { value: 'urn:bdi:legal-id:vat' }, value: 'BE0899123456' },
+  validationStatus: 'Pending',
+})
+const KBO_ID = wire.identifier({
+  id: 'id-kbo',
+  label: 'KBO 0899123456',
+  identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0899123456' },
+  primary: true,
+  validationStatus: 'Pending',
+})
 
 describe('registerExtractIdentifierId', () => {
   it('targets the KBO number of a BE request, not its first identifier', () => {
@@ -210,7 +240,7 @@ describe('registerExtractIdentifierId', () => {
 describe('uploaded register extracts and Step 2', () => {
   const withExtract = request({
     intakeCountry: 'BE',
-    identifiers: [{ ...KBO_ID, evidences: [{ id: 'ev-x', type: 'RegisterExtractDocument', validationStatus: 'Approved' }] }],
+    identifiers: [wire.identifier({ ...KBO_ID, evidences: [wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-x', type: 'RegisterExtractDocument', validationStatus: 'Approved' })] })],
   })
 
   it('lists an uploaded register extract as one', () => {
@@ -235,8 +265,9 @@ describe('hasMatchedStepUp', () => {
 })
 
 describe('hasUploadOnFile', () => {
-  const upload = (overrides: Partial<Evidence> = {}): Evidence => ({ id: 'ev-1', type: 'Mandate', ...overrides })
-  const withUploads = (...evidences: Evidence[]) => request({ identifiers: [{ id: 'id-1', evidences }] })
+  const upload = (overrides: Partial<Evidence> = {}): Evidence =>
+    wire.evidence({ id: 'ev-1', type: 'Mandate', validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', ...overrides })
+  const withUploads = (...evidences: Evidence[]) => request({ identifiers: [wire.identifier({ label: 'KvK 68750110', validationStatus: 'Pending', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, id: 'id-1', evidences })] })
 
   it('counts an upload the review has not flagged, and the replacement of one it did', () => {
     expect(hasUploadOnFile(withUploads(upload()))).toBe(true)

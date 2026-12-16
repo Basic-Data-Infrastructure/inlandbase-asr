@@ -13,6 +13,7 @@ import {
 import HolderConfirmationModal from '@/components/HolderConfirmationModal.vue'
 import CancelledToast from '@/components/CancelledToast.vue'
 import HolderToast from '@/components/HolderToast.vue'
+import AppToast from '@/components/Toast.vue'
 import NoticeStack from '@/components/NoticeStack.vue'
 import ParticipantSidebar from '@/components/ParticipantSidebar.vue'
 import { reauthenticateOnce } from '@/auth/sessionRecovery'
@@ -129,7 +130,7 @@ onUnmounted(() => keepAlive.stop())
     <AppTopbar :requests="nav.requests" :menu-entries="nav.sidebarEntries" />
     <div class="flex min-h-0 flex-1">
       <ParticipantSidebar v-if="nav.showSidebar" :entries="nav.sidebarEntries" />
-      <main ref="mainEl" tabindex="-1" class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-canvas outline-none">
+      <main ref="mainEl" tabindex="-1" class="relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-canvas outline-none">
         <div v-if="ready" class="min-w-0 flex-1">
           <ApprovedReloginNotice v-if="route.meta.layout === 'applicant'" />
           <RouterView />
@@ -146,5 +147,6 @@ onUnmounted(() => keepAlive.stop())
       <HolderToast />
       <CancelledToast />
     </NoticeStack>
+    <AppToast />
   </div>
 </template>

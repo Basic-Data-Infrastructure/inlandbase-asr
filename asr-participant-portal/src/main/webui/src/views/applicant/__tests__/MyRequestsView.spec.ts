@@ -12,8 +12,10 @@ import { resetMockOnboardingData, seedMockAwaitingHolderRequests } from '@/data/
 import { buildOnboardingRequestFixtures } from '@/data/mock/fixtures'
 import { PARTICIPANT_ID } from '@/data/mock/participantFixtures'
 import { expectContentColumn } from '@/__tests__/responsiveContract'
+import * as wire from '@/data/mock/wire'
 
-const APPROVED_PARTICIPANT_REQUEST: OnboardingRequest = {
+const APPROVED_PARTICIPANT_REQUEST: OnboardingRequest = wire.onboardingRequest({
+  createdAt: '2026-07-01T00:00:00.000Z',
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   status: 'Approved',
   legalName: 'North Sea Logistics B.V.',
@@ -23,7 +25,7 @@ const APPROVED_PARTICIPANT_REQUEST: OnboardingRequest = {
   submittedAt: '2026-07-01T00:00:00.000Z',
   updatedAt: '2026-07-02T00:00:00.000Z',
   participantId: PARTICIPANT_ID,
-}
+})
 
 let router: Router
 
@@ -143,7 +145,8 @@ describe('MyRequestsView (applicant list)', () => {
       // application still gets its card, and the approved one is just a row.
       vi.spyOn(onboardingDataSource, 'listMyOnboardingRequests').mockResolvedValueOnce([
         { ...APPROVED_PARTICIPANT_REQUEST, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' },
-        {
+        wire.onboardingRequest({
+          createdAt: '2026-07-01T00:00:00.000Z',
           id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
           status: 'InProgress',
           legalName: 'Still Applying B.V.',
@@ -152,7 +155,7 @@ describe('MyRequestsView (applicant list)', () => {
           intakeCountry: 'NL',
           submittedAt: '2026-07-01T00:00:00.000Z',
           updatedAt: '2026-07-02T00:00:00.000Z',
-        },
+        }),
       ])
 
       const wrapper = await mountAt('/my-requests')
@@ -165,7 +168,8 @@ describe('MyRequestsView (applicant list)', () => {
 
     it('shows the declined request with no card at all', async () => {
       vi.spyOn(onboardingDataSource, 'listMyOnboardingRequests').mockResolvedValueOnce([
-        {
+        wire.onboardingRequest({
+          createdAt: '2026-07-01T00:00:00.000Z',
           id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
           status: 'Declined',
           legalName: 'Ghost B.V.',
@@ -174,7 +178,7 @@ describe('MyRequestsView (applicant list)', () => {
           intakeCountry: 'NL',
           submittedAt: '2026-07-01T00:00:00.000Z',
           updatedAt: '2026-07-02T00:00:00.000Z',
-        },
+        }),
       ])
 
       const wrapper = await mountAt('/my-requests')
@@ -207,14 +211,15 @@ describe('MyRequestsView (applicant list)', () => {
   describe('NeedsReview (submitted) card', () => {
     it('shows "View application" instead of "Continue application" for a submitted request', async () => {
       vi.spyOn(onboardingDataSource, 'listMyOnboardingRequests').mockResolvedValueOnce([
-        {
+        wire.onboardingRequest({
+          createdAt: '2026-07-01T09:00:00Z',
           id: '11111111-1111-1111-1111-111111111111',
           status: 'NeedsReview',
           legalName: 'Submitted B.V.',
           applicantName: 'Test',
           applicantEmail: 'test@example.com',
           intakeCountry: 'NL',
-        },
+        }),
       ])
 
       const wrapper = await mountAt('/my-requests')
@@ -226,14 +231,15 @@ describe('MyRequestsView (applicant list)', () => {
 
     it('navigates to details instead of wizard for a submitted request', async () => {
       vi.spyOn(onboardingDataSource, 'listMyOnboardingRequests').mockResolvedValueOnce([
-        {
+        wire.onboardingRequest({
+          createdAt: '2026-07-01T09:00:00Z',
           id: '11111111-1111-1111-1111-111111111111',
           status: 'NeedsReview',
           legalName: 'Submitted B.V.',
           applicantName: 'Test',
           applicantEmail: 'test@example.com',
           intakeCountry: 'NL',
-        },
+        }),
       ])
 
       const wrapper = await mountAt('/my-requests')
@@ -247,22 +253,24 @@ describe('MyRequestsView (applicant list)', () => {
   })
 
   describe('several open applications (COMP-1026)', () => {
-    const SUBMITTED = {
+    const SUBMITTED = wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: '11111111-1111-1111-1111-111111111111',
       status: 'NeedsReview' as const,
       legalName: 'Submitted B.V.',
       applicantName: 'Test',
       applicantEmail: 'test@example.com',
       intakeCountry: 'NL' as const,
-    }
-    const EDITABLE = {
+    })
+    const EDITABLE = wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: '99999999-9999-4999-8999-999999999999',
       status: 'InProgress' as const,
       legalName: 'Rotterdam Koeltransport B.V.',
       applicantName: 'Test',
       applicantEmail: 'test@example.com',
       intakeCountry: 'NL' as const,
-    }
+    })
 
     function withBothOpen() {
       vi.spyOn(onboardingDataSource, 'listMyOnboardingRequests').mockResolvedValue([
@@ -326,8 +334,8 @@ describe('MyRequestsView (applicant list)', () => {
       // card title. Without the reference line the two cards would be
       // indistinguishable, which is the regression this pins.
       vi.spyOn(onboardingDataSource, 'listMyOnboardingRequests').mockResolvedValue([
-        { ...EDITABLE, id: 'aaaaaaaa-0000-0000-0000-000000000001', legalName: undefined },
-        { ...EDITABLE, id: 'bbbbbbbb-0000-0000-0000-000000000002', legalName: undefined },
+        wire.onboardingRequest({ ...EDITABLE, id: 'aaaaaaaa-0000-0000-0000-000000000001', legalName: null }),
+        wire.onboardingRequest({ ...EDITABLE, id: 'bbbbbbbb-0000-0000-0000-000000000002', legalName: null }),
       ])
 
       const wrapper = await mountAt('/my-requests')
@@ -348,9 +356,10 @@ describe('MyRequestsView (applicant list)', () => {
   })
 
   describe('list chrome (2026-09-21 drop)', () => {
-    const request = (over: Partial<OnboardingRequest>): OnboardingRequest => ({
+    const request = (over: Partial<OnboardingRequest>): OnboardingRequest => wire.onboardingRequest({
       id: 'abababab-0000-4000-8000-000000000001',
       status: 'Approved',
+      createdAt: '2026-07-01T00:00:00.000Z',
       legalName: 'Meta B.V.',
       applicantName: 'Test',
       applicantEmail: 'test@example.com',
@@ -423,9 +432,10 @@ describe('MyRequestsView (applicant list)', () => {
   })
 
   describe('drop alignment', () => {
-    const closed = (over: Partial<OnboardingRequest> = {}): OnboardingRequest => ({
+    const closed = (over: Partial<OnboardingRequest> = {}): OnboardingRequest => wire.onboardingRequest({
       id: 'abcdef12-0000-4000-8000-000000000001',
       status: 'Approved',
+      createdAt: '2026-07-01T00:00:00.000Z',
       legalName: 'Closed B.V.',
       applicantName: 'Test',
       applicantEmail: 'test@example.com',
@@ -598,7 +608,8 @@ describe('MyRequestsView cancelled request', () => {
     'shows %s once, as its row, with no card above the list',
     async (_label, extra) => {
       vi.spyOn(onboardingDataSource, 'listMyOnboardingRequests').mockResolvedValueOnce([
-        {
+        wire.onboardingRequest({
+          createdAt: '2026-07-01T00:00:00.000Z',
           id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
           status: 'Cancelled',
           legalName: 'Cancelled B.V.',
@@ -608,7 +619,7 @@ describe('MyRequestsView cancelled request', () => {
           submittedAt: '2026-07-01T00:00:00.000Z',
           updatedAt: '2026-07-02T00:00:00.000Z',
           ...extra,
-        },
+        }),
       ])
 
       const wrapper = await mountAt('/my-requests')

@@ -15,6 +15,7 @@ import { resetMockOnboardingData } from '@/data/mock'
 import { i18n } from '@/i18n'
 import { errorMessage } from '@/lib/errorTranslations'
 import { useOnboardingRequestsStore } from '@basic-data-infrastructure/admin-portal/stores/onboardingRequests.ts'
+import * as wire from '@/data/mock/wire'
 
 const UNREACHABLE_DETAIL = 'The backend is unreachable'
 const TIMEOUT_DETAIL = 'The backend did not answer in time'
@@ -89,16 +90,16 @@ describe('onboardingRequests store', () => {
 
     await store.load()
 
-    // Mock fixtures: 2 NeedsReview (needs action), 1 fresh SentBack (open),
+    // Mock fixtures: 3 NeedsReview (needs action), 1 fresh SentBack (open),
     // 1 fresh Approved + 1 fresh Cancelled (recently closed), and 3 archived
     // rows — one by its own Archived status, two by the 14-day look-back. Plus
     // the my-systems pair, both Approved and closed inside the look-back,
-    // which lands in recently closed too — 4 there, 10 in the register.
-    expect(store.needsActionCount).toBe(2)
+    // which lands in recently closed too — 4 there, 11 in the register.
+    expect(store.needsActionCount).toBe(3)
     expect(store.openCount).toBe(1)
     expect(store.recentlyClosedCount).toBe(4)
     expect(store.archivedCount).toBe(3)
-    expect(store.needsReviewCount).toBe(2)
+    expect(store.needsReviewCount).toBe(3)
     expect(
       store.needsActionCount + store.openCount + store.recentlyClosedCount + store.archivedCount,
     ).toBe(store.requests.length)
@@ -415,9 +416,16 @@ describe('onboardingRequests store', () => {
 
   describe('single-request writes re-read only their own row', () => {
     const id = '11111111-1111-1111-1111-111111111111'
-    const evidence = { id: 'ev-1', type: 'Other' } satisfies Evidence
+    const evidence = wire.evidence({
+      id: 'ev-1',
+      type: 'Mandate',
+      validationStatus: 'Pending',
+      source: 'ByParticipant',
+      createdAt: '2026-01-01T00:00:00Z',
+    }) satisfies Evidence
     const addedNote = {
       id: 'n1',
+      authorSub: '00000000-0000-4000-8000-000000000002',
       authorName: 'Admin',
       authorResolution: 'Known',
       text: 'a note',
@@ -458,6 +466,7 @@ describe('onboardingRequests store', () => {
           matched: false,
           flagged: true,
           status: 'Rejected' as const,
+          assuranceLevel: null,
           verifiedAt: '2026-01-02T03:04:05Z',
           details: {},
         },
@@ -467,7 +476,7 @@ describe('onboardingRequests store', () => {
       const get = vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockResolvedValue(fresh)
       const evaluation = vi
         .spyOn(onboardingDataSource, 'getEvaluation')
-        .mockResolvedValue({ rollup: 'ATTENTION' } satisfies Evaluation)
+        .mockResolvedValue({ rollup: 'ATTENTION', checks: [], attributeRequirements: [] } satisfies Evaluation)
 
       await run(store)
 
@@ -499,7 +508,7 @@ describe('onboardingRequests store', () => {
         await store.refreshOne(id)
 
         expect(store.byId(id)?.status).toBe(status)
-        expect(store.byId(id)?.rollup).toBeUndefined()
+        expect(store.byId(id)?.rollup).toBeNull()
       },
     )
 

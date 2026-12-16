@@ -336,11 +336,6 @@ describe('COMP-1195 semantic radius adoption', () => {
       reason:
         "decorative loading-skeleton bar (animate-pulse, no real control); radius sized to the bar's own tiny height, not a semantic role",
     },
-    'admin:views/admin/__tests__/RequestDetailsView.spec.ts:rounded-[7px]': {
-      count: 3,
-      reason:
-        'negative assertion (not.toContain) asserting the element does not carry this literal — proves it is absent, not a live class',
-    },
     'participant:components/CredentialRow.vue:rounded-[8px]': {
       count: 2,
       reason:
@@ -350,6 +345,10 @@ describe('COMP-1195 semantic radius adoption', () => {
       count: 3,
       reason:
         'negative assertion (not.toContain) asserting the element does not carry this literal — proves it is absent, not a live class',
+    },
+    'admin:views/admin/__tests__/RequestDetailsView.spec.ts:rounded-[7px]': {
+      count: 3,
+      reason: 'negative assertions (not.toContain) confirm the document action buttons omit this literal',
     },
   }
 

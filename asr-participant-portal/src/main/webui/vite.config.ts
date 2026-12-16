@@ -1,4 +1,4 @@
-import { statSync } from 'node:fs'
+import { realpathSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -37,6 +37,15 @@ function portalSharedOverlay(): Plugin {
   }
 }
 
+/** The directory a package symlink points at; the path itself when it is not installed yet. */
+function realDirectory(path: string): string {
+  try {
+    return realpathSync(path)
+  } catch {
+    return path
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [portalSharedOverlay(), vue(), tailwindcss()],
@@ -44,7 +53,9 @@ export default defineConfig({
     dedupe: SHARED_PACKAGES,
   },
   server: {
-    fs: { allow: ['.', PORTAL_SRC, SHARED_SRC] },
+    // The packages are symlinks into the repository; Vite checks a `?raw` import (core-ui's theme reads tokens.css so)
+    // against the file's real path, so the real directories are allowed as well.
+    fs: { allow: ['.', ...[PORTAL_SRC, SHARED_SRC].flatMap((dir) => [dir, realDirectory(dir)])] },
   },
   // Vite emits to `dist/`; Quinoa consumes this via quarkus.quinoa.build-dir=dist.
   build: {

@@ -8,7 +8,18 @@ import MockToolbar from '@/mockToolbar/MockToolbar.vue'
 
 const ADMIN_URL = 'http://localhost:5174/'
 
-const suspended: ParticipantSnapshot = { requestCount: 1, participantStatus: 'Suspended', systemCount: 2 }
+const suspended: ParticipantSnapshot = {
+  requestCount: 1,
+  participantStatus: 'Suspended',
+  systemCount: 2,
+  archivedSystemCount: 0,
+  wizardStep: 1,
+  submitsFail: false,
+  viewer: 'admin',
+  userCount: 0,
+  inviteOpen: false,
+  openUser: undefined,
+}
 
 let wrapper: VueWrapper | undefined
 
@@ -71,7 +82,8 @@ describe('MockToolbar', () => {
   it('says so when the portal is on a screen it does not list', async () => {
     const toolbar = mountToolbar()
 
-    await portalReports('system-detail', '/participant/systems/detail/s1', suspended)
+    // Every screen is listed; the post-login hop is the one route that is not, for a moment.
+    await portalReports('home', '/home', suspended)
 
     expect(toolbar.get<HTMLSelectElement>('[data-testid="mock-page"]').element.selectedOptions[0]?.text).toBe(
       'Other screen',
@@ -101,7 +113,7 @@ describe('MockToolbar', () => {
 
   it('keeps the phase and page when a state is picked', async () => {
     const toolbar = mountToolbar()
-    await portalReports('my-requests', '/my-requests', { requestCount: 1, participantStatus: 'none', systemCount: 0 })
+    await portalReports('my-requests', '/my-requests', { ...suspended, participantStatus: 'none', systemCount: 0 })
 
     await toolbar.get('[data-testid="mock-state"]').setValue('empty')
 

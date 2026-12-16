@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import ParticipantStatusChip from '@/components/ParticipantStatusChip.vue'
 import StatusChip from '@/components/StatusChip.vue'
 
-const STATUSES = ['Created', 'InProgress', 'SentBack', 'NeedsReview', 'Approved', 'Declined', 'Cancelled', 'Archived', 'Active', 'Suspended'] as const
+const STATUSES = ['Created', 'InProgress', 'SentBack', 'NeedsReview', 'Approved', 'Declined', 'Cancelled', 'Archived', 'Active', 'Suspended', 'Terminated', 'Invited', 'Inactive', 'Removed'] as const
 
 const meta = {
   title: 'Shared/Status chip',

@@ -7,11 +7,9 @@ import {
   dataSourceKind,
   type ApiDataSourceOptions,
   type ProblemMapper,
-  type Identifier,
   type OnboardingRequest,
-  ValidationError,
 } from '@/data'
-import { MOCK_REGISTER_COURTS, mockRequestQueue } from '@/data/mock'
+import { mintedRegisterIdentifier, mockRequestQueue, type IdentifierUri } from '@/data/mock'
 import type { components, paths } from '@/data/ctn-api-types.gen'
 
 /**
@@ -85,38 +83,6 @@ export function createApiCtnOnboarding(options: ApiDataSourceOptions = {}): CtnO
   }
 }
 
-type IdentifierUri = NonNullable<Identifier['identifierUri']>
-
-/**
- * The identifier an edit re-mints, as the per-country edit DTO does: undefined when the edit carries none, and a 400
- * when it carries one it cannot mint — a blank part, or a German triple with a part missing — because the identifier
- * can be changed but never emptied.
- */
-function mintedIdentifierFromEdit(edit: OnboardingEdit): IdentifierUri | undefined {
-  const details = edit.request as Record<string, unknown>
-  const names =
-    edit.country === 'NL'
-      ? ['kvkNumber']
-      : edit.country === 'BE'
-        ? ['enterpriseNumber']
-        : ['registerCourt', 'registerType', 'registerNumber']
-  const parts = names.map((name) => details[name] as string | null | undefined)
-  if (parts.every((part) => part === undefined || part === null)) return undefined
-  if (parts.some((part) => !part?.trim())) {
-    throw new ValidationError('Validation failed: the register identifier must not be empty')
-  }
-  const [first, registerType, registerNumber] = parts as string[]
-  if (edit.country === 'NL') return { scheme: { value: 'urn:iso6523:0106' }, value: first }
-  if (edit.country === 'BE') {
-    return { scheme: { value: 'urn:iso6523:0208' }, value: first.replace(/\./g, '') }
-  }
-  const courtCode = MOCK_REGISTER_COURTS.find((court) => court.value === first)?.code ?? ''
-  return {
-    scheme: { value: 'urn:bdi:legal-id:euid' },
-    value: `DE${courtCode}.${registerType}${registerNumber}`,
-  }
-}
-
 const EDITABLE_FIELDS = [
   'legalName',
   'applicantName',
@@ -144,7 +110,7 @@ export const mockCtnOnboarding: CtnOnboarding = {
     // 409, refusing the whole edit.
     let minted: IdentifierUri | undefined
     try {
-      minted = mintedIdentifierFromEdit(edit)
+      minted = mintedRegisterIdentifier(edit.country, edit.request)
     } catch (error) {
       return Promise.reject(error)
     }
@@ -166,6 +132,15 @@ export const mockCtnOnboarding: CtnOnboarding = {
   },
 
   createOnboardingRequest(intake) {
+    // The intake carries the register identifier under the same names an edit does, so it is minted the same way,
+    // and a blank part is the same 400.
+    let minted: IdentifierUri | undefined
+    try {
+      minted = mintedRegisterIdentifier(intake.country, intake.request)
+    } catch (error) {
+      return Promise.reject(error)
+    }
+    const now = new Date().toISOString()
     // Intake lands in Created, mirroring the real backend; submittedAt stays null until the applicant submits.
     return Promise.resolve(
       mockRequestQueue.add({
@@ -173,8 +148,23 @@ export const mockCtnOnboarding: CtnOnboarding = {
         legalName: intake.request.legalName,
         applicantEmail: intake.request.applicantEmail,
         intakeCountry: intake.country,
-        updatedAt: new Date().toISOString(),
-        rollup: 'WAITING',
+        createdAt: now,
+        updatedAt: now,
+        ...(minted
+          ? {
+              countryCode: intake.country,
+              identifiers: [
+                {
+                  id: crypto.randomUUID(),
+                  label: minted.value,
+                  primary: true,
+                  identifierUri: minted,
+                  validationStatus: 'Pending' as const,
+                  evidences: [],
+                },
+              ],
+            }
+          : {}),
       }),
     )
   },

@@ -25,7 +25,7 @@ describe('mock systems', () => {
     const systems = await mockOnboardingDataSource.listMySystems(PARTICIPANT_ID)
 
     const held = systems?.filter((s) => s.suspended && s.suspendedByAssociation)
-    expect(held?.map((s) => s.name)).toEqual(['Logiflow Sandbox'])
+    expect(held?.map((s) => s.name)).toEqual(['Track & Trace feed'])
   })
 
   it('records the reason given to suspend, unsuspend and archive in the system audit trail, newest first', async () => {
@@ -71,11 +71,11 @@ describe('mock systems', () => {
     await mockOnboardingDataSource.suspendMySystem(created.id!, 'maintenance window')
 
     const recorded = await mockOnboardingDataSource.getSystemAuditTrail(created.id!)
-    const fixture = await mockOnboardingDataSource.getSystemAuditTrail('00000000-0000-4000-8000-000000000c01')
+    const fixture = await mockOnboardingDataSource.getSystemAuditTrail('00000000-0000-4000-8000-000000000c11')
 
     for (const entry of [...recorded, ...fixture]) {
-      expect(entry.performedBy).toBeUndefined()
-      expect(entry.performedByName).toBeUndefined()
+      expect(entry.performedBy).toBeNull()
+      expect(entry.performedByName).toBeNull()
     }
     expect(fixture.map((entry) => entry.performedByAdmin)).toEqual([false, true, true, false])
   })

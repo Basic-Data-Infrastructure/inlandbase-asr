@@ -17,6 +17,7 @@ import {
   toneFor,
   type StatusTone,
 } from '@/lib/requestQueue'
+import * as wire from '@/data/mock/wire'
 
 const NOW = new Date('2026-08-10T12:00:00Z')
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -25,12 +26,14 @@ const daysAgo = (days: number) => new Date(NOW.getTime() - days * DAY_MS).toISOS
 const request = (
   status: AdminOnboardingRequest['status'],
   overrides: Partial<AdminOnboardingRequest> = {},
-): AdminOnboardingRequest => ({
-  id: '99999999-9999-9999-9999-999999999999',
-  status,
-  updatedAt: daysAgo(1),
-  ...overrides,
-})
+): AdminOnboardingRequest =>
+  wire.adminOnboardingRequest({
+    id: '99999999-9999-9999-9999-999999999999',
+    status,
+    createdAt: daysAgo(2),
+    updatedAt: daysAgo(1),
+    ...overrides,
+  })
 
 /**
  * The backend-owned per-status Overdue threshold resolver most of this file's
@@ -74,13 +77,13 @@ describe('requestQueue', () => {
 
     it('places Created, InProgress and SentBack in the open-tab set (proven via isOpen/tabFor)', () => {
       for (const status of ['Created', 'InProgress', 'SentBack'] as const) {
-        const req = { id: status, status, updatedAt: NOW.toISOString() }
+        const req = request(status, { id: status, updatedAt: NOW.toISOString() })
         expect(isOpen(req, NOW, THRESHOLD)).toBe(true)
         expect(tabFor(req, NOW, THRESHOLD)).toBe('open')
       }
       for (const status of ['NeedsReview', 'Approved', 'Declined', 'Cancelled'] as const) {
         expect(
-          isOpen({ id: status, status, updatedAt: NOW.toISOString() }, NOW, THRESHOLD),
+          isOpen(wire.adminOnboardingRequest({ createdAt: NOW.toISOString(), id: status, status, updatedAt: NOW.toISOString() }), NOW, THRESHOLD),
         ).toBe(false)
       }
     })
@@ -227,12 +230,6 @@ describe('requestQueue', () => {
       expect(needsReview(request('NeedsReview'))).toBe(true)
       expect(needsReview(request('SentBack'))).toBe(false)
     })
-
-    it('treats a request without status as neither terminal nor pending nor needing review', () => {
-      expect(isTerminal(request(undefined))).toBe(false)
-      expect(isPendingDecision(request(undefined))).toBe(false)
-      expect(needsReview(request(undefined))).toBe(false)
-    })
   })
 
   describe('isOpen / needsAction / isRecentlyClosed / isArchived', () => {
@@ -305,7 +302,7 @@ describe('requestQueue', () => {
     })
 
     it('assigns the expected tone to every status', () => {
-      expect(toneFor('Created')).toBe('neutral')
+      expect(toneFor('Created')).toBe('active')
       expect(toneFor('InProgress')).toBe('active')
       expect(toneFor('SentBack')).toBe('info')
       expect(toneFor('NeedsReview')).toBe('warning')

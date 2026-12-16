@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { submitRegistration } from '../publicIntake'
+import { onboardingDataSource } from '@/data'
+import { resetMockOnboardingData } from '@/data/mock'
+import { registerApplicant, submitRegistration } from '../publicIntake'
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -124,5 +126,30 @@ describe('submitRegistration', () => {
       code: 'validation-failed',
       fieldErrors: [{ field: 'kvkNumber', key: 'onboarding.validation.kvkNumber.pattern', params: { max: '8' } }],
     })
+  })
+})
+
+// Vitest binds the mock data source, so the registration lands in the mock instead of POSTing.
+describe('registerApplicant on the mock', () => {
+  afterEach(() => resetMockOnboardingData())
+
+  it('creates the request from the country intake and continues in the signed-in session', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+
+    const result = await registerApplicant('DE', '/api/v1/onboarding/ctn-de', {
+      legalName: 'Nieuwe Handel GmbH',
+      applicantEmail: 'a@nieuwehandel.example',
+      locale: 'de',
+      registerCourt: 'München',
+      registerType: 'HRB',
+      registerNumber: '12345',
+    })
+
+    expect(result).toMatchObject({ ok: true, alreadySignedIn: true })
+    const created = result.ok ? await onboardingDataSource.getOnboardingRequest(result.id!) : undefined
+    expect(created).toMatchObject({ legalName: 'Nieuwe Handel GmbH', intakeCountry: 'DE', status: 'Created' })
+    expect(created?.identifiers?.[0]?.identifierUri?.value).toBe('DED2601V.HRB12345')
+    expect(fetchSpy).not.toHaveBeenCalled()
+    fetchSpy.mockRestore()
   })
 })

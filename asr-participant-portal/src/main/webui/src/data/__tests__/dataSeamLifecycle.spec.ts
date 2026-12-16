@@ -221,11 +221,35 @@ describe('mock seam lifecycle and intake', () => {
     expect(created.legalName).toBe('Nieuwe Handel B.V.')
     expect(created.applicantEmail).toBe('piet@nieuwehandel.example')
     expect(created.intakeCountry).toBe('NL')
-    expect(created.applicantName).toBeUndefined()
-    expect(created.submittedAt).toBeUndefined()
+    expect(created.applicantName).toBeNull()
+    expect(created.submittedAt).toBeNull()
     expect(created.id).toBeTruthy()
+    // The intake's KvK number is minted into the request's one register identifier, as the service does.
+    expect(created.identifiers).toHaveLength(1)
+    expect(created.identifiers?.[0]).toMatchObject({
+      identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '12345678' },
+      validationStatus: 'Pending',
+    })
     const listed = await onboardingDataSource.listOnboardingRequests()
     expect(listed.some((request) => request.id === created.id)).toBe(true)
+  })
+
+  it('rejects an intake with a blank register identifier, and stores nothing', async () => {
+    const before = (await onboardingDataSource.listOnboardingRequests()).length
+
+    const created = mockCtnOnboarding.createOnboardingRequest({
+      country: 'DE',
+      request: {
+        legalName: 'Leere Handel GmbH',
+        registerCourt: 'München',
+        registerType: 'HRB',
+        registerNumber: '  ',
+        applicantEmail: 'leer@handel.example',
+      },
+    })
+
+    await expect(created).rejects.toThrow(/register identifier must not be empty/)
+    expect(await onboardingDataSource.listOnboardingRequests()).toHaveLength(before)
   })
 
   // The upload is accepted as a Background Task (TDR-CORE-0085): the mock lists it running once, then
@@ -270,9 +294,24 @@ describe('mock seam lifecycle and intake', () => {
   it('serves an evaluation checklist whose rollup matches the request', async () => {
     const evaluation = await onboardingDataSource.getEvaluation(NEEDS_REVIEW_B)
 
-    expect(evaluation?.rollup).toBe('ATTENTION')
-    expect(evaluation?.checks?.length).toBeGreaterThan(0)
-    expect(evaluation?.checks?.some((check) => check.outcome === 'PENDING')).toBe(true)
+    // Evaluation#rollup: GREEN while nothing not-good blocks approval. The DE
+    // request's only open check is the advisory signatory judgement.
+    expect(evaluation?.rollup).toBe('GREEN')
+    const notGood = (evaluation?.checks ?? []).filter(
+      (check) => check.outcome !== 'SATISFIED' && check.outcome !== 'NOT_APPLICABLE',
+    )
+    expect(notGood.map((check) => [check.checkId, check.outcome, check.acceptObs])).toEqual([
+      ['terms.signatory-authorized', 'AWAITING_JUDGEMENT', 'ADVISORY'],
+    ])
+  })
+
+  it('lists every request under the rollup its own evaluation adds up to', async () => {
+    // The stoplight is derived, never stored, so a check outcome that changes
+    // cannot leave a stale one in the list.
+    for (const row of await onboardingDataSource.listOnboardingRequests()) {
+      const evaluation = await onboardingDataSource.getEvaluation(row.id!)
+      expect(row.rollup, row.legalName ?? undefined).toBe(evaluation?.rollup)
+    }
   })
 
   it.each([

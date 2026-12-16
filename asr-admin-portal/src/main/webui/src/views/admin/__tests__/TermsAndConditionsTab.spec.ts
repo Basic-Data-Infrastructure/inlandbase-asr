@@ -4,9 +4,20 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 
 import TermsAndConditionsTab from '@basic-data-infrastructure/admin-portal/views/admin/TermsAndConditionsTab.vue'
 import { i18n } from '@/i18n'
-import { ApiError, UpstreamTimeoutError, onboardingDataSource } from '@/data'
+import { ApiError, UpstreamTimeoutError, onboardingDataSource, type TermsAndConditions } from '@/data'
 import { resetMockOnboardingData } from '@/data/mock'
 import { useTermsAndConditionsStore } from '@/stores/termsAndConditions'
+
+/** One uploaded version, as the list reads it: its document and file name follow from locale and version. */
+const terms = (id: string, version: string, locale: string, isCurrent: boolean): TermsAndConditions => ({
+  id,
+  version,
+  locale,
+  isCurrent,
+  documentId: `doc-${id}`,
+  fileName: `terms_${locale}_${version}.pdf`,
+  createdAt: '2026-01-01T00:00:00Z',
+})
 
 const UNREACHABLE_DETAIL = 'The backend is unreachable'
 const TIMEOUT_DETAIL = 'The backend did not answer in time'
@@ -158,11 +169,11 @@ describe('TermsAndConditionsTab', () => {
 
   it('groups the rows by language, English, Dutch, German, oldest version first', async () => {
     vi.spyOn(onboardingDataSource, 'listTermsAndConditions').mockResolvedValueOnce([
-      { id: 'de-1', version: '1.0.0', locale: 'de', isCurrent: true },
-      { id: 'en-2', version: '2.0.0', locale: 'en', isCurrent: true },
-      { id: 'nl-1', version: '1.0.0', locale: 'nl', isCurrent: true },
-      { id: 'en-10', version: '10.0.0', locale: 'en', isCurrent: false },
-      { id: 'en-1', version: '1.0.0', locale: 'en', isCurrent: false },
+      terms('de-1', '1.0.0', 'de', true),
+      terms('en-2', '2.0.0', 'en', true),
+      terms('nl-1', '1.0.0', 'nl', true),
+      terms('en-10', '10.0.0', 'en', false),
+      terms('en-1', '1.0.0', 'en', false),
     ])
     const wrapper = await mountTab(false)
 
@@ -173,8 +184,8 @@ describe('TermsAndConditionsTab', () => {
 
   it('sets an inactive version current from its row menu, and offers no menu on the current one', async () => {
     vi.spyOn(onboardingDataSource, 'listTermsAndConditions').mockResolvedValueOnce([
-      { id: 'en-1', version: '1.0.0', locale: 'en', isCurrent: false },
-      { id: 'en-2', version: '2.0.0', locale: 'en', isCurrent: true },
+      terms('en-1', '1.0.0', 'en', false),
+      terms('en-2', '2.0.0', 'en', true),
     ])
     const setCurrent = vi.spyOn(onboardingDataSource, 'setCurrentTermsAndConditions').mockResolvedValueOnce()
     const wrapper = await mountTab(false)
@@ -204,9 +215,8 @@ describe('TermsAndConditionsTab', () => {
     const create = vi.spyOn(onboardingDataSource, 'createTermsAndConditions')
     const wrapper = await mountTab()
 
-    // Subtle tier: markers on both empty required fields before any press.
-    expect(wrapper.find('[data-testid="required-version"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="required-file"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="field-version"]').attributes('aria-required')).toBe('true')
+    expect(wrapper.find('form').text()).not.toContain('*')
     const submit = wrapper.find('form').get('[data-testid="terms-upload-submit"]')
     expect(submit.attributes('type')).toBe('submit')
     expect(submit.attributes('disabled')).toBeUndefined()
@@ -230,7 +240,6 @@ describe('TermsAndConditionsTab', () => {
     await wrapper.find('input[type="text"]').setValue('1.0.0')
 
     expect(wrapper.find('[data-testid="error-version"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="required-version"]').exists()).toBe(false)
   })
 
   describe('the PDF dropzone', () => {

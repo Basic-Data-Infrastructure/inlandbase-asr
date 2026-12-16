@@ -14,6 +14,7 @@ import { fetchCurrentUser } from '@/auth'
 import { useAuthStore } from '@/stores/auth'
 import { onboardingDataSource } from '@/data'
 import { resetMockOnboardingData } from '@/data/mock'
+import * as wire from '@/data/mock/wire'
 
 vi.mock('@/auth', () => ({
   fetchCurrentUser: vi.fn(),
@@ -102,11 +103,11 @@ describe('AdminNav', () => {
   it('shows the needs-action badge on the Onboarding entry', async () => {
     const wrapper = await mountNav()
 
-    // Mock fixtures: two NeedsReview rows are the only ones the
+    // Mock fixtures: three NeedsReview rows are the only ones the
     // badge counts — DELTA-2026086 §5's Needs action tab, not the raw Open tab.
     const badge = wrapper.find('[data-testid="nav-open-count"]')
     expect(badge.exists()).toBe(true)
-    expect(badge.text()).toBe('2')
+    expect(badge.text()).toBe('3')
   })
 
   // The badge is the only queue consumer that never navigates through
@@ -115,7 +116,7 @@ describe('AdminNav', () => {
   // backend answers a tighter threshold. AdminNav's own onMounted must
   // therefore also see the fetched settings, not just the requests list.
   it('counts the badge against the fetched threshold, not the fallback', async () => {
-    const fiveDaysStale = {
+    const fiveDaysStale = wire.adminOnboardingRequest({
       id: '99999999-9999-9999-9999-999999999990',
       status: 'NeedsReview' as const,
       legalName: 'Five Days Stale B.V.',
@@ -123,11 +124,12 @@ describe('AdminNav', () => {
       createdAt: '2026-08-05T12:00:00Z',
       submittedAt: '2026-08-05T12:00:00Z',
       updatedAt: '2026-08-05T12:00:00Z',
-    }
+    })
     vi.setSystemTime(new Date('2026-08-10T12:00:00Z'))
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([fiveDaysStale])
     vi.spyOn(onboardingDataSource, 'getOnboardingSettings').mockResolvedValueOnce({
       overdueThresholdDays: 3,
+      overdueThresholdDaysByStatus: {},
     })
 
     const wrapper = await mountNav()
@@ -165,14 +167,17 @@ describe('AdminNav', () => {
       setActivePinia(pinia)
       router = createRouter({ history: createMemoryHistory(), routes })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce(
-        Array.from({ length: count }, (_unused, index) => ({
-          id: `99999999-9999-9999-9999-${String(index).padStart(12, '0')}`,
-          status: 'NeedsReview' as const,
-          legalName: `Overdue ${index}`,
-          intakeCountry: 'NL',
-          submittedAt: '2026-06-01T00:00:00Z',
-          updatedAt: '2026-06-01T00:00:00Z',
-        })),
+        Array.from({ length: count }, (_unused, index) =>
+          wire.adminOnboardingRequest({
+            id: `99999999-9999-9999-9999-${String(index).padStart(12, '0')}`,
+            status: 'NeedsReview' as const,
+            legalName: `Overdue ${index}`,
+            intakeCountry: 'NL',
+            createdAt: '2026-06-01T00:00:00Z',
+            submittedAt: '2026-06-01T00:00:00Z',
+            updatedAt: '2026-06-01T00:00:00Z',
+          }),
+        ),
       )
       const sized = await mountNav()
       const sizedBadge = sized.get('[data-testid="nav-open-count"]')
@@ -486,7 +491,7 @@ describe('AdminNav', () => {
 
       const badge = wrapper.get('[data-testid="nav-open-count"]')
       expect(badge.isVisible()).toBe(true)
-      expect(badge.attributes('aria-label')).toBe('2 open onboarding requests')
+      expect(badge.attributes('aria-label')).toBe('3 open onboarding requests')
     })
 
     it('names the collapsed Onboarding link with its open-request count', async () => {
@@ -494,8 +499,8 @@ describe('AdminNav', () => {
       const wrapper = await mountNav()
 
       const link = wrapper.get('[data-testid="nav-onboarding"]')
-      expect(link.attributes('aria-label')).toBe('Onboarding, 2 open onboarding requests')
-      expect(link.attributes('title')).toBe('Onboarding, 2 open onboarding requests')
+      expect(link.attributes('aria-label')).toBe('Onboarding, 3 open onboarding requests')
+      expect(link.attributes('title')).toBe('Onboarding, 3 open onboarding requests')
     })
 
     it('names the collapsed Onboarding link plainly when nothing is open', async () => {

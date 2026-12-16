@@ -4,18 +4,20 @@ import { flushPromises, mount } from '@vue/test-utils'
 import DecisionLight from '@basic-data-infrastructure/admin-portal/components/DecisionLight.vue'
 import { i18n } from '@/i18n'
 import type { CheckResult, AttributeRequirement } from '@/data'
+import * as wire from '@/data/mock/wire'
 
-const check = (over: Partial<CheckResult>): CheckResult => ({
-  checkId: 'check',
-  outcome: 'SATISFIED',
-  submitObs: 'ADVISORY',
-  acceptObs: 'ADVISORY',
-  messageKey: 'checks.check',
-  defaultMessage: 'A check',
-  ...over,
-})
+const check = (over: Partial<CheckResult>): CheckResult =>
+  wire.checkResult({
+    checkId: 'check',
+    outcome: 'SATISFIED',
+    submitObs: 'ADVISORY',
+    acceptObs: 'ADVISORY',
+    messageKey: 'checks.check',
+    defaultMessage: 'A check',
+    ...over,
+  })
 
-const decision = (over: Partial<AttributeRequirement>): AttributeRequirement => ({
+const decision = (over: Partial<AttributeRequirement>): AttributeRequirement => wire.attributeRequirement({
   id: 'valid-registered-company',
   labelKey: 'onboarding.evaluation.decision.valid-registered-company',
   defaultLabel: 'Valid, registered company',

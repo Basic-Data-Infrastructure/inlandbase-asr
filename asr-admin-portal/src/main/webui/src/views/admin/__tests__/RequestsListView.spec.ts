@@ -17,13 +17,13 @@ import {
   onboardingDataSource,
   type AdminOnboardingRequest,
   type BackgroundTask,
-  type OnboardingRequest,
 } from '@/data'
 import { resetMockOnboardingData } from '@/data/mock'
 import { useImportTask } from '@/composables/useImportTask'
 import { useToasts } from '@/composables/useToasts'
 import { useOnboardingRequestsStore } from '@/stores/onboardingRequests'
 import { TAB_KEYS } from '@/lib/requestQueue'
+import * as wire from '@/data/mock/wire'
 
 const UNREACHABLE_DETAIL = 'The backend is unreachable'
 const TIMEOUT_DETAIL = 'The backend did not answer in time'
@@ -61,7 +61,8 @@ function importTaskOf(state: BackgroundTask['state'], created: string[] = [ACME,
       : state === 'FAILED_UNKNOWN'
         ? { key: 'backgroundTask.outcomeUnknown' }
         : { key: 'backgroundTask.failed' }
-  return { id: 'import-1', kind: 'BULK_IMPORT', label: 'rows.xlsx', total: 2, startedAt: '2026-08-10T10:00:00Z', state, outcome }
+  const finishedAt = state === 'RUNNING' || state === 'FAILED_UNKNOWN' ? null : '2026-08-10T10:05:00Z'
+  return { id: 'import-1', kind: 'BULK_IMPORT', label: 'rows.xlsx', total: 2, startedAt: '2026-08-10T10:00:00Z', finishedAt, state, outcome }
 }
 
 async function mountFilteredBy(task: BackgroundTask, importId = task.id) {
@@ -109,14 +110,14 @@ describe('RequestsListView', () => {
     currentWrapper = null
   })
 
-  // DELTA-2026086 §5's four tabs, matching the mock fixtures: 2 NeedsReview
+  // DELTA-2026086 §5's four tabs, matching the mock fixtures: 3 NeedsReview
   // (needs action), 1 fresh SentBack (open), 2 freshly closed (recently
   // closed), 3 archived-or-old-closed (archived).
   it('shows the Needs action tab by default, with every tab count summing to the register', async () => {
     const wrapper = await mountList()
 
-    expect(rowsOf(wrapper)).toHaveLength(2)
-    expect(wrapper.find('[data-testid="tab-needsAction"]').text()).toContain('2')
+    expect(rowsOf(wrapper)).toHaveLength(3)
+    expect(wrapper.find('[data-testid="tab-needsAction"]').text()).toContain('3')
     expect(wrapper.find('[data-testid="tab-open"]').text()).toContain('1')
     expect(wrapper.find('[data-testid="tab-recentlyClosed"]').text()).toContain('4')
     expect(wrapper.find('[data-testid="tab-archived"]').text()).toContain('3')
@@ -168,7 +169,7 @@ describe('RequestsListView', () => {
   // test below proves the marker renders — neither proves the row moves into
   // the other tab's row set.
   it('lists a backdated SENT_BACK request under Needs action, never under Open', async () => {
-    const stale: OnboardingRequest = {
+    const stale: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: '99999999-9999-9999-9999-999999999991',
       status: 'SentBack',
       legalName: 'Stale Freight B.V.',
@@ -176,8 +177,8 @@ describe('RequestsListView', () => {
       createdAt: '2026-07-31T00:00:00Z',
       submittedAt: '2026-07-31T00:00:00Z',
       updatedAt: '2026-07-31T00:00:00Z',
-    }
-    const fresh: OnboardingRequest = {
+    })
+    const fresh: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: '99999999-9999-9999-9999-999999999992',
       status: 'SentBack',
       legalName: 'Fresh Freight B.V.',
@@ -185,7 +186,7 @@ describe('RequestsListView', () => {
       createdAt: '2026-08-10T10:00:00Z',
       submittedAt: '2026-08-10T10:00:00Z',
       updatedAt: '2026-08-10T10:00:00Z',
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([stale, fresh])
 
     const wrapper = await mountList()
@@ -222,7 +223,7 @@ describe('RequestsListView', () => {
     expect(text).toContain('Ghost Carrier Ltd')
   })
 
-  // COMP-727: CONVENTIONS.md "Status vocabulary" distinguishes the TAB from the
+  // bdi-core/portal-shared/design/DESIGN.md § Tabs distinguishes the TAB from the
   // STATUS -- "Archive" is the tab, `ARCHIVED` is the status. The pairing below
   // is the point: renaming the tab must not drag the status label with it.
   it('labels the tab "Archive" while an archived row still reads "Archived"', async () => {
@@ -370,7 +371,7 @@ describe('RequestsListView', () => {
       vi.restoreAllMocks()
     })
 
-    const stubRow = (overrides: Partial<AdminOnboardingRequest>): AdminOnboardingRequest => ({
+    const stubRow = (overrides: Partial<AdminOnboardingRequest>): AdminOnboardingRequest => wire.adminOnboardingRequest({
       id: 'aaaaaaaa-0000-4000-8000-000000000000',
       status: 'NeedsReview',
       legalName: 'Stub Org',
@@ -556,7 +557,7 @@ describe('RequestsListView', () => {
   })
 
   it('shows the Overdue marker on a live row with no recent activity, beside its status pill', async () => {
-    const overdue: OnboardingRequest = {
+    const overdue: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: '77777777-7777-7777-7777-777777777779',
       status: 'NeedsReview',
       legalName: 'Stale Freight B.V.',
@@ -564,8 +565,8 @@ describe('RequestsListView', () => {
       createdAt: '2026-07-25T00:00:00Z',
       submittedAt: '2026-07-25T00:00:00Z',
       updatedAt: '2026-07-25T00:00:00Z',
-    }
-    const fresh: OnboardingRequest = {
+    })
+    const fresh: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: '88888888-8888-8888-8888-888888888889',
       status: 'NeedsReview',
       legalName: 'Fresh Freight B.V.',
@@ -573,7 +574,7 @@ describe('RequestsListView', () => {
       createdAt: '2026-08-10T10:00:00Z',
       submittedAt: '2026-08-10T10:00:00Z',
       updatedAt: '2026-08-10T10:00:00Z',
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([overdue, fresh])
 
     const wrapper = await mountList()
@@ -589,7 +590,7 @@ describe('RequestsListView', () => {
   // closed request never renders Overdue however old, proven at the rendered
   // list rather than only at the pure isOpenStatus predicate.
   it('renders no Overdue marker on an aged closed (APPROVED) row, however old', async () => {
-    const agedApproved: OnboardingRequest = {
+    const agedApproved: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: '99999999-9999-9999-9999-999999999999',
       status: 'Approved',
       legalName: 'Approved Long Ago B.V.',
@@ -597,7 +598,7 @@ describe('RequestsListView', () => {
       createdAt: '2026-07-20T00:00:00Z',
       submittedAt: '2026-07-20T00:00:00Z',
       updatedAt: '2026-07-20T00:00:00Z',
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([agedApproved])
 
     const wrapper = await mountList()
@@ -613,7 +614,7 @@ describe('RequestsListView', () => {
   // the default 7-day threshold, but IS overdue once the backend answers a
   // tighter 3-day threshold.
   it('re-decides the Overdue marker when the backend settings answer a tighter threshold', async () => {
-    const fiveDaysStale: OnboardingRequest = {
+    const fiveDaysStale: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: '77777777-7777-7777-7777-777777777780',
       status: 'NeedsReview',
       legalName: 'Five Days Stale B.V.',
@@ -621,10 +622,11 @@ describe('RequestsListView', () => {
       createdAt: '2026-08-05T12:00:00Z',
       submittedAt: '2026-08-05T12:00:00Z',
       updatedAt: '2026-08-05T12:00:00Z',
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([fiveDaysStale])
     vi.spyOn(onboardingDataSource, 'getOnboardingSettings').mockResolvedValueOnce({
       overdueThresholdDays: 3,
+      overdueThresholdDaysByStatus: {},
     })
 
     const wrapper = await mountList()
@@ -633,21 +635,21 @@ describe('RequestsListView', () => {
   })
 
   it('shows the New marker on a Created row nobody has touched yet, beside its status pill', async () => {
-    const untouched: OnboardingRequest = {
+    const untouched: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: '66666666-6666-6666-6666-666666666669',
       status: 'Created',
       legalName: 'Blank Slate B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-08-10T10:00:00Z',
-    }
-    const touched: OnboardingRequest = {
+    })
+    const touched: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: '55555555-5555-5555-5555-555555555559',
       status: 'Created',
       legalName: 'Already Poked B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-08-10T10:00:00Z',
       updatedAt: '2026-08-11T10:00:00Z',
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([untouched, touched])
 
     const wrapper = await mountList()
@@ -722,7 +724,7 @@ describe('RequestsListView', () => {
       await wrapper.find('[data-testid="row-modal-confirm"]').trigger('click')
       await flushPromises()
 
-      expect(wrapper.find('[data-testid="tab-needsAction"]').text()).toContain('1')
+      expect(wrapper.find('[data-testid="tab-needsAction"]').text()).toContain('2')
       expect(wrapper.find('[data-testid="tab-archived"]').text()).toContain('4')
     })
 
@@ -1011,7 +1013,7 @@ describe('RequestsListView', () => {
 
       const well = wrapper.get('[data-testid="row-modal-icon-well"]')
       expect(well.classes()).toContain('bg-status-rejected-soft')
-      expect(well.find('svg').classes()).toContain('stroke-status-rejected')
+      expect(well.classes()).toContain('text-status-rejected')
     })
 
     it('gives a non-destructive confirm modal a neutral icon well', async () => {
@@ -1023,7 +1025,7 @@ describe('RequestsListView', () => {
       await wrapper.find('[data-testid="row-menu-archive"]').trigger('click')
 
       const well = wrapper.get('[data-testid="row-modal-icon-well"]')
-      expect(well.classes()).toContain('bg-line-soft')
+      expect(well.classes()).toContain('bg-status-review-soft')
       expect(well.classes()).not.toContain('bg-status-rejected-soft')
     })
   })
@@ -1071,7 +1073,8 @@ describe('RequestsListView', () => {
         '[data-testid="marker-flagged"]',
       )
       expect(marker).not.toBeNull()
-      expect(marker!.getAttribute('title')).toContain('Needs a second look')
+      // The marker says who flagged it, not why: the reason is kept on the request.
+      expect(marker!.getAttribute('title')).toBe(i18n.global.t('markers.flaggedByAdmin'))
       // The status pill is unchanged — flagging never touches status.
       expect(flaggedRow!.text()).toContain('Sent back')
       // And neither is the queue: the row is still counted under Open.
@@ -1162,7 +1165,7 @@ describe('RequestsListView', () => {
           ? Promise.reject(new ApiError(409, 'Illegal transition'))
           : Promise.resolve(),
       )
-      for (const checkbox of checkboxes) {
+      for (const checkbox of checkboxes.slice(0, 2)) {
         checkbox.dispatchEvent(new Event('change'))
       }
       await flushPromises()
@@ -1227,11 +1230,13 @@ describe('RequestsListView', () => {
       expect(rowsOf(wrapper).map((row) => row.text())).toEqual([
         expect.stringContaining('Acme Logistics B.V.'),
         expect.stringContaining('Nordwind Fracht GmbH'),
+  expect.stringContaining('Polder Data Services B.V.'),
       ])
 
       await header.trigger('click')
       expect(header.attributes('aria-sort')).toBe('descending')
       expect(rowsOf(wrapper).map((row) => row.text())).toEqual([
+        expect.stringContaining('Polder Data Services B.V.'),
         expect.stringContaining('Nordwind Fracht GmbH'),
         expect.stringContaining('Acme Logistics B.V.'),
       ])
@@ -1358,23 +1363,25 @@ describe('RequestsListView', () => {
       // Raw ISO order: CH < DE. Dutch region names invert it:
       // "Duitsland" (DE) < "Zwitserland" (CH). A comparator still keyed on
       // the raw code would put CH first here; the fix must put DE first.
-      const rows: OnboardingRequest[] = [
-        {
+      const rows: AdminOnboardingRequest[] = [
+        wire.adminOnboardingRequest({
+          createdAt: '2026-08-05T00:00:00Z',
           id: '33333333-3333-3333-3333-333333333331',
           status: 'NeedsReview',
           legalName: 'Helvetia Spedition AG',
           intakeCountry: 'CH',
           submittedAt: '2026-08-05T00:00:00Z',
           updatedAt: '2026-08-05T00:00:00Z',
-        },
-        {
+        }),
+        wire.adminOnboardingRequest({
+          createdAt: '2026-08-05T00:00:00Z',
           id: '33333333-3333-3333-3333-333333333332',
           status: 'NeedsReview',
           legalName: 'Nordwind Fracht GmbH',
           intakeCountry: 'DE',
           submittedAt: '2026-08-05T00:00:00Z',
           updatedAt: '2026-08-05T00:00:00Z',
-        },
+        }),
       ]
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce(rows)
 
@@ -1410,7 +1417,7 @@ describe('RequestsListView', () => {
       expect(wrapper.find('[data-testid="row-menu-send-back"]').exists()).toBe(true)
 
       await wrapper.find('[data-testid="row-menu-send-back"]').trigger('click')
-      expect(wrapper.find('[data-testid="row-modal-note-required"]').exists()).toBe(false)
+      expect(wrapper.get('[data-testid="row-modal-reason"]').element.closest('label')?.textContent).toContain('(optional)')
       expect(
         (wrapper.find('[data-testid="row-modal-confirm"]').element as HTMLButtonElement).disabled,
       ).toBe(false)
@@ -2459,7 +2466,7 @@ describe('RequestsListView', () => {
       const wrapper = await mountFilteredBy(make(), id)
 
       expect(wrapper.get('[data-testid="import-filter-notice"]').text()).toContain("This import's requests could not be found.")
-      expect(rowsOf(wrapper)).toHaveLength(2)
+      expect(rowsOf(wrapper)).toHaveLength(3)
       expect(wrapper.get('[data-testid="tab-needsAction"]').attributes('aria-selected')).toBe('true')
     })
   })

@@ -15,9 +15,18 @@ import { APP_ERROR_PATH } from '@/router/paths'
 
 export type { Layout } from '@basic-data-infrastructure/admin-portal/routes'
 
+// Let Vite drop the mock views and their chunks from the production build.
+const mockBuild = import.meta.env.VITE_DATA_SOURCE === 'mock'
+const mockActivityAvailable = mockBuild || (import.meta.env.MODE === 'test' && import.meta.env.VITE_DATA_SOURCE !== 'api')
+
+/**
+ * The admin portal's routes (ADR-00033): the standard table from `@basic-data-infrastructure/admin-portal`, with CTN's screens. In the
+ * mock build the dashboard is the design preview's, and the register-wide activity page is a design-preview destination
+ * until its route and endpoint are available. Exported for test routers.
+ */
 export const routes: RouteRecordRaw[] = createAdminPortalRoutes(
   {
-    dashboard: DashboardView,
+    dashboard: mockBuild ? () => import('@/views/admin/MockDashboardView.vue') : DashboardView,
     requests: RequestsListView,
     requestDetails: RequestDetailsView,
     newRequest: NewRequestView,
@@ -28,7 +37,20 @@ export const routes: RouteRecordRaw[] = createAdminPortalRoutes(
     systems: SystemsListView,
     error: AppErrorView,
   },
-  { errorPath: APP_ERROR_PATH, errorBrandKey: 'adminNav.title' },
+  {
+    errorPath: APP_ERROR_PATH,
+    errorBrandKey: 'adminNav.title',
+    extensionRoutes: mockActivityAvailable
+      ? [
+          {
+            path: '/admin/activity',
+            name: 'admin-activity',
+            component: () => import('@/views/admin/MockRegisterActivityView.vue'),
+            meta: { layout: 'admin', screenName: 'Activity' },
+          },
+        ]
+      : [],
+  },
 )
 
 /** A failed navigation otherwise ends silently; at minimum it reaches the console. */

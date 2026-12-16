@@ -81,7 +81,7 @@ onUnmounted(() => keepAlive.stop())
   </div>
   <div v-else data-testid="app-shell" class="flex h-dvh overflow-hidden">
     <AdminNav />
-    <main class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-canvas">
+    <main class="relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-canvas">
       <div v-if="access === 'admin'" class="min-w-0 flex-1">
         <RouterView />
       </div>

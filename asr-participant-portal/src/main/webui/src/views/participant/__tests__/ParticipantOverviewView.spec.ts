@@ -9,8 +9,9 @@ import { onboardingDataSource } from '@/data'
 import type { ParticipantSummary } from '@/data'
 import { i18n } from '@/i18n'
 import { useParticipantsStore } from '@/stores/participants'
+import * as wire from '@/data/mock/wire'
 
-const ACME: ParticipantSummary = { participantId: 'p-1', legalName: 'Acme Logistics B.V.', status: 'Active' }
+const ACME: ParticipantSummary = wire.participantSummary({ createdAt: '2026-01-04T09:00:00Z', participantId: 'p-1', legalName: 'Acme Logistics B.V.', status: 'Active' })
 
 interface MountOptions {
   /** The caller's participations; defaults to the one active Acme row. */
@@ -126,11 +127,10 @@ describe('ParticipantOverviewView', () => {
     [
       'two summaries',
       [
-        { participantId: 'p-1', legalName: 'Acme B.V.', status: 'Active' },
-        { participantId: 'p-2', legalName: 'Beta B.V.', status: 'Active' },
+        wire.participantSummary({ createdAt: '2026-01-04T09:00:00Z', participantId: 'p-1', legalName: 'Acme B.V.', status: 'Active' }),
+        wire.participantSummary({ createdAt: '2026-01-04T09:00:00Z', participantId: 'p-2', legalName: 'Beta B.V.', status: 'Active' }),
       ],
     ],
-    ['one summary without a status', [{ participantId: 'p-1', legalName: 'Acme B.V.' }]],
   ]
 
   it.each(noLeadRows)('renders no lead for %s', async (_name, summaries) => {

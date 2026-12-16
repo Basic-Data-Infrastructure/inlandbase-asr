@@ -2,10 +2,10 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import Select from 'primevue/select'
 
 import {
   countryConfigForRouteParam,
+  DE_REGISTER_TYPES,
   enteredIdentifierDisplay,
   registerIdField,
   registrationFieldSpecs,
@@ -23,17 +23,16 @@ import {
   requiredFieldProblems,
   type FieldProblem,
 } from '@/lib/requiredFieldValidation'
-import { submitRegistration, type FieldViolation, type IntakeFailure } from '@/data/publicIntake'
+import { registerApplicant, type FieldViolation, type IntakeFailure } from '@/data/publicIntake'
 import { onboardingDataSource, type FieldOption, type IntakeDescriptor } from '@/data'
 import { landAfterLogin } from '@/auth/landing'
 import { reauthenticate } from '@/auth'
 import { fullPageNavigate } from '@/lib/navigation'
 import { usePublicIntakeSession } from '@/auth/publicIntake'
 import { LEGAL_NAME_MAX_LENGTH } from '@/lib/validationLimits'
-import { FIELD_SELECT_PT } from '@/lib/fieldSelect'
-import RequiredMarker from '@/components/RequiredMarker.vue'
-import { requiredMarkerId } from '@/components/requiredMarker'
-import ValidationSummary from '@/components/ValidationSummary.vue'
+import FieldSelect from '@/components/FieldSelect.vue'
+import FormField from '@/components/FormField.vue'
+import { FIELD_CONTROL } from '@/lib/formField'
 
 /**
  * The public landing + registration screen (COMP-286/289, D5). One rich
@@ -82,6 +81,10 @@ const selectedCode = computed<RegistrationCountryCode>({
     void navigateToCountry(code)
   },
 })
+/** The country dropdown's options, each country under its name in the current language. */
+const countryOptions = computed(() =>
+  REGISTRATION_COUNTRY_CODES.map((code) => ({ value: code, label: t(REGISTRATION_COUNTRIES[code].nameKey) })),
+)
 
 /**
  * DE's register-court options, loaded at runtime from the intake descriptor
@@ -95,15 +98,27 @@ const courtOptionsError = ref(false)
 const config = computed<RegistrationCountryConfig>(() => {
   const base = REGISTRATION_COUNTRIES[selectedCode.value]
   if (base.code !== 'DE') return base
+  // Germany asks one register number here, like NL and BE ("HRB 12345" or just the digits). The court
+  // and the type come later, in step 1 of the wizard, so the public page asks nothing twice.
   return {
     ...base,
-    idFields: base.idFields.map((idField) =>
-      idField.name === 'registerCourt'
-        ? { ...idField, richOptions: courtOptions.value ?? [] }
-        : idField,
-    ),
+    idFields: base.idFields
+      .filter((idField) => idField.name === 'registerNumber')
+      .map((idField) => ({ ...idField, format: undefined, formatErrorKey: undefined })),
   }
 })
+
+/** Splits a German register number as written ("HRB 12345") into its type and digits. */
+function splitGermanRegisterNumber(value: string): { registerType: string; registerNumber: string } {
+  const compact = value.trim()
+  const type = DE_REGISTER_TYPES.find((candidate) =>
+    compact.toUpperCase().startsWith(candidate.toUpperCase()),
+  )
+  return {
+    registerType: type ?? '',
+    registerNumber: (type ? compact.slice(type.length) : compact).replace(/\D/g, ''),
+  }
+}
 
 /**
  * The country whose descriptor {@link resolveDescriptor} last resolved (fetch
@@ -230,31 +245,9 @@ const fieldMessages = computed<Record<string, string>>(() => {
   return messages
 })
 
-/** Required-but-empty fields still carrying only the quiet marker. */
-function showsRequiredMarker(name: RegistrationFieldName): boolean {
-  return (
-    !fieldMessages.value[name] &&
-    localProblems.value.some((problem) => problem.name === name && problem.kind === 'missing')
-  )
-}
-
-/**
- * What a control describes itself by: exactly one id, or none (COMP-868). A
- * message and the quiet marker are mutually exclusive by construction —
- * {@link showsRequiredMarker} renders the badge only while the field has no
- * message — so the badge is gone by the time a sentence exists and there is
- * never a second id to point at.
- *
- * That exclusivity is the accessibility decision, not an accident of the code:
- * once a field errors, the error sentence is the useful announcement, and
- * "required" restates what the sentence already says. So the error wins, the
- * marker speaks only while the field is quietly waiting (COMP-826/805), and
- * neither leaves an idref behind once its element is gone.
- */
+/** What a control describes itself by: its error message while it has one, otherwise nothing. */
 function fieldDescribedBy(name: RegistrationFieldName): string | undefined {
-  if (fieldMessages.value[name]) return fieldMessageId(name)
-  if (showsRequiredMarker(name)) return requiredMarkerId(name)
-  return undefined
+  return fieldMessages.value[name] ? fieldMessageId(name) : undefined
 }
 
 /**
@@ -366,6 +359,9 @@ function buildPayload(): Record<string, unknown> {
   for (const idField of config.value.idFields) {
     payload[idField.name] = (idValues[idField.name] ?? '').trim()
   }
+  if (config.value.code === 'DE') {
+    Object.assign(payload, { registerCourt: '' }, splitGermanRegisterNumber(idValues.registerNumber ?? ''))
+  }
   return payload
 }
 
@@ -381,8 +377,12 @@ async function submit() {
   submitting.value = true
   clearErrors()
   try {
-    const result = await submitRegistration(REGISTRATION_INTAKE_ENDPOINTS[config.value.code], buildPayload())
+    const result = await registerApplicant(config.value.code, REGISTRATION_INTAKE_ENDPOINTS[config.value.code], buildPayload())
     if (result.ok) {
+      if (result.alreadySignedIn) {
+        await router.push({ name: 'my-request-apply', query: { requestId: result.id } })
+        return
+      }
       // Without a `sub` the email belongs to an already-claimed account: its
       // holder has a password, so they log in and land on the new request.
       if (!result.applicantUserId) {
@@ -468,19 +468,17 @@ function memberLogin() {
   void landAfterLogin()
 }
 
-const fieldLabel = 'flex flex-col gap-[6px] text-[12.5px] font-medium text-ink'
-const fieldInput =
-  'h-[42px] rounded-[9px] border border-line-strong bg-white px-[13px] text-[14px] font-normal text-ink aria-invalid:border-status-rejected'
-const errorText = 'text-[12px] font-medium text-status-rejected'
+const fieldInput = FIELD_CONTROL
+const errorText = 'text-hint font-medium text-status-rejected'
 </script>
 
 <template>
-  <div data-testid="register-view" class="relative">
+  <div data-testid="register-view" class="relative flex flex-1 flex-col">
     <!-- The two-column split. Named so the responsive-collapse assertion has a
          handle that does not depend on it being this element's first child. -->
     <div
       data-testid="register-split"
-      class="grid min-h-[640px] grid-cols-1 desktop:grid-cols-[1.05fr_0.95fr]"
+      class="grid min-h-[640px] flex-1 grid-cols-1 desktop:grid-cols-[1.05fr_0.95fr]"
     >
       <!-- LEFT: marketing panel -->
       <div class="flex flex-col justify-center bg-white px-8 py-16 desktop:px-14">
@@ -490,7 +488,7 @@ const errorText = 'text-[12px] font-medium text-status-rejected'
           {{ t('public.register.marketing.eyebrow') }}
         </span>
         <h1
-          class="mt-[18px] max-w-[9ch] text-[44px] leading-[1.05] font-bold tracking-[-0.025em] text-ink"
+          class="mt-[18px] max-w-[9ch] text-hero-title leading-[1.05] font-bold tracking-[-0.025em] text-ink max-desktop:max-w-none max-desktop:text-hero-title-phone wrap-break-word"
         >
           {{ t('public.landing.title') }}
         </h1>
@@ -549,12 +547,13 @@ const errorText = 'text-[12px] font-medium text-status-rejected'
           {{ registerError }}
         </p>
 
-        <form ref="formEl" class="mt-[26px] flex flex-col gap-4" @submit.prevent="submit">
-          <label :class="fieldLabel">
-            <span class="flex items-center gap-2">
-              {{ t('public.register.fields.legalName') }}
-              <RequiredMarker v-if="showsRequiredMarker('legalName')" field="legalName" />
-            </span>
+        <form ref="formEl" novalidate class="mt-[26px] flex flex-col gap-4" @submit.prevent="submit">
+          <FormField
+            :label="t('public.register.fields.legalName')"
+            :error="fieldMessages.legalName"
+            :error-id="fieldMessageId('legalName')"
+            error-testid="error-legalName"
+          >
             <input
               v-model="legalName"
               data-testid="field-legalName"
@@ -566,15 +565,7 @@ const errorText = 'text-[12px] font-medium text-status-rejected'
               :placeholder="t('public.register.fields.legalNamePlaceholder')"
               @blur="validateField('legalName')"
             />
-            <span
-              v-if="fieldMessages.legalName"
-              :id="fieldMessageId('legalName')"
-              data-testid="error-legalName"
-              :class="errorText"
-            >
-              {{ fieldMessages.legalName }}
-            </span>
-          </label>
+          </FormField>
 
           <!-- Country + the country's id field(s) share a 2-col grid: NL/BE fill
                one row (Country + one id), DE flows to a 2x2 (Country + register
@@ -586,63 +577,36 @@ const errorText = 'text-[12px] font-medium text-status-rejected'
             class="grid gap-[14px]"
             :class="identifierGridColumns"
           >
-            <label :class="fieldLabel">
-              {{ t('public.register.countryLabel') }}
-              <select v-model="selectedCode" data-testid="country-select" :class="fieldInput">
-                <option v-for="code in REGISTRATION_COUNTRY_CODES" :key="code" :value="code">
-                  {{ t(REGISTRATION_COUNTRIES[code].nameKey) }}
-                </option>
-              </select>
-            </label>
-
-            <label v-for="idField in config.idFields" :key="idField.name" :class="fieldLabel">
-              <span class="flex items-center gap-2">
-                {{ t(idField.labelKey) }}
-                <RequiredMarker v-if="showsRequiredMarker(idField.name)" :field="idField.name" />
-              </span>
-              <!-- DE register court (COMP-810): a filterable, closed-set Select
-                   over the descriptor's runtime option list — a plain
-                   `<select>` is not usable at 116 entries, and free-text entry
-                   of an unresolvable court is exactly what this closes off.
-                   The test id and aria wiring go on the inner combobox
-                   (`pt.label`), the element that takes focus — on the root
-                   `div` a screen reader never announces them. -->
-              <Select
-                v-if="idField.richOptions"
-                v-model="idValues[idField.name]"
-                :options="[...idField.richOptions]"
-                option-label="label"
-                option-value="value"
-                filter
-                :placeholder="t('public.register.fields.registerCourtPlaceholder')"
-                :pt="{
-                  root: { class: fieldInput },
-                  label: {
-                    class: FIELD_SELECT_PT.label,
-                    'data-testid': `field-${idField.name}`,
-                    'aria-required': 'true',
-                    'aria-invalid': fieldInvalid(idField.name),
-                    'aria-describedby': fieldDescribedBy(idField.name),
-                  },
-                  dropdown: { class: FIELD_SELECT_PT.dropdown },
-                }"
+            <FormField :label="t('public.register.countryLabel')">
+              <FieldSelect
+                v-model="selectedCode"
+                :options="countryOptions"
+                :label="t('public.register.countryLabel')"
+                testid="country-select"
               />
-              <select
-                v-else-if="idField.options"
+            </FormField>
+
+            <FormField
+              v-for="idField in config.idFields"
+              :key="idField.name"
+              :label="t(idField.labelKey)"
+              :error="fieldMessages[idField.name]"
+              :error-id="fieldMessageId(idField.name)"
+              :error-testid="`error-${idField.name}`"
+            >
+              <!-- DE register court and type: closed choices, so an unresolvable court can never be typed. The court
+                   list is long and gets a search box; the six register types do not. -->
+              <FieldSelect
+                v-if="idField.richOptions || idField.options"
                 v-model="idValues[idField.name]"
-                :data-testid="`field-${idField.name}`"
-                aria-required="true"
-                :aria-invalid="fieldInvalid(idField.name)"
-                :aria-describedby="fieldDescribedBy(idField.name)"
-                :class="fieldInput"
-              >
-                <option value="" disabled>
-                  {{ t('public.register.fields.registerTypePlaceholder') }}
-                </option>
-                <option v-for="option in idField.options" :key="option" :value="option">
-                  {{ option }}
-                </option>
-              </select>
+                :options="idField.richOptions ?? idField.options ?? []"
+                :placeholder="t(idField.richOptions ? 'public.register.fields.registerCourtPlaceholder' : 'public.register.fields.registerTypePlaceholder')"
+                :label="t(idField.labelKey)"
+                :testid="`field-${idField.name}`"
+                required
+                :invalid="fieldInvalid(idField.name) === 'true'"
+                :describedby="fieldDescribedBy(idField.name)"
+              />
               <input
                 v-else
                 v-model="idValues[idField.name]"
@@ -661,22 +625,16 @@ const errorText = 'text-[12px] font-medium text-status-rejected'
               >
                 {{ t('public.register.errors.registerCourtOptionsUnavailable') }}
               </span>
-              <span
-                v-if="fieldMessages[idField.name]"
-                :id="fieldMessageId(idField.name)"
-                :data-testid="`error-${idField.name}`"
-                :class="errorText"
-              >
-                {{ fieldMessages[idField.name] }}
-              </span>
-            </label>
+            </FormField>
           </div>
 
-          <label :class="fieldLabel">
-            <span class="flex items-center gap-2">
-              {{ t('public.register.fields.contactEmail') }}
-              <RequiredMarker v-if="showsRequiredMarker('applicantEmail')" field="applicantEmail" />
-            </span>
+          <FormField
+            :label="t('public.register.fields.contactEmail')"
+            :error="fieldMessages.applicantEmail"
+            :error-id="fieldMessageId('applicantEmail')"
+            error-testid="error-applicantEmail"
+            :hint="t('public.register.fields.contactEmailHint')"
+          >
             <input
               v-model="email"
               data-testid="field-applicantEmail"
@@ -688,20 +646,7 @@ const errorText = 'text-[12px] font-medium text-status-rejected'
               :placeholder="t('public.register.fields.contactEmailPlaceholder')"
               @blur="validateField('applicantEmail')"
             />
-            <span class="text-[11.5px] font-normal text-ink-muted">
-              {{ t('public.register.fields.contactEmailHint') }}
-            </span>
-            <span
-              v-if="fieldMessages.applicantEmail"
-              :id="fieldMessageId('applicantEmail')"
-              data-testid="error-applicantEmail"
-              :class="errorText"
-            >
-              {{ fieldMessages.applicantEmail }}
-            </span>
-          </label>
-
-          <ValidationSummary :problems="summaryProblems" />
+          </FormField>
 
           <p
             v-if="formError"

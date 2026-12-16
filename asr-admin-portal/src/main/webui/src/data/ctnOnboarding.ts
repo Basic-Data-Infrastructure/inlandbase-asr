@@ -83,23 +83,25 @@ export function createApiCtnOnboarding(options: ApiDataSourceOptions = {}): CtnO
 /** The deterministic in-memory twin over Core's mock queue. */
 export const mockCtnOnboarding: CtnOnboarding = {
   createOnboardingRequestAsAdmin({ country, request }) {
+    const now = new Date().toISOString()
     // Intake lands in Created, mirroring the real backend; submittedAt stays null until the applicant submits.
     const created = mockRequestQueue.add({
       status: 'Created',
       legalName: request.legalName,
       applicantEmail: request.applicantEmail,
       intakeCountry: country,
-      updatedAt: new Date().toISOString(),
-      rollup: 'WAITING',
-      applicantName: request.applicantName,
-      street: request.street,
-      houseNumber: request.houseNumber,
-      addition: request.addition,
-      postalCode: request.postalCode,
-      city: request.city,
-      countryCode: request.countryCode,
+      createdAt: now,
+      updatedAt: now,
+      applicantName: request.applicantName ?? null,
+      street: request.street ?? null,
+      houseNumber: request.houseNumber ?? null,
+      addition: request.addition ?? null,
+      postalCode: request.postalCode ?? null,
+      city: request.city ?? null,
+      countryCode: request.countryCode ?? null,
     })
-    return Promise.resolve({ id: created.id! })
+    // The mock finds no duplicate open request, so it answers no warning.
+    return Promise.resolve({ id: created.id!, warning: null })
   },
 }
 

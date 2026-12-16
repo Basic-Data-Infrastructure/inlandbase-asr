@@ -24,6 +24,17 @@ import {
 } from '@/lib/wizardDraftStorage'
 import type { WizardForm } from '../wizardForm'
 import { STOCK_PREFIX, expectContentColumn } from '@/__tests__/responsiveContract'
+import * as wire from '@/data/mock/wire'
+
+/**
+ * The submitted fixture as a request still being filled in: In progress, with no address and no signed terms, so the
+ * wizard has those still to do and a test's own answers are the only ones on the form.
+ */
+function asUnfilledInProgress(request: OnboardingRequest): void {
+  request.status = 'InProgress'
+  for (const key of ['street', 'houseNumber', 'postalCode', 'city'] as const) request[key] = null
+  request.termsAndConditionsSigned = null
+}
 
 const UNREACHABLE_DETAIL = 'The backend is unreachable'
 const TIMEOUT_DETAIL = 'The backend did not answer in time'
@@ -63,6 +74,7 @@ function verificationOnFile(
     flagged: false,
     // Agrees with the flags, as the backend derives all three from the one evidence.
     status: overrides.matched ? 'Approved' : overrides.flagged ? 'Rejected' : 'Pending',
+    assuranceLevel: null,
     verifiedAt: '2026-01-01T00:00:00Z',
     details: {},
     ...overrides,
@@ -80,6 +92,8 @@ function buildTestRequest(overrides: Partial<OnboardingRequest> = {}): Onboardin
     houseNumber: '1',
     postalCode: '3000 AA',
     city: 'Rotterdam',
+    // Required on Step 1 since the designer made the phone mandatory (2026-11-23), so a complete request has one.
+    representativePhone: '+31 10 123 4567',
     intakeCountry: 'NL',
     identifiers: [kvkIdentifier('68750110')],
     ...overrides,
@@ -88,20 +102,22 @@ function buildTestRequest(overrides: Partial<OnboardingRequest> = {}): Onboardin
 
 /** A stored German register identifier (an EUID), as the service returns it. */
 function euidIdentifier(euid: string): NonNullable<OnboardingRequest['identifiers']>[number] {
-  return {
+  return wire.identifier({
+    validationStatus: 'Pending',
     id: `euid-${euid}`,
     label: `EUID ${euid}`,
     identifierUri: { scheme: { value: 'urn:bdi:legal-id:euid' }, value: euid },
-  }
+  })
 }
 
 /** A stored Dutch register identifier, as the service returns it. */
 function kvkIdentifier(kvkNumber: string): NonNullable<OnboardingRequest['identifiers']>[number] {
-  return {
+  return wire.identifier({
+    validationStatus: 'Pending',
     id: `kvk-${kvkNumber}`,
     label: `KvK ${kvkNumber}`,
     identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: kvkNumber },
-  }
+  })
 }
 
 /**
@@ -132,6 +148,37 @@ async function mountAt(
   return wrapper
 }
 
+/** Lets the address field's search run: it waits 150 ms after the last key, under real or fake timers. */
+async function waitForAddressSearch(): Promise<void> {
+  if (vi.isFakeTimers()) await vi.advanceTimersByTimeAsync(200)
+  else await new Promise((resolve) => setTimeout(resolve, 200))
+  await flushPromises()
+}
+
+/** Types `query` into the one "Registered address" search field and waits for its list. */
+async function searchAddress(wrapper: VueWrapper, query: string): Promise<void> {
+  await wrapper.get('[data-testid="field-address"]').setValue(query)
+  await waitForAddressSearch()
+}
+
+/**
+ * Opens the separate street, house number, addition, postcode and city fields. They are hidden behind the one
+ * address search field and open only when a search finds nothing, as for an address the list does not know.
+ */
+/** Searches the address field for `query` and picks the first address it lists, as the applicant clicks it. */
+async function pickAddress(wrapper: VueWrapper, query: string): Promise<void> {
+  await searchAddress(wrapper, query)
+  const option = document.body.querySelector<HTMLElement>('[role="option"]')
+  expect(option, `the address search lists nothing for "${query}"`).not.toBeNull()
+  option!.click()
+  await flushPromises()
+}
+
+async function openManualAddress(wrapper: VueWrapper): Promise<void> {
+  await searchAddress(wrapper, 'Onvindbare Laan 999')
+  expect(wrapper.find('[data-testid="manual-address"]').exists()).toBe(true)
+}
+
 /**
  * Acceptance happens from inside the terms modal, not an external
  * checkbox: open it, let the version+PDF load off the mock data source, then
@@ -158,6 +205,8 @@ function stubTermsViewer(version = '2.0.0') {
     locale: 'en',
     isCurrent: true,
     documentId: 'doc-1',
+    fileName: `terms_en_${version}.pdf`,
+    createdAt: '2026-01-01T00:00:00Z',
   })
   const downloadDocument = vi.spyOn(onboardingDataSource, 'downloadDocument').mockResolvedValue(pdf)
   const createObjectURL = vi.fn(() => 'blob:mock-terms')
@@ -182,9 +231,7 @@ describe('ApplicationWizardView', () => {
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockImplementation(async (id) => {
       const requests = buildOnboardingRequestFixtures()
       const request = structuredClone(requests.find((r) => r.id === id))
-      if (request && id === SUBMITTED_ID) {
-        request.status = 'InProgress'
-      }
+      if (request && id === SUBMITTED_ID) asUnfilledInProgress(request)
       return request || Promise.reject(new Error(`No onboarding request with id ${id}`))
     })
   })
@@ -288,11 +335,13 @@ describe('ApplicationWizardView', () => {
 
     // Complete Step 1
     await wrapper.get('[data-testid="field-legal-name"]').setValue('Acme B.V.')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Kade')
     await wrapper.get('[data-testid="field-house-number"]').setValue('1')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('3000 AA')
     await wrapper.get('[data-testid="field-city"]').setValue('Rotterdam')
     await wrapper.get('[data-testid="field-representative-name"]').setValue('Anneke de Vries')
+    await wrapper.get('[data-testid="field-representative-phone"]').setValue('+31 6 1234 5678')
 
     // Tab 2 unlocked, Tab 3 still locked (Step 2 not yet verified)
     expect(tabs[1].attributes('disabled')).toBeUndefined()
@@ -343,6 +392,7 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('Acme Renamed B.V.')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Kade')
     await wrapper.get('[data-testid="field-house-number"]').setValue('1')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('3000 AA')
@@ -400,6 +450,7 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('')
     await wrapper.get('[data-testid="field-house-number"]').setValue('')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('')
@@ -429,6 +480,7 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     expect(wrapper.get('[data-testid="field-legal-name"]').attributes('aria-required')).toBe('true')
+    await openManualAddress(wrapper)
     expect(wrapper.get('[data-testid="field-street"]').attributes('aria-required')).toBe('true')
     expect(wrapper.get('[data-testid="field-house-number"]').attributes('aria-required')).toBe(
       'true',
@@ -447,53 +499,52 @@ describe('ApplicationWizardView', () => {
     ).toBeUndefined()
   })
 
-  it('Step 1 names the still-empty required fields after interaction, not on entry', async () => {
-    // The fixture carries a legalName and a representative but no address at all,
-    // so the address fields are exactly the ones still outstanding.
+  it('Step 1 names the still-empty required fields at the fields after interaction, not on entry', async () => {
+    // The fixture carries a legalName and a representative but no address and no phone, so the address search
+    // field and the phone are exactly the ones still outstanding. Rewritten from the old required summary: the
+    // redesigned Step 1 (KvK lookup) shows each message at its own field and has no summary list.
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
+    const details = wrapper.get('[data-testid="step-your-details"]')
 
-    // Not there on very first landing (COMP-908).
-    expect(wrapper.get('[data-testid="step-your-details"]').find('[data-testid="required-summary"]').exists()).toBe(false)
+    // Nothing on very first landing: applicants found an immediate red list off-putting.
+    expect(details.find('[data-testid^="error-"]').exists()).toBe(false)
+    expect(details.find('[data-testid="required-summary"]').exists()).toBe(false)
 
-    // Trigger an interaction (Next) to surface it.
+    // Trigger an interaction (Next) to surface them.
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
 
-    const summary = wrapper.get('[data-testid="step-your-details"]').get('[data-testid="required-summary"]')
-    expect(summary.text()).toContain('Street')
-    expect(summary.text()).toContain('House number')
-    expect(summary.text()).toContain('Postcode')
-    expect(summary.text()).toContain('City')
-    // Already-filled required fields and the optional ones stay out of it.
-    expect(summary.text()).not.toContain('Registered name')
-    expect(summary.text()).not.toContain('Full name')
-    expect(summary.text()).not.toContain('Addition')
+    expect(details.get('[data-testid="error-address"]').text()).toBe('This field is required.')
+    expect(details.get('[data-testid="field-address"]').attributes('aria-invalid')).toBe('true')
+    expect(details.get('[data-testid="error-representative-phone"]').text()).toBe('This field is required.')
+    // Already-filled required fields and the optional ones stay without a message.
+    expect(details.find('[data-testid="error-legal-name"]').exists()).toBe(false)
+    expect(details.find('[data-testid="error-representative-name"]').exists()).toBe(false)
+    expect(details.find('[data-testid="error-addition"]').exists()).toBe(false)
+    // Still no summary list: the message sits at the field.
+    expect(details.find('[data-testid="required-summary"]').exists()).toBe(false)
   })
 
-  it('Step 1 drops a field from the required summary as soon as it is filled', async () => {
+  it('Step 1 drops the address message as soon as an address is picked', async () => {
+    // Rewritten from the old required summary: the message is at the address field, and picking goes.
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
-    // Surface the summary first.
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
+    expect(wrapper.find('[data-testid="error-address"]').exists()).toBe(true)
 
-    const summary = wrapper.get('[data-testid="step-your-details"]').get('[data-testid="required-summary"]')
-    await wrapper.get('[data-testid="field-street"]').setValue('Kade')
-    expect(summary.text()).not.toContain('Street')
+    await pickAddress(wrapper, '3011AD 40')
 
-    await wrapper.get('[data-testid="field-house-number"]').setValue('1')
-    await wrapper.get('[data-testid="field-postal-code"]').setValue('3000 AA')
-    await wrapper.get('[data-testid="field-city"]').setValue('Rotterdam')
-
-    // Nothing outstanding left, so the summary itself goes away.
-    expect(wrapper.get('[data-testid="step-your-details"]').find('[data-testid="required-summary"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="error-address"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="field-address"]').attributes('aria-invalid')).toBeUndefined()
   })
 
-  it('Step 1 required summary blocks forward navigation while required fields are outstanding (TDR-CORE-0057)', async () => {
+  it('Step 1 field errors block forward navigation while required fields are outstanding (TDR-CORE-0057)', async () => {
+    // Rewritten from the old required summary: the field messages are what Next surfaces now.
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
-    expect(wrapper.get('[data-testid="step-your-details"]').find('[data-testid="required-summary"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="step-your-details"]').find('[data-testid^="error-"]').exists()).toBe(false)
 
-    // Surface it, then check it blocks Next and step 3 tab.
+    // Surface them, then check they block Next and the step 3 tab.
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
-    expect(wrapper.get('[data-testid="step-your-details"]').find('[data-testid="required-summary"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="step-your-details"]').find('[data-testid="error-address"]').exists()).toBe(true)
 
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
     await flushPromises()
@@ -516,35 +567,38 @@ describe('ApplicationWizardView', () => {
     expect(completeWrapper.get('[data-testid="step-your-details"]').isVisible()).toBe(false)
   })
 
-  it('Step 1 renders the required-summary heading per locale', async () => {
+  it('Step 1 renders the required message at the field per locale', async () => {
+    // Rewritten from the old required-summary heading, which the redesigned Step 1 no longer has.
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     // Surface it.
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
     const details = wrapper.get('[data-testid="step-your-details"]')
 
-    const headings = new Map<string, string>()
+    const messages = new Map<string, string>()
     for (const locale of ['en-GB', 'nl-NL', 'de-DE'] as const) {
       i18n.global.locale.value = locale
+      await wrapper.get('[data-testid="wizard-next"]').trigger('click')
       await flushPromises()
-      headings.set(locale, details.get('[data-testid="required-summary-heading"]').text())
+      messages.set(locale, details.get('[data-testid="error-address"]').text())
     }
 
-    expect(headings.get('en-GB')).toContain('still missing')
-    expect(headings.get('nl-NL')).toContain('ontbreken nog')
-    expect(headings.get('de-DE')).toContain('fehlen noch')
+    expect(messages.get('en-GB')).toBe('This field is required.')
+    expect(messages.get('nl-NL')).toBe('Dit veld is verplicht.')
+    expect(messages.get('de-DE')).toBe('Dieses Feld ist erforderlich.')
 
     // The wording must stay status-neutral: the wizard is opened for
     // already-submitted requests too, so a "before you can submit" phrasing
     // would be false in exactly the state these tests mount.
-    for (const heading of headings.values()) {
-      expect(heading).not.toMatch(/submit|indienen|einreichen/i)
+    for (const message of messages.values()) {
+      expect(message).not.toMatch(/submit|indienen|einreichen/i)
     }
   })
 
   it('Step 1 clears the required message as soon as the field is filled without needing blur (TDR-CORE-0057)', async () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('')
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
     expect(wrapper.find('[data-testid="error-street"]').exists()).toBe(true)
@@ -558,11 +612,13 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('Acme B.V.')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Kade')
     await wrapper.get('[data-testid="field-house-number"]').setValue('1')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('3000 AA')
     await wrapper.get('[data-testid="field-city"]').setValue('Rotterdam')
     await wrapper.get('[data-testid="field-representative-name"]').setValue('Anneke de Vries')
+    await wrapper.get('[data-testid="field-representative-phone"]').setValue('+31 6 1234 5678')
 
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
     await flushPromises()
@@ -585,6 +641,7 @@ describe('ApplicationWizardView', () => {
     expect(wrapper.find('[data-testid="error-street"]').exists()).toBe(false)
 
     // Touch and blur an empty field
+    await openManualAddress(wrapper)
     const street = wrapper.get('[data-testid="field-street"]')
     await street.trigger('focus')
     await street.trigger('blur')
@@ -601,11 +658,13 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('Acme Auto-Save B.V.')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Havenweg')
     await wrapper.get('[data-testid="field-house-number"]').setValue('42')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('1012 AB')
     await wrapper.get('[data-testid="field-city"]').setValue('Amsterdam')
     await wrapper.get('[data-testid="field-representative-name"]').setValue('Jan Jansen')
+    await wrapper.get('[data-testid="field-representative-phone"]').setValue('+31 6 1234 5678')
 
     // Advancing via Next triggers auto-save
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
@@ -629,11 +688,13 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('Acme Auto-Save B.V.')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Havenweg')
     await wrapper.get('[data-testid="field-house-number"]').setValue('42')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('1012 AB')
     await wrapper.get('[data-testid="field-city"]').setValue('Amsterdam')
     await wrapper.get('[data-testid="field-representative-name"]').setValue('Jan Jansen')
+    await wrapper.get('[data-testid="field-representative-phone"]').setValue('+31 6 1234 5678')
 
     // First click triggers auto-save.
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
@@ -660,11 +721,13 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('Acme B.V.')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Kade')
     await wrapper.get('[data-testid="field-house-number"]').setValue('1')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('3000 AA')
     await wrapper.get('[data-testid="field-city"]').setValue('Rotterdam')
     await wrapper.get('[data-testid="field-representative-name"]').setValue('Anneke de Vries')
+    await wrapper.get('[data-testid="field-representative-phone"]').setValue('+31 6 1234 5678')
 
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
     await flushPromises()
@@ -689,6 +752,7 @@ describe('ApplicationWizardView', () => {
 
     // Clear a field on Step 1: previously unlocked tabs 2 and 3 remain unlocked
     const tabs = wrapper.findAll('[data-testid="wizard-step-tab"]')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('')
     await flushPromises()
     expect(tabs[1].attributes('disabled')).toBeUndefined()
@@ -741,11 +805,13 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath('de-req-1'), true)
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('GmbH Test')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Hauptstr')
     await wrapper.get('[data-testid="field-house-number"]').setValue('10')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('10115')
     await wrapper.get('[data-testid="field-city"]').setValue('Berlin')
     await wrapper.get('[data-testid="field-representative-name"]').setValue('Hans Schmidt')
+    await wrapper.get('[data-testid="field-representative-phone"]').setValue('+31 6 1234 5678')
     await wrapper.get('[data-testid="field-registerNumber"]').setValue('Invalid-Format-!')
 
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
@@ -761,11 +827,13 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID), true)
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('Acme B.V.')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Kade')
     await wrapper.get('[data-testid="field-house-number"]').setValue('1')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('3000 AA')
     await wrapper.get('[data-testid="field-city"]').setValue('Rotterdam')
     await wrapper.get('[data-testid="field-representative-name"]').setValue('Anneke de Vries')
+    await wrapper.get('[data-testid="field-representative-phone"]').setValue('+31 6 1234 5678')
     await wrapper.get('[data-testid="field-addition"]').setValue('A'.repeat(HOUSE_NUMBER_MAX_LENGTH + 1))
 
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
@@ -782,6 +850,7 @@ describe('ApplicationWizardView', () => {
 
     // Street renders above the representative's name, so it must win the focus.
     await wrapper.get('[data-testid="field-legal-name"]').setValue('Acme B.V.')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('')
     await wrapper.get('[data-testid="field-house-number"]').setValue('1')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('3000 AA')
@@ -827,14 +896,14 @@ describe('ApplicationWizardView', () => {
       id: 'be-extract-1',
       intakeCountry: 'BE',
       identifiers: [
-        { id: 'id-vat', identifierUri: { scheme: { value: 'urn:bdi:legal-id:vat' }, value: 'BE0899123456' } },
-        { id: 'id-kbo', identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0899123456' } },
+        wire.identifier({ label: 'BE0899123456', validationStatus: 'Pending', id: 'id-vat', identifierUri: { scheme: { value: 'urn:bdi:legal-id:vat' }, value: 'BE0899123456' } }),
+        wire.identifier({ label: 'KBO 0899123456', validationStatus: 'Pending', id: 'id-kbo', identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0899123456' } }),
       ],
     })
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(beRequest)
     const upload = vi
       .spyOn(onboardingDataSource, 'uploadEvidenceDocument')
-      .mockResolvedValue({ id: 'ev-x', type: 'RegisterExtractDocument' })
+      .mockResolvedValue(wire.evidence({ validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-x', type: 'RegisterExtractDocument' }))
     const wrapper = await mountAt(applyPath('be-extract-1', '&step=2'))
     const file = new File(['pdf'], 'uittreksel.pdf', { type: 'application/pdf' })
 
@@ -854,7 +923,7 @@ describe('ApplicationWizardView', () => {
         id: `no-extract-${country}`,
         intakeCountry: country,
         identifiers: [
-          { id: 'id-kbo', identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0899123456' } },
+          wire.identifier({ label: 'KBO 0899123456', validationStatus: 'Pending', id: 'id-kbo', identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0899123456' } }),
         ],
       }),
     )
@@ -870,11 +939,13 @@ describe('ApplicationWizardView', () => {
         id: 'be-extract-2',
         intakeCountry: 'BE',
         identifiers: [
-          {
+          wire.identifier({
+            label: 'KBO 0899123456',
+            validationStatus: 'Pending',
             id: 'id-kbo',
             identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0899123456' },
-            evidences: [{ id: 'ev-x', type: 'RegisterExtractDocument', validationStatus: 'Pending' }],
-          },
+            evidences: [wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-x', type: 'RegisterExtractDocument', validationStatus: 'Pending' })],
+          }),
         ],
       }),
     )
@@ -889,6 +960,7 @@ describe('ApplicationWizardView', () => {
     const put = vi.spyOn(ctnOnboarding, 'editMyOnboardingRequest')
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('')
     await wrapper.get('[data-testid="wizard-cancel"]').trigger('click')
     await flushPromises()
@@ -909,11 +981,13 @@ describe('ApplicationWizardView', () => {
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     await wrapper.get('[data-testid="field-legal-name"]').setValue('A'.repeat(LEGAL_NAME_MAX_LENGTH + 1))
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('Kade')
     await wrapper.get('[data-testid="field-house-number"]').setValue('1')
     await wrapper.get('[data-testid="field-postal-code"]').setValue('3011 AB')
     await wrapper.get('[data-testid="field-city"]').setValue('Rotterdam')
     await wrapper.get('[data-testid="field-representative-name"]').setValue('Anneke de Vries')
+    await wrapper.get('[data-testid="field-representative-phone"]').setValue('+31 6 1234 5678')
 
     // Next refuses — stays on Step 1 and leaves the message behind.
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
@@ -1059,11 +1133,12 @@ describe('ApplicationWizardView', () => {
           intakeCountry: 'BE',
           postalCode: '1000',
           identifiers: [
-            {
+            wire.identifier({
+              validationStatus: 'Pending',
               id: 'kbo-1',
               label: 'KBO 0724456772',
               identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0724456772' },
-            },
+            }),
           ],
         },
         expected: { enterpriseNumber: '0724456772' },
@@ -1091,8 +1166,11 @@ describe('ApplicationWizardView', () => {
         expect(field.attributes('data-editable')).toBe('true')
         expect(field.find('[data-testid="registry-id-readonly"]').exists()).toBe(false)
         for (const [name, value] of Object.entries(expected)) {
-          const input = field.get(`[data-testid="field-${name}"]`).element as HTMLInputElement
-          expect(input.value).toBe(value)
+          // A text part is an input; a part with a fixed list (Germany's register type) is the dropdown, whose
+          // test id sits on the combobox that shows the chosen option.
+          const part = field.get(`[data-testid="field-${name}"]`)
+          const shown = part.element instanceof HTMLInputElement ? part.element.value : part.text()
+          expect(shown).toBe(value)
         }
       },
     )
@@ -1258,7 +1336,8 @@ describe('ApplicationWizardView', () => {
         expect(wrapper.get(`[data-testid="error-${cleared}"]`).text()).toBe(
           i18n.global.t('applicant.apply.yourDetails.requiredError'),
         )
-        expect(wrapper.find(`[data-testid="required-summary-${cleared}"]`).exists()).toBe(true)
+        // The field itself is marked invalid, so the applicant sees it at the field (the required summary is gone).
+        expect(wrapper.get(`[data-testid="field-${cleared}"]`).attributes('aria-invalid')).toBe('true')
       },
     )
   })
@@ -1278,15 +1357,24 @@ describe('ApplicationWizardView', () => {
   })
 
   it('drops the eHerkenning path in Step 2 for a German onboarding (document upload only)', async () => {
-    const german: OnboardingRequest = {
+    const german: OnboardingRequest = wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'de-1',
       status: 'InProgress',
       legalName: 'Rheinhandel GmbH',
       applicantName: 'Klaus Bauer',
       applicantEmail: 'klaus@rheinhandel.example',
       intakeCountry: 'DE',
-      identifiers: [{ id: 'id-de-1', label: 'HRB 12345' }],
-    }
+      identifiers: [
+        wire.identifier({
+          id: 'id-de-1',
+          label: 'HRB 12345',
+          identifierUri: { scheme: { value: 'urn:xoev:hrb' }, value: 'HRB12345' },
+          primary: true,
+          validationStatus: 'Pending',
+        }),
+      ],
+    })
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(german)
     const wrapper = await mountAt(applyPath('de-1'))
 
@@ -1310,22 +1398,25 @@ describe('ApplicationWizardView', () => {
     // Registry enrichment attaches RegisterExtract/KvkCheck evidence to the very
     // identifier the upload would target. Reading those as "document uploaded"
     // told every enriched applicant a document already existed.
-    const enriched: OnboardingRequest = {
+    const enriched: OnboardingRequest = wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'nl-enriched',
       status: 'Created',
       legalName: 'Acme B.V.',
       intakeCountry: 'NL',
       identifiers: [
-        {
+        wire.identifier({
+          validationStatus: 'Pending',
+          identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '90012345' },
           id: 'id-nl-1',
           label: 'KvK 90012345',
           evidences: [
-            { id: 'ev-extract', type: 'RegisterExtract' },
-            { id: 'ev-kvk', type: 'KvkCheck' },
+            wire.evidence({ validationStatus: 'Pending', source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'ev-extract', type: 'RegisterExtract' }),
+            wire.evidence({ validationStatus: 'Pending', source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'ev-kvk', type: 'KvkCheck' }),
           ],
-        },
+        }),
       ],
-    }
+    })
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(enriched)
     const wrapper = await mountAt(applyPath('nl-enriched'))
 
@@ -1342,7 +1433,7 @@ describe('ApplicationWizardView', () => {
   it('Step 2 upload posts the chosen document as evidence on the identifier', async () => {
     const upload = vi
       .spyOn(onboardingDataSource, 'uploadEvidenceDocument')
-      .mockResolvedValue({ id: 'ev-1', type: 'Mandate' })
+      .mockResolvedValue(wire.evidence({ validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-1', type: 'Mandate' }))
     const wrapper = await mountAt(applyPath(SUBMITTED_ID))
 
     await wrapper.findAll('[data-testid="wizard-step-tab"]')[1].trigger('click')
@@ -1361,18 +1452,20 @@ describe('ApplicationWizardView', () => {
 
   it('does not trust stepup=matched in the address: no matched banner and Step 3 stays locked', async () => {
     // The address parameter is user-editable, so only the loaded request may say the verification matched.
-    const unverifiedRequest: OnboardingRequest = {
+    const unverifiedRequest: OnboardingRequest = wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: SUBMITTED_ID,
       status: 'InProgress',
       legalName: 'Acme Logistics B.V.',
       applicantName: 'Anneke de Vries',
+      representativePhone: '+31 10 123 4567',
       street: 'Kade',
       houseNumber: '1',
       postalCode: '3000 AA',
       city: 'Rotterdam',
       intakeCountry: 'NL',
       identifiers: [kvkIdentifier('68750110')],
-    }
+    })
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(unverifiedRequest)
     const wrapper = await mountAt(applyPath(SUBMITTED_ID, '&step=2&stepup=matched'))
 
@@ -1426,6 +1519,7 @@ describe('ApplicationWizardView', () => {
       postalCode: '2030',
       city: 'Antwerpen',
       applicantName: 'Marie Dubois',
+      representativePhone: '+31 10 123 4567',
       evidenceDetails: verificationOnFile({ matched: true }),
     })
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(sentBackWithVerification)
@@ -1477,6 +1571,7 @@ describe('ApplicationWizardView', () => {
       id: 'verified-summary-1',
       legalName: 'Acme Logistics B.V.',
       applicantName: 'Anneke de Vries',
+      representativePhone: '+31 10 123 4567',
       street: 'Kade',
       houseNumber: '1',
       addition: 'A',
@@ -1487,7 +1582,7 @@ describe('ApplicationWizardView', () => {
       identifiers: [
         {
           ...kvkIdentifier('68750110'),
-          evidences: [{ id: 'doc-1', type: 'Mandate', details: { fileName: 'extract.pdf' } }],
+          evidences: [wire.evidence({ validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'doc-1', type: 'Mandate', details: { fileName: 'extract.pdf' } })],
         },
       ],
     })
@@ -1595,14 +1690,14 @@ describe('ApplicationWizardView', () => {
       id: 'tc-signed-1',
       validationStatus: 'Pending',
       evidences: [
-        {
+        wire.evidence({
           id: 'tc-signature-1',
           type: 'TermsAndConditionsSignature',
           validationStatus: 'Pending',
           source: 'ByParticipant',
           details,
           createdAt: '2026-01-01T00:00:00Z',
-        },
+        }),
       ],
     }
   }
@@ -1695,7 +1790,8 @@ describe('ApplicationWizardView', () => {
   it('Step 3 Submit on a Draft saves the final edits then transitions Draft->Submitted', async () => {
     // Register lands the request in Draft, and the wizard's final Submit must
     // move it Draft->Submitted rather than just PUT and leave it in Draft.
-    const draft: OnboardingRequest = {
+    const draft: OnboardingRequest = wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'draft-1',
       status: 'Created',
       legalName: 'Nieuwe Vaart B.V.',
@@ -1703,7 +1799,7 @@ describe('ApplicationWizardView', () => {
       applicantEmail: 'sanne@nieuwevaart.example',
       intakeCountry: 'NL',
       identifiers: [kvkIdentifier('11112222')],
-    }
+    })
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(draft)
     const put = vi.spyOn(ctnOnboarding, 'editMyOnboardingRequest').mockResolvedValue()
     const submitTransition = vi
@@ -1729,7 +1825,8 @@ describe('ApplicationWizardView', () => {
     // NeedsReview is not editable, so the save-then-submit
     // path needs a Created/InProgress subject — same shape as the other
     // Step-3 submit tests above.
-    const created: OnboardingRequest = {
+    const created: OnboardingRequest = wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'created-1',
       status: 'Created',
       legalName: 'Nieuwe Vaart B.V.',
@@ -1737,7 +1834,7 @@ describe('ApplicationWizardView', () => {
       applicantEmail: 'sanne@nieuwevaart.example',
       intakeCountry: 'NL',
       identifiers: [kvkIdentifier('11112222')],
-    }
+    })
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(created)
     vi.spyOn(ctnOnboarding, 'editMyOnboardingRequest').mockResolvedValue()
     vi.spyOn(onboardingDataSource, 'submitMyOnboardingRequest').mockResolvedValue()
@@ -1771,12 +1868,14 @@ describe('ApplicationWizardView', () => {
    * against the sentence the register used to answer with.
    */
   const DRAFT_ID = '0f4b8c2e-6d31-4a77-9b0e-5c1d2e3f4a5b'
-  const draftRequest: OnboardingRequest = {
+  const draftRequest: OnboardingRequest = wire.onboardingRequest({
+    createdAt: '2026-07-01T09:00:00Z',
     id: DRAFT_ID,
     status: 'Created',
     legalName: 'Blocked Onboarding B.V.',
     applicantName: 'Iris Ingezonden',
     applicantEmail: 'iris@blocked.example',
+    representativePhone: '+31 10 123 4567',
     street: 'Kade',
     houseNumber: '1',
     postalCode: '3000 AA',
@@ -1784,7 +1883,7 @@ describe('ApplicationWizardView', () => {
     intakeCountry: 'NL',
     identifiers: [kvkIdentifier('11112222')],
     evidenceDetails: verificationOnFile({ matched: true }),
-  }
+  })
 
   async function submitDraftAt3(wrapper: VueWrapper) {
     await wrapper.findAll('[data-testid="wizard-step-tab"]')[2].trigger('click')
@@ -2032,7 +2131,11 @@ describe('ApplicationWizardView', () => {
       legalName: (wrapper) => onStep1(wrapper, 'field-legal-name', 'Renamed B.V.'),
       representativeName: (wrapper) => onStep1(wrapper, 'field-representative-name', 'Renamed Person'),
       website: (wrapper) => onStep1(wrapper, 'field-website', 'https://renamed.example'),
-      address: (wrapper) => onStep1(wrapper, 'field-street', 'Nieuwe Kade'),
+      // The address is one search field: the applicant changes it by picking another address from its list.
+      address: async (wrapper) => {
+        await wrapper.findAll('[data-testid="wizard-step-tab"]')[0].trigger('click')
+        await pickAddress(wrapper, '3011AD 40')
+      },
       identifier: (wrapper) => onStep1(wrapper, 'field-kvkNumber', '22223333'),
       termsAccepted: async (wrapper) => {
         await acceptTermsFromModal(wrapper)
@@ -2179,6 +2282,7 @@ describe('ApplicationWizardView', () => {
     await wrapper.get('[data-testid="summary-edit-details"]').trigger('click')
     await flushPromises()
     await wrapper.get('[data-testid="field-legal-name"]').setValue('')
+    await openManualAddress(wrapper)
     await wrapper.get('[data-testid="field-street"]').setValue('')
 
     // Jump back to Step 3 (tabs remain unlocked via latching)
@@ -2261,19 +2365,23 @@ describe('ApplicationWizardView', () => {
 
     it('stacks every paired field row of Step 1 below the breakpoint', async () => {
       const wrapper = await mountAt(applyPath(SUBMITTED_ID, '&step=1'))
+      // Rewritten from the old five-field layout: the separate address fields only exist once a search finds
+      // nothing, so open them to see every row the step can show.
+      await openManualAddress(wrapper)
 
-      // FOUR rows, exactly. `toBeGreaterThan(0)` passes over one row as
-      // happily as over four, so a paired row that lost its grid classes - or
-      // was flattened into a single column - satisfies the loop below on the
-      // rows that remain and reports nothing. Step 1 is designed as four paired
-      // rows, so the count is part of what this asserts; a fifth row is a
-      // deliberate layout change and should be read here.
-      const rows = wrapper.findAll('[data-testid="step-your-details"] div.grid')
-      expect(rows).toHaveLength(4)
+      // THREE paired grids, exactly: Organisation, the separate address fields and Your details. A count, not
+      // `toBeGreaterThan(0)`, so a grid that lost its classes - or was flattened - cannot hide behind the others.
+      const rows = wrapper
+        .findAll('[data-testid="step-your-details"] div.grid')
+        .filter((row) => row.classes().some((name) => name.startsWith('desktop:grid-cols-')))
+      expect(rows).toHaveLength(3)
       for (const row of rows) {
         expect(row.classes()).toContain('grid-cols-1')
-        expect(row.classes().some((name) => name.startsWith('desktop:grid-cols-'))).toBe(true)
       }
+      // House number and addition share one cell at every width, by design.
+      const numberPair = wrapper.get('[data-testid="field-house-number"]').element.closest('div.grid')
+      expect(numberPair?.classList.contains('grid-cols-2')).toBe(true)
+      expect(numberPair?.querySelector('[data-testid="field-addition"]')).not.toBeNull()
     })
 
     it.each([
@@ -2357,11 +2465,18 @@ describe('ApplicationWizardView', () => {
       authStore.status = 'authenticated'
     }
 
-    it('groups Step 1 into Organisation and Contact and shows the signed-in address read-only', async () => {
+    it('groups Step 1 into Organisation and Your details and shows the signed-in address read-only', async () => {
+      // Rewritten from the old layout: the contact section is now headed "Your details" with a line under it,
+      // and a build without a register lookup asks the organisation documents at the bottom.
       const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
       const details = wrapper.get('[data-testid="step-your-details"]')
-      expect(details.findAll('h2').map((heading) => heading.text())).toEqual(['Organisation', 'Contact'])
+      expect(details.findAll('h2').map((heading) => heading.text())).toEqual([
+        'Organisation',
+        'Your details',
+        'Upload documents',
+      ])
+      expect(details.text()).toContain('This is the person submitting the request.')
       const email = details.get('[data-testid="field-contact-email"]')
       expect(email.text()).toBe('owner@example.org')
       expect(email.element.tagName).not.toBe('INPUT')
@@ -2369,6 +2484,8 @@ describe('ApplicationWizardView', () => {
     })
 
     it('uses the drop labels', async () => {
+      // Rewritten from the old layout: one "Registered address" search field replaces the five address fields
+      // (no Postcode label until the separate fields open), and only the role is optional now; the phone is required.
       const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
       const labels = wrapper
@@ -2379,16 +2496,20 @@ describe('ApplicationWizardView', () => {
       for (const expected of [
         'Registered name',
         'KvK number',
-        'Postcode',
+        'Registered address',
+        'Website(optional)',
         'Full name',
-        'Role in the organisation (optional)',
-        'Phone number (optional)',
+        'Role(optional)',
+        'Phone number',
       ]) {
         expect(labels).toContain(expected)
       }
+      expect(labels).not.toContain('Phone number(optional)')
       expect(labels).not.toContain('Legal organisation name')
       expect(labels).not.toContain('Authorised representative')
       expect(labels).not.toContain('Postal code')
+      expect(labels).not.toContain('Postcode')
+      expect(labels).not.toContain('Country')
     })
 
     it('ends with Cancel, Next step and the autosave note, and has no Save button', async () => {
@@ -2407,6 +2528,7 @@ describe('ApplicationWizardView', () => {
       const put = vi.spyOn(ctnOnboarding, 'editMyOnboardingRequest')
       const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
+      await openManualAddress(wrapper)
       await wrapper.get('[data-testid="field-street"]').setValue('Kade')
       await wrapper.get('[data-testid="wizard-cancel"]').trigger('click')
       await flushPromises()
@@ -2416,13 +2538,17 @@ describe('ApplicationWizardView', () => {
       expect(router.currentRoute.value.path).toBe('/my-requests')
     })
 
-    it('still renders the required tails and the read-only Country (items 62 and 63)', async () => {
+    it('marks the required fields for assistive tech only, and asks no Country (items 62 and 63)', async () => {
+      // Rewritten from the old layout: the "(required)" tails and the read-only Country field are gone; the
+      // country was chosen at intake. Required fields keep aria-required, optional ones say "(optional)".
       const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
       const details = wrapper.get('[data-testid="step-your-details"]')
-      expect(details.get('[data-testid="field-country"]').element.tagName).not.toBe('INPUT')
+      expect(details.find('[data-testid="field-country"]').exists()).toBe(false)
+      expect(details.text()).not.toContain('Country')
       expect(details.findAll('[aria-required="true"]').length).toBeGreaterThan(0)
-      expect(details.text()).toContain('(required)')
+      expect(details.text()).not.toContain('(required)')
+      expect(details.text()).toContain('(optional)')
     })
   })
 
@@ -2496,6 +2622,7 @@ describe('ApplicationWizardView', () => {
         })
       const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
+      await openManualAddress(wrapper)
       await wrapper.get('[data-testid="field-street"]').setValue('Nieuwe Kade')
       await wrapper.get('[data-testid="wizard-breadcrumb-list"]').trigger('click')
       await flushPromises()
@@ -2512,6 +2639,7 @@ describe('ApplicationWizardView', () => {
       )
       const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
+      await openManualAddress(wrapper)
       await wrapper.get('[data-testid="field-street"]').setValue('Nieuwe Kade')
       await wrapper.get('[data-testid="wizard-breadcrumb-list"]').trigger('click')
       await flushPromises()
@@ -2590,7 +2718,7 @@ describe('ApplicationWizardView', () => {
       request.termsAndConditionsSigned = {
         id: 'tc-1',
         validationStatus: 'Verified',
-        evidences: [{ id: 'sig-1', type: 'TermsAndConditionsSignature', validationStatus: 'Rejected' }],
+        evidences: [wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'sig-1', type: 'TermsAndConditionsSignature', validationStatus: 'Rejected' })],
       }
       const wrapper = await mountSentBack(request)
 
@@ -2614,7 +2742,7 @@ describe('ApplicationWizardView', () => {
 
     it('opens step 2 with the verify-first sentence from the terms line when no verification is on file, and unlocks step 3 once it is', async () => {
       const unverified = termsRejectedFixture()
-      unverified.evidenceDetails = undefined
+      unverified.evidenceDetails = null
       const wrapper = await mountSentBack(unverified)
 
       await wrapper.get('[data-testid="rejected-item"]').trigger('click')
@@ -2630,7 +2758,7 @@ describe('ApplicationWizardView', () => {
       expect(activeStep(wrapper)).toBe('2')
 
       // Verification then lands (the upload reloads the request): Step 3 unlocks and the note clears.
-      vi.spyOn(onboardingDataSource, 'uploadEvidenceDocument').mockResolvedValue({ id: 'ev-1', type: 'Mandate' })
+      vi.spyOn(onboardingDataSource, 'uploadEvidenceDocument').mockResolvedValue(wire.evidence({ validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-1', type: 'Mandate' }))
       vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(termsRejectedFixture())
       const file = new File(['pdf'], 'volmacht.pdf', { type: 'application/pdf' })
       const input = wrapper.get('[data-testid="evidence-file"]')
@@ -2674,7 +2802,7 @@ describe('ApplicationWizardView', () => {
 
     it('shows no Sign again marker when the terms were not rejected', async () => {
       const request = termsRejectedFixture()
-      request.termsAndConditionsSigned = { id: 'tc-1', validationStatus: 'Verified' }
+      request.termsAndConditionsSigned = { id: 'tc-1', validationStatus: 'Verified', evidences: [] }
       const wrapper = await mountSentBack(request)
       await wrapper.findAll('[data-testid="wizard-step-tab"]')[2].trigger('click')
       await flushPromises()
@@ -2742,9 +2870,7 @@ describe('MyRequestsView application card', () => {
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockImplementation(async (id) => {
       const requests = buildOnboardingRequestFixtures()
       const request = structuredClone(requests.find((r) => r.id === id))
-      if (request && id === SUBMITTED_ID) {
-        request.status = 'InProgress'
-      }
+      if (request && id === SUBMITTED_ID) asUnfilledInProgress(request)
       return request || Promise.reject(new Error(`No onboarding request with id ${id}`))
     })
   })
@@ -2773,14 +2899,16 @@ describe('MyRequestsView application card', () => {
   /// row: only the wizard's own post-write refresh can flip the action, so a
   /// regression cannot hide behind a second list fetch.
   it('re-renders the application card from the post-submit request, with no extra navigation', async () => {
-    const created: OnboardingRequest = {
+    const created: OnboardingRequest = wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'created-1',
       status: 'Created',
       legalName: 'Nieuwe Vaart B.V.',
       applicantName: 'Sanne Jansen',
+      representativePhone: '+31 10 123 4567',
       intakeCountry: 'NL',
       identifiers: [kvkIdentifier('11112222')],
-    }
+    })
     const submitted: OnboardingRequest = {
       ...created,
       status: 'NeedsReview',
@@ -2788,7 +2916,7 @@ describe('MyRequestsView application card', () => {
       houseNumber: '1',
       postalCode: '3000 AA',
       city: 'Rotterdam',
-      termsAndConditionsSigned: { validationStatus: 'Verified' },
+      termsAndConditionsSigned: { id: 'tc-1', validationStatus: 'Verified', evidences: [] },
     }
     const list = vi
       .spyOn(onboardingDataSource, 'listMyOnboardingRequests')
@@ -2841,7 +2969,7 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
     fixtures.forEach((fixture) => (fixture.updatedAt = BASE))
     vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockImplementation(async (id) => {
       const request = structuredClone(fixtures.find((r) => r.id === id))
-      if (request && id === SUBMITTED_ID) request.status = 'InProgress'
+      if (request && id === SUBMITTED_ID) asUnfilledInProgress(request)
       return request || Promise.reject(new Error(`No onboarding request with id ${id}`))
     })
   })
@@ -2872,6 +3000,11 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
   } as const
   const valueOf = (wrapper: VueWrapper, testid: string) =>
     (wrapper.get(`[data-testid="${testid}"]`).element as HTMLInputElement).value
+  /**
+   * The address as the one "Registered address" field shows it after a reload: the separate fields are closed
+   * again, and the restored street, number, postcode and city read back as one line.
+   */
+  const addressShown = (wrapper: VueWrapper) => valueOf(wrapper, 'field-address')
   const completeForm = (overrides: Partial<WizardForm> = {}): WizardForm => ({
     legalName: 'Draft B.V.',
     street: 'Typed Kade',
@@ -2881,7 +3014,8 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
     city: 'Utrecht',
     representativeName: 'Typed Name',
     representativeRole: '',
-    representativePhone: '',
+    // Required on Step 1 since the designer made the phone mandatory (2026-11-23), so a complete form has one.
+    representativePhone: '+31 6 1234 5678',
     website: '',
     identifier: { kvkNumber: '68750110' },
     ...overrides,
@@ -2912,13 +3046,14 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
     try {
       const first = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
       await first.get(`[data-testid="${FIELDS.legalName}"]`).setValue('Typed Not Saved B.V.')
+      await openManualAddress(first)
       await first.get(`[data-testid="${FIELDS.street}"]`).setValue('Typed Kade')
       await vi.advanceTimersByTimeAsync(1000)
       first.unmount()
 
       const second = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
       expect(valueOf(second, FIELDS.legalName)).toBe('Typed Not Saved B.V.')
-      expect(valueOf(second, FIELDS.street)).toBe('Typed Kade')
+      expect(addressShown(second)).toBe('Typed Kade')
     } finally {
       vi.useRealTimers()
     }
@@ -2926,11 +3061,12 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
 
   it('mirrors answers still pending in the debounce when the wizard unmounts', async () => {
     const first = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
+    await openManualAddress(first)
     await first.get(`[data-testid="${FIELDS.city}"]`).setValue('Typed City')
     first.unmount()
 
     const second = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
-    expect(valueOf(second, FIELDS.city)).toBe('Typed City')
+    expect(addressShown(second)).toBe('Typed City')
   })
 
   it('restores every Step 1 field, the invalid one included, after a save the server refused', async () => {
@@ -2941,6 +3077,7 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
     )
     const first = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
     await first.get(`[data-testid="${FIELDS.legalName}"]`).setValue('Refused B.V.')
+    await openManualAddress(first)
     await first.get(`[data-testid="${FIELDS.street}"]`).setValue('Refused Kade')
     await first.get(`[data-testid="${FIELDS.houseNumber}"]`).setValue('7')
     await first.get(`[data-testid="${FIELDS.postalCode}"]`).setValue('not a postcode')
@@ -2957,12 +3094,9 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
 
     const second = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
     expect(valueOf(second, FIELDS.legalName)).toBe('Refused B.V.')
-    expect(valueOf(second, FIELDS.street)).toBe('Refused Kade')
-    expect(valueOf(second, FIELDS.houseNumber)).toBe('7')
-    expect(valueOf(second, FIELDS.postalCode)).toBe('not a postcode')
-    expect(valueOf(second, FIELDS.city)).toBe('Refused City')
+    // All five address parts, the refused postcode included, back in the one address field.
+    expect(addressShown(second)).toBe('Refused Kade 7 B, not a postcode Refused City')
     expect(valueOf(second, FIELDS.representativeName)).toBe('Refused Name')
-    expect(valueOf(second, FIELDS.addition)).toBe('B')
     expect(valueOf(second, FIELDS.website)).toBe('https://refused.example')
     expect(valueOf(second, FIELDS.representativeRole)).toBe('Refused Role')
     expect(valueOf(second, FIELDS.representativePhone)).toBe('+31 6 1234 5678')
@@ -2982,7 +3116,7 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
   it('removes the entry after a successful Next', async () => {
     seedDraft()
     const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
-    expect(valueOf(wrapper, FIELDS.street)).toBe('Typed Kade')
+    expect(addressShown(wrapper)).toBe('Typed Kade 9, 3000 AA Utrecht')
 
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
     await flushPromises()
@@ -3051,7 +3185,7 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
 
     const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
-    expect(valueOf(wrapper, FIELDS.street)).toBe('')
+    expect(addressShown(wrapper)).toBe('')
     expect(draftOf('another-request')?.form.street).toBe('Other Request Kade')
   })
 
@@ -3068,6 +3202,7 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
     const put = vi.spyOn(ctnOnboarding, 'editMyOnboardingRequest').mockResolvedValue()
     const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
+    await openManualAddress(wrapper)
     await wrapper.get(`[data-testid="${FIELDS.street}"]`).setValue('Typed Kade')
     await wrapper.get('[data-testid="wizard-cancel"]').trigger('click')
     await flushPromises()
@@ -3087,6 +3222,7 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
 
     await wrapper.get('[data-testid="wizard-next"]').trigger('click')
     await flushPromises()
+    await openManualAddress(wrapper)
     await wrapper.get(`[data-testid="${FIELDS.city}"]`).setValue('Typed During Save')
     finishPut()
     await flushPromises()
@@ -3103,6 +3239,7 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
     const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
     // Well inside the mirror's debounce.
+    await openManualAddress(wrapper)
     await wrapper.get(`[data-testid="${FIELDS.city}"]`).setValue('Typed Before Switching')
     await router.push(applyPath(OTHER_ID))
     await flushPromises()
@@ -3118,6 +3255,7 @@ describe('ApplicationWizardView unsaved answers mirrored to localStorage', () =>
     )
     const wrapper = await mountAt(applyPath(SUBMITTED_ID), false, seedUser)
 
+    await openManualAddress(wrapper)
     await wrapper.get(`[data-testid="${FIELDS.city}"]`).setValue('Typed City')
     wrapper.unmount()
 

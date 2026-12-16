@@ -1,5 +1,10 @@
 import { vi } from 'vitest'
 
+import { setMockAuditCaller } from '@/data/mock/auditCaller'
+
+// The participant reads the system audit trail as a requestor, as main.ts sets it in mock mode.
+setMockAuditCaller('requestor')
+
 if (typeof window !== 'undefined') {
   // A plain function, not a `vi.fn()` implementation, so the stub stays
   // independent of any spec's mock reset or restore calls; a PrimeVue Select

@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
+import { TOKENS_CSS } from '@/__tests__/tailwindCss'
 import { AsrPreset } from '@/theme/asrPreset'
+import { BRAND_SLOTS, brandScale } from '@/theme/brandScale'
 
 // The preset is the one-time translation of the Claude Design export
 // (design/2026-07-15-onboarding, tweakable-theme block). These specs pin the
@@ -13,10 +17,9 @@ describe('AsrPreset design tokens', () => {
     colorScheme: { light: { surface: Record<string, string> }; dark?: unknown }
   }
 
-  it('anchors the primary ramp on the design accent #2f3ee0 with its soft tint', () => {
-    expect(primitive.indigo[600]).toBe('#2f3ee0')
-    expect(primitive.indigo[50]).toBe('#eef0fe')
-    expect(semantic.primary[600]).toBe('{indigo.600}')
+  it('takes its primary ramp from the brand block in tokens.css, holding no copy of its own', () => {
+    expect(primitive.brand).toEqual(brandScale(readFileSync(TOKENS_CSS, 'utf8')))
+    for (const slot of BRAND_SLOTS) expect(semantic.primary[slot]).toBe(`{brand.${slot}}`)
   })
 
   it('maps the design neutrals onto the surface ramp (canvas, hairlines, ink, sidebar)', () => {

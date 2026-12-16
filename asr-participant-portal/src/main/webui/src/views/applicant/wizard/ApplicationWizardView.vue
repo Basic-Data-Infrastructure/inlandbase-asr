@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -7,7 +7,8 @@ import { storeToRefs } from 'pinia'
 import StepYourDetails from './StepYourDetails.vue'
 import StepVerification from './StepVerification.vue'
 import StepComplete from './StepComplete.vue'
-import ChangesRequestedCallout from '@/components/ChangesRequestedCallout.vue'
+import { createVerificationDraft, hasIdentityDocument } from './verificationDraft'
+import SentBackNotice from '@/components/SentBackNotice.vue'
 import {
   isWizardStep1Valid,
   storedIdentifierFields,
@@ -28,17 +29,20 @@ import { errorMessage } from '@/lib/errorTranslations'
 import { useAuthStore } from '@/stores/auth'
 import {
   hasVerificationOnFile,
-  registerExtractIdentifierId,
   uploadedDocuments,
-  uploadedRegisterExtracts,
   type WizardStepKey,
 } from '@/lib/wizardVerification'
 import { checkLabel } from '@/lib/checkLabel'
 import { submitBlockerPresentation, withoutRedundantBlockers, type BlockerField } from '@/lib/submitBlockers'
 import { rejectedItems, type RejectedItem } from '@/lib/rejectedItems'
 import { signedTermsVersion } from '@/lib/signedTermsVersion'
-import { regionName } from '@/lib/format'
+import { refuseToSign, rememberSignatoryInvitation, signatoryInvitationOf } from '@/lib/signatoryInvitation'
+import { regionName, shortRef } from '@/lib/format'
 import { onboardingDataSource, type FieldOption, type IntakeCountry, type SubmitBlocker } from '@/data'
+import DataCard, { type DataCardRow } from '@/components/DataCard.vue'
+import RequestFooter, { type RequestFooterAction } from '@/components/RequestFooter.vue'
+import RefuseToSignModal from '@/components/RefuseToSignModal.vue'
+import { useToasts } from '@/composables/useToasts'
 import {
   REGISTRATION_COUNTRIES,
   type RegistrationCountryCode,
@@ -61,7 +65,15 @@ import {
  * (COMP-261) returns to `?step=2&stepup=<outcome>`, so the wizard opens on the
  * right step and Step 2 renders the matched/mismatch/abandoned/insufficient-assurance/missing-kvk state.
  */
-const props = defineProps<{ id: string; stepParam?: string; stepUpOutcome?: string }>()
+const props = defineProps<{
+  id: string
+  stepParam?: string
+  stepUpOutcome?: string
+  /** The viewer is the invited signatory, not the requestor: they check, verify, sign and submit. */
+  asSignatory?: boolean
+  /** The requestor confirmed "Ik teken zelf" on the status page; Step 2 makes the switch on arrival. */
+  signSelf?: boolean
+}>()
 
 const { t, te, locale } = useI18n()
 const router = useRouter()
@@ -141,15 +153,20 @@ const identifierEditable = computed(
  * editable; a failed load leaves the court a free-text field, as before.
  */
 const courtOptions = ref<readonly FieldOption[]>([])
+/** While the courts load, a stored German identifier cannot be read back yet, so Step 1 is not judged. */
+const courtsLoading = ref(false)
 watch(
   [editCountry, identifierEditable],
   async ([country, editable]) => {
     if (country !== 'DE' || !editable || courtOptions.value.length > 0) return
+    courtsLoading.value = true
     try {
       const descriptor = await onboardingDataSource.lookupIntakeDescriptor('DE')
       courtOptions.value = descriptor.fieldOptions.registerCourt ?? []
     } catch {
       courtOptions.value = []
+    } finally {
+      courtsLoading.value = false
     }
   },
   { immediate: true },
@@ -399,7 +416,58 @@ const isSavedStep1Valid = computed(() =>
   isWizardStep1Valid(saved.value.form, editCountry.value, idFields.value),
 )
 
-const isStep2Verified = computed(() => hasVerificationOnFile(current.value))
+/** Mock-only tagging and signer answers survive moving between steps, and reset for another request. */
+const verificationDraft = ref(freshVerificationDraft())
+watch(() => props.id, () => {
+  verificationDraft.value = freshVerificationDraft()
+})
+
+/**
+ * A new visit's Step 2 answers. A requestor who already invited the signatory comes back to that answer, so the sent
+ * invitation shows (to send again, or replace) instead of the question asked afresh.
+ */
+function freshVerificationDraft() {
+  const draft = createVerificationDraft()
+  const sent = props.asSignatory ? null : signatoryInvitationOf(props.id)
+  if (sent && !draft.invitation) Object.assign(draft, { signer: 'other', invitation: sent })
+  return draft
+}
+
+/** MOCK DESIGN: a sent, resent or withdrawn invitation is remembered, so the status page and the list can say so. */
+watch(
+  () => verificationDraft.value.invitation,
+  (invitation, before) => {
+    if (!props.asSignatory && invitation !== before) rememberSignatoryInvitation(props.id, invitation)
+  },
+)
+
+/** The requestor invited someone else to sign: the terms and Submit are theirs, so Step 3 only finishes. */
+const waitsForSignatory = computed(
+  () => !props.asSignatory && verificationDraft.value.signer === 'other' && verificationDraft.value.invitation !== null,
+)
+
+/** The requestor's last step after inviting: the request's own page, which says it waits for the signatory. */
+async function onFinish() {
+  if (!(await onSave())) return
+  leavingOnPurpose = true
+  router.push({ name: 'my-request-details', params: { id: props.id } })
+}
+
+/**
+ * Step 2 is answered by eHerkenning or an upload on file; or, when the register confirmed the organisation on Step 1,
+ * by the document path's "who signs" alone: the register already shows who may sign, so there is nothing to upload.
+ */
+const isStep2Verified = computed(() => {
+  const draft = verificationDraft.value
+  // A requestor who chose someone else to sign is answered by the sent invitation alone: a verification on file
+  // (the signatory's, before a resend) must not hand the requestor the terms and Submit.
+  if (!props.asSignatory && draft.signer === 'other') return draft.invitation !== null
+  if (hasVerificationOnFile(current.value)) return true
+  // Outside the Netherlands there is no eHerkenning, so the document path is the only one.
+  const documentPath = draft.method === 'document' || (editCountry.value !== 'NL' && draft.method === 'eherkenning')
+  if (!documentPath || !draft.registerVouched) return false
+  return draft.signer === 'self' ? hasIdentityDocument(draft, documents.value) : draft.signer === 'other' && draft.invitation !== null
+})
 
 const maxUnlockedStep = ref<WizardStep>(1)
 
@@ -414,14 +482,34 @@ const initialStep: WizardStep =
 const step = ref<WizardStep>(initialStep)
 
 /** The active step's key: it picks the h1 and lead drawn in the rail's card. */
+/**
+ * MOCK: the step-up "returned" matched. Reload the request, then land on Step 2 with the matched outcome, as the BFF's
+ * redirect does; the rest of the query (the signatory view) stays.
+ */
+async function onMockStepUp() {
+  await store.loadOne(props.id)
+  await router.replace({ query: { ...router.currentRoute.value.query, step: '2', stepup: 'matched' } })
+}
+
+/** The requestor who sent the invitation, as the signatory sees them on landing. */
+const inviterRows = computed<DataCardRow[]>(() => [
+  { label: t('applicant.apply.signatoryWelcome.name'), value: form.value.representativeName || '—' },
+  { label: t('applicant.apply.signatoryWelcome.role'), value: form.value.representativeRole?.trim() || '—' },
+  { label: t('applicant.apply.signatoryWelcome.organisation'), value: current.value?.legalName || '—' },
+])
+
+/** Step 1 asks the invited signatory to check the organisation, not to enter their own details. */
+const signatoryCopy = computed(() => props.asSignatory && step.value === 1)
+
 const activeKey = computed<WizardStepKey>(
   () => STEPS.find((entry) => entry.step === step.value)?.key ?? 'yourDetails',
 )
 
 watch(
-  [currentLoaded, isStep1Valid, isSavedStep1Valid, isStep2Verified],
-  ([loaded, s1Valid, savedS1Valid, s2Verified]) => {
-    if (!loaded) return
+  [currentLoaded, isStep1Valid, isSavedStep1Valid, isStep2Verified, courtsLoading],
+  ([loaded, s1Valid, savedS1Valid, s2Verified, loadingCourts]) => {
+    // A German request opened on a later step would otherwise drop back to Step 1 before its court is known.
+    if (!loaded || loadingCourts) return
     if ((s1Valid || savedS1Valid) && maxUnlockedStep.value < 2) {
       maxUnlockedStep.value = 2
     }
@@ -436,6 +524,17 @@ watch(
 )
 
 /**
+ * A new answer to "who signs", or a withdrawn invitation, can take Step 2's answer away (the requestor signs
+ * themselves now, or is about to send the invitation again): then Step 3 locks again until Step 2 is answered.
+ */
+watch(
+  () => [verificationDraft.value.signer, verificationDraft.value.invitation],
+  () => {
+    if (!isStep2Verified.value && maxUnlockedStep.value > 2) maxUnlockedStep.value = 2
+  },
+)
+
+/**
  * Progressive navigation between the three steps (TDR-CORE-0057).
  * Forward transitions require prerequisite steps to be completed; once unlocked,
  * steps remain accessible for navigation. Navigation calls are ignored if an
@@ -445,6 +544,7 @@ watch(
 async function goto(next: WizardStep) {
   if (saving.value) return
   if (!isStepAvailable(next)) return
+  if (next === 3 && (await stopOnUntagged())) return
 
   if (step.value === 1 && next > 1) {
     const saved = await onSave()
@@ -472,6 +572,39 @@ async function openRejectedStep(target: WizardStep) {
   await goto(target)
 }
 
+const stepVerification = ref<InstanceType<typeof StepVerification> | null>(null)
+
+/** Step 3 needs every document typed: an untyped one keeps (or brings) the applicant on Step 2, at that row. */
+async function stopOnUntagged(): Promise<boolean> {
+  if (!stepVerification.value?.hasUntagged()) return false
+  // Step 2 shows first, so the row it focuses is on screen.
+  step.value = 2
+  await nextTick()
+  await stepVerification.value.stopIfUntagged()
+  return true
+}
+
+/** A link straight to Step 3 (`?step=3`) lands on Step 2 while a document has no type, as the rail and Submit do. */
+let landingChecked = false
+watch(
+  currentLoaded,
+  async (loaded) => {
+    if (!loaded || landingChecked) return
+    landingChecked = true
+    await nextTick()
+    if (step.value === 3) await stopOnUntagged()
+  },
+  { immediate: true },
+)
+
+/** The sent-back notice's "go to": open the item's step, and for a document, bring its row into view. */
+async function openRejectedItem(item: RejectedItem) {
+  await openRejectedStep(item.step)
+  if (item.kind !== 'document') return
+  await nextTick()
+  stepVerification.value?.revealDocument(item.evidenceId)
+}
+
 /** The identifier a Step-2 document upload attaches evidence to (fixed at intake). */
 const identifierId = computed(() => current.value?.identifiers?.[0]?.id)
 const assuranceLevel = computed(() => current.value?.evidenceDetails?.assuranceLevel)
@@ -486,17 +619,6 @@ const documents = computed(() => uploadedDocuments(current.value))
 /** Step 2 "Upload document": post the verification document, then reload. */
 function onUploadEvidence(file: File) {
   if (identifierId.value) store.uploadEvidence(props.id, identifierId.value, file)
-}
-
-/** The KBO number a BE register extract is uploaded against; undefined outside BE. */
-const registerExtractTarget = computed(() => registerExtractIdentifierId(current.value))
-const registerExtracts = computed(() => uploadedRegisterExtracts(current.value))
-
-/** Step 2 "Upload register extract": post it against the KBO number, then reload. */
-function onUploadRegisterExtract(file: File) {
-  if (registerExtractTarget.value) {
-    store.uploadEvidence(props.id, registerExtractTarget.value, file, 'register-extract')
-  }
 }
 
 /** Persist the edits (per-country PUT) without leaving the wizard; Next and Cancel both autosave through it. */
@@ -518,6 +640,35 @@ async function onSave() {
     flushDraft()
   }
   return ok
+}
+
+/**
+ * The invited signatory may say they will not sign on any step, until they have signed. They lose access, so the
+ * wizard closes on their list; nothing they typed is saved.
+ */
+const canRefuse = computed(() => props.asSignatory && !termsAccepted.value)
+const confirmingRefuse = ref(false)
+const toasts = useToasts()
+
+const footerAction = computed<RequestFooterAction | null>(() =>
+  canRefuse.value
+    ? {
+        question: t('applicant.requestDetails.footer.refuse'),
+        label: t('applicant.requestDetails.refuse.action'),
+        testid: 'refuse-to-sign',
+      }
+    : null,
+)
+const contactHref = computed(
+  () => `mailto:?subject=${encodeURIComponent(t('applicant.requestDetails.contactSubject', { ref: shortRef(props.id) }))}`,
+)
+
+function confirmRefuse(reason: string) {
+  confirmingRefuse.value = false
+  refuseToSign(props.id, reason)
+  toasts.push(t('applicant.requestDetails.refuse.done'), 'success')
+  leavingOnPurpose = true
+  router.push({ path: '/my-requests', query: { as: 'signatory' } })
 }
 
 /** Step 1 "Cancel": the edits are saved, then the applicant returns to the list. */
@@ -564,6 +715,7 @@ const identifierIncomplete = computed(() =>
  * with its errors shown.
  */
 async function onSubmit() {
+  if (await stopOnUntagged()) return
   if (identifierIncomplete.value) {
     step.value = 1
     stepYourDetails.value?.revealErrors()
@@ -586,7 +738,8 @@ async function onSubmit() {
     leavingOnPurpose = true
     submitted = true
     discardDraft()
-    router.push('/my-requests')
+    // MOCK DESIGN: the invited signatory stays the signatory on the list (the viewer's role on the request is a backend ask).
+    router.push({ path: '/my-requests', query: props.asSignatory ? { as: 'signatory' } : {} })
   }
 }
 
@@ -609,7 +762,7 @@ const blockerStep = (blocker: SubmitBlocker): 1 | 2 | 3 | undefined =>
 </script>
 
 <template>
-  <section data-testid="application-wizard" class="mx-auto max-w-full px-5 py-10 desktop:max-w-[720px] desktop:px-9">
+  <section data-testid="application-wizard" class="mx-auto max-w-full px-3 py-10 desktop:max-w-content desktop:px-9">
     <nav
       data-testid="wizard-breadcrumb"
       :aria-label="t('common.breadcrumb')"
@@ -634,7 +787,7 @@ const blockerStep = (blocker: SubmitBlocker): 1 | 2 | 3 | undefined =>
       <!-- One card: the step rail, then the active step's h1 and lead (TDR-CORE-0057). -->
       <div
         data-testid="wizard-step-card"
-        class="mb-5 rounded-[14px] border border-line bg-white px-6 py-5"
+        class="mb-5 rounded-[14px] border border-line bg-white px-5 py-5 desktop:px-6"
       >
         <ol data-testid="wizard-step-nav" class="mb-6 flex items-center">
           <li
@@ -673,26 +826,58 @@ const blockerStep = (blocker: SubmitBlocker): 1 | 2 | 3 | undefined =>
               >
                 {{ stepNum }}
               </span>
-              <span>{{ t(`applicant.apply.nav.${key}`) }}</span>
+              <!-- On a phone the rail shows only the numbers, so the names never overlap; a screen reader still hears them. -->
+              <span class="max-desktop:sr-only">{{ t(`applicant.apply.nav.${key}`) }}</span>
             </button>
           </li>
         </ol>
         <h1 class="mb-1 text-[26px] font-bold tracking-[-0.02em] text-ink">
-          {{ t(`applicant.apply.${activeKey}.heading`) }}
+          {{ t(`applicant.apply.${activeKey}.${signatoryCopy ? 'signatoryHeading' : 'heading'}`) }}
         </h1>
         <p data-testid="wizard-step-lead" class="text-[14px] text-ink-secondary">
-          {{ t(`applicant.apply.${activeKey}.lead`) }}
+          {{
+            activeKey === 'complete' && waitsForSignatory
+              ? t('applicant.apply.complete.inviteLead')
+              : t(`applicant.apply.${activeKey}.${signatoryCopy ? 'signatoryLead' : 'lead'}`)
+          }}
         </p>
+      </div>
+
+      <!-- The invited signatory's welcome, on Step 1 where they land from the invitation. -->
+      <div
+        v-if="props.asSignatory && step === 1"
+        data-testid="signatory-welcome"
+        class="mb-5 rounded-card border border-line bg-surface p-5 desktop:p-7"
+      >
+        <h2 class="text-empty-title font-semibold tracking-[-0.01em] text-ink">
+          {{ t('applicant.apply.signatoryWelcome.title') }}
+        </h2>
+        <p class="mt-1 text-body text-ink-secondary">
+          {{
+            t('applicant.apply.signatoryWelcome.text', {
+              inviter: form.representativeName || '—',
+              organisation: current.legalName || t('applicant.apply.verification.yourOrganisation'),
+            })
+          }}
+        </p>
+        <!-- Who invited them, so the signatory can check it is a real colleague before signing. -->
+        <DataCard
+          class="mt-4"
+          compact
+          testid="signatory-welcome-inviter"
+          :heading="t('applicant.apply.signatoryWelcome.invitedBy')"
+          :rows="inviterRows"
+        />
       </div>
 
       <!-- The reviewer's note stays above the steps, outside their v-show
            panels, so every step shows it while the request is SentBack. -->
-      <ChangesRequestedCallout
+      <SentBackNotice
         v-if="isSentBack"
         class="mb-5"
         :note="current.lastDecisionNote"
         :items="rejected"
-        @open-step="openRejectedStep"
+        @open-item="openRejectedItem"
       />
 
       <div
@@ -746,12 +931,19 @@ const blockerStep = (blocker: SubmitBlocker): 1 | 2 | 3 | undefined =>
         :country="country"
         :country-code="editCountry"
         :id-fields="idFields"
+        v-model:verification-draft="verificationDraft"
         :identifier-editable="identifierEditable"
         :saving="saving"
+        :documents="documents"
+        :identifier-id="identifierId"
+        :as-signatory="props.asSignatory"
+        @upload="onUploadEvidence"
         @cancel="onCancel"
         @next="goto(2)"
       />
       <StepVerification
+        ref="stepVerification"
+        v-model:verification-draft="verificationDraft"
         v-show="step === 2"
         :key="props.id"
         :request-id="props.id"
@@ -765,14 +957,16 @@ const blockerStep = (blocker: SubmitBlocker): 1 | 2 | 3 | undefined =>
         :uploading="saving"
         :verified="isStep2Verified"
         :verify-first="verifyFirst"
-        :register-extract-identifier-id="registerExtractTarget"
-        :register-extracts="registerExtracts"
+        :as-signatory="props.asSignatory"
+        :sign-self="props.signSelf"
         @upload="onUploadEvidence"
-        @upload-register-extract="onUploadRegisterExtract"
         @previous="goto(1)"
         @next="goto(3)"
+        @mock-step-up="onMockStepUp"
       />
       <StepComplete
+        :verification-draft="verificationDraft"
+        :intake-country="editCountry"
         v-show="step === 3"
         :key="props.id"
         v-model:form="form"
@@ -784,11 +978,29 @@ const blockerStep = (blocker: SubmitBlocker): 1 | 2 | 3 | undefined =>
         :assurance-level="assuranceLevel"
         :evidence-details="current?.evidenceDetails"
         :resubmitting="isSentBack"
+        :as-signatory="props.asSignatory"
         :terms-rejected="termsRejected"
         :signed-terms-version="current ? signedTermsVersion(current) : undefined"
+        :waits-for-signatory="waitsForSignatory"
         @submit="onSubmit"
+        @finish="onFinish"
         @previous="goto(2)"
         @edit="goto"
+      />
+
+      <!-- Below every step, apart from the step's own buttons: the same foot as the request's status page. -->
+      <RequestFooter
+        data-testid="wizard-footer"
+        class="mt-14"
+        :contact-href="contactHref"
+        :action="footerAction"
+        @action="confirmingRefuse = true"
+      />
+      <RefuseToSignModal
+        :visible="confirmingRefuse"
+        :requestor-name="current?.applicantName || form.representativeName || ''"
+        @cancel="confirmingRefuse = false"
+        @confirm="confirmRefuse"
       />
     </template>
   </section>

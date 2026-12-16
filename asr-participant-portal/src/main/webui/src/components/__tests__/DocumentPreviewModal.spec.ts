@@ -71,7 +71,7 @@ describe('DocumentPreviewModal', () => {
 
     expect(
       document.querySelector('[data-testid="document-preview-frame"]')?.getAttribute('src'),
-    ).toBe('blob:mock-doc')
+    ).toBe('blob:mock-doc#view=Fit')
     expect(document.querySelector('[data-testid="document-preview-download-fallback"]')).toBeNull()
     expect(
       document.querySelector('[data-testid="document-preview-download"]')?.getAttribute('download'),
@@ -79,7 +79,7 @@ describe('DocumentPreviewModal', () => {
     expect(closeButton()).not.toBeNull()
   })
 
-  it('caps the modal at 540px and shows a file-type badge, filename and meta line in the header (2026-08-31 design drop)', async () => {
+  it('caps the modal at the document width and shows the filename and a meta line in the header', async () => {
     const pdf = new Blob(['%PDF-mock'.repeat(200)], { type: 'application/pdf' })
     vi.spyOn(onboardingDataSource, 'downloadDocument').mockResolvedValue(pdf)
     vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn(() => 'blob:mock-doc'), revokeObjectURL: vi.fn() })
@@ -87,8 +87,7 @@ describe('DocumentPreviewModal', () => {
     mountModal('doc-1', 'volmacht.pdf')
     await settle()
 
-    expect([...modal()!.classList]).toContain('max-w-[540px]')
-    expect(document.querySelector('[data-testid="document-preview-type-badge"]')?.textContent).toBe('PDF')
+    expect([...modal()!.classList]).toContain('max-w-modal-document')
     expect(modal()!.textContent).toContain('volmacht.pdf')
     const meta = document.querySelector('[data-testid="document-preview-meta"]')
     expect(meta).not.toBeNull()
@@ -96,7 +95,7 @@ describe('DocumentPreviewModal', () => {
     expect(meta!.textContent).toMatch(/\d/)
   })
 
-  it('renders Download and Close in a footer, not the header', async () => {
+  it('renders Download and Close in the header, beside the filename, like an opened document row', async () => {
     const pdf = new Blob(['%PDF-mock'], { type: 'application/pdf' })
     vi.spyOn(onboardingDataSource, 'downloadDocument').mockResolvedValue(pdf)
     vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn(() => 'blob:mock-doc'), revokeObjectURL: vi.fn() })
@@ -106,22 +105,9 @@ describe('DocumentPreviewModal', () => {
 
     const download = document.querySelector('[data-testid="document-preview-download"]')
     const close = closeButton()
-    const header = document.querySelector('[data-testid="document-preview-type-badge"]')!.closest('div')!
-    expect(header.contains(download)).toBe(false)
-    expect(header.contains(close)).toBe(false)
-  })
-
-  it('rounds the footer bar with the modal radius token, not an arbitrary literal', async () => {
-    const pdf = new Blob(['%PDF-mock'], { type: 'application/pdf' })
-    vi.spyOn(onboardingDataSource, 'downloadDocument').mockResolvedValue(pdf)
-    vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn(() => 'blob:mock-doc'), revokeObjectURL: vi.fn() })
-
-    mountModal()
-    await settle()
-
-    const footer = closeButton()!.parentElement!
-    expect(footer.classList).toContain('rounded-b-modal')
-    expect(footer.className).not.toMatch(/rounded-b-\[/)
+    const header = modal()!.querySelector('h2')!.parentElement!.parentElement!
+    expect(header.contains(download)).toBe(true)
+    expect(header.contains(close)).toBe(true)
   })
 
   it('degrades to a download panel instead of an inline render for a non-previewable type', async () => {
@@ -309,7 +295,7 @@ describe('DocumentPreviewModal', () => {
       expect.arrayContaining(['flex-1', 'min-h-0', 'w-full']),
     )
 
-    expect([...modal()!.classList]).toContain('max-h-[90vh]')
+    expect([...modal()!.classList]).toContain('h-(--modal-document-h)')
   })
 
   it('moves focus into the dialog when opened, and returns it to the opener once closed', async () => {

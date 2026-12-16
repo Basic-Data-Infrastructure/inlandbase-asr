@@ -11,11 +11,11 @@ import {
   UpstreamTimeoutError,
   onboardingDataSource,
   type AdminOnboardingRequest,
-  type OnboardingRequest,
 } from '@/data'
 import { resetMockOnboardingData, setMockActivity } from '@/data/mock'
 import { useOnboardingRequestsStore } from '@/stores/onboardingRequests'
 import { overridableApprovalBlocks } from '@/lib/checkSeverityRules'
+import * as wire from '@/data/mock/wire'
 
 const UNREACHABLE_DETAIL = 'The backend is unreachable'
 const TIMEOUT_DETAIL = 'The backend did not answer in time'
@@ -53,7 +53,8 @@ describe('DashboardView', () => {
 
   describe('Open tasks — one shared definition with the Needs action tab', () => {
     it('groups the NeedsReview requests into one open-task row reading how many need review', async () => {
-      const flagged = (n: number): AdminOnboardingRequest => ({
+      const flagged = (n: number): AdminOnboardingRequest => (wire.adminOnboardingRequest({
+        createdAt: '2026-07-05T00:00:00.000Z',
         id: `0000000${n}-0000-4000-8000-000000000000`,
         status: 'NeedsReview',
         legalName: `Flagged Org ${n}`,
@@ -63,7 +64,7 @@ describe('DashboardView', () => {
         submittedAt: '2026-07-05T00:00:00.000Z',
         updatedAt: '2026-07-05T00:00:00.000Z',
         flaggedAt: '2026-07-05T12:00:00.000Z',
-      })
+      }))
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([
         flagged(1),
         flagged(2),
@@ -103,10 +104,10 @@ describe('DashboardView', () => {
       const wrapper = await mountDashboard()
 
       const rows = wrapper.findAll('[data-testid="open-task-row"]')
-      // Both NeedsReview fixtures (Submitted and UnderReview are one state).
+      // All three NeedsReview fixtures (Submitted and UnderReview are one state).
       expect(rows.length).toBe(1)
-      expect(rows[0].text()).toContain('2 onboarding requests need review')
-      expect(wrapper.find('[data-testid="open-tasks-chip"]').text()).toBe('2 open')
+      expect(rows[0].text()).toContain('3 onboarding requests need review')
+      expect(wrapper.find('[data-testid="open-tasks-chip"]').text()).toBe('3 open')
     })
 
     it('leads with the design-drop sentence', async () => {
@@ -127,7 +128,8 @@ describe('DashboardView', () => {
       // A SentBack request, live but untouched for 10 days — over the 7-day
       // overdue threshold — promoted out of Open into Needs action (DELTA-2026086
       // §5), even though its own status is not NeedsReview.
-      const overdue: OnboardingRequest = {
+      const overdue: AdminOnboardingRequest = wire.adminOnboardingRequest({
+        createdAt: '2026-06-20T00:00:00.000Z',
         id: '99999999-9999-4999-8999-999999999999',
         status: 'SentBack',
         legalName: 'Stale Sent-Back Ltd',
@@ -136,7 +138,7 @@ describe('DashboardView', () => {
         intakeCountry: 'NL',
         submittedAt: '2026-06-20T00:00:00.000Z',
         updatedAt: '2026-06-20T00:00:00.000Z',
-      }
+      })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([
         overdue,
         ...(await onboardingDataSource.listOnboardingRequests()),
@@ -145,18 +147,25 @@ describe('DashboardView', () => {
       const wrapper = await mountDashboard()
 
       expect(wrapper.text()).toContain('Stale Sent-Back Ltd')
-      expect(wrapper.find('[data-testid="open-tasks-chip"]').text()).toBe('3 open')
+      expect(wrapper.find('[data-testid="open-tasks-chip"]').text()).toBe('4 open')
     })
 
     it('shows a quiet empty state when nothing needs review', async () => {
-      // Both fixture rows are already NeedsReview — Submitted and UnderReview are
+      // Every fixture row here is already NeedsReview — Submitted and UnderReview are
       // one state — so approve reaches them directly, with no separate admin
       // claim step in between. Each carries a standing overridable block, so the
       // approve has to waive it (COMP-913); emptying the queue is all this spec
-      // wants from them.
+      // wants from them. The stuck request's company decision is seeded flagged
+      // No, which the service refuses to promote, so it is answered Yes first.
+      await onboardingDataSource.verifyDecision(
+        '12121212-1212-4121-8121-121212121212',
+        'valid-registered-company',
+        'Register checked by hand.',
+      )
       for (const id of [
         '11111111-1111-1111-1111-111111111111',
         '22222222-2222-2222-2222-222222222222',
+        '12121212-1212-4121-8121-121212121212',
       ]) {
         const evaluation = await onboardingDataSource.getEvaluation(id)
         await onboardingDataSource.approve(
@@ -180,10 +189,10 @@ describe('DashboardView', () => {
   describe('Recent activity — recorded events, never values derived from status', () => {
     it('renders recorded events newest first, with the legal name and a status phrase', async () => {
       setMockActivity('11111111-1111-1111-1111-111111111111', [
-        { kind: 'flagged', actor: undefined, occurredAt: '2026-07-06T09:00:00.000Z', reason: 'Needs a second look' },
+        wire.onboardingActivity({ kind: 'flagged', actor: null, occurredAt: '2026-07-06T09:00:00.000Z', reason: 'Needs a second look' }),
       ])
       setMockActivity('22222222-2222-2222-2222-222222222222', [
-        { kind: 'note-added', actor: undefined, occurredAt: '2026-07-05T09:00:00.000Z', reason: 'Called the applicant' },
+        wire.onboardingActivity({ kind: 'note-added', actor: null, occurredAt: '2026-07-05T09:00:00.000Z', reason: 'Called the applicant' }),
       ])
 
       const wrapper = await mountDashboard()
@@ -196,8 +205,8 @@ describe('DashboardView', () => {
 
     it('renders a note-added event with no status change alongside a flagged event', async () => {
       setMockActivity('11111111-1111-1111-1111-111111111111', [
-        { kind: 'flagged', actor: undefined, occurredAt: '2026-07-06T09:00:00.000Z', reason: 'Flag reason' },
-        { kind: 'note-added', actor: undefined, occurredAt: '2026-07-06T08:00:00.000Z', reason: 'A note' },
+        wire.onboardingActivity({ kind: 'flagged', actor: null, occurredAt: '2026-07-06T09:00:00.000Z', reason: 'Flag reason' }),
+        wire.onboardingActivity({ kind: 'note-added', actor: null, occurredAt: '2026-07-06T08:00:00.000Z', reason: 'A note' }),
       ])
 
       const wrapper = await mountDashboard()

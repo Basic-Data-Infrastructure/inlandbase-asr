@@ -30,7 +30,7 @@ describe('presentationFor', () => {
   // Pins the old `STATUS_META.tone` values (requestQueue.ts, pre-COMP-777).
   describe('adminQueue tone parity with the old STATUS_META.tone', () => {
     const expected: Record<OnboardingStatus, string> = {
-      Created: 'neutral',
+      Created: 'active',
       InProgress: 'active',
       SentBack: 'info',
       NeedsReview: 'warning',

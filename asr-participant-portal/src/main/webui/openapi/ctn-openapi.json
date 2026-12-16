@@ -24,7 +24,10 @@
             "pattern": "\\S"
           },
           "locale": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -60,7 +63,10 @@
             "pattern": "\\S"
           },
           "locale": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -86,9 +92,20 @@
             "pattern": "\\S"
           },
           "locale": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
+      },
+      "AttributeValidationStatus": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Verified",
+          "Rejected"
+        ]
       },
       "CancellationReason": {
         "type": "string",
@@ -124,40 +141,70 @@
             "pattern": "\\S"
           },
           "street": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "houseNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "addition": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "postalCode": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\d{4}",
             "maxLength": 16
           },
           "city": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "countryCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "locale": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativeRole": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativePhone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "website": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\S*",
             "maxLength": 255
           }
@@ -201,40 +248,70 @@
             "pattern": "\\S"
           },
           "street": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "houseNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "addition": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "postalCode": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\d{5}",
             "maxLength": 16
           },
           "city": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "countryCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "locale": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativeRole": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativePhone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "website": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\S*",
             "maxLength": 255
           }
@@ -268,40 +345,70 @@
             "pattern": "\\S"
           },
           "street": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "houseNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "addition": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "postalCode": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^[1-9][0-9]{3}\\s?[A-Z]{2}$",
             "maxLength": 16
           },
           "city": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "countryCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "locale": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativeRole": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativePhone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "website": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\S*",
             "maxLength": 255
           }
@@ -320,7 +427,10 @@
             "maxLength": 127
           },
           "enterpriseNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\d{10}|\\d{4}\\.\\d{3}\\.\\d{3}"
           },
           "applicantName": {
@@ -329,40 +439,70 @@
             "maxLength": 127
           },
           "street": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "houseNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "addition": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "postalCode": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\d{4}",
             "maxLength": 16
           },
           "city": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "countryCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "signedTermsAndConditions": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "representativeRole": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativePhone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "website": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\S*",
             "maxLength": 255
           }
@@ -381,14 +521,23 @@
             "maxLength": 127
           },
           "registerCourt": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "registerType": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "HRA|HRB|GnR|PR|VR|GsR"
           },
           "registerNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\d+"
           },
           "applicantName": {
@@ -397,40 +546,70 @@
             "maxLength": 127
           },
           "street": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "houseNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "addition": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "postalCode": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\d{5}",
             "maxLength": 16
           },
           "city": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "countryCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "signedTermsAndConditions": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "representativeRole": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativePhone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "website": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\S*",
             "maxLength": 255
           }
@@ -449,7 +628,10 @@
             "maxLength": 127
           },
           "kvkNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\d{8}"
           },
           "applicantName": {
@@ -458,40 +640,70 @@
             "maxLength": 127
           },
           "street": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "houseNumber": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "addition": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 16
           },
           "postalCode": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^[1-9][0-9]{3}\\s?[A-Z]{2}$",
             "maxLength": 16
           },
           "city": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 127
           },
           "countryCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "signedTermsAndConditions": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "representativeRole": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativePhone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "website": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\S*",
             "maxLength": 255
           }
@@ -504,12 +716,20 @@
             "$ref": "#/components/schemas/UUID"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "resolution": {
             "$ref": "#/components/schemas/NameResolution"
           }
-        }
+        },
+        "required": [
+          "id",
+          "name",
+          "resolution"
+        ]
       },
       "EvidenceDetailsResp": {
         "required": [
@@ -517,6 +737,7 @@
           "matched",
           "flagged",
           "status",
+          "assuranceLevel",
           "verifiedAt",
           "details"
         ],
@@ -535,7 +756,10 @@
             "$ref": "#/components/schemas/EvidenceStatus"
           },
           "assuranceLevel": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "verifiedAt": {
             "$ref": "#/components/schemas/Instant"
@@ -562,10 +786,16 @@
             "$ref": "#/components/schemas/Source"
           },
           "reason": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "reasonCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "details": {
             "type": "object",
@@ -575,18 +805,60 @@
             "$ref": "#/components/schemas/Instant"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/EvidenceCreatorResp"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceCreatorResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "updatedAt": {
-            "$ref": "#/components/schemas/Instant"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "supersededAt": {
-            "$ref": "#/components/schemas/Instant"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "supersededByEvidenceId": {
-            "$ref": "#/components/schemas/UUID"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
-        }
+        },
+        "required": [
+          "id",
+          "type",
+          "validationStatus",
+          "source",
+          "reason",
+          "reasonCode",
+          "details",
+          "createdAt",
+          "createdBy",
+          "updatedAt",
+          "supersededAt",
+          "supersededByEvidenceId"
+        ]
       },
       "EvidenceStatus": {
         "type": "string",
@@ -621,7 +893,15 @@
           "primary": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "identifierUri",
+          "label",
+          "id",
+          "validationStatus",
+          "evidences",
+          "primary"
+        ]
       },
       "IdentifierUri": {
         "type": "object",
@@ -632,7 +912,11 @@
           "value": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "scheme",
+          "value"
+        ]
       },
       "Instant": {
         "type": "string",
@@ -658,7 +942,11 @@
           "continueUrl": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "request",
+          "continueUrl"
+        ]
       },
       "OnboardingReqResp": {
         "type": "object",
@@ -673,16 +961,40 @@
             "$ref": "#/components/schemas/Instant"
           },
           "submittedAt": {
-            "$ref": "#/components/schemas/Instant"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "updatedAt": {
-            "$ref": "#/components/schemas/Instant"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "lastDecidedAt": {
-            "$ref": "#/components/schemas/Instant"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "legalName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "identifiers": {
             "type": "array",
@@ -691,64 +1003,141 @@
             }
           },
           "applicantName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "applicantEmail": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "street": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "houseNumber": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "addition": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "postalCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "city": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "countryCode": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "intakeCountry": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "participantId": {
-            "$ref": "#/components/schemas/UUID"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "applicantUserId": {
-            "$ref": "#/components/schemas/UUID"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "lastDecisionNote": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "warning": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "warningKey": {
             "type": "string"
           },
           "termsAndConditionsSigned": {
-            "$ref": "#/components/schemas/TermsAndConditionsSignedResp"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TermsAndConditionsSignedResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "evidenceDetails": {
-            "$ref": "#/components/schemas/EvidenceDetailsResp"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceDetailsResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "rollup": {
-            "$ref": "#/components/schemas/Rollup"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rollup"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "representativeRole": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "representativePhone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "website": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "awaitingHolderConfirmation": {
             "type": "boolean"
@@ -756,7 +1145,49 @@
           "cancellationReason": {
             "$ref": "#/components/schemas/CancellationReason"
           }
-        }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "submittedAt",
+          "updatedAt",
+          "lastDecidedAt",
+          "legalName",
+          "identifiers",
+          "applicantName",
+          "applicantEmail",
+          "street",
+          "houseNumber",
+          "addition",
+          "postalCode",
+          "city",
+          "countryCode",
+          "intakeCountry",
+          "participantId",
+          "applicantUserId",
+          "lastDecisionNote",
+          "warning",
+          "termsAndConditionsSigned",
+          "evidenceDetails",
+          "rollup",
+          "representativeRole",
+          "representativePhone",
+          "website"
+        ]
+      },
+      "OnboardingRequestStatus": {
+        "type": "string",
+        "enum": [
+          "Created",
+          "InProgress",
+          "SentBack",
+          "NeedsReview",
+          "Approved",
+          "Declined",
+          "Cancelled",
+          "Archived"
+        ]
       },
       "RequestWarningResp": {
         "type": "object",
@@ -773,7 +1204,11 @@
               "type": "string"
             }
           }
-        }
+        },
+        "required": [
+          "message",
+          "key"
+        ]
       },
       "Rollup": {
         "type": "string",
@@ -790,7 +1225,10 @@
           "value": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "value"
+        ]
       },
       "SingleRequestResultResp": {
         "type": "object",
@@ -799,9 +1237,20 @@
             "$ref": "#/components/schemas/UUID"
           },
           "warning": {
-            "$ref": "#/components/schemas/RequestWarningResp"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestWarningResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
-        }
+        },
+        "required": [
+          "id",
+          "warning"
+        ]
       },
       "Source": {
         "type": "string",
@@ -809,27 +1258,6 @@
           "Automatic",
           "ByParticipant",
           "ByAdmin"
-        ]
-      },
-      "OnboardingRequestStatus": {
-        "type": "string",
-        "enum": [
-          "Created",
-          "InProgress",
-          "SentBack",
-          "NeedsReview",
-          "Approved",
-          "Declined",
-          "Cancelled",
-          "Archived"
-        ]
-      },
-      "AttributeValidationStatus": {
-        "type": "string",
-        "enum": [
-          "Pending",
-          "Verified",
-          "Rejected"
         ]
       },
       "TermsAndConditionsSignedResp": {
@@ -847,7 +1275,12 @@
               "$ref": "#/components/schemas/EvidenceResp"
             }
           }
-        }
+        },
+        "required": [
+          "id",
+          "validationStatus",
+          "evidences"
+        ]
       },
       "UUID": {
         "type": "string",

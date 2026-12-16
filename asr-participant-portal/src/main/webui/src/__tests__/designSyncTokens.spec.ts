@@ -53,6 +53,14 @@ describe('the design-sync token cards', () => {
     expect(() => renderTokenPlaceholders('<!-- @value color-nope -->', TOKENS_CSS)).toThrow('unknown @value token "color-nope"')
   })
 
+  it('paints the spacing bars in the brand colour tokens.css declares, so they follow a new brand block', () => {
+    const otherBrand = '@theme {\n  --color-brand-600: #0a7d55;\n  --color-accent: var(--color-brand-600);\n  --card-padding: 26px;\n}'
+
+    const html = renderTokenPlaceholders('<!-- @tokens spacing -->', otherBrand)
+
+    expect(html).toContain('background: #0a7d55;')
+  })
+
   it('fails the build on a group it does not know, rather than leaving the card empty', () => {
     expect(() => renderTokenPlaceholders('<!-- @tokens colour -->', TOKENS_CSS)).toThrow('unknown @tokens group "colour"')
   })

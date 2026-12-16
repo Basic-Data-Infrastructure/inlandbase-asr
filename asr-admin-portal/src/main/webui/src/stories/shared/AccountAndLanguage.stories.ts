@@ -8,18 +8,15 @@ const meta = { title: 'Shared/Account and language' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Account: Story = {
-  render: () => ({
+export const Account: StoryObj<{ email: string }> = {
+  args: { email: 'With email' },
+  argTypes: {
+    email: { name: 'Email', options: ['With email', 'No email'], control: 'inline-radio' },
+  },
+  render: (args) => ({
     components: { AccountMenu },
-    template: `<div class="w-72"><AccountMenu name="Anneke de Vries" email="anneke@example.org" /></div>`,
-  }),
-}
-
-export const AccountWithoutEmail: Story = {
-  name: 'Account, no email',
-  render: () => ({
-    components: { AccountMenu },
-    template: `<div class="w-72"><AccountMenu name="Arda Yilmaz" /></div>`,
+    setup: () => ({ args }),
+    template: `<div class="w-72"><AccountMenu name="Anneke de Vries" :email="args.email === 'With email' ? 'anneke@example.org' : undefined" /></div>`,
   }),
 }
 

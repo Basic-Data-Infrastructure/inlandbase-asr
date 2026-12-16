@@ -16,16 +16,16 @@ describe('EmptyStateCard', () => {
 
     const card = wrapper.get('[data-testid="empty-state-card"]')
     expect(card.classes()).toContain('rounded-card')
-    expect(card.classes()).toContain('py-[56px]')
-    expect(card.classes()).toContain('px-[32px]')
+    expect(card.classes()).toContain('py-14')
+    expect(card.classes()).toContain('px-8')
   })
 
   it('renders a 54x54 accent-soft icon well with an accent-coloured stroke', () => {
     const wrapper = mount(EmptyStateCard)
 
     const well = wrapper.get('[data-testid="empty-state-icon-well"]')
-    expect(well.classes()).toContain('h-[54px]')
-    expect(well.classes()).toContain('w-[54px]')
+    expect(well.classes()).toContain('h-13.5')
+    expect(well.classes()).toContain('w-13.5')
     expect(well.classes()).toContain('bg-accent-soft')
     expect(well.classes()).toContain('text-accent')
     expect(well.find('svg').exists()).toBe(true)
@@ -37,12 +37,12 @@ describe('EmptyStateCard', () => {
     })
 
     const heading = wrapper.get('[data-testid="empty-state-heading"]')
-    expect(heading.classes()).toContain('text-[17px]')
+    expect(heading.classes()).toContain('text-empty-title')
     expect(heading.classes()).toContain('font-semibold')
     expect(heading.text()).toBe('Nothing here yet')
 
     const body = wrapper.get('[data-testid="empty-state-body"]')
-    expect(body.classes()).toContain('text-[13.5px]')
+    expect(body.classes()).toContain('text-body-sm')
     expect(body.text()).toBe('Come back later.')
   })
 

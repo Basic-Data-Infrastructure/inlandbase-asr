@@ -197,7 +197,8 @@ from "Changes needed" above.
     _Where: `onboarding_request.representativeRole` / `representativePhone`,
     wizard step 1 and the admin Overview (COMP-525). Disposition: **keep —
     design should absorb it**; both fields are genuinely optional, not unstored
-    (see `error-states.md` §2)._
+    (see what was `error-states.md` §2, now `bdi-core/portal-shared/design/DESIGN.md`
+    § Form validation)._
 12. **Registry identifier: read-only, editable only before submission.** The
     identifier is shown read-only as context; while the request is in `Created`
     or `InProgress` the applicant may change it via a dashed "change the register
@@ -207,7 +208,8 @@ from "Changes needed" above.
     frozen. The identifier needs a read-only state plus a pre-submission-only
     "change identifier" affordance. (Written against the retired `Draft` /
     `Submitted` vocabulary; the live names are `Created` / `InProgress` — see
-    `status-model.md` Mapping.)
+    what was `status-model.md` Mapping, now `bdi-core/portal-shared/design/DESIGN.md`
+    § Statuses.)
     **Design ruling on record: the change panel is design-requested.**
     _Where: the identifier panel in wizard step 1, guarded server-side by
     `OnboardingTransitionsImpl.applyIdentifierEdit`. Disposition: **keep —
@@ -234,8 +236,9 @@ from "Changes needed" above.
     numbered step rail and an applications row of organisation, status,
     reference and date, and no completed-step count anywhere. The meter is
     removed from the wizard and the application card; see the dated decision in
-    `CONVENTIONS.md`. **The rest of this item stands**: verification still never
-    gates Submit, and the three step-up return banners are unchanged.
+    what was `CONVENTIONS.md`, now `asr-participant-portal/design/DESIGN.md`
+    § Application wizard. **The rest of this item stands**: verification still
+    never gates Submit, and the three step-up return banners are unchanged.
 15. **Flagged/expired document "Replace" on the status page.** When a review
     flags or expires a document, the applicant status page lists it in an amber
     row with a "Replace" action.
@@ -301,9 +304,10 @@ continues; items 1–16 keep their numbers.
     backend, with 7 days only as the fallback default, so the Overdue marker can
     differ per status and per environment.
     _Where: `src/stores/settings.ts` `overdueThresholdDaysFor`,
-    `src/components/RequestMarkers.vue` (COMP-580; settled in `CONVENTIONS.md`
-    2026-08-25). Disposition: **keep — design should absorb it**: treat any
-    number in a prototype as illustrative._
+    `src/components/RequestMarkers.vue` (COMP-580; settled 2026-08-25 in what was
+    `CONVENTIONS.md`, now `bdi-core/portal-shared/design/DESIGN.md` § Markers).
+    Disposition: **keep — design should absorb it**: treat any number in a
+    prototype as illustrative._
 22. **Decision stoplight + evidence popup on Request details.** Each acceptance
     decision renders a green/amber/red light taken straight from the backend's
     `suggestedRollup` — never recomputed in the screen — and clicking it opens a
@@ -322,11 +326,12 @@ continues; items 1–16 keep their numbers.
     path has no live case to design for. Ruled 2026-09-08 (COMP-819)._
 24. **Queue load-error state.** When the shared onboarding queue cannot be
     fetched, every screen reading it shows the same explanatory block instead of
-    a silently empty list. This is the queue-level instance of `error-states.md`
-    §1 level A, which the export covers only as a full **Service unavailable**
-    page.
-    _Where: `src/components/QueueLoadError.vue` (COMP-239; see `error-states.md` §1).
-    Disposition: **keep — design should absorb it**._
+    a silently empty list. This is the queue-level instance of what was
+    `error-states.md` §1 level A, which the export covers only as a full
+    **Service unavailable** page.
+    _Where: `src/components/QueueLoadError.vue` (COMP-239; see what was
+    `error-states.md` §1, now `bdi-core/portal-shared/design/DESIGN.md`
+    § Service availability). Disposition: **keep — design should absorb it**._
 25. **No-access / forbidden screen for the admin area.** A signed-in user
     without the admin role was routed to a dedicated forbidden screen rather
     than a blank page or a redirect loop. The admin portal now signs in against
@@ -369,9 +374,10 @@ Measured against rules design and dev both agreed. These are owed a fix; do not
 read them as divergences to preserve.
 
 29. **GAP — Submit stays unreachable on wizard Step 3 instead of
-    reachable-and-explaining.** `error-states.md` §2 and the 2026-08-20
-    `CONVENTIONS.md` decision both say **never silently block Submit**: keep the
-    action reachable and, on activation, say what is missing.
+    reachable-and-explaining.** What was `error-states.md` §2 and the
+    2026-08-20 decision in what was `CONVENTIONS.md` both say **never silently
+    block Submit** (now `bdi-core/portal-shared/design/DESIGN.md` § Form validation):
+    keep the action reachable and, on activation, say what is missing.
     Step 3's Submit button is bound to
     `:disabled="saving || !!legalNameError || (termsRequired && !termsAccepted)"`.
     Each blocking condition IS named somewhere on the step: a too-long legal
@@ -441,12 +447,16 @@ Numbering continues; items 1–29 keep their numbers.
     requests are unaffected. A pass that merges the card into the Decision
     panel's uniform rows, or drops it, therefore silently removes German
     approvability.
-    _Where: `src/views/admin/RequestDetailsView.vue` — the Identifiers card and
-    `runIdentifierAction` (COMP-420; per-scheme checks TDR-MARKETPLACE-0056; decision
-    answers ADR-00032, COMP-1235, COMP-1237). Disposition: **keep — design
-    should absorb it** — and the design should draw the identifier's Verify /
-    Reject as the one action that commits, distinct from the decision
-    answers._
+    _Where: since COMP-1974 there is no Identifiers card (it and its
+    runIdentifierAction were removed): the same verify and reject are the
+    Accept / Reject of the German EUID check in step 1 of the review, still the
+    one GUI path that moves the identifier out of Pending —
+    `src/views/admin/ReviewSteps.vue` (`IDENTIFIER_CHECK_ID`, answered through
+    `verifyIdentifier` / `rejectIdentifier`) (COMP-420; per-scheme checks
+    TDR-MARKETPLACE-0056; decision answers ADR-00032, COMP-1235, COMP-1237). Disposition:
+    **keep — design should absorb it** — and the design should draw the
+    identifier's Verify / Reject as the one action that commits, distinct from
+    the decision answers._
 32. **Per-evidence-item Approve / Reject / Expire on the Documents tab, plus
     the eHerkenning control-evidence summary.** Each uploaded evidence row
     offers the admin verdicts legal from that row's own status, behind the
@@ -461,12 +471,31 @@ Numbering continues; items 1–29 keep their numbers.
     flagged / not yet verified — derived from the eHerkenning evidence
     details. **This entry owns the edge table** — item 35 cites it rather than
     restating it, so a backend edge change has exactly one place to land here.
-    _Where: `src/views/admin/RequestDetailsView.vue` — `runEvidenceVerdict`
-    and `data-testid="control-evidence-summary"` — plus
+    **SUPERSEDED 2026-11-11 (COMP-1974, PR 1083), a design ruling owed.** The
+    request-details redesign replaced the control-evidence summary and the
+    per-card Approve / Reject with the review steps: a verdict on a document is
+    answered on the check it backs, and a document card offers only Expire.
+    The *keep — design should absorb it* disposition below is superseded by
+    that redesign; the designer is owed the ruling that confirms it. The edge
+    table this entry owns still holds, and item 35 still cites it.
+    _Where: since COMP-1974 the Documents tab is the review's Documents
+    column, and the control-evidence summary is gone: a document card offers
+    only Expire, `src/views/admin/RequestDetailsView.vue` (`cardVerdicts`,
+    written through `runEvidenceVerdict`); Approve / Reject on the terms and
+    conditions signature are its check's Accept / Reject in the review steps,
+    and a matched eHerkenning reads as confirmed on the signatory check,
+    `src/views/admin/ReviewSteps.vue` (`SIGNATURE_CHECK_ID`,
+    `recordEvidenceVerdict`, `eHerkenning`) — plus
     `src/lib/evidenceVocabulary.ts` (`LEGAL_EVIDENCE_VERDICTS`) (COMP-524;
     kebab placement COMP-720; see `DELTA-2026086.md` §9 for the
     persisted-verdict decision and how this relates to COMP-419's Yes/No
     criteria list). Disposition: **keep — design should absorb it**._
+    **Source update 2026-11-17 (COMP-1974):** the PO-approved review treats
+    recorded terms acceptance as signed, rather than asking for a separate
+    signature verdict. `SIGNATURE_CHECK_ID` now lives in
+    `src/lib/reviewSteps.ts`; the check is hidden there. Document expiry and
+    the existing edge table still apply. The manual identity assessment is
+    separate from signing authority.
 33. **Participant "My systems" screen and the system detail screen.** A
     "My systems" screen lists the organisation's linked endpoints and M2M
     clients with a count; a row opens a full system detail screen with
@@ -921,7 +950,7 @@ same terms as the "Genuine gaps" section above — and one is verified-no-action
     (`en-GB`/`nl-NL`/`de-DE`) names `.xlsx`, and `BulkImportService.parse`
     rejects anything else outright ("Only .xlsx files are accepted").
     **The PO settled this on 2026-09-10: we do not support `.csv`.** It is no
-    longer an open question — the 2026-08-25 ruling in `CONVENTIONS.md` had
+    longer an open question — the 2026-08-25 ruling in what was `CONVENTIONS.md` had
     been recorded as reopenable and is now closed. Supporting `.csv` would be a
     new feature request against the backend parser first, not a copy change.
     _Where: prototype
@@ -964,8 +993,9 @@ same terms as the "Genuine gaps" section above — and one is verified-no-action
     `src/views/admin/RequestDetailsView.vue` and
     `src/views/participant/profileRows.ts`;
     was `src/views/applicant/wizard/rightFitOptions.ts`. Recorded as a dated
-    decision in `CONVENTIONS.md` (2026-09-18), which supersedes its 2026-08-17
-    ruling. Disposition: **keep — design should absorb it** — please drop both
+    decision (2026-09-18) in what was `CONVENTIONS.md`, superseding its
+    2026-08-17 ruling; the current rule is in `asr-participant-portal/design/DESIGN.md`
+    § Application wizard. Disposition: **keep — design should absorb it** — please drop both
     questions from the wizard, both rows from the profile and from admin Request
     details, and fold `website` into General, so it lands with the next drop of
     each portal; we have deliberately not edited the delivered bundles._
@@ -1221,12 +1251,13 @@ same pass found are Jira work items, not entries here. Items 57–69.
     please use the soft-reject wording on the applicant status page too._
 62. **Wizard required fields are marked; the drop marks only the optional
     ones.** The drop's Step 1 leaves every required field unmarked and tails
-    the optional ones "(optional)". `error-states.md` §2 says required versus
+    the optional ones "(optional)". What was `error-states.md` §2 says required versus
     optional is visible on the field itself, with required fields marked, so
     the product tails each required field "(required)" as well.
-    _Where: `src/views/applicant/wizard/StepYourDetails.vue` and
-    `error-states.md` §2. Disposition: **keep — design should absorb it** —
-    the drop contradicts the agreed rule, not the other way round._
+    _Where: `src/views/applicant/wizard/StepYourDetails.vue` and what was
+    `error-states.md` §2, now `bdi-core/portal-shared/design/DESIGN.md`
+    § Form validation. Disposition: **keep — design should absorb it** — the
+    drop contradicts the agreed rule, not the other way round._
 63. **The wizard's Country is read-only.** The drop's Step 1 draws Country as
     an editable select offering Netherlands, Belgium, Germany, France,
     Luxembourg and "Other EU country". The country is fixed when the request is
@@ -1253,13 +1284,18 @@ same pass found are Jira work items, not entries here. Items 57–69.
     disagree.** The drop draws Step 2's **Next step →** enabled with no
     verification done. The product disables it, with "Complete verification
     above to continue." beneath it, and disables the Step 3 rail tab. That
-    follows `CONVENTIONS.md` 2026-09-18 ("Verification does gate *navigation*
-    to Step 3"). But `error-states.md` §2, rewritten 2026-09-21, says
+    follows what was `CONVENTIONS.md` 2026-09-18 ("Verification does gate
+    *navigation* to Step 3"). But what was `error-states.md` §2, rewritten
+    2026-09-21, says
     verification "never gates Next/Submit — item 14". The drop sides with
     error-states. The product also shows the gate as a disabled button with a
     hint, where §2 asks for a reachable action that explains on activation.
     _Where: `src/views/applicant/wizard/StepVerification.vue`
-    (`verificationRequiredHint`), `CONVENTIONS.md` and `error-states.md` §2.
+    (`verificationRequiredHint`), what was `CONVENTIONS.md` and what was
+    `error-states.md` §2: the verification gate is now in
+    `asr-participant-portal/design/DESIGN.md` § Application wizard,
+    the general Submit rule in `bdi-core/portal-shared/design/DESIGN.md`
+    § Form validation.
     Disposition: **ruled (2026-10-02)** — verification is Step 2's
     completeness, so it gates Step 3 and Submit, and both rule documents now say
     so. The product's Next is now enabled and, pressed unverified, explains

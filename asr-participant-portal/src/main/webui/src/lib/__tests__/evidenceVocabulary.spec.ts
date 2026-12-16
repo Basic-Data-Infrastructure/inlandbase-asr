@@ -8,6 +8,7 @@ import {
   LEGAL_EVIDENCE_VERDICTS,
   legalEvidenceVerdicts,
 } from '@/lib/evidenceVocabulary'
+import * as wire from '@/data/mock/wire'
 
 /**
  * The vocabulary is tested against the real i18n catalog (not stubbed t/te),
@@ -160,31 +161,32 @@ describe('LEGAL_EVIDENCE_VERDICTS', () => {
 describe('legalEvidenceVerdicts', () => {
   it('offers approve and reject on a Pending T&C signature, read off the evidence status', () => {
     expect(
-      legalEvidenceVerdicts({ id: 'e1', type: 'TermsAndConditionsSignature', validationStatus: 'Pending' }),
+      legalEvidenceVerdicts(wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'e1', type: 'TermsAndConditionsSignature', validationStatus: 'Pending' })),
     ).toEqual(['approve', 'reject'])
   })
 
   it.each(['Approved', 'Rejected', 'Expired'] as const)('offers no verdict on a %s T&C signature', (status) => {
     expect(
-      legalEvidenceVerdicts({ id: 'e1', type: 'TermsAndConditionsSignature', validationStatus: status }),
+      legalEvidenceVerdicts(wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'e1', type: 'TermsAndConditionsSignature', validationStatus: status })),
     ).toEqual([])
   })
 
   it('offers expire on any other Approved evidence', () => {
-    expect(legalEvidenceVerdicts({ id: 'e1', type: 'RegisterExtract', validationStatus: 'Approved' })).toEqual([
+    expect(legalEvidenceVerdicts(wire.evidence({ source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'e1', type: 'RegisterExtract', validationStatus: 'Approved' }))).toEqual([
       'expire',
     ])
   })
 
-  it('offers no verdict on a superseded row or on a row without a status', () => {
-    const superseded = {
+  it('offers no verdict on a superseded row', () => {
+    const superseded = wire.evidence({
       id: 'e1',
       type: 'RegisterExtract',
       validationStatus: 'Pending',
+      source: 'Automatic',
+      createdAt: '2025-12-01T00:00:00Z',
       supersededAt: '2026-01-01T00:00:00Z',
-    } as const
+    })
     expect(legalEvidenceVerdicts(superseded)).toEqual([])
-    expect(legalEvidenceVerdicts({ id: 'e1', type: 'RegisterExtract' })).toEqual([])
   })
 })
 

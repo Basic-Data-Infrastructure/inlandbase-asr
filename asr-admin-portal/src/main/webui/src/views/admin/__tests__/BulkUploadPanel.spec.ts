@@ -505,7 +505,9 @@ describe('BulkUploadPanel', () => {
         label: 'rows.xlsx',
         total: 3,
         startedAt: '2026-10-26T10:00:00Z',
+        finishedAt: state === 'RUNNING' || state === 'FAILED_UNKNOWN' ? null : '2026-10-26T10:05:00Z',
         state,
+        outcome: null,
         ...overrides,
       }
     }

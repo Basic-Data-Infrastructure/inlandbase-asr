@@ -34,7 +34,7 @@ import { i18n } from '@/i18n'
  */
 const SENTINEL_KEY = 'test.sentinel.substitutedLegalNameRule'
 
-vi.mock('@/data/publicIntake', () => ({ submitRegistration: vi.fn() }))
+vi.mock('@/data/publicIntake', () => ({ registerApplicant: vi.fn() }))
 vi.mock('@/auth', () => ({
   reauthenticate: vi.fn(),
   fetchCurrentUser: vi.fn().mockResolvedValue('unauthenticated'),

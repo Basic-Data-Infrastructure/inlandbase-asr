@@ -20,6 +20,7 @@ import { onboardingDataSource } from '@/data'
 import { formatDate } from '@/lib/format'
 import { resetMockOnboardingData } from '@/data/mock'
 import { PARTICIPANT_ID, PARTICIPANT_PROFILE_FIXTURE } from '@/data/mock/participantFixtures'
+import * as wire from '@/data/mock/wire'
 
 /** Every evidence date on a profile, the same set the summary strip takes its minimum over. */
 function allEvidenceDates(profile: typeof PARTICIPANT_PROFILE_FIXTURE): string[] {
@@ -197,10 +198,10 @@ describe('ParticipantProfileView — variant C (summary strip, then tabs)', () =
       identifiers: [
         {
           ...PARTICIPANT_PROFILE_FIXTURE.identifiers![0],
-          evidence: [{ id: 'no-doc', type: 'Mandate', validationStatus: 'Pending', source: 'ByParticipant' }],
+          evidence: [wire.evidence({ createdAt: '2026-07-01T09:00:00Z', id: 'no-doc', type: 'Mandate', validationStatus: 'Pending', source: 'ByParticipant' })],
         },
       ],
-      termsAndConditions: undefined,
+      termsAndConditions: null,
     })
 
     const wrapper = await mountProfile(PARTICIPANT_ID)
@@ -221,26 +222,26 @@ describe('ParticipantProfileView — variant C (summary strip, then tabs)', () =
         {
           ...PARTICIPANT_PROFILE_FIXTURE.identifiers![0],
           evidence: [
-            {
+            wire.evidence({
               id: 'by-participant',
               type: 'Mandate',
               validationStatus: 'Pending',
               source: 'ByParticipant',
               createdAt: '2026-10-13T12:05:00Z',
               createdBy: { id: '3f2b9c1e-7a4d-4e8b-9c0f-1d2e3f4a5b6c', name: 'Arda Yilmaz', resolution: 'Known' },
-            },
-            {
+            }),
+            wire.evidence({
               id: 'by-admin',
               type: 'Mandate',
               validationStatus: 'Approved',
               source: 'ByAdmin',
               createdAt: '2026-10-14T09:30:00Z',
               createdBy: { id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', name: 'Jane Admin', resolution: 'Known' },
-            },
+            }),
           ],
         },
       ],
-      termsAndConditions: undefined,
+      termsAndConditions: null,
     })
 
     const wrapper = await mountProfile(PARTICIPANT_ID)

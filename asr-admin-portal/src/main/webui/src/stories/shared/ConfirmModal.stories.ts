@@ -1,0 +1,114 @@
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { computed, ref, watch } from 'vue'
+import ConfirmModal from '@/components/ConfirmModal.vue'
+import DateField from '@/components/DateField.vue'
+import FormField from '@/components/FormField.vue'
+
+type ConfirmationArgs = InstanceType<typeof ConfirmModal>['$props'] & {
+  noteMode?: 'Required' | 'Optional'
+  previewState?: 'Default' | 'Saving' | 'Retry after failure'
+}
+
+const meta = {
+  title: 'Shared/Modals/Confirmation',
+  component: ConfirmModal,
+  args: {
+    visible: true, action: 'approve', title: 'Approve request?',
+    description: 'The request for Bauer Transport GmbH will be approved.',
+    confirmLabel: 'Approve', cancelLabel: 'Cancel',
+    noteLabel: 'Note', notePlaceholder: 'Explain your decision', noteRequired: true,
+  },
+  render: (args) => ({
+    components: { ConfirmModal },
+    setup: () => {
+      const note = ref(args.modelValue ?? '')
+      watch(() => args.previewState, (state) => {
+        if (state && state !== 'Default' && !note.value.trim()) note.value = 'Checked the signed mandate.'
+      }, { immediate: true })
+      const modalArgs = computed(() => {
+        const { noteMode, previewState, ...baseProps } = args
+        const props = noteMode === 'Optional' ? {
+          ...baseProps,
+          action: 'sendBack' as const,
+          title: 'Send request back?',
+          description: 'The applicant can update their request.',
+          confirmLabel: 'Send back',
+          noteRequired: false,
+        } : baseProps
+        if (previewState === 'Saving') return { ...props, confirmLabel: 'Saving…', disabled: true }
+        if (previewState === 'Retry after failure') {
+          return { ...props, confirmLabel: 'Try again', error: 'Could not save your decision. Try again.' }
+        }
+        return props
+      })
+      return { modalArgs, open: ref(true), note, confirmed: ref(false) }
+    },
+    template: `<button class="rounded-control border border-line-strong px-4 py-2" @click="open = true; confirmed = false">Open confirmation</button>
+      <p v-if="confirmed" role="status">Confirmed in this preview</p>
+      <ConfirmModal v-bind="modalArgs" v-model="note" :visible="open && modalArgs.visible"
+        :disabled="modalArgs.disabled || (modalArgs.noteRequired && !note.trim())"
+        @cancel="open = false" @confirm="open = false; confirmed = true" />`,
+  }),
+} satisfies Meta<ConfirmationArgs>
+export default meta
+type Story = StoryObj<ConfirmationArgs>
+
+export const Delete: Story = {
+  name: 'No fields · Delete',
+  args: {
+    action: 'delete', title: 'Delete request?',
+    description: 'This permanently deletes the request. This cannot be undone.',
+    confirmLabel: 'Delete', noteLabel: undefined, noteRequired: false,
+  },
+}
+
+export const Approve: Story = {
+  name: 'One field',
+  args: { noteMode: 'Required', previewState: 'Default' },
+  argTypes: {
+    noteMode: { name: 'Note', options: ['Required', 'Optional'], control: 'select' },
+    previewState: {
+      name: 'State',
+      options: ['Default', 'Saving', 'Retry after failure'],
+      control: 'select',
+    },
+  },
+}
+
+export const Terminate: Story = {
+  name: 'Extra fields · Terminate',
+  args: {
+    action: 'terminate', title: 'Terminate Bauer Transport GmbH?',
+    description: 'Termination is final. Its users lose access and its systems are switched off.',
+    confirmLabel: 'Terminate participant', noteLabel: 'Reason', notePlaceholder: 'Why is this participant being terminated?',
+  },
+  render: (args) => ({
+    components: { ConfirmModal, DateField, FormField },
+    setup: () => {
+      const now = new Date()
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      return { args, open: ref(true), reason: ref(''), typed: ref(''), date: ref(today), today }
+    },
+    template: `<button @click="open = true">Open termination</button>
+      <ConfirmModal v-bind="args" v-model="reason" :visible="open" :disabled="!reason.trim() || typed.trim() !== 'Bauer Transport GmbH'" @cancel="open = false" @confirm="open = false">
+        <template #after-note>
+          <FormField label="Date" tag="div" class="mb-6"><DateField v-model="date" :min-date="today" append-to="body" aria-label="Date" /></FormField>
+          <FormField label="Type Bauer Transport GmbH to confirm" class="mb-6">
+            <input v-model="typed" type="text" class="h-(--control-h) rounded-control border border-line-strong px-3 text-body" />
+          </FormField>
+        </template>
+      </ConfirmModal>`,
+  }),
+}
+
+export const Reminder: Story = {
+  args: {
+    action: 'remind',
+    title: 'Send reminder?',
+    description: 'Bauer Transport GmbH will receive an email reminder about this request.',
+    confirmLabel: 'Send reminder',
+    noteLabel: undefined,
+    noteRequired: false,
+    focusCancel: true,
+  },
+}

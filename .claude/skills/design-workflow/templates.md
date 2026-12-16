@@ -15,7 +15,7 @@ Context
 
 Scope — screens & states
 <product> → Page: <page> · States: <state, state>
-(every Page / State touched; names are the join keys from CONVENTIONS.md)
+(every Page / State touched; names as in the mock toolbar)
 
 Acceptance criteria
 - <observable, testable outcome>
@@ -24,7 +24,7 @@ Out of scope
 - <what this deliberately does not cover>
 
 References
-- CONVENTIONS.md: <decision/date> · status-model.md / DESIGN-FEEDBACK.md item <n> (as applicable)
+- DESIGN.md: <file> § <section> · DESIGN-FEEDBACK.md item <n> (as applicable)
 
 Relates to: COMP-<id>
 ```
@@ -44,7 +44,7 @@ Screens & states
 Before/after screenshots: <every touched route>
 
 Design decisions
-- <decision> (design-drop-log.md <date> · CONVENTIONS.md <date> · DESIGN-FEEDBACK.md item <n>)
+- <decision> (<which DESIGN.md> § <section> · DESIGN-FEEDBACK.md item <n>)
 
 Backend asks
 - <field or endpoint> — needed by <Page / State>; mocked in bdi-core/portal-shared/src/data/mock/<file>
@@ -57,8 +57,8 @@ Review
 - Reviewer: Hartmut (requested by hand; there is no CODEOWNERS)
 
 Checklist
-- [ ] Screen and state names match CONVENTIONS.md
-- [ ] Contract edits and drop-log rows included; DESIGN-FEEDBACK appended, nothing renumbered
+- [ ] Screen and state names match the mock toolbar
+- [ ] DESIGN.md edits included, each portal difference recorded with its reason; DESIGN-FEEDBACK appended, nothing renumbered
 - [ ] Every route in the touched portal(s) checked before/after
 - [ ] Ready-for-review only after PO validation
 ```

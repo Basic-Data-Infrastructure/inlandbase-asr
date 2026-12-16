@@ -8,10 +8,4 @@ describe('systemStatus', () => {
     expect(systemStatus({ status: 'SUSPENDED' })).toBe('Suspended')
     expect(systemStatus({ status: 'ARCHIVED' })).toBe('Archived')
   })
-
-  it('falls back to the archived and suspended flags, never to Active, when no status is reported', () => {
-    expect(systemStatus({ archived: true, suspended: true })).toBe('Archived')
-    expect(systemStatus({ suspended: true })).toBe('Suspended')
-    expect(systemStatus({})).toBe('Active')
-  })
 })

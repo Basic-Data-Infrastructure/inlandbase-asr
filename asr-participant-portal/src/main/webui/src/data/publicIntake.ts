@@ -1,3 +1,6 @@
+import { dataSourceKind, type IntakeCountry } from '@/data'
+import { mockCtnOnboarding, type AnonymousIntake } from '@/data/ctnOnboarding'
+
 /**
  * The public registration's anonymous intake client (COMP-256, D5).
  *
@@ -6,7 +9,8 @@
  * plain `fetch` POST to the @PermitAll no-token BFF proxy
  * (AnonymousIntakeProxyResource). Keeping the anonymous path
  * off the authenticated seam makes it structurally impossible to attach a token
- * here.
+ * here. Only the mock ({@link registerApplicant}) goes through the CTN onboarding mock: it
+ * has no anonymous endpoint, and no token to attach.
  *
  * The result is normalised into the RFC 9457 subset the form needs: per-field
  * violations (bare property names in errors[].field) for inline rendering,
@@ -32,6 +36,12 @@ export interface IntakeSuccess {
   readonly id?: string
   /** The applicant account's Keycloak `sub`, when the intake returned one. */
   readonly applicantUserId?: string
+  /**
+   * The applicant already holds a session in this tab, so the request opens in the portal without a login round
+   * trip. Only the mock says so: its user is always signed in, and the page load of a login would reseed its
+   * in-memory data and lose the request it just created.
+   */
+  readonly alreadySignedIn?: boolean
 }
 
 /** The intake was rejected; carries everything the form maps onto the UI. */
@@ -78,7 +88,7 @@ function problemCode(type: string | undefined): string | undefined {
  */
 export async function submitRegistration(
   endpoint: string,
-  payload: Record<string, unknown>,
+  payload: RegistrationPayload,
   fetchImpl: typeof fetch = fetch,
 ): Promise<IntakeResult> {
   const response = await fetchImpl(endpoint, {
@@ -116,3 +126,54 @@ export async function submitRegistration(
     fieldErrors,
   }
 }
+
+/** The registration form's fields, by their intake property name: what {@link submitRegistration} POSTs. */
+export type RegistrationPayload = Readonly<Record<string, unknown>>
+
+/** The registration as the mock's intake takes it: the payload read into the country's own intake body. */
+function anonymousIntake(country: IntakeCountry, payload: RegistrationPayload): AnonymousIntake {
+  const text = (name: string): string => (typeof payload[name] === 'string' ? payload[name] : '')
+  const common = {
+    legalName: text('legalName'),
+    applicantEmail: text('applicantEmail'),
+    locale: text('locale') || undefined,
+  }
+  switch (country) {
+    case 'NL':
+      return { country, request: { ...common, kvkNumber: text('kvkNumber') } }
+    case 'BE':
+      return { country, request: { ...common, enterpriseNumber: text('enterpriseNumber') } }
+    case 'DE':
+      return {
+        country,
+        request: {
+          ...common,
+          registerCourt: text('registerCourt'),
+          registerType: text('registerType'),
+          registerNumber: text('registerNumber'),
+        },
+      }
+  }
+}
+
+/**
+ * The mock's registration: no BFF and no Keycloak to hand the applicant to, so the intake lands in the mock data
+ * and the signed-in mock user goes straight on to the wizard.
+ */
+async function registerInMock(country: IntakeCountry, payload: RegistrationPayload): Promise<IntakeResult> {
+  const created = await mockCtnOnboarding.createOnboardingRequest(anonymousIntake(country, payload))
+  return { ok: true, id: created.id, alreadySignedIn: true }
+}
+
+/**
+ * Registers the applicant: the one place the public registration chooses between the real intake endpoint and
+ * the mock, by the same rule as the data seam (TDR-CORE-0010), so the form never asks which one it talks to.
+ */
+export const registerApplicant: (
+  country: IntakeCountry,
+  endpoint: string,
+  payload: RegistrationPayload,
+) => Promise<IntakeResult> =
+  dataSourceKind(import.meta.env) === 'mock'
+    ? (country, _endpoint, payload) => registerInMock(country, payload)
+    : (_country, endpoint, payload) => submitRegistration(endpoint, payload)

@@ -22,7 +22,9 @@ function task(id: string, state: BackgroundTask['state'], overrides: Partial<Bac
     label: `${id}.xlsx`,
     total: 120,
     startedAt: '2026-10-26T10:00:00Z',
+    finishedAt: state === 'RUNNING' || state === 'FAILED_UNKNOWN' ? null : '2026-10-26T10:05:00Z',
     state,
+    outcome: null,
     ...overrides,
   }
 }

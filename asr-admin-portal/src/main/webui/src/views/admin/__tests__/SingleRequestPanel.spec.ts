@@ -251,7 +251,7 @@ describe('SingleRequestPanel', () => {
 
     it('navigates to the queue while the list call is still pending', async () => {
       stubSlowListAndFastRow()
-      vi.spyOn(ctnOnboarding, 'createOnboardingRequestAsAdmin').mockResolvedValueOnce({ id: createdId })
+      vi.spyOn(ctnOnboarding, 'createOnboardingRequestAsAdmin').mockResolvedValueOnce({ id: createdId, warning: null })
       const wrapper = await mountPanel()
 
       await fillAndSubmit(wrapper)
@@ -261,7 +261,7 @@ describe('SingleRequestPanel', () => {
 
     it('puts the created request into the store by id while the list call is still pending', async () => {
       stubSlowListAndFastRow()
-      vi.spyOn(ctnOnboarding, 'createOnboardingRequestAsAdmin').mockResolvedValueOnce({ id: createdId })
+      vi.spyOn(ctnOnboarding, 'createOnboardingRequestAsAdmin').mockResolvedValueOnce({ id: createdId, warning: null })
       const wrapper = await mountPanel()
       await fillAndSubmit(wrapper)
 

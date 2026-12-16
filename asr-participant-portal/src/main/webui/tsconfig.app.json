@@ -11,6 +11,7 @@
       "vue-router": ["./node_modules/vue-router/dist/vue-router.d.mts"],
       "pinia": ["./node_modules/pinia/dist/pinia.d.ts"],
       "vue-i18n": ["./node_modules/vue-i18n/dist/vue-i18n.d.ts"],
+      "vue-router": ["./node_modules/vue-router/dist/vue-router.d.mts"],
       "openapi-fetch": ["./node_modules/openapi-fetch/dist/index.d.mts"],
       "@primeuix/themes": ["./node_modules/@primeuix/themes/dist/index.d.mts"],
       "@primeuix/themes/aura": ["./node_modules/@primeuix/themes/dist/aura/index.d.ts"],
