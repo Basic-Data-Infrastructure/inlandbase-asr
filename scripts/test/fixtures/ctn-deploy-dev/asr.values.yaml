@@ -1,0 +1,6 @@
+# Fixture for scripts/test/sbom-version.bats: the shape of ctn-deploy/envs/dev/asr.values.yaml,
+# which the split moved to inlandbase-infra. The digests are invented.
+imageDigests:
+  api: sha256:2222222222222222222222222222222222222222222222222222222222222222
+  participantPortal: sha256:3333333333333333333333333333333333333333333333333333333333333333
+  adminPortal: sha256:4444444444444444444444444444444444444444444444444444444444444444

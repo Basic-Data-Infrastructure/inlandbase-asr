@@ -2,13 +2,15 @@
 # Sourced by generate-sbom.sh and render-deployable-doc.sh: which version the supply-chain catalog
 # carries, and whether it is a release. Only a clean checkout of a vX.Y.Z tag is a release; every
 # other state (commits past the tag, uncommitted changes, no reachable tag, no git at all) is a
-# draft, whose version is the last tag plus the commit distance as SemVer build metadata.
+# draft, whose version is the last tag plus the commit distance as SemVer build metadata. A candidate
+# tag vX.Y.Z-rc.N is no release: its checkout counts from the last public version, so the SBOMs of
+# the public version it becomes can be made before that version's tag exists.
 
 # Prints "<semver> <release|draft>" for the checkout at REPO, e.g. "1.2.3 release",
 # "1.2.3+12 draft", "1.2.3+12.dirty draft", "0.0.0+40 draft" (no tag), "0.0.0+unknown draft".
 sbom_version_state() { # repo
     local repo="$1" tag base ahead version dirty=false
-    tag="$(git -C "${repo}" describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null)" || tag=""
+    tag="$(git -C "${repo}" describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude 'v*-*' 2>/dev/null)" || tag=""
     if [[ -n "${tag}" ]]; then
         base="${tag#v}"
         ahead="$(git -C "${repo}" rev-list --count "${tag}..HEAD" 2>/dev/null)" || ahead=""
