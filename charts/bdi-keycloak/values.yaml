@@ -43,6 +43,47 @@ gateway:
   namespace: gateways
   sectionName: https
 
+# Where the admin console (/admin, with the admin REST API) and the master realm (/realms/master)
+# are served. The defaults change nothing: both stay on the public host, and no internal route.
+# An environment's own hosts, controller and address range belong in its deployed values.
+adminConsole:
+  # false refuses both paths on the public host (403); every other path stays served there. It
+  # needs internalIngress true, and exposure ingress: the render fails otherwise.
+  onPublicHost: true
+  # true renders an Ingress on internalClassName for internalHost that serves all of Keycloak, and
+  # points the admin console's own links at that host (KC_HOSTNAME_ADMIN). Tokens keep the public
+  # issuer. internalHost, internalClassName and internalSourceRange are then required; the render
+  # fails without them. The master-users Job then also sets the master realm's frontendUrl to
+  # internalHost, so the console's sign-in stays on that host; it must be set (by that Job, or by
+  # hand where masterUsers is off) before onPublicHost goes false, or the sign-in posts to the
+  # public host and is refused there.
+  internalIngress: false
+  # The admin console's private host, a name that resolves only inside the VPN and that the
+  # internal controller's default certificate covers.
+  internalHost: ""
+  # The internal ingress controller's IngressClass.
+  internalClassName: ""
+  # The only client addresses the internal Ingress admits: the VPN client address pool.
+  internalSourceRange: ""
+
+# Keycloak trusts X-Forwarded-* headers only from these addresses or CIDRs, comma-separated
+# (KC_PROXY_TRUSTED_ADDRESSES): the ingress controllers' pods. Empty renders no variable, so
+# Keycloak trusts the headers from any peer.
+proxyTrustedAddresses: ""
+
+# A NetworkPolicy that admits connections to Keycloak's HTTP port only from the ingress
+# controllers, this environment's ASR backend and portal BFFs, and the chart's own Jobs, and to
+# its cache-cluster ports only from the Keycloak processes that join the cluster
+# (templates/networkpolicy.yaml says why each). asrNamespace is then required. Needs exposure
+# ingress: the render fails with exposure gateway.
+networkPolicy:
+  enabled: false
+  asrNamespace: ""
+  # The namespaces of the ingress-nginx controllers whose pods may connect; an environment with an
+  # internal controller (adminConsole.internalIngress) adds that controller's namespace.
+  ingressNamespaces:
+    - ingress-nginx
+
 # Security contexts of every workload. The Keycloak image runs as UID 1000, which is below 10000;
 # the image's own user is kept, so the runAsUser/runAsGroup checks stay waived. Keycloak writes
 # two paths, each an emptyDir: /tmp (the Vert.x cache, the JVM's perf data, the master-users Job's

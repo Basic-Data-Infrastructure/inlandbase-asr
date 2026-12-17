@@ -30,4 +30,54 @@ spec:
                 name: keycloak
                 port:
                   number: 8080
+{{- if not .Values.adminConsole.onPublicHost }}
+---
+# The admin console (/admin, which also carries the admin REST API) and the master realm
+# (/realms/master) on the public host: refused with 403 to every client address, so operators and
+# scripts reach both only over the VPN (adminConsole.internalIngress). Only these two paths; the
+# rule above keeps serving every other path, the realms' login, token, JWKS, account and theme
+# resources included, because ingress-nginx sends a request to the longest matching path.
+# pathType ImplementationSpecific renders a plain nginx prefix (`location /admin`), which also
+# covers `/admin;x` and `/realms/master;x`, forms a Prefix path (`/admin/` plus `= /admin`) would
+# let through to Keycloak. The prefix also covers names that merely start with these, such as a
+# realm called master-something; no such realm exists.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: keycloak-admin-refused
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/denylist-source-range: "0.0.0.0/0,::/0"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - {{ include "bdi-keycloak.host" . }}
+      {{- if .Values.certificate.enabled }}
+      secretName: {{ .Values.certificate.secretName }}
+      {{- end }}
+  rules:
+    - host: {{ include "bdi-keycloak.host" . }}
+      http:
+        paths:
+          {{- range list "/admin" "/realms/master" }}
+          - path: {{ . }}
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+          {{- end }}
+{{- end }}
+{{- end }}
+{{- if not .Values.adminConsole.onPublicHost }}
+{{- if not .Values.adminConsole.internalIngress }}
+{{- fail "adminConsole.onPublicHost false needs adminConsole.internalIngress true: without the internal route no host serves the admin console and the master realm" }}
+{{- end }}
+{{- if eq .Values.exposure "gateway" }}
+{{- fail "adminConsole.onPublicHost false is not supported with exposure gateway: the refusal is an ingress-nginx Ingress, and the HTTPRoute would keep serving /admin and /realms/master" }}
+{{- end }}
 {{- end }}
