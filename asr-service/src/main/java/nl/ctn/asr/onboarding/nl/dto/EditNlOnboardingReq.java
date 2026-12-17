@@ -36,8 +36,8 @@ import nl.ctn.asr.onboarding.nl.NlIdentifierRules;
 
 /// Requestor edit payload for the CTN Netherlands wizard, the edit-side mirror of [CreateNlOnboardingReq]. It carries
 /// the editable fields plus the Dutch KvK number. The KvK number is present when the applicant changes the identifier,
-/// which the server accepts while the request is in `Draft`, re-mints and duplicate-guards; omitting it leaves the
-/// stored identifier as it is.
+/// which the server accepts while the request is in `Draft`, and re-mints; omitting it leaves the stored identifier as
+/// it is.
 public record EditNlOnboardingReq(
 
         @NotBlank(message = LEGAL_NAME_NOT_BLANK) @Size(max = LEGAL_NAME_MAX_LENGTH, message = LEGAL_NAME_SIZE) String legalName,

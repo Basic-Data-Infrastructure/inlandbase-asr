@@ -415,11 +415,11 @@ is the tab; `ARCHIVED` is the status. Full tab semantics in `status-model.md`.
   DE = register court + type (HRA…GsR) + number (together they mint the EUID).
 - The registry identifier is read-only by default and editable only while the
   request is `Created` or `InProgress` — the two pre-submission states. An
-  identifier edit is **duplicate-guarded**: it is refused when another open
-  request already holds the identifier (`OnboardingTransitionsImpl.java`,
-  `applyIdentifierEdit`). Once the request leaves those two states — including
-  `SentBack`, where the other scalar fields *are* editable — the identifier is
-  frozen. (`Draft` / `Submitted` were the retired flat vocabulary; see
+  identifier edit is **not** refused when another open request already holds
+  the identifier: duplicate open requests are allowed, at intake and on edit
+  alike, and admission settles them. Once the request leaves those two
+  states — including `SentBack`, where the other scalar fields *are* editable —
+  the identifier is frozen. (`Draft` / `Submitted` were the retired flat vocabulary; see
   `status-model.md` Mapping.)
 
 ## Folder structure & versions

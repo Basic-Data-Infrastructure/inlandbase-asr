@@ -37,8 +37,8 @@ import nl.ctn.asr.onboarding.validation.EnterpriseNumber;
 
 /// Requestor edit payload for the CTN Belgium wizard, the edit-side mirror of [CreateBeOnboardingReq]. It carries the
 /// editable fields plus the Belgian KBO/BCE enterprise number. The enterprise number is present when the applicant
-/// changes the identifier, which the server accepts while the request is in `Draft`, re-mints and duplicate-guards;
-/// omitting it leaves the stored identifier as it is.
+/// changes the identifier, which the server accepts while the request is in `Draft`, and re-mints; omitting it leaves
+/// the stored identifier as it is.
 public record EditBeOnboardingReq(
 
         @NotBlank(message = LEGAL_NAME_NOT_BLANK) @Size(max = LEGAL_NAME_MAX_LENGTH, message = LEGAL_NAME_SIZE) String legalName,

@@ -323,7 +323,7 @@ function onIdFieldInput(field: IdFieldConfig): void {
         </div>
 
         <!-- The register identifier, one field: the country's national-format
-             input(s) until submit, re-minted and duplicate-guarded server-side
+             input(s) until submit, re-minted server-side
              (D3/COMP-287); read-only from submit onward. -->
         <div
           data-testid="field-registry-id"
