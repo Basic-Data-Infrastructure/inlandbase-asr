@@ -61,6 +61,12 @@ spec:
   # operator's wait; the next run's sweep removes any admin it left.
   activeDeadlineSeconds: 900
   template:
+    {{- if .Values.networkPolicy.enabled }}
+    metadata:
+      labels:
+        # The NetworkPolicy admits the Job's pod to Keycloak by this label.
+        app.kubernetes.io/name: keycloak-master-users
+    {{- end }}
     spec:
       restartPolicy: Never
       {{- include "bdi-keycloak.podSecurityContext" . | nindent 6 }}

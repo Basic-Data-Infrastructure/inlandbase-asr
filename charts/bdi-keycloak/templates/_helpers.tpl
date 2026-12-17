@@ -16,6 +16,14 @@ app.kubernetes.io/part-of: platform
 id.{{ .Values.domainLabel }}.inlandbase.com
 {{- end }}
 
+{{/*
+The admin console's private host on the internal ingress; fails the render, naming the value,
+when adminConsole.internalIngress is on without it.
+*/}}
+{{- define "bdi-keycloak.internalHost" -}}
+{{- required "adminConsole.internalHost is required when adminConsole.internalIngress is true: the admin console's private host, a name that resolves only inside the VPN" .Values.adminConsole.internalHost -}}
+{{- end }}
+
 {{/* JDBC URL shared by the Deployment and the master-users Job: both name one database. */}}
 {{- define "bdi-keycloak.dbUrl" -}}
 jdbc:postgresql://{{ .Values.database.host }}:5432/{{ .Values.database.name }}?sslmode=require
@@ -131,6 +139,12 @@ starting, so IgnoreUnrecognizedVMOptions comes first. UseBASE64Intrinsics exists
 # service DNS name. HTTP is terminated by the proxy.
 - name: KC_HOSTNAME
   value: https://{{ include "bdi-keycloak.host" . }}
+{{- if .Values.adminConsole.internalIngress }}
+# The admin console builds its own links and redirects from this host, the internal Ingress's;
+# tokens keep the public issuer above.
+- name: KC_HOSTNAME_ADMIN
+  value: https://{{ include "bdi-keycloak.internalHost" . }}
+{{- end }}
 - name: KC_HOSTNAME_STRICT
   value: "false"
 - name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC
@@ -139,6 +153,11 @@ starting, so IgnoreUnrecognizedVMOptions comes first. UseBASE64Intrinsics exists
   value: "true"
 - name: KC_PROXY_HEADERS
   value: xforwarded
+{{- with .Values.proxyTrustedAddresses }}
+# Keycloak honours the X-Forwarded-* headers only from these peers, the ingress controllers.
+- name: KC_PROXY_TRUSTED_ADDRESSES
+  value: {{ . | quote }}
+{{- end }}
 # In a pod Keycloak merges the service-account CA into a truststore file it writes
 # under /opt/keycloak/data, which is read-only. Nothing Keycloak calls presents a
 # certificate from that CA: it does not use the Kubernetes API, its in-cluster calls

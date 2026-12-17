@@ -1,0 +1,34 @@
+{{- if .Values.adminConsole.internalIngress }}
+{{- $host := include "bdi-keycloak.internalHost" . }}
+# The admin console's route over the VPN: all of Keycloak on a private host, through the internal
+# ingress controller (internalClassName). The host resolves only inside the VPN's private DNS, and
+# the controller answers 403 to every client address outside internalSourceRange, the VPN client
+# pool. The tls entry names no secret: the internal controller's default certificate serves the
+# host, and the entry turns on the HTTP-to-HTTPS redirect.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: keycloak-internal
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+    nginx.ingress.kubernetes.io/allowlist-source-range: {{ required "adminConsole.internalSourceRange is required when adminConsole.internalIngress is true: the VPN client address pool, which alone may reach the internal host" .Values.adminConsole.internalSourceRange | quote }}
+spec:
+  ingressClassName: {{ required "adminConsole.internalClassName is required when adminConsole.internalIngress is true: the internal ingress controller's IngressClass" .Values.adminConsole.internalClassName }}
+  tls:
+    - hosts:
+        - {{ $host }}
+  rules:
+    - host: {{ $host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+{{- end }}
