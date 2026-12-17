@@ -143,6 +143,13 @@ spec:
 
               kcadm create partialImport -r master -f /import/master-users.json -o \
                 | grep -oE '"(added|skipped|overwritten)" *: *[0-9]+'
+              {{- if .Values.adminConsole.internalIngress }}
+              # KC_HOSTNAME_ADMIN moves only the admin console's own URLs: the master realm's login
+              # form and redirects still go to KC_HOSTNAME, the public host, which refuses
+              # /realms/master once adminConsole.onPublicHost is false. The realm's frontendUrl
+              # moves them, and the master realm's tokens, to the internal host.
+              kcadm update realms/master -s attributes.frontendUrl=https://{{ include "bdi-keycloak.internalHost" . }}
+              {{- end }}
           env:
             {{- include "bdi-keycloak.javaToolOptionsEnv" . | nindent 12 }}
             - name: KC_DB_URL

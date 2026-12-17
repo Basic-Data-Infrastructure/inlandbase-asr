@@ -48,9 +48,10 @@
 #     ahead of extraEnv, exactly once; the preview render, which leaves logLevel empty, has none;
 #   - an extraEnv entry that reuses a name the chart sets (KC_DB_URL; KC_LOG_LEVEL while logLevel is
 #     set) fails the render, naming the variable and the keycloak container;
-#   - no environment-specific name (adminRealmUsers, anneke) and no internal host, address range or
-#     controller of a real environment (its private DNS zone, VPN pool or internal ingress
-#     controller) is in templates/ or values.yaml;
+#   - no environment-specific name (adminRealmUsers, anneke) is in templates/ or values.yaml;
+#   - the admin route's host, class and source range, the trusted proxies and the ASR namespace
+#     default to empty, and templates/ and values.yaml hold no IP address or CIDR but the
+#     refusing Ingress's 0.0.0.0/0, so an environment's internal names arrive only as its values;
 #   - with every admin-route, NetworkPolicy and trusted-proxy switch off (every ci and deployed
 #     values file), none of their objects, variables or pod labels renders;
 #   - adminConsole.onPublicHost false: on the public host, /admin and /realms/master, their
@@ -60,7 +61,9 @@
 #   - adminConsole.internalIngress true: an Ingress on the internal class and private host serves
 #     the admin console's paths to the VPN pool only, KC_HOSTNAME_ADMIN names that host and
 #     KC_HOSTNAME is unchanged; without internalHost, internalClassName or internalSourceRange the
-#     render fails, naming it;
+#     render fails, naming it; the master-users Job sets the master realm's frontendUrl to that
+#     host, so the admin console's sign-in (form action, redirects, tokens) stays on it, and
+#     without the internal route the Job does not touch frontendUrl;
 #   - proxyTrustedAddresses renders KC_PROXY_TRUSTED_ADDRESSES;
 #   - adminConsole.onPublicHost false without internalIngress fails the render;
 #   - networkPolicy.enabled, for every environment: Keycloak's port 8080 admits exactly the ingress
@@ -609,6 +612,24 @@ else
   fail "dev, internal route on: KC_HOSTNAME_ADMIN '$admin_host', KC_HOSTNAME '$public_host'"
 fi
 
+# KC_HOSTNAME_ADMIN moves only the console's own URLs: the master realm's login page still posts
+# to, and redirects through, KC_HOSTNAME, which refuses /realms/master once onPublicHost is false
+# (measured on Keycloak 26.8.2). The master realm's frontendUrl moves them: the master-users Job
+# sets it to the internal host when the internal route is on, and leaves it alone otherwise.
+job_args() { tool yq eval -N 'select(.kind == "Job" and .metadata.name == "keycloak-master-users") | .spec.template.spec.containers[0].args[0]' "$1"; }
+cat "$WORK/internal-on.yaml" "$RUN_FILE" >"$WORK/internal-on-run.yaml"
+EXTRA_VALUES="$WORK/internal-on-run.yaml" render dev >"$WORK/internal-on-operator.yaml"
+if grep -qF "kcadm update realms/master -s attributes.frontendUrl=https://$INTERNAL" <(job_args "$WORK/internal-on-operator.yaml"); then
+  pass "dev, internal route on: the master-users Job sets the master realm's frontendUrl to https://$INTERNAL"
+else
+  fail "dev, internal route on: the master-users Job does not set the master realm's frontendUrl to https://$INTERNAL"
+fi
+if grep -q frontendUrl <(job_args "$WORK/dev-operator.yaml"); then
+  fail "dev, internal route off: the master-users Job touches frontendUrl"
+else
+  pass "dev, internal route off: the master-users Job leaves the master realm's frontendUrl alone"
+fi
+
 # The trusted proxies: the value as KC_PROXY_TRUSTED_ADDRESSES; without it, no variable (above).
 printf 'proxyTrustedAddresses: "198.51.100.0/24,203.0.113.10"\n' >"$WORK/trusted.yaml"
 EXTRA_VALUES="$WORK/trusted.yaml" render dev >"$WORK/trusted-render.yaml"
@@ -942,13 +963,26 @@ else
 fi
 
 # The chart carries no environment-specific names; those arrive as values.
-# Nor the internal names of the estate this chart is deployed to: its private DNS zone, VPN client
-# pool and internal ingress controller come from the environment's values (adminConsole.*).
-env_specific='adminRealm''Users|anne''ke|int[.]prev''iew|172[.]16[.]|nginx-inter''nal'
+env_specific='adminRealm''Users|anne''ke'
 if [[ -z "$(grep -rniE "$env_specific" "$CHART_DIR/templates" "$CHART_DIR/values.yaml")" ]]; then
   pass "no environment-specific name in templates/ or values.yaml"
 else
   fail "an environment-specific name is in templates/ or values.yaml"
+fi
+# Nor an environment's internal host, controller, address range or namespace: their values
+# default to empty, and no address but the refusing Ingress's 0.0.0.0/0 (and ::/0) is written
+# into templates/ or values.yaml.
+got="$(tool yq eval -o=json -I=0 '[.adminConsole.internalHost, .adminConsole.internalClassName, .adminConsole.internalSourceRange, .proxyTrustedAddresses, .networkPolicy.asrNamespace]' "$CHART_DIR/values.yaml")"
+if [[ "$got" == '["","","","",""]' ]]; then
+  pass "internalHost, internalClassName, internalSourceRange, proxyTrustedAddresses and asrNamespace default to empty"
+else
+  fail "the admin route, trusted-proxy and NetworkPolicy defaults are $got, want all empty"
+fi
+addresses="$(grep -rnoE '[0-9]{1,3}(\.[0-9]{1,3}){3}(/[0-9]{1,2})?' "$CHART_DIR/templates" "$CHART_DIR/values.yaml" | grep -v ':0\.0\.0\.0/0$' || true)"
+if [[ -z "$addresses" ]]; then
+  pass "templates/ and values.yaml hold no IP address or CIDR but 0.0.0.0/0"
+else
+  fail "templates/ or values.yaml hold an address: $(tr '\n' ' ' <<<"$addresses")"
 fi
 
 # The chart version is the keycloak unit's version (TDR-INLANDBASE-0087), which the image tag carries after

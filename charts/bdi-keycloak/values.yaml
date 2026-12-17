@@ -53,7 +53,10 @@ adminConsole:
   # true renders an Ingress on internalClassName for internalHost that serves all of Keycloak, and
   # points the admin console's own links at that host (KC_HOSTNAME_ADMIN). Tokens keep the public
   # issuer. internalHost, internalClassName and internalSourceRange are then required; the render
-  # fails without them.
+  # fails without them. The master-users Job then also sets the master realm's frontendUrl to
+  # internalHost, so the console's sign-in stays on that host; it must be set (by that Job, or by
+  # hand where masterUsers is off) before onPublicHost goes false, or the sign-in posts to the
+  # public host and is refused there.
   internalIngress: false
   # The admin console's private host, a name that resolves only inside the VPN and that the
   # internal controller's default certificate covers.
