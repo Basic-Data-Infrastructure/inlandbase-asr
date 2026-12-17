@@ -21,6 +21,25 @@ setup() {
   commit "chore: seed"
   # shellcheck source=scripts/sbom-version.sh
   source "$REPO_ROOT/scripts/sbom-version.sh"
+  # The dev pins the split moved to inlandbase-infra, as fixtures in their shape.
+  PINS_FIXTURE="$REPO_ROOT/scripts/test/fixtures/ctn-deploy-dev"
+  # The catalog is Inlandbase's document and lives in inlandbase-infra, where render-deployable-doc.sh reads it:
+  # a checkout next to this one, or wherever INLANDBASE_INFRA_DIR points. A fixture puts its copy next to $W
+  # instead, so the variable is cleared for the scripts under test.
+  CATALOG_SOURCE="${INLANDBASE_INFRA_DIR:-$REPO_ROOT/../inlandbase-infra}/$CATALOG"
+  unset INLANDBASE_INFRA_DIR
+  INFRA="$BATS_TEST_TMPDIR/inlandbase-infra"
+}
+
+# The catalog, relative to an inlandbase-infra checkout root.
+CATALOG=inlandbase/docs/arc42/07-deployment/asr-deployable-components-and-sbom.md
+
+# Fails, saying where the catalog is looked for, when there is no inlandbase-infra checkout to read it from.
+require_catalog() {
+  [[ -f "$CATALOG_SOURCE" ]] || {
+    echo "No catalog at $CATALOG_SOURCE: check inlandbase-infra out next to this repository, or set INLANDBASE_INFRA_DIR" >&2
+    return 1
+  }
 }
 
 commit() { # subject
@@ -72,6 +91,23 @@ tag() { # name
   [ "$output" = "1.3.0+1 draft" ]
 }
 
+@test "a candidate tag is no release: its checkout is a draft of the last public version" {
+  tag v1.2.3
+  commit "feat: the next candidate"
+  tag v1.3.0-rc.1
+  read -r version state < <(sbom_version_state "$W")
+  [ "$version" = "1.2.3+1" ]
+  [ "$state" = draft ]
+}
+
+@test "a public tag on a candidate's commit makes it a release of the public version" {
+  tag v1.2.3-rc.2
+  tag v1.2.3
+  read -r version state < <(sbom_version_state "$W")
+  [ "$version" = "1.2.3" ]
+  [ "$state" = release ]
+}
+
 @test "with no reachable tag, as in a shallow CI clone, the draft counts from 0.0.0" {
   commit "feat: one"
   run sbom_version_state "$W"
@@ -102,9 +138,8 @@ tag() { # name
 }
 
 @test "the tracked catalog can be marked as a draft" {
-  cd "$REPO_ROOT"
-  run sbom_render_copy inlandbase/docs/arc42/07-deployment/asr-deployable-components-and-sbom.md \
-    "$BATS_TEST_TMPDIR/out.md" "1.2.3+1" draft
+  require_catalog
+  run sbom_render_copy "$CATALOG_SOURCE" "$BATS_TEST_TMPDIR/out.md" "1.2.3+1" draft
   [ "$status" -eq 0 ]
   [ "$(sed -n 2p "$BATS_TEST_TMPDIR/out.md")" = "class: draft" ]
   grep -q 'section.draft' "$BATS_TEST_TMPDIR/out.md"
@@ -122,7 +157,7 @@ tag() { # name
 @test "resolve_deployed_images reads the deployed digests from the release tag's values files when no release commit follows it" {
   mkdir -p "$W/scripts" "$W/ctn-deploy/envs/dev" "$W/charts/bdi-keycloak" "$W/charts/bdi-asr"
   cp "$REPO_ROOT/scripts/generate-sbom.sh" "$REPO_ROOT/scripts/sbom-version.sh" "$W/scripts/"
-  cp "$REPO_ROOT/ctn-deploy/envs/dev/keycloak.values.yaml" "$REPO_ROOT/ctn-deploy/envs/dev/asr.values.yaml" "$W/ctn-deploy/envs/dev/"
+  cp "$PINS_FIXTURE/keycloak.values.yaml" "$PINS_FIXTURE/asr.values.yaml" "$W/ctn-deploy/envs/dev/"
   cp "$REPO_ROOT/charts/bdi-keycloak/values.yaml" "$W/charts/bdi-keycloak/"
   cp "$REPO_ROOT/charts/bdi-asr/values.yaml" "$W/charts/bdi-asr/"
   commit "chore: release files"
@@ -155,9 +190,10 @@ tag() { # name
 # A fixture checkout holding the render script, its library and the tracked catalog, with npx stubbed
 # so that "rendering" copies the markdown Marp would receive to the -o path.
 render_fixture() {
-  mkdir -p "$W/scripts" "$W/inlandbase/docs/arc42/07-deployment" "$BATS_TEST_TMPDIR/stubs"
+  require_catalog
+  mkdir -p "$W/scripts" "$(dirname "$INFRA/$CATALOG")" "$BATS_TEST_TMPDIR/stubs"
   cp "$REPO_ROOT/scripts/render-deployable-doc.sh" "$REPO_ROOT/scripts/sbom-version.sh" "$W/scripts/"
-  (cd "$REPO_ROOT" && cp inlandbase/docs/arc42/07-deployment/asr-deployable-components-and-sbom.md "$W/inlandbase/docs/arc42/07-deployment/")
+  cp "$CATALOG_SOURCE" "$INFRA/$CATALOG"
   cat >"$BATS_TEST_TMPDIR/stubs/npx" <<'STUB'
 #!/usr/bin/env bash
 src="" out=""
@@ -197,6 +233,26 @@ STUB
   run grep -c '^class: draft' "$BATS_TEST_TMPDIR/out.pdf"
   [ "$output" = "0" ]
   grep -q '\*\*Version\*\*: SemVer 1\.2\.3$' "$BATS_TEST_TMPDIR/out.pdf"
+}
+
+@test "render-deployable-doc.sh reads the catalog from INLANDBASE_INFRA_DIR when it is set" {
+  render_fixture
+  mkdir -p "$BATS_TEST_TMPDIR/elsewhere/$(dirname "$CATALOG")"
+  sed 's/^# Basic Data Infrastructure (BDI)$/# From elsewhere/' "$INFRA/$CATALOG" >"$BATS_TEST_TMPDIR/elsewhere/$CATALOG"
+  INLANDBASE_INFRA_DIR="$BATS_TEST_TMPDIR/elsewhere" run "$W/scripts/render-deployable-doc.sh" --skip-verify -o "$BATS_TEST_TMPDIR/out.pdf"
+  [ "$status" -eq 0 ]
+  grep -qx '# From elsewhere' "$BATS_TEST_TMPDIR/out.pdf"
+}
+
+@test "render-deployable-doc.sh without a catalog says where it looked and how to point it at one" {
+  render_fixture
+  rm -rf "$INFRA"
+  run "$W/scripts/render-deployable-doc.sh" --skip-verify -o "$BATS_TEST_TMPDIR/out.pdf"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"$BATS_TEST_TMPDIR/work/../inlandbase-infra/$CATALOG"* ]]
+  [[ "$output" == *"INLANDBASE_INFRA_DIR"* ]]
+  [[ "$output" == *"--input"* ]]
+  [ ! -e "$BATS_TEST_TMPDIR/out.pdf" ]
 }
 
 @test "render-deployable-doc.sh renders a tagged checkout with uncommitted changes as a DRAFT" {
@@ -271,9 +327,6 @@ STUB
   [[ "$output" == *"Manifest version 1.2.4 does not match this checkout's release tag v1.2.3"* ]]
 }
 
-# The catalog, relative to a checkout root.
-CATALOG=inlandbase/docs/arc42/07-deployment/asr-deployable-components-and-sbom.md
-
 # A manifest for the fixture catalog listing every component except the ones named, each with a
 # distinct checksum (64 copies of its position) and size, and no vulnerability scans.
 fake_manifest() { # semver [component-to-omit...]
@@ -294,7 +347,7 @@ fake_manifest() { # semver [component-to-omit...]
 
 # Every bare SHA-256 in the catalog (image digests carry a sha256: prefix and are left out).
 catalog_checksums() {
-  grep -oE '(sha256:)?[0-9a-f]{64}' "$W/$CATALOG" | grep -v '^sha256:' | sort -u
+  grep -oE '(sha256:)?[0-9a-f]{64}' "$INFRA/$CATALOG" | grep -v '^sha256:' | sort -u
 }
 
 @test "a component missing from the manifest is marked as not produced, and no other run's checksum survives" {
@@ -303,7 +356,7 @@ catalog_checksums() {
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
   [ "$status" -eq 0 ]
-  doc="$W/$CATALOG"
+  doc="$INFRA/$CATALOG"
   grep -qx -- '- \*\*Theme Frontend WebUI SBOM\*\*: not produced for 1\.2\.3; not part of this catalog\.' "$doc"
   grep -qx -- '| Keycloak Theme (WebUI) | not produced for 1\.2\.3 | — | — |' "$doc"
   grep -qF -- '- **Theme Backend JAR SBOM**: `dist/sbom/keycloak-theme-backend-1.2.3.cdx.json` (6,000 bytes)' "$doc"
@@ -322,7 +375,7 @@ catalog_checksums() {
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
   [ "$status" -eq 0 ]
-  doc="$W/$CATALOG"
+  doc="$INFRA/$CATALOG"
   run grep -c 'not produced for' "$doc"
   [ "$output" = "0" ]
   grep -qF -- '- **Theme Frontend WebUI SBOM**: `dist/sbom/keycloak-theme-frontend-1.2.4.cdx.json` (7,000 bytes)' "$doc"
@@ -332,7 +385,7 @@ catalog_checksums() {
 
 @test "a catalog entry the sync step cannot find fails the sync and writes nothing" {
   render_fixture
-  doc="$W/$CATALOG"
+  doc="$INFRA/$CATALOG"
   sed -i.bak 's/Theme Backend JAR SBOM/Theme Backend SBOM/' "$doc"
   rm "$doc.bak"
   cp "$doc" "$BATS_TEST_TMPDIR/before.md"
@@ -361,13 +414,13 @@ fake_keycloak_scan() { # image
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
   [ "$status" -eq 0 ]
-  grep -qF -- "| Container Image | \`bdi/keycloak@sha256:$new_digest\` |" "$W/$CATALOG"
+  grep -qF -- "| Container Image | \`bdi/keycloak@sha256:$new_digest\` |" "$INFRA/$CATALOG"
 }
 
 @test "the Container Image row is left as it is when no keycloak container scan is recorded" {
   render_fixture
   fake_manifest 1.2.3
-  row_before="$(grep -F '| Container Image |' "$W/$CATALOG")"
+  row_before="$(grep -F '| Container Image |' "$INFRA/$CATALOG")"
   [ -n "$row_before" ]
   # A scan recorded under another image's file name must not be mistaken for it.
   fake_keycloak_scan "registry.example/bdi/other@sha256:$(printf 'd%.0s' {1..64})"
@@ -376,20 +429,20 @@ fake_keycloak_scan() { # image
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
   [ "$status" -eq 0 ]
-  [ "$(grep -F '| Container Image |' "$W/$CATALOG")" = "$row_before" ]
+  [ "$(grep -F '| Container Image |' "$INFRA/$CATALOG")" = "$row_before" ]
   [[ "$output" == *"Container Image row kept as it is"*"not verified for 1.2.3"* ]]
   # A keycloak container scan whose image ref is a tag, with no digest, has nothing to write.
   fake_keycloak_scan "registry.example/bdi/keycloak:1.2.3"
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
   [ "$status" -eq 0 ]
-  [ "$(grep -F '| Container Image |' "$W/$CATALOG")" = "$row_before" ]
+  [ "$(grep -F '| Container Image |' "$INFRA/$CATALOG")" = "$row_before" ]
   # Nor does a manifest with no scans at all touch it.
   jq 'del(.vulnerabilityScans)' "$W/dist/sbom/manifest.json" >"$W/dist/sbom/m.new"
   mv "$W/dist/sbom/m.new" "$W/dist/sbom/manifest.json"
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   [ "$status" -eq 0 ]
-  [ "$(grep -F '| Container Image |' "$W/$CATALOG")" = "$row_before" ]
+  [ "$(grep -F '| Container Image |' "$INFRA/$CATALOG")" = "$row_before" ]
   [[ "$output" == *"Container Image row kept as it is"* ]]
 }
 
@@ -397,7 +450,7 @@ fake_keycloak_scan() { # image
   render_fixture
   tag v1.2.3
   fake_manifest 1.2.3
-  doc="$W/$CATALOG"
+  doc="$INFRA/$CATALOG"
   cp "$doc" "$BATS_TEST_TMPDIR/before.md"
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
@@ -417,24 +470,24 @@ fake_keycloak_scan() { # image
   render_fixture
   tag v1.2.3
   fake_manifest 1.2.3
-  cp "$W/$CATALOG" "$BATS_TEST_TMPDIR/before.md"
+  cp "$INFRA/$CATALOG" "$BATS_TEST_TMPDIR/before.md"
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
   [ "$status" -eq 1 ]
   [[ "$output" == *"Container Image row: no keycloak-iam-container scan with a sha256 digest in the manifest"* ]]
-  cmp -s "$W/$CATALOG" "$BATS_TEST_TMPDIR/before.md"
+  cmp -s "$INFRA/$CATALOG" "$BATS_TEST_TMPDIR/before.md"
   # A scan of the image by tag names no digest either.
   fake_keycloak_scan "registry.example/bdi/keycloak:1.2.3"
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   [ "$status" -eq 1 ]
-  cmp -s "$W/$CATALOG" "$BATS_TEST_TMPDIR/before.md"
+  cmp -s "$INFRA/$CATALOG" "$BATS_TEST_TMPDIR/before.md"
   # With a scan by digest the release syncs and the row carries it.
   new_digest="$(printf 'e%.0s' {1..64})"
   fake_keycloak_scan "registry.example/bdi/keycloak@sha256:$new_digest"
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
   [ "$status" -eq 0 ]
-  grep -qF -- "| Container Image | \`bdi/keycloak@sha256:$new_digest\` |" "$W/$CATALOG"
+  grep -qF -- "| Container Image | \`bdi/keycloak@sha256:$new_digest\` |" "$INFRA/$CATALOG"
 }
 
 # generate-sbom.sh with mvnw stubbed to record its arguments: the Maven SBOMs must come out of the revision the
@@ -554,7 +607,7 @@ STUB
 scan_fixture() {
   mkdir -p "$W/scripts" "$W/ctn-deploy/envs/dev" "$W/charts/bdi-keycloak" "$W/charts/bdi-asr" "$BATS_TEST_TMPDIR/stubs"
   cp "$REPO_ROOT/scripts/generate-sbom.sh" "$REPO_ROOT/scripts/sbom-version.sh" "$W/scripts/"
-  cp "$REPO_ROOT/ctn-deploy/envs/dev/keycloak.values.yaml" "$REPO_ROOT/ctn-deploy/envs/dev/asr.values.yaml" "$W/ctn-deploy/envs/dev/"
+  cp "$PINS_FIXTURE/keycloak.values.yaml" "$PINS_FIXTURE/asr.values.yaml" "$W/ctn-deploy/envs/dev/"
   cp "$REPO_ROOT/charts/bdi-keycloak/values.yaml" "$W/charts/bdi-keycloak/"
   cp "$REPO_ROOT/charts/bdi-asr/values.yaml" "$W/charts/bdi-asr/"
   echo "dist/" >"$W/.gitignore"
@@ -627,6 +680,120 @@ STUB
   run "$W/scripts/generate-sbom.sh" --skip-maven --skip-npm -o "$BATS_TEST_TMPDIR/sbom"
   [ "$status" -eq 1 ]
   [[ "$output" == *"asr-service-container: image not resolved"* ]]
+}
+
+# --- --image: the deployed images given, as inlandbase-infra's release.sh knows them -------------------------
+
+# The image a container scan in the manifest records for the given SBOM prefix.
+scanned_image() { # prefix
+  jq -r --arg f "$1-1.2.3.vuln.json" '.vulnerabilityScans[] | select(.file == $f) | .image' "$BATS_TEST_TMPDIR/sbom/manifest.json"
+}
+
+@test "--image names all four deployed images, so a release whose checkout pins none still passes the gate" {
+  scan_fixture
+  git -C "$W" rm -q -r ctn-deploy
+  commit "chore: the pins moved to inlandbase-infra"
+  git -C "$W" tag -d v1.2.3 >/dev/null
+  tag v1.2.3
+  git -C "$W" update-ref -d refs/remotes/origin/main
+  run "$W/scripts/generate-sbom.sh" --skip-maven --skip-npm -o "$BATS_TEST_TMPDIR/sbom" \
+    --image "api=registry.example/bdi/asr@sha256:$(printf 'a%.0s' {1..64})" \
+    --image "frontend=registry.example/bdi/asr-frontend@sha256:$(printf 'b%.0s' {1..64})" \
+    --image "admin=registry.example/bdi/asr-admin-portal@sha256:$(printf 'c%.0s' {1..64})" \
+    --image "keycloak=registry.example/bdi/keycloak@sha256:$(printf 'd%.0s' {1..64})"
+  echo "$output"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"skipping deployed container scans"* ]]
+  [ "$(scanned_image asr-service-container)" = "registry.example/bdi/asr@sha256:$(printf 'a%.0s' {1..64})" ]
+  [ "$(scanned_image asr-participant-portal-container)" = "registry.example/bdi/asr-frontend@sha256:$(printf 'b%.0s' {1..64})" ]
+  [ "$(scanned_image asr-admin-portal-container)" = "registry.example/bdi/asr-admin-portal@sha256:$(printf 'c%.0s' {1..64})" ]
+  [ "$(scanned_image keycloak-iam-container)" = "registry.example/bdi/keycloak@sha256:$(printf 'd%.0s' {1..64})" ]
+}
+
+@test "a given --image wins over the pinned digest, and the images not given still come from the pins" {
+  scan_fixture
+  run "$W/scripts/generate-sbom.sh" --skip-maven --skip-npm -o "$BATS_TEST_TMPDIR/sbom" \
+    --image "keycloak=registry.example/bdi/keycloak@sha256:$(printf 'd%.0s' {1..64})" \
+    --image "participant=registry.example/bdi/asr-frontend@sha256:$(printf 'b%.0s' {1..64})"
+  echo "$output"
+  [ "$status" -eq 0 ]
+  [ "$(scanned_image keycloak-iam-container)" = "registry.example/bdi/keycloak@sha256:$(printf 'd%.0s' {1..64})" ]
+  [ "$(scanned_image asr-participant-portal-container)" = "registry.example/bdi/asr-frontend@sha256:$(printf 'b%.0s' {1..64})" ]
+  [ "$(scanned_image asr-service-container)" = "cnclbdidashacr.azurecr.io/bdi/asr@sha256:$(printf '2%.0s' {1..64})" ]
+}
+
+@test "a malformed --image is a usage error, naming the value, and nothing is generated" {
+  mkdir -p "$W/scripts"
+  cp "$REPO_ROOT/scripts/generate-sbom.sh" "$REPO_ROOT/scripts/sbom-version.sh" "$W/scripts/"
+  commit "chore: scripts"
+  hex="$(printf 'a%.0s' {1..64})"
+  for bad in "api=registry.example/bdi/asr@sha256:abc" \
+    "api=registry.example/bdi/asr@sha256:$(printf 'A%.0s' {1..64})" \
+    "api=registry.example/bdi/asr:1.0.4" \
+    "api=@sha256:$hex" \
+    "api=registry.example/bdi/asr@sha256:$hex trailing" \
+    "portal=registry.example/bdi/asr@sha256:$hex" \
+    "registry.example/bdi/asr@sha256:$hex"; do
+    run "$W/scripts/generate-sbom.sh" --skip-maven --skip-npm --image "$bad" -o "$BATS_TEST_TMPDIR/sbom"
+    echo "$bad -> $status: $output"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"--image $bad"* ]]
+    [ ! -e "$BATS_TEST_TMPDIR/sbom/manifest.json" ]
+  done
+}
+
+@test "two different --image values for one image are a usage error; frontend and participant are one image" {
+  mkdir -p "$W/scripts"
+  cp "$REPO_ROOT/scripts/generate-sbom.sh" "$REPO_ROOT/scripts/sbom-version.sh" "$W/scripts/"
+  commit "chore: scripts"
+  run "$W/scripts/generate-sbom.sh" --skip-maven --skip-npm --skip-containers -o "$BATS_TEST_TMPDIR/sbom" \
+    --image "frontend=registry.example/bdi/asr-frontend@sha256:$(printf 'a%.0s' {1..64})" \
+    --image "participant=registry.example/bdi/asr-frontend@sha256:$(printf 'b%.0s' {1..64})"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"--image participant"*"given twice"* ]]
+  [ ! -e "$BATS_TEST_TMPDIR/sbom/manifest.json" ]
+  run "$W/scripts/generate-sbom.sh" --skip-maven --skip-npm --skip-containers -o "$BATS_TEST_TMPDIR/sbom" \
+    --image "frontend=registry.example/bdi/asr-frontend@sha256:$(printf 'a%.0s' {1..64})" \
+    --image "participant=registry.example/bdi/asr-frontend@sha256:$(printf 'a%.0s' {1..64})"
+  [ "$status" -eq 0 ]
+}
+
+# --- SBOM_REPO_ROOT: today's scripts on an older release checkout ---------------------------------------------
+
+# The scripts outside any checkout, as inlandbase-infra's release.sh runs them on a release whose own scripts
+# predate --image: copied out of the product's origin/main into a directory of their own.
+tools_fixture() {
+  T="$BATS_TEST_TMPDIR/tools"
+  mkdir -p "$T/scripts"
+  cp "$REPO_ROOT/scripts/generate-sbom.sh" "$REPO_ROOT/scripts/sbom-version.sh" "$REPO_ROOT/scripts/render-deployable-doc.sh" "$T/scripts/"
+}
+
+@test "SBOM_REPO_ROOT points generate-sbom.sh at another checkout, whose version, state and dist/ it then uses" {
+  tools_fixture
+  echo "dist/" >"$W/.gitignore"
+  commit "chore: a release without the scripts"
+  tag v1.2.3
+  SBOM_REPO_ROOT="$W" run "$T/scripts/generate-sbom.sh" --skip-maven --skip-npm --skip-containers
+  echo "$output"
+  [ "$status" -eq 0 ]
+  [ "$(jq -r .semver "$W/dist/sbom/manifest.json")" = "1.2.3" ]
+  [ -z "$(git -C "$W" status --porcelain)" ]
+  # The release rules are that checkout's: another --version is refused as on the release itself.
+  SBOM_REPO_ROOT="$W" run "$T/scripts/generate-sbom.sh" --version 1.2.4 --skip-maven --skip-npm --skip-containers
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"--version 1.2.4 does not match this checkout's release tag v1.2.3"* ]]
+}
+
+@test "SBOM_REPO_ROOT points render-deployable-doc.sh at another checkout: its release renders without DRAFT" {
+  render_fixture
+  tools_fixture
+  tag v1.2.3
+  SBOM_REPO_ROOT="$W" run "$T/scripts/render-deployable-doc.sh" --skip-verify -o "$BATS_TEST_TMPDIR/out.pdf"
+  echo "$output"
+  [ "$status" -eq 0 ]
+  run grep -c '^class: draft' "$BATS_TEST_TMPDIR/out.pdf"
+  [ "$output" = "0" ]
+  grep -q '\*\*Version\*\*: SemVer 1\.2\.3$' "$BATS_TEST_TMPDIR/out.pdf"
 }
 
 # --- fail closed: a release is complete or it does not come out ---------------------------------------------
@@ -755,7 +922,7 @@ fail_closed_fixture() {
   run "$W/scripts/render-deployable-doc.sh" --sync-only
   echo "$output"
   [ "$status" -eq 0 ]
-  doc="$W/$CATALOG"
+  doc="$INFRA/$CATALOG"
   grep -qF -- '- **Relative Path**: skipped for 1.2.3 (--skip-* flag); not part of this catalog.' "$doc"
   grep -qF -- '- **BFF Backend SBOM**: skipped for 1.2.3 (--skip-* flag); not part of this catalog.' "$doc"
   grep -qF -- '- **Theme Backend JAR SBOM**: skipped for 1.2.3 (--skip-* flag); not part of this catalog.' "$doc"
@@ -772,7 +939,7 @@ fail_closed_fixture() {
 pins_ref_fixture() {
   mkdir -p "$W/scripts" "$W/ctn-deploy/envs/dev" "$W/charts/bdi-keycloak" "$W/charts/bdi-asr"
   cp "$REPO_ROOT/scripts/generate-sbom.sh" "$REPO_ROOT/scripts/sbom-version.sh" "$W/scripts/"
-  cp "$REPO_ROOT/ctn-deploy/envs/dev/keycloak.values.yaml" "$REPO_ROOT/ctn-deploy/envs/dev/asr.values.yaml" "$W/ctn-deploy/envs/dev/"
+  cp "$PINS_FIXTURE/keycloak.values.yaml" "$PINS_FIXTURE/asr.values.yaml" "$W/ctn-deploy/envs/dev/"
   cp "$REPO_ROOT/charts/bdi-keycloak/values.yaml" "$W/charts/bdi-keycloak/"
   cp "$REPO_ROOT/charts/bdi-asr/values.yaml" "$W/charts/bdi-asr/"
   commit "chore: release files"

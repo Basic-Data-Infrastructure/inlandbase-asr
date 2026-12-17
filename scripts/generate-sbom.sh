@@ -8,7 +8,9 @@
 #   - Portal BFF backends (asr-admin-portal, asr-participant-portal)
 #   - Portal WebUI frontends (npm packages)
 #   - Keycloak extensions/theme (keycloak-theme)
-#   - Deployed container images (Keycloak and ASR workloads)
+#   - Deployed container images (Keycloak and ASR workloads), given by digest with --image. Since the split
+#     the values files that pin them (ctn-deploy/) live in inlandbase-infra, whose release.sh passes them;
+#     an image not given is still looked up in this checkout's ctn-deploy/, which it no longer has.
 #
 # Fail closed: every component that should have an SBOM but has none is recorded as missing. On a clean
 # checkout of a release tag the run then exits non-zero naming each one, before the catalog is synchronised or
@@ -26,7 +28,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+# The checkout whose components, version and dist/ this run describes: the one these scripts sit in, unless
+# SBOM_REPO_ROOT names another, as inlandbase-infra's release.sh does to run today's scripts on an older release.
+REPO_ROOT="$(cd "${SBOM_REPO_ROOT:-${SCRIPT_DIR}/..}" && pwd)"
 
 # shellcheck source=scripts/sbom-version.sh
 source "${SCRIPT_DIR}/sbom-version.sh"
@@ -44,6 +48,13 @@ KEYCLOAK_IMAGE="${KEYCLOAK_IMAGE:-}"
 # The ref whose values files pin the deployed images. Empty: the release tag when it exists, else origin/main,
 # so the container SBOMs can be generated before the release tag does.
 PINS_REF=""
+# The deployed images given with --image, each <repository>@sha256:<digest>. A given image wins over the
+# values-file lookup above, which the split left with no values files to read: inlandbase-infra's release.sh,
+# which knows the four digests of a version, passes them in.
+GIVEN_API_IMAGE=""
+GIVEN_PARTICIPANT_IMAGE=""
+GIVEN_ADMIN_IMAGE=""
+GIVEN_KEYCLOAK_IMAGE=""
 
 # One "<component>|<status>" per component that should have an SBOM: generated, skipped or missing.
 COMPONENT_STATUS=()
@@ -194,6 +205,50 @@ resolve_deployed_images() {
     fi
 }
 
+# --image NAME=<repository>@sha256:<64 lowercase hex>: sets the given image NAME (api, frontend or its alias
+# participant, admin, keycloak). Anything else, or a second, different value for one image, is a usage error.
+given_image() { # NAME=REF
+    local arg="$1" name ref var
+    if [[ "${arg}" != *=* ]]; then
+        echo "ERROR: --image ${arg}: expected NAME=<repository>@sha256:<digest>, NAME one of api, frontend (participant), admin, keycloak" >&2
+        return 1
+    fi
+    name="${arg%%=*}"
+    ref="${arg#*=}"
+    case "${name}" in
+        api) var=GIVEN_API_IMAGE ;;
+        frontend|participant) var=GIVEN_PARTICIPANT_IMAGE ;;
+        admin) var=GIVEN_ADMIN_IMAGE ;;
+        keycloak) var=GIVEN_KEYCLOAK_IMAGE ;;
+        *)
+            echo "ERROR: --image ${arg}: unknown image '${name}'; expected api, frontend (participant), admin or keycloak" >&2
+            return 1
+            ;;
+    esac
+    if [[ ! "${ref}" =~ ^[a-z0-9][a-z0-9._:/-]*@sha256:[0-9a-f]{64}$ ]]; then
+        echo "ERROR: --image ${arg}: not <repository>@sha256:<64 lowercase hex digits>; an image is named by its digest, never by a tag" >&2
+        return 1
+    fi
+    if [[ -n "${!var}" && "${!var}" != "${ref}" ]]; then
+        echo "ERROR: --image ${name}: given twice, as ${!var} and ${ref}" >&2
+        return 1
+    fi
+    printf -v "${var}" '%s' "${ref}"
+}
+
+# Every deployed image comes from --image when given there, else from the values-file lookup.
+resolve_images() { # semver
+    if [[ -n "${GIVEN_API_IMAGE}" && -n "${GIVEN_PARTICIPANT_IMAGE}" && -n "${GIVEN_ADMIN_IMAGE}" && -n "${GIVEN_KEYCLOAK_IMAGE}" ]]; then
+        printf '[INFO] Deployed images as given with --image; no values files are read.\n'
+    else
+        resolve_deployed_images "$1"
+    fi
+    DEPLOYED_ASR_SERVICE_IMAGE="${GIVEN_API_IMAGE:-${DEPLOYED_ASR_SERVICE_IMAGE}}"
+    DEPLOYED_ASR_PARTICIPANT_PORTAL_IMAGE="${GIVEN_PARTICIPANT_IMAGE:-${DEPLOYED_ASR_PARTICIPANT_PORTAL_IMAGE}}"
+    DEPLOYED_ASR_ADMIN_PORTAL_IMAGE="${GIVEN_ADMIN_IMAGE:-${DEPLOYED_ASR_ADMIN_PORTAL_IMAGE}}"
+    DEPLOYED_KEYCLOAK_IMAGE="${GIVEN_KEYCLOAK_IMAGE:-${DEPLOYED_KEYCLOAK_IMAGE}}"
+}
+
 usage() {
     cat <<EOF
 Usage: $(basename "$0") [OPTIONS]
@@ -215,6 +270,10 @@ Options:
   -s, --sync-doc              Synchronize deployable doc (Markdown tables) with generated manifest
   -r, --render                Synchronize deployable doc and compile to PDF (via render-deployable-doc.sh)
       --keycloak-image <REPO> Keycloak image repository override (the release digest is retained)
+      --image <NAME>=<REPO>@sha256:<DIGEST>
+                              A deployed image to scan, by digest; repeat for each. NAME is api, frontend
+                              (or participant), admin or keycloak. A given image wins over the values files
+                              (--pins-ref); with all four given none are read.
   -h, --help                  Show this help message and exit
 
 Examples:
@@ -222,6 +281,8 @@ Examples:
   $(basename "$0") --sync-doc
   $(basename "$0") --render
   $(basename "$0") --version 1.0.0 --skip-containers -o /tmp/sbom-export
+  $(basename "$0") --version 1.0.4 --image api=<registry>/bdi/asr@sha256:<digest> --image frontend=... \\
+      --image admin=... --image keycloak=...
 EOF
 }
 
@@ -264,6 +325,15 @@ while [[ $# -gt 0 ]]; do
         --keycloak-image)
             KEYCLOAK_IMAGE="$2"
             shift 2
+            ;;
+        --image)
+            [[ $# -ge 2 ]] || { echo "ERROR: --image needs NAME=<repository>@sha256:<digest>" >&2; exit 1; }
+            given_image "$2" || exit 1
+            shift 2
+            ;;
+        --image=*)
+            given_image "${1#--image=}" || exit 1
+            shift
             ;;
         --pins-ref)
             PINS_REF="$2"
@@ -640,7 +710,7 @@ if [[ "${SKIP_CONTAINERS}" == "false" ]]; then
             fi
         }
 
-        resolve_deployed_images "${SEMVER}"
+        resolve_images "${SEMVER}"
         # A component is generated only when its scan left an SBOM; an image that could not be resolved
         # or scanned is missing.
         scan_deployed_image() { # image-or-empty prefix
@@ -802,7 +872,8 @@ if [[ "${GATE_FAILED}" == "true" ]]; then
     exit 1
 fi
 
-RENDER_SCRIPT="${REPO_ROOT}/scripts/render-deployable-doc.sh"
+RENDER_SCRIPT="${SCRIPT_DIR}/render-deployable-doc.sh"
+export SBOM_REPO_ROOT="${REPO_ROOT}"
 if [[ -f "${RENDER_SCRIPT}" ]]; then
     if [[ "${RENDER_DOC}" == "true" ]]; then
         echo ""
