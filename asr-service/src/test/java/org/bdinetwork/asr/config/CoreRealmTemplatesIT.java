@@ -39,7 +39,7 @@ class CoreRealmTemplatesIT {
                         .waitingFor(Wait.forHttp("/realms/master").forPort(8080)
                                 .withStartupTimeout(Duration.ofMinutes(3)))) {
             if (!useBaseImage) {
-                for (var jar : List.of("external-claims-mapper.jar", "keycloak-magic-link-0.82.jar",
+                for (var jar : List.of("external-claims-mapper-26.8.3-0.jar", "keycloak-magic-link-0.82.jar",
                         "kc-reset-credentials-user-by-id.jar")) {
                     keycloak.withCopyFileToContainer(
                             MountableFile.forHostPath(ModuleFiles.at("src/dev-services/keycloak/" + jar)),

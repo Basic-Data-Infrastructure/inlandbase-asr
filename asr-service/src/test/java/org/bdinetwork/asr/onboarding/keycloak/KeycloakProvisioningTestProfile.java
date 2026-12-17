@@ -115,9 +115,9 @@ public class KeycloakProvisioningTestProfile implements QuarkusTestProfile {
         // actually loaded into this test's dev-services Keycloak too — without it, Keycloak silently has no
         // provider for that mapper id and the claim never lands in minted tokens.
         overrides.put("quarkus.keycloak.devservices.resource-aliases.external-claims-mapper",
-                keycloakDir + "external-claims-mapper.jar");
+                keycloakDir + "external-claims-mapper-26.8.3-0.jar");
         overrides.put("quarkus.keycloak.devservices.resource-mappings.external-claims-mapper",
-                "/opt/keycloak/providers/external-claims-mapper.jar");
+                "/opt/keycloak/providers/external-claims-mapper-26.8.3-0.jar");
         overrides.put("quarkus.keycloak.admin-client.enabled", "true");
         overrides.put("asr.onboarding.keycloak.realm", "asr-participant");
         return overrides;
