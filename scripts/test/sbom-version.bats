@@ -249,7 +249,7 @@ STUB
   rm -rf "$INFRA"
   run "$W/scripts/render-deployable-doc.sh" --skip-verify -o "$BATS_TEST_TMPDIR/out.pdf"
   [ "$status" -eq 1 ]
-  [[ "$output" == *"$BATS_TEST_TMPDIR/work/../inlandbase-infra/$CATALOG"* ]]
+  [[ "$output" == *"$BATS_TEST_TMPDIR/inlandbase-infra/$CATALOG"* ]]
   [[ "$output" == *"INLANDBASE_INFRA_DIR"* ]]
   [[ "$output" == *"--input"* ]]
   [ ! -e "$BATS_TEST_TMPDIR/out.pdf" ]
@@ -613,6 +613,8 @@ scan_fixture() {
   echo "dist/" >"$W/.gitignore"
   cat >"$BATS_TEST_TMPDIR/stubs/trivy" <<'STUB'
 #!/usr/bin/env bash
+# The registry password it was handed, for the tests that check who sees it.
+echo "trivy TRIVY_PASSWORD=${TRIVY_PASSWORD:-}" >>"$(dirname "$0")/../scanner-env"
 out="" vuln=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -758,6 +760,33 @@ scanned_image() { # prefix
   [ "$status" -eq 0 ]
 }
 
+@test "the manifest records where each scanned image came from, and a release says which it was given with --image" {
+  scan_fixture
+  run "$W/scripts/generate-sbom.sh" --skip-maven --skip-npm -o "$BATS_TEST_TMPDIR/sbom" \
+    --image "keycloak=registry.example/bdi/keycloak@sha256:$(printf 'd%.0s' {1..64})"
+  echo "$output"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Release 1.2.3 scans images given with --image, not checked against any pins: keycloak-iam-container"* ]]
+  run jq -r '.vulnerabilityScans[] | "\(.file) \(.imageSource)"' "$BATS_TEST_TMPDIR/sbom/manifest.json"
+  [[ "$output" == *"keycloak-iam-container-1.2.3.vuln.json --image"* ]]
+  [[ "$output" == *"asr-service-container-1.2.3.vuln.json pins"* ]]
+}
+
+@test "the registry password reaches the scanners only, not Maven or npm" {
+  scan_fixture
+  mkdir -p "$W/asr-service"
+  echo '<project/>' >"$W/asr-service/pom.xml"
+  printf '#!/usr/bin/env bash\necho "mvnw TRIVY_PASSWORD=${TRIVY_PASSWORD:-} SYFT_REGISTRY_AUTH_PASSWORD=${SYFT_REGISTRY_AUTH_PASSWORD:-}" >>"%s"\n' \
+    "$BATS_TEST_TMPDIR/scanner-env" >"$W/mvnw"
+  chmod +x "$W/mvnw"
+  TRIVY_USERNAME=u TRIVY_PASSWORD=not-a-secret SYFT_REGISTRY_AUTH_PASSWORD=not-a-secret \
+    run "$W/scripts/generate-sbom.sh" --skip-npm -o "$BATS_TEST_TMPDIR/sbom"
+  echo "$output"
+  cat "$BATS_TEST_TMPDIR/scanner-env"
+  grep -qx 'mvnw TRIVY_PASSWORD= SYFT_REGISTRY_AUTH_PASSWORD=' "$BATS_TEST_TMPDIR/scanner-env"
+  grep -qx 'trivy TRIVY_PASSWORD=not-a-secret' "$BATS_TEST_TMPDIR/scanner-env"
+}
+
 # --- SBOM_REPO_ROOT: today's scripts on an older release checkout ---------------------------------------------
 
 # The scripts outside any checkout, as inlandbase-infra's release.sh runs them on a release whose own scripts
@@ -794,6 +823,21 @@ tools_fixture() {
   run grep -c '^class: draft' "$BATS_TEST_TMPDIR/out.pdf"
   [ "$output" = "0" ]
   grep -q '\*\*Version\*\*: SemVer 1\.2\.3$' "$BATS_TEST_TMPDIR/out.pdf"
+}
+
+@test "with SBOM_REPO_ROOT the catalog is looked for next to the scripts' repository, not next to the checkout described" {
+  render_fixture
+  tag v1.2.3
+  # The scripts' repository, with inlandbase-infra next to it; the checkout described has none next to it.
+  S="$BATS_TEST_TMPDIR/side"
+  mkdir -p "$S/asr/scripts" "$(dirname "$S/inlandbase-infra/$CATALOG")"
+  cp "$REPO_ROOT/scripts/render-deployable-doc.sh" "$REPO_ROOT/scripts/sbom-version.sh" "$S/asr/scripts/"
+  sed 's/^# Basic Data Infrastructure (BDI)$/# Next to the scripts/' "$INFRA/$CATALOG" >"$S/inlandbase-infra/$CATALOG"
+  rm -rf "$INFRA"
+  SBOM_REPO_ROOT="$W" run "$S/asr/scripts/render-deployable-doc.sh" --skip-verify -o "$BATS_TEST_TMPDIR/out.pdf"
+  echo "$output"
+  [ "$status" -eq 0 ]
+  grep -qx '# Next to the scripts' "$BATS_TEST_TMPDIR/out.pdf"
 }
 
 # --- fail closed: a release is complete or it does not come out ---------------------------------------------

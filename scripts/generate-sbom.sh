@@ -35,6 +35,18 @@ REPO_ROOT="$(cd "${SBOM_REPO_ROOT:-${SCRIPT_DIR}/..}" && pwd)"
 # shellcheck source=scripts/sbom-version.sh
 source "${SCRIPT_DIR}/sbom-version.sh"
 
+# The registry credentials release.sh may hand over (when Docker is down) reach the scanner calls only, never
+# mvnw or npx: they are taken out of the environment here and given back per call by with_scan_credentials.
+SCAN_CREDENTIALS=()
+for scan_var in TRIVY_USERNAME TRIVY_PASSWORD SYFT_REGISTRY_AUTH_AUTHORITY SYFT_REGISTRY_AUTH_USERNAME SYFT_REGISTRY_AUTH_PASSWORD; do
+    [[ -z "${!scan_var:-}" ]] || SCAN_CREDENTIALS+=("${scan_var}=${!scan_var}")
+    unset "${scan_var}"
+done
+unset scan_var
+with_scan_credentials() { # command...
+    env ${SCAN_CREDENTIALS[@]+"${SCAN_CREDENTIALS[@]}"} "$@"
+}
+
 # Defaults
 OUTPUT_DIR="${REPO_ROOT}/dist/sbom"
 read -r DETECTED_SEMVER DETECTED_STATE < <(sbom_version_state "${REPO_ROOT}")
@@ -247,6 +259,27 @@ resolve_images() { # semver
     DEPLOYED_ASR_PARTICIPANT_PORTAL_IMAGE="${GIVEN_PARTICIPANT_IMAGE:-${DEPLOYED_ASR_PARTICIPANT_PORTAL_IMAGE}}"
     DEPLOYED_ASR_ADMIN_PORTAL_IMAGE="${GIVEN_ADMIN_IMAGE:-${DEPLOYED_ASR_ADMIN_PORTAL_IMAGE}}"
     DEPLOYED_KEYCLOAK_IMAGE="${GIVEN_KEYCLOAK_IMAGE:-${DEPLOYED_KEYCLOAK_IMAGE}}"
+    # A release can no longer check a given digest against pins of its own: say so, and the manifest records it.
+    local given=() prefix
+    for prefix in keycloak-iam-container asr-service-container asr-participant-portal-container asr-admin-portal-container; do
+        [[ "$(image_source_of "${prefix}")" == "--image" ]] && given+=("${prefix}")
+    done
+    if [[ "${DETECTED_STATE:-}" == "release" && ${#given[@]} -gt 0 ]]; then
+        printf '[INFO] Release %s scans images given with --image, not checked against any pins: %s\n' \
+            "${SEMVER}" "$(IFS=,; echo "${given[*]}" | sed 's/,/, /g')"
+    fi
+}
+
+# Where the image of a container SBOM came from: "--image" when it was given, else "pins" (the values files).
+image_source_of() { # prefix
+    local given=""
+    case "$1" in
+        keycloak-iam-container) given="${GIVEN_KEYCLOAK_IMAGE}" ;;
+        asr-service-container) given="${GIVEN_API_IMAGE}" ;;
+        asr-participant-portal-container) given="${GIVEN_PARTICIPANT_IMAGE}" ;;
+        asr-admin-portal-container) given="${GIVEN_ADMIN_IMAGE}" ;;
+    esac
+    if [[ -n "${given}" ]]; then echo "--image"; else echo "pins"; fi
 }
 
 usage() {
@@ -634,9 +667,9 @@ if [[ "${SKIP_CONTAINERS}" == "false" ]]; then
             rm -f "${report_file}"
             log_info "Scanning ${image_ref} for vulnerabilities (Trivy) -> ${report_name}..."
             if command -v trivy >/dev/null 2>&1; then
-                trivy image --scanners vuln --format json --output "${report_file}" "${image_ref}" || true
+                with_scan_credentials trivy image --scanners vuln --format json --output "${report_file}" "${image_ref}" || true
             elif [[ -n "${CONTAINER_RUNNER}" ]]; then
-                "${CONTAINER_RUNNER}" run --rm \
+                with_scan_credentials "${CONTAINER_RUNNER}" run --rm \
                     "${TRIVY_CONTAINER_ARGS[@]}" \
                     -v "${OUTPUT_DIR}:/out" \
                     aquasec/trivy:latest image \
@@ -656,10 +689,11 @@ if [[ "${SKIP_CONTAINERS}" == "false" ]]; then
             fi
             read -r critical high medium low <<<"${counts}"
             GENERATED_FILES+=("${report_file}")
-            VULN_SCANS+=("$(jq -cn --arg image "${image_ref}" --arg file "${report_name}" \
+            VULN_SCANS+=("$(jq -cn --arg image "${image_ref}" --arg source "$(image_source_of "${output_prefix}")" \
+                --arg file "${report_name}" \
                 --argjson critical "${critical}" --argjson high "${high}" \
                 --argjson medium "${medium}" --argjson low "${low}" \
-                '{image: $image, file: $file, critical: $critical, high: $high, medium: $medium, low: $low}')")
+                '{image: $image, imageSource: $source, file: $file, critical: $critical, high: $high, medium: $medium, low: $low}')")
             if (( critical > 0 )); then
                 log_error "${image_ref}: ${critical} CRITICAL vulnerabilities (${high} HIGH)."
                 VULN_GATE_FAILURES+=("${output_prefix}: ${critical} CRITICAL")
@@ -678,21 +712,21 @@ if [[ "${SKIP_CONTAINERS}" == "false" ]]; then
             rm -f "${target_file}"
             log_info "Scanning container image ${image_ref} -> ${target_filename}..."
             if [[ "${CONTAINER_SCANNER}" == "trivy" ]]; then
-                trivy image --format cyclonedx --output "${target_file}" "${image_ref}" || {
+                with_scan_credentials trivy image --format cyclonedx --output "${target_file}" "${image_ref}" || {
                     log_warn "Trivy failed to scan image ${image_ref}"
                     return
                 }
             elif [[ "${CONTAINER_SCANNER}" == "syft" ]]; then
-                syft "${image_ref}" -o "cyclonedx-json=${target_file}" || {
+                with_scan_credentials syft "${image_ref}" -o "cyclonedx-json=${target_file}" || {
                     log_warn "Syft failed to scan image ${image_ref}"
                     return
                 }
             elif [[ "${CONTAINER_SCANNER}" == "docker-trivy" || "${CONTAINER_SCANNER}" == "podman-trivy" ]]; then
-                if ! "${CONTAINER_RUNNER}" pull "${image_ref}"; then
+                if ! with_scan_credentials "${CONTAINER_RUNNER}" pull "${image_ref}"; then
                     log_warn "${CONTAINER_RUNNER} could not pull image ${image_ref}"
                     return
                 fi
-                "${CONTAINER_RUNNER}" run --rm \
+                with_scan_credentials "${CONTAINER_RUNNER}" run --rm \
                     "${TRIVY_CONTAINER_ARGS[@]}" \
                     -v "${OUTPUT_DIR}:/out" \
                     aquasec/trivy:latest image \
