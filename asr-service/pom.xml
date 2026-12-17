@@ -80,6 +80,9 @@
         <coverage.line.minimum>0.94</coverage.line.minimum>
         <coverage.branch.minimum>0.85</coverage.branch.minimum>
         <coverage.check.skip>true</coverage.check.skip>
+        <!-- true skips the bdi-versions-converge check below, for a BDI Core and BDI Marketplace pair known to work
+             together although the Marketplace was built on another Core; set in .mvn/maven.config next to them. -->
+        <bdi.allow-mismatch>false</bdi.allow-mismatch>
     </properties>
 
     <dependencyManagement>
@@ -119,56 +122,56 @@
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-core-runtime</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-core.version}</version>
         </dependency>
         <!-- Core's generic test fixtures (OnboardingFixtures, ParticipantFixtures, the @Mock fakes): marketplace-free,
              shared with Core's own suite so neither keeps a copy. -->
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-core-runtime</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-core.version}</version>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-kvk</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-marketplace.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-kbo</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-marketplace.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-gleif</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-marketplace.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-vies</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-marketplace.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-eherkenning</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-marketplace.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-document</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-marketplace.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-email</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-marketplace.version}</version>
         </dependency>
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-marketplace-checks</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-marketplace.version}</version>
         </dependency>
         <!-- Apache POI: server-side .xlsx parsing for the spreadsheet bulk import
              (TDR-INLANDBASE-0003). poi-ooxml pulls in poi (the core) transitively. -->
@@ -357,11 +360,12 @@
         </dependency>
     </dependencies>
 
-    <!-- BDI Core and BDI Marketplace come from GitHub Packages at ${bdi.version}, set once for the whole build in
-         .mvn/maven.config. One URL serves every package of the organisation (the owner must be lowercase); Maven
-         asks it only for group org.bdinetwork (.mvn/rrf/groupId-github.txt), so no other artifact can come from it.
-         GitHub Packages asks for a token even for public packages: a <server> with id github in
-         ~/.m2/settings.xml (README), and in CI the workflow's GITHUB_TOKEN. -->
+    <!-- BDI Core and BDI Marketplace come from GitHub Packages at ${bdi-core.version} and ${bdi-marketplace.version},
+         set once for the whole build in .mvn/maven.config: normally equal, and the bdi-marketplace version is always
+         one built on the named bdi-core version. One URL serves every package of the organisation (the owner
+         must be lowercase); Maven asks it only for group org.bdinetwork (.mvn/rrf/groupId-github.txt), so no other
+         artifact can come from it. GitHub Packages asks for a token even for public packages: a <server> with id
+         github in ~/.m2/settings.xml (README), and in CI the workflow's GITHUB_TOKEN. -->
     <repositories>
         <repository>
             <id>github</id>
@@ -397,6 +401,33 @@
             </plugins>
         </pluginManagement>
         <plugins>
+            <!-- Each BDI Marketplace module depends on the BDI Core it was built on. When bdi-marketplace.version names
+                 a Marketplace built on another Core than bdi-core.version, two versions of a BDI Core artifact meet in
+                 the dependency tree, Maven silently picks the direct one, and the Marketplace runs against a Core it
+                 was not compiled for. This fails the build instead, unless bdi.allow-mismatch is true. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.6.2</version>
+                <executions>
+                    <execution>
+                        <id>bdi-versions-converge</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${bdi.allow-mismatch}</skip>
+                            <rules>
+                                <dependencyConvergence>
+                                    <includes>
+                                        <include>org.bdinetwork</include>
+                                    </includes>
+                                </dependencyConvergence>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>

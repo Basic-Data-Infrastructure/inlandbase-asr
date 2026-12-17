@@ -1,10 +1,11 @@
 # Builds and tests Inlandbase ASR on every pull request and every push to main: both portals with
 # their vitest suites, and asr-service with its unit and integration tests and the Spotless check. Publishes nothing.
 #
-# The application builds on one published BDI version (bdi.version in .mvn/maven.config): the BDI Core and
-# BDI Marketplace Maven artifacts and BDI Core's portal npm packages, all from GitHub Packages, which asks for
-# a token even for public packages. The workflow's own GITHUB_TOKEN reads them; each package grants this
-# repository Read under its Manage Actions access.
+# The application builds on two published BDI versions, bdi-core.version and bdi-marketplace.version in
+# .mvn/maven.config: normally equal, and the bdi-marketplace version is one built on the named bdi-core version.
+# The BDI Core and BDI Marketplace Maven artifacts and BDI Core's portal npm packages all come from GitHub Packages,
+# which asks for a token even for public packages. The workflow's own GITHUB_TOKEN reads them; each package grants
+# this repository Read under its Manage Actions access.
 #
 # The database and Keycloak integration tests run against containers the runner's Docker starts.
 name: ci

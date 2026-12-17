@@ -78,7 +78,7 @@
         <dependency>
             <groupId>org.bdinetwork</groupId>
             <artifactId>bdi-portal-bff</artifactId>
-            <version>${bdi.version}</version>
+            <version>${bdi-core.version}</version>
         </dependency>
         <!-- Serves the SPA and hosts the BFF /api/* proxy endpoints. -->
         <dependency>
@@ -151,11 +151,12 @@
         </dependency>
     </dependencies>
 
-    <!-- BDI Core and BDI Marketplace come from GitHub Packages at ${bdi.version}, set once for the whole build in
-         .mvn/maven.config. One URL serves every package of the organisation (the owner must be lowercase); Maven
-         asks it only for group org.bdinetwork (.mvn/rrf/groupId-github.txt), so no other artifact can come from it.
-         GitHub Packages asks for a token even for public packages: a <server> with id github in
-         ~/.m2/settings.xml (README), and in CI the workflow's GITHUB_TOKEN. -->
+    <!-- BDI Core and BDI Marketplace come from GitHub Packages at ${bdi-core.version} and ${bdi-marketplace.version},
+         set once for the whole build in .mvn/maven.config: normally equal, and the bdi-marketplace version is always
+         one built on the named bdi-core version. One URL serves every package of the organisation (the owner
+         must be lowercase); Maven asks it only for group org.bdinetwork (.mvn/rrf/groupId-github.txt), so no other
+         artifact can come from it. GitHub Packages asks for a token even for public packages: a <server> with id
+         github in ~/.m2/settings.xml (README), and in CI the workflow's GITHUB_TOKEN. -->
     <repositories>
         <repository>
             <id>github</id>
