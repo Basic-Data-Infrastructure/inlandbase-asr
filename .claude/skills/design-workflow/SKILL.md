@@ -1,6 +1,6 @@
 ---
 name: design-workflow
-description: How design work runs in this repo — the designer designs screens and features directly in the portals' mock environment, against the DESIGN.md agreements. Use when designing or changing a portal screen, state or feature; writing a design brief; recording a design decision or feedback (DESIGN.md, DESIGN-FEEDBACK.md); changing one portal in a way the other portal or the shared DESIGN.md does not match; or handing a design over to development.
+description: How design work runs in this repo — the designer designs screens and features directly in the portals' mock environment, against the DESIGN.md agreements. Use when designing or changing a portal screen, state or feature; writing a design brief; recording a design decision or feedback (DESIGN.md, DESIGN-FEEDBACK.md); changing one portal in a way the other portal or the shared DESIGN.md does not match; picking up a Story in refinement or starting a design worktree; or finishing one — grilling, screenshots, merging into the design branch, closing the worktree.
 ---
 
 # Design workflow
@@ -31,7 +31,7 @@ The design agreements live in three files ([TDR-INLANDBASE-0083](../../../inland
 | `asr-admin-portal/design/DESIGN.md` | Admin-only screens (review, bulk upload, participants) and every deliberate admin difference, with its reason. |
 | `asr-participant-portal/design/DESIGN.md` | Participant-only screens (wizard, Requests, self-service, Public register) and every deliberate participant difference, with its reason. |
 
-Each file holds the current state only. To change one: propose the edit, apply it once the designer agrees, and replace a superseded agreement instead of keeping it; the *why* goes in the commit message and the PR. A PR that touches a `DESIGN.md` asks the designer for review by hand.
+Each file holds the current state only. To change one: propose the edit, apply it once the designer agrees, and replace a superseded agreement instead of keeping it; the *why* goes in the commit message.
 
 The page names themselves live once, as `screenName` on each portal's routes, and the mock toolbar shows them with the states from `mockScenarios.ts`; `DESIGN.md` § Names holds only the rules around them. Never rename a page or state silently.
 
@@ -60,7 +60,7 @@ Visual rules (tokens, radii, ink) live in the `portal-styling` skill and in `bdi
    Leave unchanged: <what not to touch>
    ```
    **Ground it first:** open the real screen in the mock and read its Vue view before describing "current behaviour". Never invent a Page, State or screen.
-3. **Branch.** `feat/COMP-<n>-<slug>`; the designer supplies `COMP-<n>` — ask, never invent one.
+3. **Worktree.** One worktree per ticket, on `design/COMP-<n>-<slug>`, **cut from the design branch** `design/COMP-2360-portal-preview` — never from `main`, which lacks most current designs. Launch its thread from the design checkout's T3 project, so the worktree lands beside the other design worktrees. The designer supplies `COMP-<n>`: ask, never invent one. Picking up a worktree that is not on the design branch: if it has no commits of its own, reset it onto the design branch; otherwise ask.
 4. **Design in the mock.** Run a portal without backend: in `asr-admin-portal/src/main/webui/` or `asr-participant-portal/src/main/webui/`, `VITE_DATA_SOURCE=mock VITE_MOCK_USER=anneke npm run dev` (admin) or `…=arda` (participant). Build with the existing components in `bdi-core/portal-shared/` and the tokens. To show a state the mock cannot reach yet, extend the fixtures in `bdi-core/portal-shared/src/data/mock/`.
 5. **Backend asks.** Ahead of development the API often lacks what a design needs. Put the data in the mock fixtures so the screen works, and list each one as a **backend ask** for the hand-over: the field or endpoint, and which screen and state needs it.
 6. **Record decisions as they land**: a `DESIGN.md` edit when an agreement changes, a toolbar edit when a name changes. Run the drift warning.
@@ -68,13 +68,20 @@ Visual rules (tokens, radii, ink) live in the `portal-styling` skill and in `bdi
 
 Done when: every Page / State in the brief is visible in the mock, its names are in the mock toolbar, every decision is in the right `DESIGN.md`, no unrecorded drift remains, and the backend asks are listed.
 
-## Workflow B — hand over
+## Workflow B — finish a ticket
 
-1. **PO validation** first. What is on `main` is online at https://design.preview.inlandbase.com (`/mock/participant/`, `/mock/admin/`, `/storybook/`), behind a Microsoft sign-in; access is the `CNCL-BDI-Design-Preview-Readers` group (`infrastructure/azure-bootstrap/environments/design-preview`). A branch is not published there yet, so for work in a PR use a demo or screenshots, whichever the designer says.
-2. **Jira.** Agents create only `Taak` and `Subtask`; Stories are read-only for agents. Design work is a `Taak` under the epic; if a Story is needed, give the designer paste-ready text from [templates.md](templates.md).
-3. **PR** from [templates.md](templates.md). Ready-for-review only after PO validation; then request Hartmut's review (`gh pr edit <n> --add-reviewer benzht`). The repo has no CODEOWNERS, so nobody is asked automatically.
+The designer's loop: pick up a Story that is **In refinement**, design it (workflow A), grill it, upload the screenshots, merge into the design branch, close the worktree.
 
-The hand-off form for backend-heavy features (merge the PR, or Hartmut builds on the branch) is **not agreed yet** — a talking point between Eward and Hartmut. Until it is: open the PR as a draft when it carries backend asks, and say so in the PR.
+1. **Grill.** Run the `ux-grilling` skill on the Story, a few rounds: it checks the design against each acceptance criterion and posts the questions only the PO can answer. Fix what it finds in the mock between rounds.
+2. **Screenshots.** Upload the final screenshots of every Page / State in the brief to the Story, with the backend asks.
+3. **Merge into the design branch.** In the design checkout (on `design/COMP-2360-portal-preview`): `git merge --no-ff design/COMP-<n>-<slug>` with a ticket-scoped subject, e.g. `chore(COMP-<n>): merge <what> into the design branch`. Merge, never rebase. Push the design branch when the designer says so.
+4. **Close the worktree** once `git merge-base --is-ancestor design/COMP-<n>-<slug> design/COMP-2360-portal-preview` holds. Untracked compiled `.js` next to their `.ts`/`.vue` sources are build output; anything else uncommitted, ask first. Keep the branch.
+
+Agents create only `Taak` and `Subtask` in Jira; Stories are read-only for agents beyond what the `ux-grilling` skill posts. If a new Story is needed, give the designer paste-ready text from [templates.md](templates.md).
+
+**Design branch to `main`.** The design branch is kept up to date with `main` by the `repo-sync` skill and reaches `main`, and with it https://design.preview.inlandbase.com (`/mock/participant/`, `/mock/admin/`, `/storybook/`, behind a Microsoft sign-in for the `CNCL-BDI-Design-Preview-Readers` group), through its own Design Preview PR — not one PR per ticket. Development builds from the Story, the screenshots and the backend asks; the hand-off form for backend-heavy features is still a talking point between Eward and Hartmut.
+
+**Moving repo.** Design work is moving to the `inlandbase-asr` repository (local checkout `inlandbase-asr-design`), on a design branch of the same name. Once it has moved, cut new worktrees there.
 
 ## Workflow C — feedback on a design
 
@@ -82,7 +89,7 @@ For dev feedback, QA findings or a review comment on a handed-over design.
 
 1. Bring the ticket or note into the session.
 2. Decide with the designer: change the design, update the ticket, or record a deliberate divergence (`DESIGN-FEEDBACK.md` append block).
-3. Fix in the mock on the same or a new branch (workflow A from step 2).
+3. Fix in the mock in a new ticket worktree cut from the design branch (workflow A from step 2), then finish it as in workflow B.
 
 ## Claude Design as input
 
@@ -90,4 +97,4 @@ Claude Design is a sketchpad, never the source of truth. When the designer bring
 
 ## Choosing a model
 
-Opus for framing, contradictions and non-trivial design decisions; Sonnet for drafting PR text and `DESIGN.md` edits from clear input; Haiku for reformatting. Switch with `/model`.
+Opus for framing, contradictions and non-trivial design decisions; Sonnet for drafting commit messages and `DESIGN.md` edits from clear input; Haiku for reformatting. Switch with `/model`.
