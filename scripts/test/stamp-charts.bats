@@ -19,12 +19,12 @@ setup() {
   SCRIPT="$REPO_ROOT/scripts/publish/stamp-charts.sh"
   C="$BATS_TEST_TMPDIR/charts"
   chart bdi-asr 0.1.0 '"1.0.0-SNAPSHOT"'
-  chart bdi-keycloak 1.0.0-SNAPSHOT '"26.8.2"'
+  chart bdi-keycloak 1.0.0-SNAPSHOT '"26.8.3"'
   cat >"$C/bdi-keycloak/values.yaml" <<EOF
 # The image: block below is what --image rewrites.
 image:
   repository: acr.example/bdi/keycloak
-  tag: 26.8.2-1.0.0-SNAPSHOT
+  tag: 26.8.3-1.0.0-SNAPSHOT
   digest: ""
 sidecar:
   image:
@@ -90,7 +90,7 @@ stamp() { # args...
   stamp --version 1.3.0 --app-version-of bdi-asr "$C/bdi-asr" "$C/bdi-keycloak"
   [ "$status" -eq 0 ]
   [ "$(value bdi-keycloak version)" = 1.3.0 ]
-  [ "$(value bdi-keycloak appVersion)" = '"26.8.2"' ]
+  [ "$(value bdi-keycloak appVersion)" = '"26.8.3"' ]
 }
 
 @test "a version with a prerelease part or a fourth number is refused, and no chart changes" {
@@ -149,10 +149,10 @@ stamp() { # args...
 }
 
 @test "--image sets the chart's top-level image repository and tag, and nothing else" {
-  stamp --version 1.3.0 --image bdi-keycloak=ghcr.io/bdinetwork/bdi-keycloak:26.8.2-1.3.0 "$C/bdi-keycloak"
+  stamp --version 1.3.0 --image bdi-keycloak=ghcr.io/bdinetwork/bdi-keycloak:26.8.3-1.3.0 "$C/bdi-keycloak"
   [ "$status" -eq 0 ]
   grep -qx '  repository: ghcr.io/bdinetwork/bdi-keycloak' "$C/bdi-keycloak/values.yaml"
-  grep -qx '  tag: 26.8.2-1.3.0' "$C/bdi-keycloak/values.yaml"
+  grep -qx '  tag: 26.8.3-1.3.0' "$C/bdi-keycloak/values.yaml"
   grep -qx '  digest: ""' "$C/bdi-keycloak/values.yaml"
   grep -qx '    repository: other.example/sidecar' "$C/bdi-keycloak/values.yaml"
   grep -qx '    tag: "9"' "$C/bdi-keycloak/values.yaml"
@@ -172,16 +172,16 @@ stamp() { # args...
     [ "$status" -eq 2 ]
     [[ "$stderr" == *"--image"* ]]
     grep -qx '  repository: acr.example/bdi/keycloak' "$C/bdi-keycloak/values.yaml"
-    grep -qx '  tag: 26.8.2-1.0.0-SNAPSHOT' "$C/bdi-keycloak/values.yaml"
+    grep -qx '  tag: 26.8.3-1.0.0-SNAPSHOT' "$C/bdi-keycloak/values.yaml"
     [ "$(value bdi-keycloak version)" = 1.0.0-SNAPSHOT ]
   done
 }
 
 @test "--image accepts a registry with a port" {
-  stamp --version 1.3.0 --image bdi-keycloak=localhost:5000/bdinetwork/bdi-keycloak:26.8.2-1.3.0 "$C/bdi-keycloak"
+  stamp --version 1.3.0 --image bdi-keycloak=localhost:5000/bdinetwork/bdi-keycloak:26.8.3-1.3.0 "$C/bdi-keycloak"
   [ "$status" -eq 0 ]
   grep -qx '  repository: localhost:5000/bdinetwork/bdi-keycloak' "$C/bdi-keycloak/values.yaml"
-  grep -qx '  tag: 26.8.2-1.3.0' "$C/bdi-keycloak/values.yaml"
+  grep -qx '  tag: 26.8.3-1.3.0' "$C/bdi-keycloak/values.yaml"
 }
 
 @test "--image for a chart whose values.yaml has no top-level image block is refused, and no chart changes" {

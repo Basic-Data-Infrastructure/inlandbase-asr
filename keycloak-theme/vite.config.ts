@@ -16,7 +16,7 @@ export default defineConfig({
             // kcContext.themeName, so a demo shows at a glance which portal is signing in.
             themeName: ["keycloakify-starter", "asr-admin"],
             accountThemeImplementation: "none",
-            keycloakVersion: "26.8.2"
+            keycloakVersion: "26.8.3"
         })
     ]
 });

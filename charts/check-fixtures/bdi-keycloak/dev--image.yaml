@@ -2,4 +2,4 @@
 # wrong, and the isolation rules must report a 'image' finding for it.
 # expect: keycloak:26\.8\.2-tst
 image:
-  tag: 26.8.2-tst   # another environment's image tag
+  tag: 26.8.3-tst   # another environment's image tag

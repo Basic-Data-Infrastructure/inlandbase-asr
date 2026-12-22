@@ -7,7 +7,7 @@ domainLabel: preview
 
 image:
   repository: cnclbdidashacr.azurecr.io/bdi/keycloak
-  tag: 26.8.2-1.0.0-SNAPSHOT
+  tag: 26.8.3-1.0.0-SNAPSHOT
   # Optional digest: 64 hex characters, with or without the sha256: prefix; when set it replaces the tag.
   digest: ""
 
