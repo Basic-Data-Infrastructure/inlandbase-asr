@@ -1,5 +1,6 @@
 # Builds and tests Inlandbase ASR on every pull request and every push to main: both portals with
-# their vitest suites, and asr-service with its unit and integration tests and the Spotless check. Publishes nothing.
+# their vitest suites, and asr-service with its unit and integration tests and the Spotless check. Publishes nothing,
+# but a run on main keeps its JUnit XML as the artifact test-results-junit for the test-results site (see the last steps).
 #
 # The application builds on two published BDI versions, bdi-core.version and bdi-marketplace.version in
 # .mvn/maven.config: normally equal, and the bdi-marketplace version is one built on the named bdi-core version.
@@ -84,3 +85,31 @@ jobs:
             */target/vitest-reports/
           if-no-files-found: ignore
           retention-days: 7
+
+      # COMP-2657: the test-results site (tests.preview.inlandbase.com) shows one card per ASR module from the
+      # latest completed run of this workflow on main. Its publish job in inlandbase-infra (tools/test-report/
+      # publish.sh) downloads test-results-junit, takes the folder named after the module and reads the Surefire,
+      # Failsafe and vitest JUnit XML below it; that name and layout are the contract. Passed or failed, so a red
+      # module shows on the site. Only the XML: this repository is public, so anyone can download its artifacts.
+      # Copied into one folder first because upload-artifact strips the folder all matched files share: with
+      # reports from one module only, the module folder would go and the publish job would find nothing.
+      - name: Collect the JUnit XML for the test-results site
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        run: |
+          dest="$RUNNER_TEMP/test-results-junit"
+          mkdir -p "$dest"
+          find . -name node_modules -prune -o -type f \( \
+              -path './*/target/surefire-reports/TEST-*.xml' -o \
+              -path './*/target/failsafe-reports/TEST-*.xml' -o \
+              -path './*/target/vitest-reports/*.xml' \) -print0 \
+            | xargs -0 -r cp --parents -t "$dest"
+          find "$dest" -type f | sort
+
+      - name: Keep the JUnit XML for the test-results site
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-junit
+          path: ${{ runner.temp }}/test-results-junit/
+          if-no-files-found: warn
+          retention-days: 14
