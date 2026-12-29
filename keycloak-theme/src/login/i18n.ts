@@ -6,6 +6,10 @@ import type { ThemeName } from "../kc.gen";
  * Our own asr* copy, plus the gap-filling translations that keep Dutch pages from falling back to
  * English.
  *
+ * accountTemporarilyDisabledMessage and accountPermanentlyDisabledMessage repeat invalidUserMessage
+ * (wrong username or password), so that a lockout does not reveal that the account exists.
+ * Keycloakify's default for the temporary one does reveal it, and it has no default for the other.
+ *
  * NOTE: All translations must be declared as a single, static object literal to satisfy
  * Keycloakify's build-time analysis (no imports, no spreads).
  *
@@ -25,6 +29,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             asrLinkExpiredLead:
                 "For your security this link is only valid for a limited time. Go back to the login page to continue.",
             asrLinkExpiredBackToLogin: "Back to login",
+            accountTemporarilyDisabledMessage: "Invalid username or password.",
+            accountPermanentlyDisabledMessage: "Invalid username or password.",
             acceptTerms: "I agree to the terms and conditions",
             "auth-recovery-code-header": "Login with a recovery authentication code",
             "auth-recovery-code-prompt": "Recovery code #{0}",
@@ -110,6 +116,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             asrLinkExpiredLead:
                 "Om veiligheidsredenen is deze link beperkte tijd geldig. Ga terug naar de inlogpagina om verder te gaan.",
             asrLinkExpiredBackToLogin: "Terug naar inloggen",
+            accountTemporarilyDisabledMessage: "Ongeldige gebruikersnaam of wachtwoord.",
+            accountPermanentlyDisabledMessage: "Ongeldige gebruikersnaam of wachtwoord.",
             acceptTerms: "Ik ga akkoord met de algemene voorwaarden",
             "auth-recovery-code-header": "Inloggen met een herstelcode",
             "auth-recovery-code-prompt": "Herstelcode #{0}",
@@ -195,6 +203,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             asrLinkExpiredLead:
                 "Aus Sicherheitsgründen ist dieser Link nur begrenzte Zeit gültig. Kehren Sie zur Anmeldeseite zurück, um fortzufahren.",
             asrLinkExpiredBackToLogin: "Zurück zur Anmeldung",
+            accountTemporarilyDisabledMessage: "Ungültiger Benutzername oder Passwort.",
+            accountPermanentlyDisabledMessage: "Ungültiger Benutzername oder Passwort.",
             acceptTerms: "Ich stimme den Allgemeinen Geschäftsbedingungen zu",
             "auth-recovery-code-header": "Anmeldung mit einem Wiederherstellungscode",
             "auth-recovery-code-prompt": "Wiederherstellungscode #{0}",
