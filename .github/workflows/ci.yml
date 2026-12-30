@@ -91,6 +91,8 @@ jobs:
       # publish.sh) downloads test-results-junit, takes the folder named after the module and reads the Surefire,
       # Failsafe and vitest JUnit XML below it; that name and layout are the contract. Passed or failed, so a red
       # module shows on the site. Only the XML: this repository is public, so anyone can download its artifacts.
+      # Surefire and Failsafe also write every JVM system property into each file's <properties>; the site
+      # shows none of it, so it is removed. A failing test's captured output stays: the report shows it.
       # Copied into one folder first because upload-artifact strips the folder all matched files share: with
       # reports from one module only, the module folder would go and the publish job would find nothing.
       - name: Collect the JUnit XML for the test-results site
@@ -103,6 +105,22 @@ jobs:
               -path './*/target/failsafe-reports/TEST-*.xml' -o \
               -path './*/target/vitest-reports/*.xml' \) -print0 \
             | xargs -0 -r cp --parents -t "$dest"
+          python3 -I - "$dest" <<'PY'
+          import pathlib, sys
+          import xml.etree.ElementTree as ET
+          for f in sorted(pathlib.Path(sys.argv[1]).rglob("*.xml")):
+              try:
+                  tree = ET.parse(f)
+              except ET.ParseError as e:
+                  # A report cut off mid-write is of no use to the site either; leave it out, keep the run's verdict.
+                  print(f"::warning title=Unreadable JUnit XML left out::{f.name}: {e}")
+                  f.unlink()
+                  continue
+              for parent in list(tree.iter()):
+                  for props in parent.findall("properties"):
+                      parent.remove(props)
+              tree.write(f, encoding="UTF-8", xml_declaration=True)
+          PY
           find "$dest" -type f | sort
 
       - name: Keep the JUnit XML for the test-results site
@@ -113,3 +131,5 @@ jobs:
           path: ${{ runner.temp }}/test-results-junit/
           if-no-files-found: warn
           retention-days: 14
+          # A re-run attempt of a failed run uploads under the same name; its results replace the earlier ones.
+          overwrite: true
