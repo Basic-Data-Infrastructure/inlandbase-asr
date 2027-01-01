@@ -1,0 +1,29 @@
+{
+  "public": {
+    "register": {
+      "marketing": {
+        "eyebrow": "Connected Trade Network",
+        "lead": "Registrieren Sie Ihre Organisation, um Handelsdaten sicher mit geprüften Partnern im Netzwerk auszutauschen und abzurufen."
+      }
+    }
+  },
+  "participant": {
+    "overview": {
+      "leadActive": "Ihre Organisation ist ein aktiver Teilnehmer am Connected Trade Network.",
+      "leadSuspended": "Die Teilnahme Ihrer Organisation am Connected Trade Network ist derzeit gesperrt.",
+      "tiles": {
+        "systems": {
+          "body": "Registrierte Systeme, die mit dem Connected Trade Network interagieren."
+        }
+      }
+    },
+    "profile": {
+      "systemsPage": {
+        "lead": "Registrierte Systeme, die mit dem Connected Trade Network interagieren."
+      }
+    },
+    "suspendedBanner": {
+      "body": "Der Zugang Ihrer Organisation zum Connected Trade Network ist derzeit gesperrt. Solange die Sperrung besteht, können Sie CTN nicht nutzen. Wenden Sie sich an das ASR-Team, um die nächsten Schritte für Ihre Organisation zu besprechen."
+    }
+  }
+}

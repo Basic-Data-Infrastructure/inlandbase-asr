@@ -1,0 +1,6438 @@
+{
+  "openapi": "3.1.0",
+  "components": {
+    "schemas": {
+      "Action": {
+        "type": "string",
+        "enum": [
+          "Added",
+          "Modified",
+          "Deleted",
+          "Suspended",
+          "Unsuspended",
+          "Viewed"
+        ]
+      },
+      "AddOnboardingNoteReq": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "AdminOnboardingReqResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OnboardingRequestStatus"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastDecidedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legalName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentifierResp"
+            }
+          },
+          "applicantName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "applicantEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "street": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "houseNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "addition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "intakeCountry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "participantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "applicantUserId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastDecisionNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warning": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "termsAndConditionsSigned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TermsAndConditionsSignedResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceDetails": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceDetailsResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rollup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rollup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flaggedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flaggedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flaggedReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastReminderAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastReminderBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "representativeRole": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "representativePhone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellationReason": {
+            "$ref": "#/components/schemas/CancellationReason"
+          },
+          "judgements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResp"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "submittedAt",
+          "updatedAt",
+          "lastDecidedAt",
+          "legalName",
+          "identifiers",
+          "applicantName",
+          "applicantEmail",
+          "street",
+          "houseNumber",
+          "addition",
+          "postalCode",
+          "city",
+          "countryCode",
+          "intakeCountry",
+          "participantId",
+          "applicantUserId",
+          "lastDecisionNote",
+          "warning",
+          "termsAndConditionsSigned",
+          "evidenceDetails",
+          "rollup",
+          "flaggedAt",
+          "flaggedBy",
+          "flaggedReason",
+          "lastReminderAt",
+          "lastReminderBy",
+          "representativeRole",
+          "representativePhone",
+          "website",
+          "judgements"
+        ]
+      },
+      "ApproveOnboardingReq": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckOverrideReq"
+            }
+          }
+        }
+      },
+      "ApproveOnboardingResp": {
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "superseded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupersededRequestResp"
+            }
+          }
+        },
+        "required": [
+          "participantId",
+          "identifiers",
+          "superseded"
+        ]
+      },
+      "AttestationRead": {
+        "type": "object",
+        "properties": {
+          "attestationId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "evidenceId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "evidenceType": {
+            "type": "string"
+          },
+          "attestationType": {
+            "type": "string"
+          },
+          "support": {
+            "$ref": "#/components/schemas/AttestationSupport"
+          }
+        },
+        "required": [
+          "attestationId",
+          "evidenceId",
+          "evidenceType",
+          "attestationType",
+          "support"
+        ]
+      },
+      "AttestationSupport": {
+        "type": "string",
+        "enum": [
+          "Supported",
+          "AwaitingJudgement",
+          "Unsupported"
+        ]
+      },
+      "AttributeRequirementResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "labelKey": {
+            "type": "string"
+          },
+          "defaultLabel": {
+            "type": "string"
+          },
+          "suggestedRollup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rollup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckResultResp"
+            }
+          },
+          "validationStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttributeValidationStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "labelKey",
+          "defaultLabel",
+          "suggestedRollup",
+          "checks",
+          "validationStatus"
+        ]
+      },
+      "AttributeValidationStatus": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Verified",
+          "Rejected"
+        ]
+      },
+      "AuditRecordResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityKey": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "performedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actorRole": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonNode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "entityType",
+          "entityKey",
+          "action",
+          "performedBy",
+          "reason",
+          "actorRole",
+          "payload"
+        ]
+      },
+      "BackgroundTaskFailedResp": {
+        "description": "The task's work failed unexpectedly.",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "backgroundTask.failed"
+            ]
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
+      "BackgroundTaskOutcomeUnknownResp": {
+        "description": "The task never finished; how its work ended is unknown.",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "backgroundTask.outcomeUnknown"
+            ]
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
+      "BackgroundTaskResp": {
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "total",
+          "startedAt",
+          "finishedAt",
+          "state",
+          "outcome"
+        ],
+        "description": "A Background Task the caller started, in its derived state.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TaskKind"
+          },
+          "label": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/TaskState"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskOutcomeResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "BlockedWriteResp": {
+        "type": "object",
+        "properties": {
+          "scheme": {
+            "type": "string"
+          },
+          "attemptedValue": {
+            "type": "string"
+          },
+          "existingValue": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheme",
+          "attemptedValue",
+          "existingValue",
+          "reason"
+        ]
+      },
+      "BulkImportIdentityServiceUnavailableResp": {
+        "description": "The bulk import failed on the identity service and persisted nothing.",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "bulkImport.identityServiceUnavailable"
+            ]
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
+      "BulkImportRowsRejectedResp": {
+        "required": [
+          "key",
+          "errors"
+        ],
+        "description": "The bulk import's commit rejected rows and persisted nothing.",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "bulkImport.rowsRejected"
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowErrorResp"
+            }
+          }
+        }
+      },
+      "BulkImportSucceededResp": {
+        "required": [
+          "key",
+          "created",
+          "warnings"
+        ],
+        "description": "The bulk import created every row.",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "bulkImport.succeeded"
+            ]
+          },
+          "created": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowWarningResp"
+            }
+          }
+        }
+      },
+      "CancellationReason": {
+        "type": "string",
+        "enum": [
+          "HolderDeclined"
+        ]
+      },
+      "CheckOutcome": {
+        "type": "string",
+        "enum": [
+          "SATISFIED",
+          "MISSING",
+          "FAILED",
+          "PENDING",
+          "AWAITING_JUDGEMENT",
+          "NOT_APPLICABLE"
+        ]
+      },
+      "CheckOverrideReq": {
+        "type": "object",
+        "properties": {
+          "checkId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "checkId",
+          "reason"
+        ]
+      },
+      "CheckResultResp": {
+        "type": "object",
+        "properties": {
+          "checkId": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/CheckOutcome"
+          },
+          "submitObs": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "acceptObs": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "messageKey": {
+            "type": "string"
+          },
+          "defaultMessage": {
+            "type": "string"
+          },
+          "overridableAtApproval": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AttestationRead"
+            }
+          },
+          "restatableByAdmin": {
+            "type": "boolean"
+          },
+          "awaitingStep": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "awaitingStepOutcome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "awaitingStepFailureReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "checkId",
+          "outcome",
+          "submitObs",
+          "acceptObs",
+          "messageKey",
+          "defaultMessage",
+          "overridableAtApproval",
+          "evidence",
+          "restatableByAdmin",
+          "awaitingStep",
+          "awaitingStepOutcome",
+          "awaitingStepFailureReason"
+        ]
+      },
+      "ContactResp": {
+        "type": "object",
+        "properties": {
+          "contactType": {
+            "$ref": "#/components/schemas/ContactType"
+          },
+          "fullName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "otherContact": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "contactType",
+          "fullName",
+          "email",
+          "phone",
+          "otherContact"
+        ]
+      },
+      "ContactType": {
+        "type": "string",
+        "enum": [
+          "Primary",
+          "Billing",
+          "Technical",
+          "Other"
+        ]
+      },
+      "DecisionAnswerReq": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "EHerkenningTokenReq": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "EnricherOutcomeResp": {
+        "type": "object",
+        "properties": {
+          "enricher": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "failureReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failedStep": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "enricher",
+          "outcome",
+          "failureReason",
+          "failedStep"
+        ]
+      },
+      "EnrichmentRunResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "failureReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blockedWrites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedWriteResp"
+            }
+          },
+          "enricherOutcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnricherOutcomeResp"
+            }
+          },
+          "ranAt": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        },
+        "required": [
+          "id",
+          "trigger",
+          "status",
+          "failureReason",
+          "blockedWrites",
+          "enricherOutcomes",
+          "ranAt"
+        ]
+      },
+      "EvaluationResp": {
+        "type": "object",
+        "properties": {
+          "rollup": {
+            "$ref": "#/components/schemas/Rollup"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckResultResp"
+            }
+          },
+          "attributeRequirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttributeRequirementResp"
+            }
+          }
+        },
+        "required": [
+          "rollup",
+          "checks",
+          "attributeRequirements"
+        ]
+      },
+      "EvidenceCreatorResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/NameResolution"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "resolution"
+        ]
+      },
+      "EvidenceDetailsResp": {
+        "required": [
+          "type",
+          "matched",
+          "flagged",
+          "status",
+          "assuranceLevel",
+          "verifiedAt",
+          "details"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EvidenceStatus"
+          },
+          "assuranceLevel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verifiedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "EvidenceResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "type": {
+            "type": "string"
+          },
+          "validationStatus": {
+            "$ref": "#/components/schemas/EvidenceStatus"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasonCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "createdBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceCreatorResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supersededAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supersededByEvidenceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "validationStatus",
+          "source",
+          "reason",
+          "reasonCode",
+          "details",
+          "createdAt",
+          "createdBy",
+          "updatedAt",
+          "supersededAt",
+          "supersededByEvidenceId"
+        ]
+      },
+      "EvidenceStatus": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Approved",
+          "Rejected",
+          "Expired"
+        ]
+      },
+      "FieldOption": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "label",
+          "code"
+        ]
+      },
+      "FlagOnboardingReq": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "IdentifierResp": {
+        "type": "object",
+        "properties": {
+          "identifierUri": {
+            "$ref": "#/components/schemas/IdentifierUri"
+          },
+          "label": {
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "validationStatus": {
+            "$ref": "#/components/schemas/AttributeValidationStatus"
+          },
+          "evidences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResp"
+            }
+          },
+          "primary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "identifierUri",
+          "label",
+          "id",
+          "validationStatus",
+          "evidences",
+          "primary"
+        ]
+      },
+      "IdentifierUri": {
+        "type": "object",
+        "properties": {
+          "scheme": {
+            "$ref": "#/components/schemas/SchemeUri"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheme",
+          "value"
+        ]
+      },
+      "ImportAcceptedResp": {
+        "required": [
+          "taskId",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ImportRowErrorResp": {
+        "type": "object",
+        "required": [
+          "field",
+          "key",
+          "column",
+          "params"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "column": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ImportRowWarningResp": {
+        "type": "object",
+        "required": [
+          "row",
+          "key",
+          "column",
+          "params"
+        ],
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": "string"
+          },
+          "column": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Instant": {
+        "type": "string",
+        "format": "date-time",
+        "examples": [
+          "2022-03-10T16:15:50Z"
+        ]
+      },
+      "JsonNode": {
+        "type": "object",
+        "properties": {
+          "empty": {
+            "type": "boolean"
+          },
+          "valueNode": {
+            "type": "boolean"
+          },
+          "containerNode": {
+            "type": "boolean"
+          },
+          "missingNode": {
+            "type": "boolean"
+          },
+          "array": {
+            "type": "boolean"
+          },
+          "object": {
+            "type": "boolean"
+          },
+          "nodeType": {
+            "$ref": "#/components/schemas/JsonNodeType"
+          },
+          "pojo": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "boolean"
+          },
+          "integralNumber": {
+            "type": "boolean"
+          },
+          "floatingPointNumber": {
+            "type": "boolean"
+          },
+          "short": {
+            "type": "boolean"
+          },
+          "int": {
+            "type": "boolean"
+          },
+          "long": {
+            "type": "boolean"
+          },
+          "float": {
+            "type": "boolean"
+          },
+          "double": {
+            "type": "boolean"
+          },
+          "bigDecimal": {
+            "type": "boolean"
+          },
+          "bigInteger": {
+            "type": "boolean"
+          },
+          "textual": {
+            "type": "boolean"
+          },
+          "boolean": {
+            "type": "boolean"
+          },
+          "null": {
+            "type": "boolean"
+          },
+          "binary": {
+            "type": "boolean"
+          }
+        }
+      },
+      "JsonNodeType": {
+        "type": "string",
+        "enum": [
+          "ARRAY",
+          "BINARY",
+          "BOOLEAN",
+          "MISSING",
+          "NULL",
+          "NUMBER",
+          "OBJECT",
+          "POJO",
+          "STRING"
+        ]
+      },
+      "JudgementResp": {
+        "type": "object",
+        "properties": {
+          "checkId": {
+            "type": "string"
+          },
+          "evidenceId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "judgedBy": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "judgedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "examinedEvidenceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "checkId",
+          "evidenceId",
+          "verdict",
+          "rationale",
+          "judgedBy",
+          "judgedAt",
+          "examinedEvidenceId"
+        ]
+      },
+      "LegalEntityResp": {
+        "type": "object",
+        "properties": {
+          "primaryLegalName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "street": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "houseNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "addition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "primaryLegalName",
+          "street",
+          "houseNumber",
+          "addition",
+          "postalCode",
+          "city",
+          "countryCode",
+          "verified",
+          "website"
+        ]
+      },
+      "LinkedSystemsResp": {
+        "type": "object",
+        "properties": {
+          "endpoints": {
+            "type": "array",
+            "maxItems": 0,
+            "items": false
+          },
+          "m2mClients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SystemResp"
+            }
+          }
+        },
+        "required": [
+          "endpoints",
+          "m2mClients"
+        ]
+      },
+      "NameResolution": {
+        "type": "string",
+        "enum": [
+          "Known",
+          "FormerUser",
+          "Unavailable"
+        ]
+      },
+      "OnboardingActivityResp": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actorResolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NameResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overrideReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overriddenCheckIds": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "fileName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "readCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "verdictReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "actor",
+          "actorName",
+          "actorResolution",
+          "occurredAt",
+          "reason",
+          "overrideReason",
+          "overriddenCheckIds",
+          "fileName",
+          "readCount",
+          "verdictReason"
+        ]
+      },
+      "OnboardingEditResp": {
+        "type": "object",
+        "properties": {
+          "editUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "editUrl"
+        ]
+      },
+      "OnboardingIntakeResp": {
+        "type": "object",
+        "properties": {
+          "entryUrl": {
+            "type": "string"
+          },
+          "fieldOptions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/FieldOption"
+              }
+            }
+          }
+        },
+        "required": [
+          "entryUrl",
+          "fieldOptions"
+        ]
+      },
+      "OnboardingNoteResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "authorSub": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "authorResolution": {
+            "$ref": "#/components/schemas/NameResolution"
+          },
+          "text": {
+            "type": "string"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        },
+        "required": [
+          "id",
+          "authorSub",
+          "authorName",
+          "authorResolution",
+          "text",
+          "createdAt"
+        ]
+      },
+      "OnboardingReqResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OnboardingRequestStatus"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastDecidedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legalName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentifierResp"
+            }
+          },
+          "applicantName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "applicantEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "street": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "houseNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "addition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "intakeCountry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "participantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "applicantUserId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastDecisionNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warning": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warningKey": {
+            "type": "string"
+          },
+          "termsAndConditionsSigned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TermsAndConditionsSignedResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceDetails": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceDetailsResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rollup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rollup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "representativeRole": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "representativePhone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "awaitingHolderConfirmation": {
+            "type": "boolean"
+          },
+          "cancellationReason": {
+            "$ref": "#/components/schemas/CancellationReason"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "submittedAt",
+          "updatedAt",
+          "lastDecidedAt",
+          "legalName",
+          "identifiers",
+          "applicantName",
+          "applicantEmail",
+          "street",
+          "houseNumber",
+          "addition",
+          "postalCode",
+          "city",
+          "countryCode",
+          "intakeCountry",
+          "participantId",
+          "applicantUserId",
+          "lastDecisionNote",
+          "warning",
+          "termsAndConditionsSigned",
+          "evidenceDetails",
+          "rollup",
+          "representativeRole",
+          "representativePhone",
+          "website"
+        ]
+      },
+      "OnboardingRequestStatus": {
+        "type": "string",
+        "enum": [
+          "Created",
+          "InProgress",
+          "SentBack",
+          "NeedsReview",
+          "Approved",
+          "Declined",
+          "Cancelled",
+          "Archived"
+        ]
+      },
+      "OnboardingSettingsResp": {
+        "type": "object",
+        "properties": {
+          "overdueThresholdDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overdueThresholdDaysByStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "required": [
+          "overdueThresholdDays",
+          "overdueThresholdDaysByStatus"
+        ]
+      },
+      "OutcomeChange": {
+        "type": "object",
+        "properties": {
+          "checkId": {
+            "type": "string"
+          },
+          "before": {
+            "$ref": "#/components/schemas/CheckOutcome"
+          },
+          "after": {
+            "$ref": "#/components/schemas/CheckOutcome"
+          }
+        },
+        "required": [
+          "checkId",
+          "before",
+          "after"
+        ]
+      },
+      "ParticipantActivityResp": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actorResolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NameResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motivation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "actor",
+          "actorName",
+          "actorResolution",
+          "occurredAt",
+          "reason",
+          "motivation"
+        ]
+      },
+      "ParticipantIdentifierResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "identifierUri": {
+            "type": "string"
+          },
+          "validationStatus": {
+            "$ref": "#/components/schemas/AttributeValidationStatus"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResp"
+            }
+          },
+          "primary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "identifierUri",
+          "validationStatus",
+          "evidence",
+          "primary"
+        ]
+      },
+      "ParticipantProfileResp": {
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ParticipantStatus"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "admittedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legalEntity": {
+            "$ref": "#/components/schemas/LegalEntityResp"
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParticipantIdentifierResp"
+            }
+          },
+          "termsAndConditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParticipantTermsAndConditionsResp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactResp"
+            }
+          },
+          "linkedSystems": {
+            "$ref": "#/components/schemas/LinkedSystemsResp"
+          }
+        },
+        "required": [
+          "participantId",
+          "status",
+          "createdAt",
+          "admittedAt",
+          "legalEntity",
+          "identifiers",
+          "termsAndConditions",
+          "contacts",
+          "linkedSystems"
+        ]
+      },
+      "ParticipantStatus": {
+        "type": "string",
+        "enum": [
+          "Active",
+          "Suspended"
+        ]
+      },
+      "ParticipantSummaryResp": {
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "legalName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ParticipantStatus"
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        },
+        "required": [
+          "participantId",
+          "legalName",
+          "status",
+          "city",
+          "countryCode",
+          "createdAt"
+        ]
+      },
+      "ParticipantTermsAndConditionsResp": {
+        "type": "object",
+        "properties": {
+          "validationStatus": {
+            "$ref": "#/components/schemas/AttributeValidationStatus"
+          },
+          "signedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResp"
+            }
+          }
+        },
+        "required": [
+          "validationStatus",
+          "signedAt",
+          "evidence"
+        ]
+      },
+      "ReactivateParticipantReq": {
+        "type": "object",
+        "required": [
+          "reason",
+          "motivation"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "motivation": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "RecentActivityResp": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actorResolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NameResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "requestId",
+          "legalName",
+          "kind",
+          "actor",
+          "actorName",
+          "actorResolution",
+          "occurredAt",
+          "reason"
+        ]
+      },
+      "RecordJudgementReq": {
+        "type": "object",
+        "required": [
+          "verdict",
+          "rationale"
+        ],
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "rationale": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "examinedEvidenceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "RejectOnboardingReq": {
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "properties": {
+          "note": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "Rollup": {
+        "type": "string",
+        "enum": [
+          "GREEN",
+          "ATTENTION",
+          "WAITING",
+          "RED"
+        ]
+      },
+      "SchemeUri": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "SendBackReq": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "ADVISORY",
+          "BLOCKS",
+          "BLOCKS_TECHNICAL"
+        ]
+      },
+      "Source": {
+        "type": "string",
+        "enum": [
+          "Automatic",
+          "ByParticipant",
+          "ByAdmin"
+        ]
+      },
+      "StepUpResultResp": {
+        "type": "object",
+        "properties": {
+          "matched": {
+            "type": "boolean"
+          },
+          "flagged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "matched",
+          "flagged"
+        ]
+      },
+      "StepUpStartResp": {
+        "type": "object",
+        "properties": {
+          "redirectRoute": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirectRoute"
+        ]
+      },
+      "SupersededRequestResp": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "requestId",
+          "legalName",
+          "identifiers"
+        ]
+      },
+      "SuspendParticipantReq": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "SystemArchiveReq": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "SystemAuditEntryResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityKey": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "performedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "performedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "performedByResolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NameResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "performedByAdmin": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonNode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "entityType",
+          "entityKey",
+          "action",
+          "performedBy",
+          "performedByName",
+          "performedByResolution",
+          "performedByAdmin",
+          "reason",
+          "payload"
+        ]
+      },
+      "SystemCreateReq": {
+        "type": "object",
+        "required": [
+          "participantId",
+          "name"
+        ],
+        "properties": {
+          "participantId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        }
+      },
+      "SystemDetailsResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "participantId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clientId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clientSecret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "keycloakClientId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "suspendedByAssociation": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "participantId",
+          "name",
+          "clientId",
+          "clientSecret",
+          "keycloakClientId",
+          "archived",
+          "suspended",
+          "suspendedByAssociation",
+          "createdAt",
+          "note"
+        ]
+      },
+      "SystemRelationshipType": {
+        "type": "string",
+        "enum": [
+          "OWN"
+        ]
+      },
+      "SystemResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "participantId": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "participantName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clientId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "keycloakClientId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "suspendedByAssociation": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SystemStatus"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "relationshipType": {
+            "$ref": "#/components/schemas/SystemRelationshipType"
+          },
+          "validFrom": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "validUntil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "participantId",
+          "participantName",
+          "name",
+          "clientId",
+          "keycloakClientId",
+          "archived",
+          "suspended",
+          "suspendedByAssociation",
+          "status",
+          "note",
+          "relationshipType",
+          "validFrom",
+          "validUntil"
+        ]
+      },
+      "SystemStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "SUSPENDED",
+          "ARCHIVED"
+        ]
+      },
+      "SystemSuspendReq": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "SystemUnsuspendReq": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "SystemUpdateReq": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        }
+      },
+      "TaskKind": {
+        "type": "string",
+        "enum": [
+          "BULK_IMPORT"
+        ]
+      },
+      "TaskOutcomeResp": {
+        "description": "How a finished Background Task ended. key selects the translated message; the other properties fill it and hold data only.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BackgroundTaskFailedResp"
+          },
+          {
+            "$ref": "#/components/schemas/BackgroundTaskOutcomeUnknownResp"
+          },
+          {
+            "$ref": "#/components/schemas/BulkImportIdentityServiceUnavailableResp"
+          },
+          {
+            "$ref": "#/components/schemas/BulkImportRowsRejectedResp"
+          },
+          {
+            "$ref": "#/components/schemas/BulkImportSucceededResp"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "key",
+          "mapping": {
+            "backgroundTask.failed": "#/components/schemas/BackgroundTaskFailedResp",
+            "backgroundTask.outcomeUnknown": "#/components/schemas/BackgroundTaskOutcomeUnknownResp",
+            "bulkImport.identityServiceUnavailable": "#/components/schemas/BulkImportIdentityServiceUnavailableResp",
+            "bulkImport.rowsRejected": "#/components/schemas/BulkImportRowsRejectedResp",
+            "bulkImport.succeeded": "#/components/schemas/BulkImportSucceededResp"
+          }
+        }
+      },
+      "TaskState": {
+        "type": "string",
+        "enum": [
+          "RUNNING",
+          "SUCCEEDED",
+          "FAILED",
+          "FAILED_UNKNOWN"
+        ]
+      },
+      "TermsAndConditionsResp": {
+        "description": "A version of the Terms and Conditions.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The stable identifier of this T&C version.",
+            "type": "string",
+            "$ref": "#/components/schemas/UUID"
+          },
+          "version": {
+            "type": "string",
+            "description": "The version string (e.g., '1.0.0')."
+          },
+          "locale": {
+            "type": "string",
+            "description": "The locale of this T&C version."
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "description": "Whether this is the current active version for new acceptances."
+          },
+          "documentId": {
+            "description": "The ID of the PDF document containing the full text.",
+            "type": "string",
+            "$ref": "#/components/schemas/UUID"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "The original name of the PDF file."
+          },
+          "createdAt": {
+            "description": "When this T&C version was created.",
+            "type": "string",
+            "$ref": "#/components/schemas/Instant"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "locale",
+          "isCurrent",
+          "documentId",
+          "fileName",
+          "createdAt"
+        ]
+      },
+      "TermsAndConditionsSignedResp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "validationStatus": {
+            "$ref": "#/components/schemas/AttributeValidationStatus"
+          },
+          "evidences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceResp"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "validationStatus",
+          "evidences"
+        ]
+      },
+      "UUID": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}"
+      },
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "Approved",
+          "Rejected"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "SecurityScheme": {
+        "type": "openIdConnect",
+        "description": "Authentication"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Audit Records",
+      "description": "Association back-office reads of the audit trail."
+    },
+    {
+      "name": "Background Tasks",
+      "description": "Work the caller started that runs after the request returned."
+    },
+    {
+      "name": "Document Evidence",
+      "description": "Management of document-based evidence."
+    },
+    {
+      "name": "Documents",
+      "description": "Generic document access."
+    },
+    {
+      "name": "Governance",
+      "description": "Management of Terms and Conditions."
+    },
+    {
+      "name": "Me",
+      "description": "Current user operations."
+    },
+    {
+      "name": "Onboarding",
+      "description": "Country-dispatching lookup of the onboarding providers' frontend routes."
+    },
+    {
+      "name": "Onboarding Requests",
+      "description": "Association back-office reads of onboarding requests."
+    },
+    {
+      "name": "Participant Info",
+      "description": "Participant profile info."
+    },
+    {
+      "name": "Participants",
+      "description": "Participant profiles: the admin list-all and a caller's own profile."
+    },
+    {
+      "name": "Systems",
+      "description": "Management of software systems operated by participants."
+    }
+  ],
+  "paths": {
+    "/v1/audit-records": {
+      "get": {
+        "summary": "List recent audit records (association back office)",
+        "description": "Returns the first page of audit records — the newest 100, newest first\n(created_at descending) — as a JSON array. The optional entityType and\nentityKey query parameters narrow the result to one entity type, or to\none object of that type (entityKey requires entityType). A blank value\ncounts as missing. Each record's payload is the writer's point-in-time\nJSON snapshot of the change, returned as-is.",
+        "tags": [
+          "Audit Records"
+        ],
+        "parameters": [
+          {
+            "description": "Only records of the object with this key; requires entityType.",
+            "name": "entityKey",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          },
+          {
+            "description": "Only records of this entity type, e.g. `System`.",
+            "name": "entityType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The newest page of audit records, newest first; `[]` when the trail is empty.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditRecordResp"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entityKey was given without entityType, or a filter value is longer than 255 characters or contains a NUL character."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/background-tasks": {
+      "get": {
+        "summary": "List the caller's Background Tasks (admin)",
+        "description": "Returns the Background Tasks the caller started within the configured visibility window\n(asr.background-task.visible-for), newest first. A task unfinished for longer than\nasr.background-task.stale-after is reported as FAILED_UNKNOWN with the outcome\nbackgroundTask.outcomeUnknown. A finished task's outcome.key selects the translated message\nand picks the outcome's variant, whose other properties fill the message with data only.",
+        "tags": [
+          "Background Tasks"
+        ],
+        "responses": {
+          "200": {
+            "description": "The caller's tasks, newest first.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BackgroundTaskResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/documents/{id}": {
+      "get": {
+        "summary": "Download document",
+        "description": "Downloads the document with the given ID.\nAuthorization depends on the document type: TermsAndConditions are public for all authenticated users,\nwhile others require ownership or admin privileges.\n",
+        "tags": [
+          "Documents"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document downloaded successfully.",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Access denied."
+          },
+          "404": {
+            "description": "No document with that ID."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin",
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/me/locale": {
+      "put": {
+        "summary": "Update the current user's locale in Keycloak",
+        "description": "Updates the 'locale' attribute of the currently logged-in user's Keycloak account, in the realm they signed in to.",
+        "tags": [
+          "Me"
+        ],
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Locale updated successfully."
+          },
+          "400": {
+            "description": "The body is not a locale the portals support; the account is left untouched."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests": {
+      "get": {
+        "summary": "List onboarding requests (association back office)",
+        "description": "Returns every non-deleted onboarding request across all statuses,\noldest submission first, as a JSON array. Unbounded: this endpoint takes no\nquery parameters, so the entire queue is returned with no limit.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "responses": {
+          "200": {
+            "description": "The onboarding queue, oldest first; `[]` when empty.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminOnboardingReqResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/activity": {
+      "get": {
+        "summary": "List recent activity across onboarding requests (admin)",
+        "description": "Returns the newest recorded events across every onboarding request, newest\nfirst, bounded by `limit` — status transitions, flag/unflag, a reminder sent,\nand notes added, never values derived from a request's current status.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The maximum number of events to return.",
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cross-request activity feed, newest first; `[]` when empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecentActivityResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/import": {
+      "post": {
+        "summary": "Bulk-import onboarding requests from an .xlsx spreadsheet (admin)",
+        "description": "Parses the uploaded .xlsx server-side and checks every data row against the intake-grade\ngate (row mapping, Bean Validation, participant-exists rule; the Onboarding Evaluator is\nnot consulted). All-or-nothing: any invalid row rejects the whole upload as one 400 whose\nerrors[] carry field row[N].<apiField> and the template heading as column, with nothing\npersisted; a participant-exists conflict is one such row error rather than a 409. A fully\nvalid file is 202 {taskId, total}: its rows are committed by a BULK_IMPORT Background Task,\nwhose outcome GET /v1/background-tasks reports — bulkImport.succeeded with {created,\nwarnings[]} where warnings[] carries the rows that duplicate an open request,\nbulkImport.rowsRejected with {errors[]} when a row fails the gate again at commit,\nbulkImport.identityServiceUnavailable, or backgroundTask.failed. A failed commit persists\nnothing. A missing file part, a non-.xlsx file, an unreadable workbook, or a missing required\ncolumn gets a 400 problem with its own code. Each row's identifier comes from the first of its\nKvK, KBO or Registernummer columns that is filled, which also sets the intake country (NL, BE or DE). An\nupload over the configured row-count or byte-size cap is rejected before parsing, with nothing\npersisted: a row-count breach is a plain 400, a byte-size breach is 413. No rejected upload\nstarts a task.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Every row passed the checks; a Background Task commits them.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/ImportAcceptedResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A row failed the intake-grade gate (errors[] carry field row[N].<apiField> and the template heading as column), the row count exceeded the configured cap, or another whole-file failure; nothing persisted, no task started."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "413": {
+            "description": "The upload exceeds the configured maximum size; nothing persisted, nothing parsed, no task started."
+          },
+          "503": {
+            "description": "Keycloak is unreachable for account provisioning; nothing persisted, no task started."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/import/template": {
+      "get": {
+        "summary": "Download the bulk-import template spreadsheet (admin)",
+        "description": "Serves the .xlsx template whose columns the bulk-import parser expects. The template is\ngenerated inside the application from the same column definition the parser matches\nagainst, so it carries exactly what an upload must contain. Fill it in and POST it to\n/v1/onboarding-requests/import.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "responses": {
+          "200": {
+            "description": "The bulk-import template workbook.",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/mine": {
+      "get": {
+        "summary": "List my onboarding requests (requestor)",
+        "description": "Returns every non-deleted onboarding request owned by the calling requestor,\nacross all statuses, as a JSON array. Ordered open-first (Created, InProgress,\nSentBack, NeedsReview) then terminal (Approved, Declined), newest\nsubmission first within each group. Owner-scoped to the caller's identity, so a\nrequestor never sees another requestor's request; an empty result is `[]`. This\nread also promotes any of the caller's own Created requests to InProgress,\nidempotently — the applicant's first authenticated read is the only trigger that\npromotes past Created.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "responses": {
+          "200": {
+            "description": "The caller's own requests, open-first then newest; `[]` when none.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingReqResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}": {
+      "delete": {
+        "summary": "Permanently delete an archived onboarding request (admin)",
+        "description": "Irreversibly deletes the request, excluding it from every read from then on. Refused\non anything but a request whose status is Archived, so this is always the second of two\nseparately confirmed admin actions.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request deleted."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request status is not Archived."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "summary": "Read an onboarding request by id (admin, or the owning requestor)",
+        "description": "Returns the full onboarding request view. An association administrator may read any\nrequest; a requestor may read only their own (ownership enforced in the shell), so the\napplicant edit page can load the request. Onboarding requests carry personal data.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The onboarding request view: the admin shape for an association administrator, the applicant shape for the owning requestor.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OnboardingReqResp"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminOnboardingReqResp"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller is neither an admin nor the request's owner."
+          },
+          "404": {
+            "description": "No onboarding request with that id (RFC 9457 problem detail)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin",
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/activity": {
+      "get": {
+        "summary": "Get a request's activity feed (admin)",
+        "description": "Returns every recorded event for the request — status transitions, flag/unflag,\na reminder sent, and notes added — newest first, read from the audit trail and\nthe notes table rather than derived from the request's current status.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request's activity feed, newest first; `[]` when only the intake record exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingActivityResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/approve": {
+      "post": {
+        "summary": "Approve an onboarding request under review (admin)",
+        "description": "Approves a request that is UnderReview. The optional JSON body carries a decision\nreason and per-check overrides; each override clears a check whose acceptObs the\nresolved country's override ceiling admits (ADR-00024) — a check at\nBLOCKS_TECHNICAL is never overridable, regardless of that ceiling. The reason\nand every applied override are written to the decision's audit record; no override\nstate is persisted. A clean approve may send an empty body. Approval admits the applicant: it\ncreates an Active participant holding the request's business register identifiers and\nrejects every other open request naming one of them.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The optional approve decision: an overall reason and per-check overrides. Each override clears a check whose acceptObs the resolved country's override ceiling admits (ADR-00024) — BLOCKS_TECHNICAL is never overridable regardless of that ceiling. A clean approve may omit the body entirely.",
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/ApproveOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Request approved; the body is the admission summary.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveOnboardingResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An override does not name a currently-overridable check, or an unanswered acceptance decision the approve fills goes against its advice and the approve carries no reason."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not NeedsReview, still blocked after overrides, or holds an attribute the promotion policy refuses; a blocked approve names each remaining check or refused attribute in `errors[]`."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/archive": {
+      "post": {
+        "summary": "Soft-reject an open onboarding request (admin)",
+        "description": "Moves an open request to Archived: this applicant will not onboard now, but may\nre-apply later. The soft counterpart of reject, which says the applicant is not\nacceptable at all. Archived is an end-state, so there is no way back out of it.\nRefused on a request that is not open.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request archived."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not open."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/cancel": {
+      "post": {
+        "summary": "Cancel an onboarding request (requestor)",
+        "description": "Withdraws the caller's own request: Created | InProgress | SentBack |\nNeedsReview -> Cancelled. Cancelled is terminal; a fresh application for the\nsame identifier succeeds afterwards.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request cancelled; now Cancelled."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is already Approved, Declined or Cancelled (illegal transition)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/checks/{checkId}/judgement": {
+      "post": {
+        "summary": "Record an admin judgement on a named check (admin)",
+        "description": "Records the admin's approved/rejected verdict on a named check, with a mandatory\nrationale and an optional reference to the evidence examined to reach it. Refuses\nwith 409 while a live judgement already stands for that check on this request.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The judged check's stable id, e.g. `register.manual-judgement`.",
+            "name": "checkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "recordJudgement": {
+                  "value": {
+                    "verdict": "Approved",
+                    "rationale": "Confirmed the register extract by phone with the chamber.",
+                    "examinedEvidenceId": "5d4c3b2a-1f0e-4a9b-8c7d-6e5f4a3b2c1d"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RecordJudgementReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The persisted judgement.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "judgement": {
+                    "value": {
+                      "checkId": "register.manual-judgement",
+                      "evidenceId": "9c1f0e7a-2b3d-4c5e-8f60-1a2b3c4d5e6f",
+                      "verdict": "Approved",
+                      "rationale": "Confirmed the register extract by phone with the chamber.",
+                      "judgedBy": "8f1a0b2c-3d4e-5f60-8712-93a4b5c6d7e8",
+                      "judgedAt": "2026-06-10T10:15:30Z",
+                      "examinedEvidenceId": "5d4c3b2a-1f0e-4a9b-8c7d-6e5f4a3b2c1d"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/JudgementResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing verdict or blank rationale, or an examinedEvidenceId naming evidence outside this request."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "A live judgement already exists for that check on this request."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/checks/{checkId}/judgement/expire": {
+      "post": {
+        "summary": "Expire the standing admin judgement on a named check (admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The judged check's stable id, e.g. `register.manual-judgement`.",
+            "name": "checkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The admin's reason for the assessment. Mandatory: a call without a body, without a reason or with a blank reason is refused with 400 and changes nothing. The reason is recorded on the assessment's audit record and shown on its Activity event.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The standing judgement was expired."
+          },
+          "400": {
+            "description": "The body carries no non-blank reason (problem type `urn:asr:problem:reason-required`)."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id, or it holds no live judgement for that check."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/compliance/evidence": {
+      "get": {
+        "summary": "List evidence for terms and conditions compliance (requestor or admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The list of evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EvidenceResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller is not authorized to see this evidence."
+          },
+          "404": {
+            "description": "No onboarding request or compliance attribute with that id."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/compliance/evidence/{evidenceId}/document": {
+      "get": {
+        "summary": "Download evidence document for terms and conditions compliance (requestor or admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          },
+          "404": {
+            "description": "No such request, or no such compliance evidence document in it."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/confirm-holder": {
+      "post": {
+        "summary": "Confirm an application filed against the caller's email (requestor)",
+        "description": "Accepts a request that was filed against the caller's own, already-claimed account\nand is awaiting their confirmation: Created -> InProgress, and the request\ncontinues like any other.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request confirmed; now InProgress."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not awaiting holder confirmation."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/decisions/{decisionId}/reject": {
+      "post": {
+        "summary": "Reject one acceptance decision (admin)",
+        "description": "Answers one of the request's declared acceptance decisions by setting its attribute's\nvalidation status to Rejected. Revisable: answering again overwrites the answer\nstanding, and re-affirming it changes nothing. Every answer needs a reason.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The acceptance decision's stable id, e.g. `terms-and-conditions-accepted`.",
+            "name": "decisionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The admin's reason for the assessment. Mandatory: a call without a body, without a reason or with a blank reason is refused with 400 and changes nothing. The reason is recorded on the assessment's audit record and shown on its Activity event.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Decision rejected."
+          },
+          "400": {
+            "description": "The body carries no non-blank reason (problem type `urn:asr:problem:reason-required`)."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id, or it declares no such acceptance decision."
+          },
+          "409": {
+            "description": "The request is no longer open."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/decisions/{decisionId}/verify": {
+      "post": {
+        "summary": "Verify one acceptance decision (admin)",
+        "description": "Answers one of the request's declared acceptance decisions — e.g.\n`terms-and-conditions-accepted`, the row the applicant's Terms and Conditions signature\nis recorded on — by setting its attribute's validation status to Verified. Revisable: answering again\noverwrites the answer standing, and re-affirming it changes nothing. Every answer needs a reason. It is refused\nwhen a not-good backing check is not overridableAtApproval under the country's override\nceiling; BLOCKS_TECHNICAL is never overridable.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The acceptance decision's stable id, e.g. `terms-and-conditions-accepted`.",
+            "name": "decisionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The admin's reason for the assessment. Mandatory: a call without a body, without a reason or with a blank reason is refused with 400 and changes nothing. The reason is recorded on the assessment's audit record and shown on its Activity event.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Decision verified."
+          },
+          "400": {
+            "description": "The body carries no non-blank reason (problem type `urn:asr:problem:reason-required`)."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id, or it declares no such acceptance decision."
+          },
+          "409": {
+            "description": "The request is no longer open, or a not-good backing check is above the country's override ceiling; a refused override names each such check in `errors[]`."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/decline-holder": {
+      "post": {
+        "summary": "Decline an application filed against the caller's email (requestor)",
+        "description": "Refuses a request that was filed against the caller's own, already-claimed account\nand is awaiting their confirmation: Created -> Cancelled, recorded as declined by\nthe account holder. The request stays in the caller's list as Cancelled.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request declined; now Cancelled."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not awaiting holder confirmation."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/eherkenning/start": {
+      "post": {
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepUpStartResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "summary": "Start Step Up",
+        "tags": [
+          "E Herkenning Resource"
+        ],
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/eherkenning/token": {
+      "post": {
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EHerkenningTokenReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepUpResultResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Among others: the token carries no KvK number (problem type `urn:asr:problem:missing-kvk-number`), its assurance is below substantial (problem type `urn:asr:problem:insufficient-assurance`), or it fails verification (problem type `urn:asr:problem:eherkenning-token`); none records evidence."
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "summary": "Complete Step Up With Token",
+        "tags": [
+          "E Herkenning Resource"
+        ],
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/enrich": {
+      "post": {
+        "summary": "Enrich an onboarding request now (admin)",
+        "description": "Runs a full Enrichment Run across both trigger families (Submission + Review) against the request on demand and\nreturns the onboarding checks whose outcome the run moved, as a JSON array. Runs\nsynchronously — the admin waits for the result. No status guard: it runs for a request in\nany status.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Enrichment Run's outcome changes as a JSON array; `[]` when nothing changed.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OutcomeChange"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id (RFC 9457 problem detail)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/enrichment-run": {
+      "get": {
+        "summary": "Latest Enrichment Run report (admin)",
+        "description": "The most recent Enrichment Run for the request: trigger, SUCCEEDED/FAILED/CONFLICT with the\nfailure reason, and the identifier writes the verified-identifier write-guard blocked (each a\ndiscrepancy surfaced for the admin's decision). 404 while no run has happened yet.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest run report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrichmentRunResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "Unknown request, or the request was never enriched."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/evaluation": {
+      "get": {
+        "summary": "Read an onboarding request's live evaluation (admin, or the owning requestor)",
+        "description": "Returns the full evaluation checklist for the request — every check with its\noutcome, country-assigned severity and human message — plus a single server-derived\nrollup stoplight. The evaluation is recomputed on demand from the request's resolved\nper-country evaluator (the Default floor when the intake country has no evaluator of its own) and is\nnever persisted. An association administrator may read any request; a requestor may\nread only their own, and reads every acceptance decision's `validationStatus` as\nnull — the reviewing admin's answers are their working judgement, not a decision\ncommunicated to the applicant. The same holds for each check's `awaitingStep`: an admin\nreads the enrichment step a PENDING or MISSING check waits for, or `not-configured`\nwhen no step composed for the request's country produces what it reads.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "description": "The onboarding request's UUID, as returned at intake.",
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request's live evaluation.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller is neither an admin nor the request's owner."
+          },
+          "404": {
+            "description": "No onboarding request with that id (RFC 9457 problem detail)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin",
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/evidence/{evidenceId}/approve": {
+      "post": {
+        "summary": "Approve evidence (admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The admin's reason for the assessment. Mandatory: a call without a body, without a reason or with a blank reason is refused with 400 and changes nothing. The reason is recorded on the assessment's audit record and shown on its Activity event.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Evidence approved."
+          },
+          "400": {
+            "description": "The body carries no non-blank reason (problem type `urn:asr:problem:reason-required`)."
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          },
+          "409": {
+            "description": "The request is closed (Approved, Declined, Cancelled or Archived), or the evidence status does not allow this verdict (problem type `urn:asr:problem:not-editable` for a closed request)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/evidence/{evidenceId}/attestations/{attestationId}": {
+      "delete": {
+        "summary": "Remove one attestation of an evidence (admin)",
+        "description": "Deletes one attestation, the link from the evidence to one attribute under one type.\nThe evidence, its status and its other attestations stay, and the removal is audited.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "attestationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Attestation removed."
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          },
+          "404": {
+            "description": "No such attestation of that evidence on this request."
+          },
+          "409": {
+            "description": "The request is closed (Approved, Declined, Cancelled or Archived) (problem type `urn:asr:problem:not-editable`)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/evidence/{evidenceId}/expire": {
+      "post": {
+        "summary": "Expire evidence (admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The admin's reason for the assessment. Mandatory: a call without a body, without a reason or with a blank reason is refused with 400 and changes nothing. The reason is recorded on the assessment's audit record and shown on its Activity event.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Evidence expired."
+          },
+          "400": {
+            "description": "The body carries no non-blank reason (problem type `urn:asr:problem:reason-required`)."
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          },
+          "409": {
+            "description": "The request is closed (Approved, Declined, Cancelled or Archived), or the evidence status does not allow this verdict (problem type `urn:asr:problem:not-editable` for a closed request)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/evidence/{evidenceId}/reject": {
+      "post": {
+        "summary": "Reject evidence (admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The admin's reason for the assessment. Mandatory: a call without a body, without a reason or with a blank reason is refused with 400 and changes nothing. The reason is recorded on the assessment's audit record and shown on its Activity event.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Evidence rejected."
+          },
+          "400": {
+            "description": "The body carries no non-blank reason (problem type `urn:asr:problem:reason-required`)."
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          },
+          "409": {
+            "description": "The request is closed (Approved, Declined, Cancelled or Archived), or the evidence status does not allow this verdict (problem type `urn:asr:problem:not-editable` for a closed request)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/flag": {
+      "post": {
+        "summary": "Flag an onboarding request for admin attention (admin)",
+        "description": "Sets a flagged marker with the mandatory reason, the acting admin and the current time,\nleaving status untouched. Visible to every admin, alongside the Overdue marker. Refused\nwhen the request is already flagged.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Request flagged."
+          },
+          "400": {
+            "description": "Missing or blank reason."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is already flagged."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/identifiers/{identifierId}/evidence": {
+      "get": {
+        "summary": "List evidence for a legal entity identifier (requestor or admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "identifierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The list of evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EvidenceResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller is not authorized to see this evidence."
+          },
+          "404": {
+            "description": "No onboarding request or identifier with that id."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "summary": "Upload evidence document",
+        "description": "Uploads a document (typically a PDF) as evidence for a specific identifier.\nThe request must be in an editable state (Created, InProgress or SentBack).\nThe optional kind names what the document is: a mandate when absent, or a register\nextract, which is admitted only where the request's country declares it for the\nidentifier's scheme (the KBO number of a Belgian request).\n",
+        "tags": [
+          "Document Evidence"
+        ],
+        "parameters": [
+          {
+            "name": "identifierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "mandate",
+                      "register-extract"
+                    ],
+                    "description": "What the document is; a mandate when absent."
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Evidence uploaded successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid file or request, an unknown kind, or a kind the request's country does not admit on this identifier."
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request or identifier with that id."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/identifiers/{identifierId}/evidence/{evidenceId}/document": {
+      "get": {
+        "summary": "Download evidence document",
+        "description": "Downloads the PDF document associated with a specific evidence.\nAllowed for the request owner or an association admin.\n",
+        "tags": [
+          "Document Evidence"
+        ],
+        "parameters": [
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "identifierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document downloaded successfully.",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Caller does not own the request and is not an admin."
+          },
+          "404": {
+            "description": "No onboarding request, identifier or evidence with that id."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/identifiers/{identifierId}/reject": {
+      "post": {
+        "summary": "Reject a legal entity identifier (admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "identifierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The admin's reason for the assessment. Mandatory: a call without a body, without a reason or with a blank reason is refused with 400 and changes nothing. The reason is recorded on the assessment's audit record and shown on its Activity event.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Identifier rejected."
+          },
+          "400": {
+            "description": "The body carries no non-blank reason (problem type `urn:asr:problem:reason-required`)."
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/identifiers/{identifierId}/verify": {
+      "post": {
+        "summary": "Verify a legal entity identifier (admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "identifierId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The admin's reason for the assessment. Mandatory: a call without a body, without a reason or with a blank reason is refused with 400 and changes nothing. The reason is recorded on the assessment's audit record and shown on its Activity event.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Identifier verified."
+          },
+          "400": {
+            "description": "The body carries no non-blank reason (problem type `urn:asr:problem:reason-required`)."
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/notes": {
+      "get": {
+        "summary": "List a request's admin notes (admin)",
+        "description": "Returns the request's free-text admin notes, newest first. Distinct from\nlastDecisionNote, and visible to every admin, not only its author.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request's notes, newest first; `[]` when none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingNoteResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add an admin note to a request (admin)",
+        "description": "Records a new free-text admin note, attributed to the acting admin. Leaves status\nand lastDecisionNote untouched; visible to every admin, not only its author.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddOnboardingNoteReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The persisted note.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingNoteResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/reject": {
+      "post": {
+        "summary": "Reject an onboarding request under review (admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectOnboardingReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Request rejected."
+          },
+          "400": {
+            "description": "Missing or blank note."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not NeedsReview (illegal transition)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/remind": {
+      "post": {
+        "summary": "Send the applicant a reminder about a stalled onboarding request (admin)",
+        "description": "Mails the applicant a reminder and stamps lastReminderAt/lastReminderBy, leaving status\nuntouched. Refused once the request is no longer live, meaning its status is closed.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Reminder sent."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not live (its status is closed)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/resubmit": {
+      "post": {
+        "summary": "Resubmit an onboarding request for review (requestor)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request resubmitted; now NeedsReview."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not SentBack (illegal transition)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/send-back": {
+      "post": {
+        "summary": "Send an onboarding request back to the requestor (admin)",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendBackReq"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "204": {
+            "description": "Request sent back; now SentBack."
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not NeedsReview (illegal transition), or one of its identifiers is rejected\nand so cannot be fixed by the applicant (send-back-blocked)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/submit": {
+      "post": {
+        "summary": "Submit an onboarding request for review (requestor)",
+        "description": "Moves the caller's own request into the review queue: Created | InProgress ->\nNeedsReview. Stamps the submission time, dispatches the Review Enrichment Run\nasynchronously after commit, and sends the confirmation mail. Refused when the\nrequest is neither Created nor InProgress (409), when the caller does not own it\n(403), or when a submit-blocking admission requirement is still unmet (409).",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request submitted; now NeedsReview."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller lacks the requestor role, or does not own the request."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is neither Created nor InProgress (illegal transition), or a submit-blocking requirement is unmet."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding-requests/{requestId}/unflag": {
+      "post": {
+        "summary": "Unflag an onboarding request (admin)",
+        "description": "Clears the flagged marker, leaving status untouched. Refused when the request is not\ncurrently flagged.",
+        "tags": [
+          "Onboarding Requests"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Request unflagged."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "No onboarding request with that id."
+          },
+          "409": {
+            "description": "Request is not currently flagged."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding/edit": {
+      "get": {
+        "summary": "Look up the applicant edit route for a country (requestor)",
+        "description": "Selects the onboarding provider for the given country and returns the route of that\nprovider's authenticated applicant edit page, relative to the frontend's own base URL.\nSymmetric to the anonymous intake lookup but behind the requestor role.",
+        "tags": [
+          "Onboarding"
+        ],
+        "parameters": [
+          {
+            "description": "ISO 3166-1 alpha-2 country code of the applicant's organisation.",
+            "example": "NL",
+            "name": "country",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "NL"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Edit-page route of the country's onboarding provider, relative to the frontend.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingEditResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor role."
+          },
+          "404": {
+            "description": "No onboarding provider for that country (RFC 9457 problem detail)."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/onboarding/intake": {
+      "get": {
+        "summary": "Look up the intake entry route for a country (anonymous)",
+        "description": "Selects the onboarding provider for the given country and returns the route of that\nprovider's intake entry page, relative to the frontend's own base URL, together with the\nfixed option sets of that provider's intake fields. An option set is keyed by the name of\nthe intake field it fills, and each option carries the value that provider's intake body\naccepts back plus the label the applicant reads — a decorated label, for some providers,\nso never post the label back. An option that is written into a minted identifier also\ncarries the code it appears as there; the code is null otherwise. The map is empty for a\ncountry whose intake picks from no fixed set, and which fields a country offers is\ndocumented on that country's own intake endpoint. Countries with an installed onboarding provider\nare supported; any other country yields a 404 problem detail.",
+        "tags": [
+          "Onboarding"
+        ],
+        "parameters": [
+          {
+            "description": "ISO 3166-1 alpha-2 country code of the applicant's organisation.",
+            "example": "NL",
+            "name": "country",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "NL"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Intake entry route of the country's onboarding provider, relative to the frontend, plus its intake fields' fixed option sets.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingIntakeResp"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No onboarding provider for that country (RFC 9457 problem detail)."
+          }
+        }
+      }
+    },
+    "/v1/onboarding/settings": {
+      "get": {
+        "summary": "Read the onboarding lifecycle's global settings (admin)",
+        "description": "The single backend-owned source of truth for onboarding lifecycle policy thresholds. The admin\nqueue GUI's Overdue marker reads this value instead of hardcoding it, keeping it in agreement\nwith the reminder-mail trigger that reads the same configuration.",
+        "tags": [
+          "Onboarding"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current onboarding lifecycle settings.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingSettingsResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/participants": {
+      "get": {
+        "summary": "List every participant (association back office)",
+        "description": "Returns a summary of every non-deleted participant across every Keycloak\norganization, oldest `createdAt` first, as a JSON array. Unbounded: this\nendpoint takes no query parameters, so the entire set is returned with no\nlimit.",
+        "tags": [
+          "Participants"
+        ],
+        "responses": {
+          "200": {
+            "description": "Every participant, oldest first; `[]` when none.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ParticipantSummaryResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/participants/mine": {
+      "get": {
+        "summary": "List the caller's own participants",
+        "description": "Returns a summary of every participant associated with the caller's organization(s),\nas a JSON array. Derived from the organization claims in the caller's token.",
+        "tags": [
+          "Participants"
+        ],
+        "responses": {
+          "200": {
+            "description": "The list of participants; `[]` when none.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ParticipantSummaryResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/participants/{participantId}": {
+      "get": {
+        "summary": "Read a participant's own-organization profile",
+        "description": "Returns the full read-only profile view of a participant. Includes the legal entity\ndetails, identifiers, Terms and Conditions signature, contacts, and linked systems.\nRestricted to the participant's owner or an association administrator.",
+        "tags": [
+          "Participants"
+        ],
+        "parameters": [
+          {
+            "name": "participantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The participant profile.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipantProfileResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Caller is not authorized to read this participant's profile."
+          },
+          "404": {
+            "description": "Participant not found."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/participants/{participantId}/activities": {
+      "get": {
+        "summary": "Read a participant's activity feed",
+        "description": "Returns every recorded suspend/reactivate of the participant itself, folded with every\nsuspend/unsuspend of its connected systems, newest first. Restricted to an association\nadministrator.",
+        "tags": [
+          "Participants"
+        ],
+        "parameters": [
+          {
+            "name": "participantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The participant's activity feed; `[]` when it has none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ParticipantActivityResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "Participant not found."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/participants/{participantId}/reactivate": {
+      "post": {
+        "summary": "Reactivate a suspended participant",
+        "description": "Restores a Suspended participant to Active. Legal only from Suspended; does not reactivate connected systems. Both the reason and motivation are required and are written to the audit record.",
+        "tags": [
+          "Participants"
+        ],
+        "parameters": [
+          {
+            "name": "participantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The required reactivate reason and motivation.",
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/ReactivateParticipantReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Participant reactivated successfully."
+          },
+          "400": {
+            "description": "The reason or motivation is missing or blank."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "Participant not found."
+          },
+          "409": {
+            "description": "Participant is not Suspended. Also when another change to the participant or its systems holds its lock past the configured wait (title \"Participant busy\"); retry."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/participants/{participantId}/suspend": {
+      "post": {
+        "summary": "Suspend a participant",
+        "description": "Suspends the participant, cascading to its connected systems. Legal only from Active. The reason is required and is written to the audit record.",
+        "tags": [
+          "Participants"
+        ],
+        "parameters": [
+          {
+            "name": "participantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The required suspend reason.",
+          "content": {
+            "application/json": {
+              "examples": {},
+              "schema": {
+                "$ref": "#/components/schemas/SuspendParticipantReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Participant suspended successfully."
+          },
+          "400": {
+            "description": "The reason is missing or blank."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the association-admin role."
+          },
+          "404": {
+            "description": "Participant not found."
+          },
+          "409": {
+            "description": "Participant is not Active. Also when another change to the participant or its systems holds its lock past the configured wait (title \"Participant busy\"); retry."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/systems": {
+      "get": {
+        "summary": "List Systems and the participants they act for",
+        "description": "Returns every system operated by the given participant, without credentials.\nAvailable to the participant that owns them or an association administrator.\nAn association administrator may omit participantId to list every system of\nevery participant. Each system is an own system (relationshipType OWN), valid\nfrom its creation until its archive; suspension does not end that validity.",
+        "tags": [
+          "Systems"
+        ],
+        "parameters": [
+          {
+            "name": "participantId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The matching systems.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SystemResp"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing participantId query parameter, for a caller that is not an association administrator."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role."
+          },
+          "404": {
+            "description": "The participant ID was not found, or the caller is not permitted to list its systems."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create a new System and its Keycloak client",
+        "description": "Registers a new software system for a participant. This provisions a corresponding\nclient in Keycloak and returns the system record (without secret). A suspended\nparticipant is refused, also for an association admin: register its systems\nafter it is reactivated.",
+        "tags": [
+          "Systems"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemCreateReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The system was successfully created.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role, or the caller is a member of the participant and it is suspended."
+          },
+          "404": {
+            "description": "The participant ID in the request was not found, or the caller is not permitted to create systems for it."
+          },
+          "409": {
+            "description": "The caller is an association admin and the participant is suspended; no system can be registered for it until it is reactivated. Also when another change to the participant or its systems holds its lock past the configured wait (title \"Participant busy\"); retry."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/systems/{id}": {
+      "put": {
+        "summary": "Update a System's name and note",
+        "description": "Updates the display name and the note/reference of an existing system. Only the name and the note can be modified; a null note clears it.",
+        "tags": [
+          "Systems"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemUpdateReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The updated system record.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role, or the participant is suspended."
+          },
+          "404": {
+            "description": "System not found, or caller lacks ownership."
+          },
+          "409": {
+            "description": "The system is archived; archive is terminal, so it cannot be changed. Also when another change to the participant or its systems holds its lock past the configured wait (title \"Participant busy\"); retry."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "summary": "Get a System by ID, including credentials",
+        "description": "Returns the full details of a system, including its Keycloak client secret.\nThis is only available to the participant who owns the system or an\nassociation administrator. While the owning participant is suspended the\nsecret is withheld from its members: `clientSecret` is null for them, and\nevery other field stays readable. An association administrator always\ngets the secret.",
+        "tags": [
+          "Systems"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The system details.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/SystemDetailsResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role."
+          },
+          "404": {
+            "description": "System not found, or caller lacks ownership."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Archive a System (hard-delete Keycloak client)",
+        "description": "Archives a system by deleting its associated Keycloak client. The system\nrecord remains in ASR but is marked as archived. The required reason is\ntrimmed and written onto the Deleted audit record; that record's createdAt\nis the effective date.",
+        "tags": [
+          "Systems"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The required archive reason.",
+          "content": {
+            "application/json": {
+              "examples": {
+                "archiveSystem": {
+                  "value": {
+                    "reason": "The integration this system served has been decommissioned."
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/SystemArchiveReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "System archived successfully. This includes a system already listed as ARCHIVED only because its Keycloak client is gone without an archive record: archiving it records the archive it lacked."
+          },
+          "400": {
+            "description": "The archive reason is missing or blank."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role, or the participant is suspended."
+          },
+          "404": {
+            "description": "System not found, or caller lacks ownership."
+          },
+          "409": {
+            "description": "Either of two refusals, told apart by the problem type. The system already has its archive record (type `urn:asr:problem:system-archived`, title \"System archived\"): archive is terminal, so this is final and must not be retried; the archive asked for is already in place. Or another change to the system's participant or its systems held the participant's lock past the configured wait (type `urn:asr:problem:participant-busy`, title \"Participant busy\"): only this one is worth retrying."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/systems/{id}/audit-trail": {
+      "get": {
+        "summary": "Get the audit trail for a System",
+        "description": "Returns every audit record of this system, newest first. Who acted is named to an\nassociation admin only: performedByName is resolved from the acting Keycloak sub in\nperformedBy, null unless performedByResolution is Known (otherwise FormerUser or Unavailable). For any other caller all three are null on every entry, and performedByAdmin\ntells whether an association admin acted.",
+        "tags": [
+          "Systems"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The audit trail for the system.",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SystemAuditEntryResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role."
+          },
+          "404": {
+            "description": "System not found, or caller lacks ownership."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/systems/{id}/suspend": {
+      "post": {
+        "summary": "Suspend a System (disable Keycloak client)",
+        "description": "Temporarily disables the system's Keycloak client, preventing it from obtaining\ntokens. The required reason is trimmed and written onto the Suspended audit\nrecord; that record's createdAt is the effective date. An archived system is\nrefused: archive is terminal.",
+        "tags": [
+          "Systems"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The required suspend reason.",
+          "content": {
+            "application/json": {
+              "examples": {
+                "suspendSystem": {
+                  "value": {
+                    "reason": "Client secret may have leaked; suspending until it is rotated."
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/SystemSuspendReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "System suspended successfully."
+          },
+          "400": {
+            "description": "The suspend reason is missing or blank."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role, or the participant is suspended."
+          },
+          "404": {
+            "description": "System not found, or caller lacks ownership."
+          },
+          "409": {
+            "description": "The system is archived; archive is terminal, so it cannot be changed. Also when another change to the participant or its systems holds its lock past the configured wait (title \"Participant busy\"); retry."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/systems/{id}/unsuspend": {
+      "post": {
+        "summary": "Unsuspend a System (enable Keycloak client)",
+        "description": "Re-enables a previously suspended Keycloak client. The required reason is\ntrimmed and written onto the Unsuspended audit record; that record's\ncreatedAt is the effective date. An archived system is refused: archive is\nterminal. A suspension an association admin imposed on the system directly\ncan only be lifted by an association admin. While the participant is\nsuspended, every caller is refused, an association admin included: reactivate\nthe participant first.",
+        "tags": [
+          "Systems"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The required unsuspend reason.",
+          "content": {
+            "application/json": {
+              "examples": {
+                "unsuspendSystem": {
+                  "value": {
+                    "reason": "Client secret rotated."
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/SystemUnsuspendReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "System unsuspended successfully."
+          },
+          "400": {
+            "description": "The request body is malformed, or the reason is missing or blank."
+          },
+          "401": {
+            "description": "No (or invalid) bearer token."
+          },
+          "403": {
+            "description": "Authenticated caller lacks the requestor or association-admin role, the caller is a member of the participant and it is suspended, or the system's suspension was imposed directly by the association and the caller is not an association admin."
+          },
+          "404": {
+            "description": "System not found, or caller lacks ownership."
+          },
+          "409": {
+            "description": "The system is archived (archive is terminal, so it cannot be changed), or the caller is an association admin and the system's participant is suspended (no one can unsuspend it until the participant is reactivated). Also when another change to the participant or its systems holds its lock past the configured wait (title \"Participant busy\"); retry."
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "requestor",
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/terms-and-conditions": {
+      "get": {
+        "summary": "List all Terms and Conditions versions (admin)",
+        "tags": [
+          "Governance"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TermsAndConditionsResp"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create a new Terms and Conditions version (admin)",
+        "tags": [
+          "Governance"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsAndConditionsResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/terms-and-conditions/current": {
+      "get": {
+        "summary": "Get the current active Terms and Conditions version",
+        "tags": [
+          "Governance"
+        ],
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsAndConditionsResp"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin",
+              "requestor"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/terms-and-conditions/{id}": {
+      "put": {
+        "summary": "Update Terms and Conditions metadata (admin)",
+        "tags": [
+          "Governance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsAndConditionsResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/terms-and-conditions/{id}/current": {
+      "post": {
+        "summary": "Mark a Terms and Conditions version as current (admin)",
+        "tags": [
+          "Governance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "401": {
+            "description": "Not Authorized"
+          },
+          "403": {
+            "description": "Not Allowed"
+          }
+        },
+        "security": [
+          {
+            "SecurityScheme": [
+              "association-admin"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "asr-service API",
+    "version": "1.0.0-SNAPSHOT"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Auto generated value"
+    },
+    {
+      "url": "http://0.0.0.0:8080",
+      "description": "Auto generated value"
+    }
+  ]
+}
