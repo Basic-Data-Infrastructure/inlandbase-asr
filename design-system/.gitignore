@@ -1,0 +1,4 @@
+node_modules/
+storybook-static/
+# Generated from openapi/openapi.json before Storybook starts or builds.
+src/data/api-types.gen.d.ts

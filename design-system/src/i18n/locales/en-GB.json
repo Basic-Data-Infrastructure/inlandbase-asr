@@ -1,0 +1,3282 @@
+{
+  "documentTitle": {
+    "admin": "ASR Admin Portal",
+    "participant": "ASR Portal"
+  },
+  "nav": {
+    "menu": "Menu",
+    "requests": "Requests",
+    "requestsAwaiting": "an answer from you is awaited",
+    "logOut": "Log out",
+    "account": "Account menu"
+  },
+  "adminNav": {
+    "title": "Association register",
+    "overline": "Admin",
+    "dashboard": "Dashboard",
+    "onboarding": "Onboarding",
+    "participants": "Participants",
+    "systems": "Systems",
+    "users": "Users",
+    "openCountLabel": "{count} open onboarding requests",
+    "userRole": "Administrator",
+    "signOut": "Sign out",
+    "settings": "Settings",
+    "language": "Language",
+    "collapse": "Collapse",
+    "collapseMenu": "Collapse menu",
+    "expandMenu": "Expand menu"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "lead": "Track onboarding progress and handle the requests that need your attention.",
+    "openTasks": "Open tasks",
+    "openTasksChip": "{count} open",
+    "needsReviewTask": "{count} onboarding request needs review | {count} onboarding requests need review",
+    "needsReviewTaskHint": "Submitted requests that need manual assessment",
+    "reviewCta": "Review →",
+    "noOpenTasks": "Nothing needs review right now.",
+    "openTasksLoading": "Loading open tasks…",
+    "recentActivity": "Recent activity",
+    "actions": "Actions",
+    "newRequest": "New request",
+    "noRecentActivity": "No activity recorded yet.",
+    "overview": "Your workload and the register at a glance.",
+    "waiting": "Waiting for input",
+    "adminTurn": "Your turn",
+    "applicantTurn": "Organisation’s turn",
+    "adminCount": "request waiting for you | requests waiting for you",
+    "applicantCount": "request with the applicant | requests with the applicant",
+    "older": "{count} longer than {days} days",
+    "noneOlder": "Nothing older than {days} days",
+    "overdue": "{count} overdue",
+    "noneOverdue": "Nothing overdue",
+    "adminEmpty": "Nothing is waiting for you",
+    "adminEmptyContext": "There are no open tasks.",
+    "applicantEmpty": "You’re waiting for nobody",
+    "applicantEmptyContext": "No requests are open with organisations.",
+    "adminAll": "All open tasks",
+    "applicantAll": "All waiting requests",
+    "waitColumn": "Wait",
+    "requestsColumn": "Requests",
+    "unconfirmed": "Account not yet confirmed",
+    "register": "The register",
+    "figureFailed": "Could not load.",
+    "importParticipants": "Import participants (.xlsx)",
+    "allActivity": "All",
+    "activityToday": "Activity today",
+    "activeUsersCount": "{count} active user today | {count} active users today",
+    "loadingActivity": "Loading activity…",
+    "noActivityToday": "No activity today.",
+    "activityTime": "Time",
+    "activityEvent": "Event",
+    "activityWho": "Who",
+    "signedIn": "Signed in",
+    "actorUnknown": "Actor unknown",
+    "retryFigure": "Retry",
+    "metric": {
+      "participants": {
+        "title": "Active participants",
+        "context": "Right now",
+        "link": "Participants"
+      },
+      "tokens": {
+        "title": "Tokens exchanged",
+        "context": "Today",
+        "periods": {
+          "today": "Today",
+          "week": "7 days",
+          "month": "30 days"
+        },
+        "periodContext": {
+          "today": "Today",
+          "week": "Last 7 days",
+          "month": "Last 30 days"
+        },
+        "periodLabel": "Period"
+      },
+      "users": {
+        "title": "Active users",
+        "context": "Unique users today",
+        "link": "Activity"
+      }
+    },
+    "reassessments": "Open reassessments",
+    "reassessmentStarted": "Started",
+    "reassessmentsAll": "All open reassessments"
+  },
+  "requests": {
+    "title": "Onboarding requests",
+    "lead": "Review and process incoming onboarding requests.",
+    "newRequest": "New request",
+    "tabs": {
+      "needsAction": "Needs action",
+      "open": "Open",
+      "recentlyClosed": "Recently closed",
+      "archived": "Archive"
+    },
+    "columns": {
+      "organisation": "Organisation",
+      "country": "Country",
+      "reference": "Reference",
+      "status": "Status",
+      "created": "Created",
+      "lastActivity": "Last update",
+      "markers": "Markers",
+      "reminder": "Reminder",
+      "updated": "Updated",
+      "owner": "Action with"
+    },
+    "kpi": {
+      "newlyAdded": "Newly added",
+      "needsReview": "Needs review",
+      "overdue": "Overdue",
+      "flagged": "Flagged"
+    },
+    "rowMenu": {
+      "trigger": "Row actions",
+      "view": "View request",
+      "archive": "Archive",
+      "delete": "Delete",
+      "flag": "Flag",
+      "unflag": "Unflag",
+      "remind": "Send reminder",
+      "sendBack": "Send back"
+    },
+    "bulk": {
+      "selected": "{count} of {total} selected",
+      "clearSelection": "Clear selection",
+      "sendReminder": "Send reminder",
+      "archive": "Archive",
+      "delete": "Delete",
+      "reminderIneligible": "None of the selected requests can be sent a reminder",
+      "archiveIneligible": "None of the selected requests are under review, so none can be archived",
+      "deleteIneligible": "None of the selected requests can be deleted",
+      "rowSuccess": "Reminder sent",
+      "rowArchived": "Archived",
+      "rowDeleted": "Deleted",
+      "rowFailure": "Action failed: {error}",
+      "deleteModalTitle": "Delete {count} request permanently | Delete {count} requests permanently",
+      "deleteModalText": "The selected requests will be permanently deleted. This cannot be undone — there is no way to recover them afterwards.",
+      "deleteModalConfirm": "Delete permanently",
+      "toolbar": "Bulk actions",
+      "reminderModalTitle": "Send reminder to {count} request | Send reminder to {count} requests",
+      "reminderModalText": "Each applicant gets an email reminder about their stalled request. This action is logged.",
+      "reminderModalNoneTitle": "No reminder can be sent",
+      "reminderModalSkipped": "No email address, so no reminder:",
+      "reminderModalMore": "and {count} more | and {count} more",
+      "reminderModalConfirm": "Send reminder",
+      "reminderModalClose": "Close"
+    },
+    "filter": {
+      "searchLabel": "Search",
+      "searchPlaceholder": "Search organisation, contact or reference…"
+    },
+    "emptyState": {
+      "filtered": "No requests match these filters.",
+      "imported": "None of the requests this import created is in the list any more."
+    },
+    "importFilter": {
+      "loading": "Loading requests…",
+      "showing": "Showing the {count} request this import created. | Showing the {count} requests this import created.",
+      "unknown": "This import's requests could not be found.",
+      "showAll": "Show all requests"
+    },
+    "statusGuideButton": "View status guide",
+    "footnote": "Approved, declined and cancelled requests move to Archived 14 days after closing. A soft-rejected request is archived at once.",
+    "loadFailed": "The onboarding queue could not be loaded:",
+    "loadingState": "Loading requests…",
+    "toast": {
+      "flagged": "{name} flagged",
+      "unflagged": "{name} unflagged",
+      "archived": "{name} archived",
+      "deleted": "{name} deleted",
+      "reminderSent": "Reminder sent to {name}",
+      "sentBack": "{name} sent back",
+      "approved": "{name} approved",
+      "declined": "{name} declined"
+    },
+    "reminder": {
+      "sendTo": "Send reminder to {name}"
+    },
+    "noRequests": {
+      "heading": "No onboarding requests yet",
+      "body": "A request appears here as soon as an organisation applies or you create one yourself."
+    },
+    "filters": {
+      "onlyThese": "Only these",
+      "off": "Off",
+      "resultCount": "{count} request | {count} requests",
+      "removeChip": "Remove filter {name}",
+      "chip": {
+        "datePreset": {
+          "last7": "last 7 days",
+          "last30": "last 30 days"
+        },
+        "dateRange": "{from} – {to}",
+        "dateOpen": "…"
+      },
+      "status": {
+        "label": "Status",
+        "group": {
+          "review": "In review",
+          "open": "Open",
+          "closed": "Closed"
+        }
+      },
+      "markers": {
+        "label": "Markers",
+        "overdue": "Overdue",
+        "flagged": "Flagged",
+        "new": "New"
+      },
+      "country": {
+        "label": "Country"
+      },
+      "date": {
+        "label": "Date",
+        "fieldTitle": "Date of",
+        "field": {
+          "submitted": "Submitted",
+          "updated": "Updated"
+        }
+      },
+      "reminder": {
+        "label": "Reminder",
+        "note": "Only requests in progress or sent back.",
+        "sent": "Ever sent",
+        "recent": "Last {days} days",
+        "older": "More than {days} days ago",
+        "never": "Never sent"
+      },
+      "owner": {
+        "label": "Action with"
+      }
+    },
+    "notice": {
+      "missingEmail": "Missing email address",
+      "viewRequests": "View requests",
+      "dismiss": "Dismiss notification",
+      "reminderSentTo": "Reminder sent to {email}",
+      "bulk": {
+        "reminder": "Reminder sent to {count} request | Reminder sent to {count} requests",
+        "archive": "{count} request archived | {count} requests archived",
+        "delete": "{count} request deleted | {count} requests deleted",
+        "failed": "{count} failed | {count} failed",
+        "noEmail": "{count} without an email address | {count} without an email address"
+      },
+      "noEmail": "No email address known for {name}. No reminder was sent."
+    },
+    "owner": {
+      "admin": "You",
+      "applicant": "Applicant"
+    }
+  },
+  "newRequest": {
+    "title": "New request",
+    "lead": "Register applicants by filling out the form or uploading a sheet — they become participants once approved.",
+    "tabs": {
+      "single": "Single form",
+      "bulk": "Bulk upload"
+    },
+    "fields": {
+      "legalName": "Organisation name",
+      "legalNamePlaceholder": "Legal name",
+      "country": "Country",
+      "kvkNumber": "KvK number",
+      "enterpriseNumber": "Enterprise number (Ondernemingsnummer)",
+      "registerCourt": "Register court",
+      "registerType": "Register type",
+      "registerNumber": "Register number",
+      "applicantName": "Contact person",
+      "applicantNamePlaceholder": "Full name",
+      "applicantEmail": "Contact email",
+      "applicantEmailHint": "Use a business email of the person who will manage this organisation in the register. This becomes your company's admin account, so avoid personal or shared inboxes.",
+      "kvkNumberPlaceholder": "12345678",
+      "enterpriseNumberPlaceholder": "0123.456.789",
+      "registerCourtPlaceholder": "— Select register court —",
+      "registerTypePlaceholder": "— Select register type —",
+      "registerCourtOptionsUnavailable": "The list of register courts could not be loaded. Please try again.",
+      "registerNumberPlaceholder": "12345",
+      "applicantEmailPlaceholder": "contact{'@'}organisation.com"
+    },
+    "submit": "Submit request",
+    "info": {
+      "title": "Helpful information",
+      "p1": "The set of required fields depends on the organisation's country. Once submitted, the contact person receives an email to activate their account and complete the application.",
+      "p2": "Need to onboard many organisations at once? Use",
+      "bulkLink": "bulk upload",
+      "p2End": "to import an Excel sheet."
+    },
+    "submitFailed": "The request could not be submitted. Please try again.",
+    "outcomeUnknown": "The server did not confirm the request in time. It may still have been created: check the requests list before you submit it again.",
+    "createdWithWarning": "The request was created, with a warning",
+    "backToQueue": "Back to the queue",
+    "unworded": {
+      "field": "This value is not accepted.",
+      "request": "The request was not accepted.",
+      "warning": "This request has a warning."
+    }
+  },
+  "status": {
+    "Created": "Created",
+    "InProgress": "In progress",
+    "WAITING": "Waiting",
+    "SentBack": "Sent back",
+    "NeedsReview": "Needs review",
+    "Approved": "Approved",
+    "Declined": "Declined",
+    "Cancelled": "Cancelled",
+    "Active": "Active",
+    "Archived": "Archived",
+    "Suspended": "Suspended",
+    "Invited": "Invited",
+    "Expired": "Expired",
+    "Revoked": "Revoked",
+    "Inactive": "Inactive",
+    "Terminated": "Terminated",
+    "NoAccess": "No access"
+  },
+  "statusGuide": {
+    "title": "Status guide",
+    "close": "Close",
+    "entries": {
+      "Created": "The request has been created and needs to be confirmed by an activated account.",
+      "InProgress": "The applicant is still completing the request — review can’t start yet.",
+      "WAITING": "Milestone 2 — waiting for another person (the signatory) to legally sign the terms and conditions. Not live yet.",
+      "SentBack": "Returned to the applicant with a question or document request. Your note travels with it.",
+      "NeedsReview": "Submitted and ready for you to assess.",
+      "Approved": "Accepted — the organisation is now a participant in the register.",
+      "Declined": "The request did not meet the acceptance criteria.",
+      "Cancelled": "Cancelled by the applicant before a decision, or not recognised by the account holder it was filed against. A new application can be started.",
+      "Archived": "Parked by an admin, out of the active queue. Nothing is deleted."
+    },
+    "statusesHeading": "Statuses",
+    "markerEntries": {
+      "overdue": "No activity in the same status for longer than that status allows. Clears on the next activity.",
+      "new": "A Created request nobody has acted on yet. Clears the moment it is touched, flagged or reminded — nothing is persisted.",
+      "flagged": "Flagged by an administrator, with a reason."
+    },
+    "ownerEntries": {
+      "admin": "In review: you assess the full request and make a decision.",
+      "applicant": "Created, In progress or Sent back: the applicant must confirm, complete or update the request, even when it is overdue."
+    }
+  },
+  "markers": {
+    "documentRejected": "Rejected",
+    "documentExpired": "Expired",
+    "overdue": "Overdue",
+    "overdueTooltip": "No activity for over {days} day | No activity for over {days} days",
+    "flagged": "Flagged",
+    "flaggedByAdmin": "Flagged by an administrator",
+    "flaggedTooltip": "Flagged: {reason}",
+    "new": "New",
+    "newTooltip": "No activity yet",
+    "noSystem": "No system yet",
+    "noSystemTooltip": "No system connected yet",
+    "resetPending": "Password reset open",
+    "resetPendingTooltip": "A password reset was forced. The user has not set a new password yet."
+  },
+  "time": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{days} days ago"
+  },
+  "details": {
+    "back": "← Onboarding requests",
+    "actionError": {
+      "dismiss": "Dismiss"
+    },
+    "submittedOn": "Submitted {date}",
+    "head": {
+      "ref": "Ref {ref}",
+      "created": "Created",
+      "lastUpdate": "Last update: {date}"
+    },
+    "approve": "Approve",
+    "reject": "Decline",
+    "sendBack": "Send back for more information",
+    "archive": "Archive",
+    "delete": "Delete",
+    "flag": "Flag",
+    "unflag": "Unflag",
+    "archivedBanner": "This request was soft-rejected and is read-only. The applicant may apply again; this request cannot be reopened, only deleted permanently.",
+    "tabs": {
+      "documents": "Documents",
+      "activities": "Activity",
+      "criteria": "Acceptance criteria",
+      "notes": "Notes"
+    },
+    "noDocuments": "No documents have been provided yet.",
+    "evidenceReplaced": "Replaced {date}",
+    "termsVersion": "Version {version}",
+    "termsSigned": "Signed",
+    "termsSignatureRejected": "Signature rejected",
+    "termsSignatureExpired": "Signature expired",
+    "controlEvidence": {
+      "heading": "eHerkenning control evidence",
+      "matched": "Matched",
+      "flagged": "Flagged",
+      "expired": "Expired",
+      "notYetVerified": "Not yet verified"
+    },
+    "evidenceVerdict": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "expire": "Revoke",
+      "acceptEvidence": "Accept evidence",
+      "rejectEvidence": "Reject evidence",
+      "expireTitle": "Revoke document",
+      "expireDescription": "The document no longer counts as evidence. This cannot be undone."
+    },
+    "documentActions": {
+      "view": "View",
+      "download": "Download",
+      "more": "More actions"
+    },
+    "identifiers": {
+      "title": "Legal entity identifiers"
+    },
+    "identifierActions": {
+      "verify": "Verify",
+      "reject": "Reject"
+    },
+    "noIdentifiers": "No identifiers registered for this request.",
+    "enrichmentFailed": "One or more sources did not respond.",
+    "enrichmentConflict": "A conflict with a protected identifier stopped the latest enrichment run, so its later steps did not run.",
+    "criteriaNoChecks": "No checks have run for this decision yet.",
+    "outcome": {
+      "title": "Outcome",
+      "noteLabel": "Evaluation note",
+      "approved": {
+        "byOn": "Approved by {actor} on {date}",
+        "on": "Approved on {date}",
+        "plain": "Approved",
+        "title": "Approved"
+      },
+      "declined": {
+        "byOn": "Declined by {actor} on {date}",
+        "on": "Declined on {date}",
+        "plain": "Declined",
+        "title": "Declined"
+      },
+      "cancelled": {
+        "byOn": "Cancelled by the applicant on {date}",
+        "on": "Cancelled by the applicant on {date}",
+        "plain": "Cancelled by the applicant",
+        "title": "Cancelled"
+      },
+      "holderDeclined": {
+        "byOn": "Not recognised by the account holder on {date}",
+        "on": "Not recognised by the account holder on {date}",
+        "plain": "Not recognised by the account holder",
+        "title": "Cancelled"
+      },
+      "archived": {
+        "byOn": "Archived by {actor} on {date}",
+        "on": "Archived on {date}",
+        "plain": "Archived",
+        "title": "Archived"
+      }
+    },
+    "criterionYes": "Yes",
+    "criterionNo": "No",
+    "criterionRedWarning": "Answering Yes here despite a red check: {message}",
+    "decisionOverride": {
+      "prompt": "This answer goes against the advice. Why?"
+    },
+    "decisionReason": {
+      "prompt": "Why this answer?"
+    },
+    "approveBlocked": "This request cannot be approved while the following is unresolved: {reasons}",
+    "approveNotWaivable": "Approval is unavailable: something on this request must be resolved first and cannot be waived.",
+    "sendBackUnavailable": "Send back unavailable: identifier rejected.",
+    "entryGateBlocker": "the applicant's own act to resolve, not an admin override",
+    "notes": {
+      "comingSoon": "Notes are coming soon.",
+      "label": "Note",
+      "placeholder": "Add a note visible to every admin…",
+      "add": "Add note",
+      "empty": "No notes yet."
+    },
+    "address": {
+      "street": "Street",
+      "houseNumber": "House number",
+      "addition": "Addition",
+      "postalCode": "Postcode",
+      "city": "City"
+    },
+    "representative": {
+      "name": "Name",
+      "role": "Role",
+      "phone": "Phone number",
+      "email": "Email"
+    },
+    "activity": {
+      "empty": "No activity recorded yet.",
+      "actor": "By {actor}",
+      "overridden": "{label} — override reason: {overrideReason}",
+      "verdictReason": "Reason: {reason}",
+      "withReason": "{label}: {reason}",
+      "kind": {
+        "created": "Application created",
+        "inProgress": "Application in progress",
+        "needsReview": "Submitted for review",
+        "sentBack": "Sent back",
+        "approved": "Approved",
+        "declined": "Declined",
+        "cancelled": "Cancelled",
+        "flagged": "Flagged",
+        "unflagged": "Unflagged",
+        "archived": "Archived",
+        "unarchived": "Unarchived",
+        "deleted": "Deleted",
+        "reminderSent": "Reminder sent",
+        "noteAdded": "Note added",
+        "decisionVerified": "Decision verified",
+        "decisionRejected": "Decision rejected",
+        "evidenceApproved": "Evidence item approved",
+        "evidenceRejected": "Evidence item rejected",
+        "eherkenningVerified": "eHerkenning: verified",
+        "eherkenningMismatch": "eHerkenning: KvK mismatch",
+        "evidenceExpired": "Evidence item expired",
+        "evidenceUploaded": "Evidence item uploaded: {fileName}",
+        "evidenceReplaced": "Evidence item replaced: {fileName}",
+        "identifierVerified": "Identifier verified",
+        "identifierRejected": "Identifier rejected",
+        "documentViewed": "Document read: {fileName} ({count}x)",
+        "unknown": "Activity recorded",
+        "decisionReopened": "Decision reopened",
+        "reassessmentStarted": "Reassessment started",
+        "reassessmentInterrupted": "Reassessment interrupted",
+        "reassessmentResumed": "Reassessment resumed",
+        "sourceUnreachable": "Source unreachable",
+        "informationRequested": "Information requested",
+        "informationReceived": "Answer received",
+        "reassessmentRefetched": "Data fetched again"
+      },
+      "reminderType": {
+        "activate-account": "Account activation"
+      }
+    },
+    "admission": {
+      "participant": "{name} is now an active participant ({participantId}).",
+      "superseded": "Other applications for the same register identifier were rejected:"
+    },
+    "banner": {
+      "fetchFailed": {
+        "title": "Fetching data failed"
+      },
+      "created": {
+        "title": "Created",
+        "text": "Account not yet confirmed by the applicant."
+      },
+      "inProgress": {
+        "title": "In progress",
+        "text": "The applicant is still filling in the request."
+      },
+      "approved": {
+        "title": "Approved",
+        "text": "The organisation is now an active participant and has been notified by email."
+      },
+      "declined": {
+        "title": "Declined",
+        "text": "The applicant has been notified that this request did not meet the acceptance criteria."
+      },
+      "sentBack": {
+        "title": "Sent back",
+        "text": "The applicant has been asked for more information — review cannot continue until they resubmit."
+      },
+      "archived": {
+        "title": "Archived"
+      },
+      "cancelled": {
+        "title": "Cancelled",
+        "text": "By the applicant."
+      },
+      "holderDeclined": {
+        "title": "Not recognised",
+        "text": "By the account holder."
+      },
+      "decidedBy": {
+        "byOn": "By {actor} on {date}",
+        "on": "On {date}",
+        "bySystemOn": "By the system on {date}"
+      }
+    },
+    "modal": {
+      "cancel": "Cancel",
+      "close": "Close",
+      "waiveTitle": "Waive these checks to accept:",
+      "waiveText": "The register still reports these as unmet. Ticking one records your judgement that it is satisfied by other means; the reason below is stored with it.",
+      "noteLabel": "Decision note",
+      "notePlaceholder": "Explain the decision for the applicant and the audit trail…",
+      "reasonPlaceholder": "Give a reason — it is recorded in the audit log.",
+      "approve": {
+        "title": "Approve onboarding request",
+        "text": "{name} will be activated as a participant and notified by email. This action is logged.",
+        "confirm": "Confirm approval"
+      },
+      "reject": {
+        "title": "Reject onboarding request",
+        "text": "{name} will be notified that the application did not meet the acceptance criteria. This action is logged.",
+        "confirm": "Confirm rejection"
+      },
+      "sendBack": {
+        "title": "Send request back",
+        "text": "{name} will be asked to provide additional information and can then resubmit. This action is logged.",
+        "confirm": "Send back"
+      },
+      "archive": {
+        "title": "Soft-reject onboarding request",
+        "text": "{name} will move to Archived: they will not onboard now, but may apply again later. This is final — an archived request cannot be reopened.",
+        "confirm": "Archive"
+      },
+      "delete": {
+        "title": "Delete onboarding request permanently",
+        "text": "{name} will be permanently deleted. This cannot be undone — there is no way to recover it afterwards.",
+        "confirm": "Delete permanently"
+      },
+      "flag": {
+        "title": "Flag onboarding request",
+        "text": "{name} will show a Flagged marker to every admin, with your reason in its tooltip. This does not change its status. This action is logged.",
+        "confirm": "Flag"
+      },
+      "unflag": {
+        "title": "Unflag onboarding request",
+        "text": "The Flagged marker will be removed from {name}. This does not change its status.",
+        "confirm": "Unflag"
+      },
+      "remind": {
+        "title": "Send reminder",
+        "text": "{name} will be emailed a reminder about this stalled request. This action is logged.",
+        "confirm": "Send reminder"
+      },
+      "approveOverride": "Not every acceptance criterion is verified. For each check, choose the evidence you approve it on.",
+      "waiveEvidenceLabel": "Evidence",
+      "waiveEvidenceNone": "No fitting document on this request.",
+      "waiveEvidenceReason": "Evidence: {document} — {reason}",
+      "stepEvidenceReason": "Evidence for {step}: {document}",
+      "waiveEvidencePlaceholder": "Choose documents…",
+      "overriddenStep": "Step {step} approved by hand, {why}.",
+      "overriddenWhy": {
+        "registerUnavailable": "the register extract could not be fetched",
+        "checksOpen": "not every check passed"
+      },
+      "overriddenStepDocuments": "Step {step} approved with documentation, {why}."
+    },
+    "notFound": "No onboarding request with this reference.",
+    "actionFailed": "The action could not be completed. Please reload and try again.",
+    "reviewTitle": "Review",
+    "reviewStatus": {
+      "pending": "To review",
+      "confirmed": "Confirmed",
+      "flagged": "Flagged"
+    },
+    "evidenceModal": {
+      "title": "{label}",
+      "restatable": "Admin may update",
+      "noEvidence": "No evidence has been provided for this yet.",
+      "computedSource": "Computed by ASR from its own records · checked live",
+      "otherIdentifiers": "Identifiers on this request",
+      "namedRepresentative": "Named representative",
+      "logged": "Every decision is recorded in the audit trail.",
+      "field": {
+        "actingSubjectPseudonym": "Acting subject pseudonym",
+        "address": "Address",
+        "alternativeNames": "Alternative names",
+        "assuranceLevel": "Assurance level",
+        "claims": "Claims",
+        "documentId": "Document ID",
+        "establishmentNumber": "Establishment number",
+        "evidenceHash": "Evidence hash",
+        "examinedEvidenceId": "Examined evidence ID",
+        "fileName": "File name",
+        "judgedAt": "Judged at",
+        "judgedBy": "Judged by",
+        "legalForm": "Legal form",
+        "officialName": "Official name",
+        "rationale": "Rationale",
+        "reason": "Reason",
+        "registrationEndDate": "Registration end date",
+        "registrationNumber": "Registration number",
+        "registrationStartDate": "Registration start date",
+        "represents": "Represents",
+        "signedBy": "Accepted by",
+        "signerUserId": "Signer ID",
+        "statutoryName": "Statutory name",
+        "version": "Version"
+      },
+      "judgement": {
+        "rationaleLabel": "Rationale (required)",
+        "recorded": "{verdict} by {author} on {timestamp} — {rationale}",
+        "alreadyDecided": "Already decided. The judgement record for this check is not available on this screen.",
+        "change": "Change judgement"
+      }
+    },
+    "decisionActions": {
+      "more": "Answer this decision"
+    },
+    "reviewGuide": {
+      "acceptanceCriteria": "Steps",
+      "yourDecision": "Your decision",
+      "criteria": {
+        "valid-registered-company": {
+          "title": "Organisation",
+          "body": "Is the organisation actively registered in the trade register, and not yet a participant? Where possible the system checks this itself. Otherwise you review the uploaded extract."
+        },
+        "contact-person-identity": {
+          "title": "Contact person's identity",
+          "body": "Is the contact person who they say they are? The email address is confirmed automatically, the identity through eHerkenning or uploaded documents."
+        },
+        "terms-and-conditions-accepted": {
+          "title": "Signing authority",
+          "body": "Are the current terms and conditions signed, and may the signer represent the company? This follows from eHerkenning or the power of attorney provided."
+        }
+      },
+      "decisions": {
+        "approve": {
+          "title": "Approve",
+          "body": "makes the organisation a participant. This is only possible once step 1 is Good. If another step is not Good yet, you choose which ones to skip and give a reason. It is recorded in the audit trail."
+        },
+        "decline": {
+          "title": "Decline",
+          "body": "refuses admission. The applicant is notified and cannot resubmit."
+        },
+        "sendBack": {
+          "title": "Send back for more information",
+          "body": "returns the request to the applicant with your note; they can then resubmit."
+        }
+      },
+      "order": "Step 1 comes first. Until step 1 is Good, the other steps stay locked."
+    },
+    "company": {
+      "title": "Company details",
+      "registeredName": "Registered name",
+      "registerIdentifier": "Business register number",
+      "country": "Country",
+      "website": "Website",
+      "verificationMethod": "Verification method",
+      "verificationMethods": {
+        "eHerkenning": "eHerkenning",
+        "documents": "Uploaded documents"
+      },
+      "terms": "Terms & Conditions"
+    },
+    "menu": {
+      "more": "More actions",
+      "flagHint": "Marks the request for attention, visible to all admins.",
+      "remindHint": "Emails the applicant to carry on with the request.",
+      "remindNoEmailHint": "No applicant email address on file, so no reminder.",
+      "archiveHint": "Out of the active queue, record and audit trail kept.",
+      "deleteHint": "Removes the request permanently. Cannot be undone."
+    },
+    "howReviewWorks": {
+      "link": "How the review works",
+      "title": "How the review works",
+      "close": "Close"
+    },
+    "review": {
+      "title": "Review",
+      "refetch": {
+        "busy": "Fetching the data from the register…",
+        "done": "Data fetched again from the register.",
+        "down": "The register cannot be reached right now. Try again later."
+      },
+      "blocked": {
+        "title": "Approval blocked"
+      },
+      "tone": {
+        "good": "Good",
+        "toReview": "Needs review",
+        "locked": "Locked",
+        "rejected": "Declined"
+      },
+      "step": {
+        "1": {
+          "title": "Organisation"
+        },
+        "2": {
+          "signatoryTitle": "Signatory identity",
+          "title": "Signatory identity"
+        },
+        "3": {
+          "title": "Signing authority"
+        }
+      },
+      "check": {
+        "signatoryIdentity": {
+          "title": "Signatory identity is verified",
+          "manual": "Manual document review",
+          "descManual": "Verify the signatory’s identity using the uploaded identification documents. Link the supporting documents and record your assessment."
+        },
+        "registerActive": {
+          "title": "Register extract check",
+          "desc": "Fetched from the register on {date}.",
+          "inactiveDesc": "Deregistered on {end}. Fetched from the register on {date}.",
+          "inactiveDescNoDate": "Not active according to the register. Fetched on {date}.",
+          "pendingDesc": "Not fetched from the register yet.",
+          "fetchFailedDesc": "Fetching from the register failed. Fetch it again or ask the applicant for an extract.",
+          "expiredDesc": "The extract has expired. Fetch it again."
+        },
+        "registerManual": {
+          "title": "Register extract check",
+          "desc": "No automatic register check. See the extract in Documents."
+        },
+        "notYetParticipant": {
+          "title": "Not yet a participant",
+          "desc": "Checked in the register: no participant and no other open request with this number.",
+          "failedDesc": "This number already belongs to an active participant in the register."
+        },
+        "emailConfirmed": {
+          "title": "Email address confirmed",
+          "desc": "Confirmed with an email code."
+        },
+        "contactIdentity": {
+          "title": "Confirm identity",
+          "descEh": "Confirmed through eHerkenning.",
+          "descMandate": "Mandate in Documents.",
+          "descMissing": "No eHerkenning or mandate has been supplied yet."
+        },
+        "termsSigned": {
+          "title": "Terms and conditions",
+          "desc": "Signed in the application."
+        },
+        "signatureAccepted": {
+          "title": "Signature on the terms and conditions is valid",
+          "desc": "The signature belongs to the contact person on the request."
+        },
+        "signatoryAuthorised": {
+          "title": "Signatory is authorised",
+          "descEh": "Confirmed automatically through eHerkenning ({level}).",
+          "descMandate": "Through eHerkenning or a mandate.",
+          "descDocuments": "Through the documents that show signing authority."
+        }
+      },
+      "field": {
+        "signatory": "Signatory",
+        "method": "Identification method",
+        "statutoryName": "Registered name",
+        "tradeName": "Trade name",
+        "legalForm": "Legal form",
+        "address": "Address",
+        "registrationStatus": "Registration status",
+        "registered": "Registered",
+        "registeredOn": "Registered since {date}",
+        "establishmentNumber": "Establishment number",
+        "deregisteredOn": "Deregistered on {date}",
+        "authorisedSignatory": "Authorised signatory",
+        "eHerkenning": "eHerkenning",
+        "mandate": "Mandate",
+        "version": "Version",
+        "signedBy": "Signed by",
+        "nameEntered": "Name (entered)",
+        "registerEntered": "Register (entered)",
+        "notUsed": "not used",
+        "supplied": "supplied on {date}",
+        "notSupplied": "not supplied yet",
+        "ehLine": "{person} for {company} · {level}",
+        "representedCompany": "Acts for",
+        "addressEntered": "Address entered",
+        "addressEnteredHint": "Differs from the register.",
+        "enteredName": "Name entered",
+        "enteredNameHint": "Differs from the register."
+      },
+      "splitter": {
+        "label": "Column width",
+        "hint": "Drag to make the columns wider or narrower. Double-click to reset."
+      },
+      "minor": {
+        "notFound": "not found",
+        "euid": "EUID",
+        "lei": "LEI",
+        "vat": "VAT",
+        "conflicts": "no conflicts",
+        "heading": "Also retrieved",
+        "kbo": "KBO",
+        "source": {
+          "euid": "Fetched from the European business register",
+          "lei": "Fetched from GLEIF",
+          "vat": "Checked with VIES",
+          "kbo": "Fetched from the KBO"
+        }
+      },
+      "action": {
+        "accept": "Accept",
+        "reject": "Reject",
+        "refetch": "Fetch from the register again",
+        "refetchShort": "Fetch again",
+        "refetching": "Fetching…",
+        "approveStep1": "Approve organisation",
+        "approveStep": "Approve step"
+      },
+      "foot": {
+        "allGood": "All checks hold. Approve the step to continue.",
+        "acceptFirst": "Accept the checks above first.",
+        "doneOverride": "Step marked good by hand"
+      },
+      "final": {
+        "ready": "All steps are good. Complete the request.",
+        "notReady": "You can approve once all steps are Good.",
+        "override": "Not every step is Good yet. Approving asks for a reason."
+      },
+      "reason": {
+        "label": "Reason",
+        "placeholder": "Why do you accept or reject this? (required)",
+        "placeholderStep": "Why do you approve this step? (required)",
+        "required": "Enter a reason first",
+        "placeholderDocuments": "Why do you accept or reject this? Accepting needs a document as evidence."
+      },
+      "head": {
+        "registerOk": "{id} matches the register",
+        "registerOkTip": "Checked automatically in the business register: registered, active, and the name matches.",
+        "registerInactive": "{id} not active in the register",
+        "registerInactiveTip": "According to the business register, this company is no longer active.",
+        "registerManual": "{id} · no automatic register check"
+      },
+      "documents": {
+        "title": "Documents",
+        "enlarge": "Enlarge",
+        "show": "Show {name}",
+        "hide": "Hide {name}",
+        "previewLabel": "Preview of {name}",
+        "idCopy": "ID copy",
+        "type": {
+          "Mandate": "Mandate",
+          "Document": "Document"
+        },
+        "noPage": "Electronic evidence, no document",
+        "upload": "Upload document",
+        "uploadTitle": "Document",
+        "rename": "Document name",
+        "renameAction": "rename"
+      },
+      "details": {
+        "title": "Company details",
+        "subtitle": "as entered by the applicant",
+        "organisation": "Organisation",
+        "contact": "Contact person",
+        "enteredHeading": "Entered by the applicant",
+        "signatoryEnteredHeading": "Entered by the signatory"
+      },
+      "activity": {
+        "title": "Activity"
+      },
+      "notes": {
+        "title": "Internal notes",
+        "subtitle": "only visible to administrators"
+      },
+      "blocker": {
+        "identifierMissing": "No registration number was given.",
+        "schemeMissing": "The registration number this country asks for is missing.",
+        "schemeTwice": "There is more than one registration number of the kind this country asks for.",
+        "euidOpen": "The EUID has not been verified yet.",
+        "euidRejected": "The EUID was rejected.",
+        "registerNotFound": "The company is not in the register.",
+        "registerOpen": "The register has not been consulted yet.",
+        "termsMissing": "The terms and conditions have not been signed.",
+        "signatureOpen": "The signature on the terms and conditions has not been reviewed yet.",
+        "signatureRejected": "The signature on the terms and conditions was rejected.",
+        "generic": "Not in order yet: {check}."
+      },
+      "eh": {
+        "meta": "Automatic · {date} · level {level}"
+      },
+      "registerFailed": {
+        "meta": "Fetch failed · {date}",
+        "status": "Failed"
+      },
+      "extractStatus": {
+        "expired": "Expired",
+        "deregistered": "Company is deregistered from the register"
+      },
+      "sortStep": {
+        "title": "Check the documents",
+        "lead": "Give every document a kind in the documents panel. The kind decides which step the document counts as evidence for.",
+        "progress": "{tagged} of {total} have a kind",
+        "untagged": "1 without a kind | {count} without a kind",
+        "showInPanel": "Show in the panel"
+      },
+      "tagging": {
+        "typeLabel": "What kind of document is this?",
+        "searchPlaceholder": "Search by name…",
+        "searchLabel": "Search documents",
+        "filter": "Filter",
+        "filterKind": "Kind",
+        "filterStep": "Counts for step",
+        "filterUploader": "Uploaded by",
+        "result": "{shown} of {total} documents",
+        "openAll": "Open all",
+        "closeAll": "Close all",
+        "noKind": "No kind",
+        "otherNote": {
+          "title": "Note on Other",
+          "description": "What is in this document? The note shows as a tooltip on the tag.",
+          "label": "Note (optional)",
+          "save": "Save",
+          "skip": "Skip"
+        },
+        "countsNowhere": "Counts for nothing yet",
+        "uploaderApplicant": "Applicant",
+        "uploaderAdmin": "Administrator",
+        "noMatch": "No documents found.",
+        "stepName": {
+          "1": "Organisation",
+          "2": "Identity",
+          "3": "Signing authority"
+        }
+      },
+      "participantStep": {
+        "title": "Participant check",
+        "free": "Not a participant",
+        "taken": "Already a participant",
+        "terminatedBefore": "Terminated before",
+        "terminatedBeforeDesc": "{name} held this number and was terminated on {date}."
+      },
+      "proof": {
+        "heading": "Proof for this step",
+        "count": "{picked} of {total}",
+        "add": "Document",
+        "more": "{count} more"
+      },
+      "identifier": {
+        "heading": "Retrieved identifiers",
+        "meta": "Automatic · {date}",
+        "metaNoDate": "Automatic",
+        "sourceLine": "Source: {source}",
+        "source": {
+          "kbo": "KBO",
+          "euid": "European business register",
+          "lei": "GLEIF",
+          "vat": "VIES"
+        },
+        "state": {
+          "verified": "Verified",
+          "pending": "Pending",
+          "invalid": "Invalid",
+          "notFound": "Not found"
+        },
+        "why": {
+          "pending": "Not yet confirmed by {source}",
+          "invalid": "Not valid according to {source}",
+          "notFound": "Nothing found at {source}"
+        },
+        "refetch": {
+          "title": "Fetch again from the European business register, GLEIF and VIES",
+          "busy": "Fetching identifiers…",
+          "done": "Identifiers fetched again.",
+          "down": "The sources can't be reached now. Try again later."
+        }
+      }
+    },
+    "loading": "Loading…",
+    "sendBackUnavailableDeregistered": "Cannot send back: the company is deregistered."
+  },
+  "settings": {
+    "title": "Settings",
+    "lead": "Upload new versions of the terms and conditions and choose which version is current for each language.",
+    "tabsLabel": "Settings sections",
+    "tabs": {
+      "termsAndConditions": "Terms & conditions"
+    }
+  },
+  "termsAndConditions": {
+    "title": "Terms & conditions",
+    "lead": "Manage the terms and conditions versions per locale. Only the current version is shown to applicants.",
+    "upload": "Upload new version",
+    "version": "Version",
+    "versionPlaceholder": "e.g. 1.0.0",
+    "uploading": "Uploading...",
+    "locale": "Locale",
+    "language": "Language",
+    "file": "PDF file",
+    "dropzone": {
+      "title": "Terms and conditions",
+      "hint": "PDF · max 10 MB",
+      "dropHere": "Drop the PDF here",
+      "choose": "Choose file",
+      "notPdf": "{fileName} is not a PDF. Choose a PDF file.",
+      "tooLarge": "{fileName} is larger than 10 MB. Choose a smaller PDF.",
+      "manyRejected": "{count} files were not added. Choose PDF files of 10 MB or less.",
+      "view": "View {fileName}",
+      "remove": "Remove {fileName}",
+      "ready": "Ready",
+      "withImages": {
+        "hint": "PDF, PNG or JPG · max 10 MB",
+        "dropHere": "Drop the file here",
+        "notPdf": "{fileName} is not a PDF or image. Choose a PDF, PNG or JPG.",
+        "tooLarge": "{fileName} is larger than 10 MB. Choose a smaller file.",
+        "manyRejected": "{count} files were not added. Choose PDF, PNG or JPG files of 10 MB or less."
+      }
+    },
+    "submit": "Upload",
+    "uploadFailed": "Upload failed",
+    "setCurrent": "Set as current",
+    "isCurrent": "Current",
+    "fileName": "File",
+    "createdAt": "Uploaded",
+    "createdBy": "Uploaded by",
+    "statusColumn": "Status",
+    "actions": "Actions",
+    "rowMenu": "More actions for version {version}, {language}",
+    "list": {
+      "empty": "No terms and conditions found."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "activity": {
+    "created": "started an application",
+    "inProgress": "is completing their application",
+    "sentBack": "was sent back",
+    "needsReview": "submitted an application",
+    "approved": "was approved",
+    "declined": "was declined",
+    "cancelled": "cancelled their application",
+    "archived": "archived the request"
+  },
+  "bulk": {
+    "step1": "Select country",
+    "step1Hint": "The template and required columns depend on the organisation's country.",
+    "selectCountry": "Select a country…",
+    "step2": "Download template & upload sheet",
+    "lockedTitle": "Select a country to continue",
+    "lockedHint": "Choose the country above to download the matching template and upload your sheet.",
+    "dropTitle": "Drop your Excel file here",
+    "dropHint": "Or click below to choose a file.",
+    "chooseFile": "Choose file",
+    "downloadTemplate": "Download template",
+    "templateFailed": "The template could not be downloaded. Please try again.",
+    "fileReady": "Ready to submit",
+    "removeFile": "Remove",
+    "step3": "Submit onboarding requests",
+    "submit": "Submit requests",
+    "submitHint": "Select a country and upload a sheet to enable submission.",
+    "viewRequests": "View requests →",
+    "warningsTitle": "{count} row imported with a warning | {count} rows imported with a warning",
+    "errorsTitle": "{count} row needs attention — nothing was imported | {count} rows need attention — nothing was imported",
+    "errorsFootnote": "Fix these rows in your sheet and upload the whole file again; the import is all-or-nothing.",
+    "row": "Row {row}",
+    "fileError": "This file could not be read. Upload the .xlsx template with the expected columns.",
+    "rejected": {
+      "notXlsx": "Unsupported file format. Please upload an .xlsx file.",
+      "empty": "\"{name}\" is empty. Upload the filled-in .xlsx template.",
+      "notRead": "{name} was not read, so no rows were processed."
+    },
+    "info": {
+      "p1": "Use the provided template so columns map correctly. Each row becomes a separate onboarding request.",
+      "p2": "Every contact person receives their own activation email after import."
+    },
+    "uploadFailed": "The upload could not be completed. Nothing was imported; please try again.",
+    "taskRunning": "Rows checked. {total} request is now being imported in the background — you can keep working. Progress shows at the bottom of the screen. | Rows checked. {total} requests are now being imported in the background — you can keep working. Progress shows at the bottom of the screen.",
+    "outcomeUnknown": "The server did not confirm the import in time. It may still have been processed: check the requests list before you upload the file again.",
+    "unworded": {
+      "error": "This row was rejected.",
+      "warning": "This row has a warning.",
+      "identifier": "identifier"
+    }
+  },
+  "appVersions": {
+    "frontend": "Frontend",
+    "backend": "Backend"
+  },
+  "appError": {
+    "error": {
+      "title": "Something went wrong",
+      "message": "We could not finish loading this page. Try again, and if it keeps happening let the register team know."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "message": "That address does not match anything in the register."
+    },
+    "retry": "Try again",
+    "home": "Back to the start",
+    "invitationEnded": {
+      "title": "You no longer have access to this application",
+      "message": "Your invitation was withdrawn. Contact the person who invited you."
+    },
+    "invitationExpired": {
+      "title": "This invitation has expired",
+      "message": "Ask for a new link. We send it to the same email address.",
+      "newLink": "Send me a new link",
+      "sent": "A new link has been sent. Check your inbox."
+    },
+    "userInvitationEnded": {
+      "title": "This invitation link no longer works",
+      "message": "Contact the person who invited you."
+    },
+    "noAccess": {
+      "title": "You no longer have access to {participant}",
+      "message": "Contact a participant admin of {participant} if you need access again.",
+      "titleNoName": "You no longer have access to this participant",
+      "messageNoName": "Contact a participant admin of this participant if you need access again."
+    }
+  },
+  "forbidden": {
+    "title": "No access",
+    "message": "You are signed in, but your account does not have the administrator role for this portal.",
+    "signOut": "Sign out and switch account"
+  },
+  "users": {
+    "title": "Users",
+    "comingSoon": "User management is coming soon",
+    "comingSoonDetail": "Users are managed in the identity provider today. A dedicated screen for managing them here is on the way."
+  },
+  "participantsList": {
+    "actions": {
+      "trigger": "Actions for {name}"
+    },
+    "title": "Participants",
+    "lead": "Organisations admitted to the network. Suspending a participant pauses its access and that of its connected systems.",
+    "columns": {
+      "organisation": "Organisation",
+      "signals": "Signals",
+      "location": "Location",
+      "status": "Status",
+      "users": "Users",
+      "systems": "Systems",
+      "registered": "Registered",
+      "assessed": "Last assessed"
+    },
+    "viewProfile": "View profile",
+    "emptyTitle": "No participants yet",
+    "emptyState": "Organisations appear here once their onboarding request is approved in Onboarding requests.",
+    "searchPlaceholder": "Search name, ID, KvK or user",
+    "searchLabel": "Search participants",
+    "filters": {
+      "status": "Status",
+      "signals": "Signals",
+      "country": "Country",
+      "registered": "Registered"
+    },
+    "resultCount": "{count} participant | {count} participants",
+    "kpi": {
+      "register": "In the register",
+      "growth": "Admitted per month, last 12 months",
+      "growthBar": "{month}: {count}",
+      "new": "New in 30 days",
+      "suspended": "Suspended",
+      "noSystems": "No system yet",
+      "openAssessment": "Open reassessment"
+    },
+    "newTooltip": "Admitted in the last 30 days",
+    "loading": "Loading participants…",
+    "noResults": "No participants found",
+    "notGiven": "Not known yet",
+    "usersOf": "Users: {names}",
+    "scheduledTermination": "Termination planned for {date}",
+    "terminatedOn": "Terminated on {date}"
+  },
+  "systemsList": {
+    "title": "Systems",
+    "lead": "Every system in the register and the participant it acts for. A system acts only for the participant that operates it, from registration until it is archived.",
+    "columns": {
+      "system": "System",
+      "participant": "Participant",
+      "type": "Type",
+      "status": "Status",
+      "validFrom": "Valid from",
+      "validUntil": "Valid until",
+      "activity": "Activity"
+    },
+    "searchPlaceholder": "Search system, ID or participant",
+    "searchLabel": "Search systems",
+    "filters": {
+      "owner": "Owner",
+      "participant": "Participant",
+      "status": "Status",
+      "type": "Type",
+      "validFrom": "Valid from"
+    },
+    "owner": {
+      "association": "Association",
+      "participant": "Participants"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "ARCHIVED": "Archived"
+    },
+    "kinds": {
+      "CLIENT": "Client system",
+      "GENERAL": "General system"
+    },
+    "relationshipTypes": {
+      "OWN": "Own system"
+    },
+    "resultCount": "{count} system | {count} systems",
+    "kpi": {
+      "active": "Active systems",
+      "client": "Client systems",
+      "general": "General systems",
+      "association": "The association's own",
+      "suspended": "{count} suspended",
+      "archived": "{count} archived"
+    },
+    "associationTag": "Association",
+    "associationTagTip": "Operated by the association itself",
+    "copyId": "Copy system ID",
+    "copied": "System ID copied",
+    "loading": "Loading systems…",
+    "noResults": "No systems found",
+    "emptyTitle": "No systems yet",
+    "emptyState": "Systems appear here once a participant registers one."
+  },
+  "usersList": {
+    "title": "Users",
+    "lead": "Every user in the register, with the participants they belong to and their roles there.",
+    "columns": {
+      "user": "User",
+      "signals": "Signals",
+      "participant": "Participant and role",
+      "status": "Status",
+      "mfa": "MFA",
+      "lastSignIn": "Last sign-in",
+      "actions": "Actions"
+    },
+    "searchPlaceholder": "Search name or email address",
+    "searchLabel": "Search users",
+    "filters": {
+      "participant": "Participant",
+      "role": "Role",
+      "status": "Status",
+      "signals": "Signals"
+    },
+    "roles": {
+      "PARTICIPANT_ADMIN": "Participant admin",
+      "IT_RESPONSIBLE": "IT responsible",
+      "SIGNATORY": "Signatory"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "INVITED": "Invited",
+      "EXPIRED": "Expired",
+      "REVOKED": "Revoked",
+      "INACTIVE": "Inactive"
+    },
+    "resultCount": "{count} user | {count} users",
+    "kpi": {
+      "active": "Active users",
+      "invitedCount": "{count} invited",
+      "expiredCount": "{count} expired",
+      "inactiveCount": "{count} inactive",
+      "invited": "Invitation open",
+      "resetPending": "Password reset open",
+      "noMfa": "No MFA set up"
+    },
+    "noName": "No name yet",
+    "never": "Never",
+    "invitedOn": "Invited {date}",
+    "mfa": {
+      "setUp": "Set up",
+      "notSetUp": "Not set up",
+      "notApplicable": "Not applicable: only an active account can set up MFA."
+    },
+    "noMfaTip": "No authenticator app or passkey set up yet.",
+    "moreParticipants": "+{count}",
+    "moreParticipantsLabel": "Also at {names}",
+    "loading": "Loading users…",
+    "noResults": "No users found",
+    "emptyTitle": "No users yet",
+    "emptyState": "Users appear here once a participant is admitted and its people are invited.",
+    "actions": {
+      "trigger": "Actions for {name}",
+      "passwordReset": "Force password reset",
+      "passwordResetHint": "User sets a new password by email",
+      "credentialsReset": "Reset MFA and passkeys",
+      "credentialsResetHint": "Authenticator app, passkeys or recovery codes",
+      "changeEmail": "Change email address",
+      "notYet": "Not available yet",
+      "notForInvited": "Invitation not accepted yet",
+      "notForInactive": "Account is inactive",
+      "noCredentials": "Nothing set up to reset",
+      "externalLogin": "External account: password can't be changed here",
+      "ownAccount": "Your own account",
+      "resendInvitation": "Resend invitation",
+      "resendInvitationHint": "New link; the old one stops working",
+      "revokeAccess": "Revoke access",
+      "revokeAccessHint": "For this participant only",
+      "onlyInvited": "Only for an invitation not yet accepted"
+    },
+    "dialog": {
+      "passwordReset": {
+        "title": "Force a password reset?",
+        "text": "{name} is signed out everywhere and gets an email to set a new password. After that, they can sign in again with the new password.",
+        "confirm": "Force reset"
+      },
+      "credentialsReset": {
+        "title": "Reset MFA and passkeys?",
+        "text": "Choose what to remove. {name} sets it up again at the next sign-in.",
+        "legend": "Remove",
+        "confirm": "Reset"
+      },
+      "keepsPassword": "Password, roles and participants stay the same.",
+      "severalParticipants": "This is one account at {count} participants: {names}.",
+      "wholeAccount": "This applies to the whole account, at every organisation {name} has access to.",
+      "notice": "We email {email} about this and record it in the audit log.",
+      "cancel": "Cancel",
+      "failed": "This did not go through. Nothing changed for {name}. Try again in a moment.",
+      "retry": "Try again",
+      "resendInvitation": {
+        "title": "Resend the invitation?",
+        "text": "{name} gets a new invitation. The old link stops working.",
+        "confirm": "Resend"
+      },
+      "revokeAccess": {
+        "title": "Revoke access?",
+        "text": "{name} loses access to {participant} and can no longer sign in for it. Access to other participants stays the same.",
+        "confirm": "Revoke access",
+        "reasonLabel": "Reason"
+      }
+    },
+    "credentials": {
+      "AUTHENTICATOR": "Authenticator app",
+      "PASSKEY": "Passkeys",
+      "RECOVERY_CODES": "Recovery codes"
+    },
+    "toast": {
+      "passwordReset": "Password reset sent to {email}",
+      "credentialsReset": "Sign-in methods reset for {name}",
+      "resendInvitation": "New invitation sent to {email}",
+      "revokeAccess": "Access revoked for {name}"
+    },
+    "signals": {
+      "resetPending": "Password reset open",
+      "moreParticipants": "At more participants"
+    }
+  },
+  "systemActivity": {
+    "open": "Activity",
+    "title": "Activity of {name}",
+    "by": "by {name}",
+    "close": "Close",
+    "empty": "No activity recorded yet."
+  },
+  "systemAudit": {
+    "actions": {
+      "added": "System registered",
+      "nameUpdated": "Name updated",
+      "noteUpdated": "Note updated",
+      "nameAndNoteUpdated": "Name and note updated",
+      "systemUpdated": "System updated",
+      "deleted": "System archived",
+      "suspended": "System suspended",
+      "unsuspended": "System unsuspended",
+      "unknown": "System event"
+    }
+  },
+  "participantDetail": {
+    "moreActions": "More actions",
+    "menu": {
+      "suspend": "Suspend participant",
+      "reactivate": "Reactivate participant",
+      "terminate": "Terminate participation",
+      "cancelTermination": "Cancel termination"
+    },
+    "identifiers": "Identifiers",
+    "tabs": {
+      "details": "Details",
+      "documents": "Documents",
+      "identifiers": "Identifiers",
+      "contact": "Contact",
+      "systems": "Systems",
+      "activities": "Activities",
+      "users": "Users"
+    },
+    "activity": {
+      "empty": "No activity recorded yet.",
+      "by": "By {actor}",
+      "motivation": "Motivation: {motivation}",
+      "takesEffect": "Takes effect on {date}",
+      "change": "{field}: {from} → {to}",
+      "kind": {
+        "suspended": "Participant suspended",
+        "reactivated": "Participant reactivated",
+        "systemSuspended": "System suspended",
+        "systemUnsuspended": "System reactivated",
+        "unknown": "Activity recorded",
+        "admitted": "Request approved, now a participant",
+        "termsSigned": "Terms signed",
+        "invited": "Invitation sent",
+        "requestCreated": "Request created",
+        "systemCreated": "System registered",
+        "systemArchived": "System archived",
+        "terminationScheduled": "Termination scheduled",
+        "terminated": "Participation terminated",
+        "terminationCancelled": "Termination cancelled",
+        "profileChanged": "Company details changed"
+      },
+      "title": "Activity",
+      "about": "{label}: {name}"
+    },
+    "systems": {
+      "openDetails": "Show details of {name}",
+      "lastActivity": "Last activity",
+      "empty": "No systems yet.",
+      "title": "Systems",
+      "inList": "Systems list",
+      "count": {
+        "active": "{count} active",
+        "suspended": "{count} suspended",
+        "inactive": "{count} inactive"
+      },
+      "columns": {
+        "system": "System",
+        "type": "Type",
+        "status": "Status",
+        "validFrom": "Valid from",
+        "activity": "Activity",
+        "actions": "Actions"
+      },
+      "inactive": "Inactive",
+      "menu": {
+        "trigger": "Actions for {name}",
+        "suspend": "Suspend system",
+        "lift": "Lift suspension",
+        "liftLocked": "Possible once the participant is active again",
+        "activity": "View activity",
+        "open": "Open in systems list"
+      },
+      "suspendModal": {
+        "title": "Suspend {name}?",
+        "body": "The system can no longer fetch tokens. Only the association can lift this suspension.",
+        "confirm": "Suspend system",
+        "reasonLabel": "Reason"
+      },
+      "liftModal": {
+        "title": "Lift the suspension of {name}?",
+        "body": "The system can fetch tokens again.",
+        "confirm": "Lift suspension",
+        "reasonLabel": "Reason"
+      }
+    },
+    "suspendedBanner": {
+      "title": "This participant is suspended",
+      "reason": "Reason",
+      "effectiveDate": "Effective date",
+      "decidedBy": "Decided by",
+      "since": "Suspended since {date}",
+      "line": "Reason: {reason} · Decided by {actor}",
+      "systems": "Its systems were suspended with it and stay suspended after reactivation."
+    },
+    "registeredSince": "Registered since {date}",
+    "notFound": {
+      "title": "This participant is not available",
+      "body": "Either it does not exist, or it is no longer in the register."
+    },
+    "users": {
+      "empty": "No active or invited users.",
+      "hidden": "{count} inactive user not shown. | {count} inactive users not shown.",
+      "allOnUsersPage": "Open on the users page",
+      "notAvailable": "Users cannot be managed here yet.",
+      "loadFailed": "The users could not be loaded."
+    },
+    "activeSince": "Active since {date}",
+    "terminatedOn": "Terminated on {date}",
+    "actionFailed": "This did not go through. Nothing changed. Try again in a moment.",
+    "people": {
+      "title": "People",
+      "usersPage": "Users page",
+      "empty": "No users yet.",
+      "fields": {
+        "role": "Role",
+        "contactType": "Contact type",
+        "email": "Email",
+        "phone": "Phone",
+        "mfa": "MFA",
+        "lastSignIn": "Last signed in",
+        "invited": "Invited",
+        "linkExpires": "Link expires",
+        "otherContact": "Other contact"
+      },
+      "invitedBy": "{date} · {name}",
+      "noAccount": "No account"
+    },
+    "company": {
+      "title": "Company details",
+      "tradeName": "Trading name",
+      "kind": "Kind"
+    },
+    "registration": {
+      "title": "Registration",
+      "participantId": "Participant ID",
+      "extract": "Register extract",
+      "retrievedOn": "Retrieved on {date}",
+      "terms": "Terms",
+      "signedOn": "Signed on {date}"
+    },
+    "documents": {
+      "title": "Documents",
+      "empty": "No documents yet.",
+      "proves": "proves {detail}",
+      "notes": "{count} note | {count} notes",
+      "provedDetail": {
+        "registrationNumber": "registration number",
+        "signingAuthority": "signing authority",
+        "terms": "participant terms"
+      },
+      "meta": {
+        "register": "Retrieved from the register · {date}",
+        "upload": "Uploaded · {date}",
+        "terms": "Signed · {date}"
+      },
+      "signed": "Signed"
+    },
+    "scheduledTermination": {
+      "title": "Termination planned for {date}",
+      "line": "Reason: {reason} · Decided by {actor}"
+    },
+    "terminatedBanner": {
+      "title": "Terminated on {date}",
+      "line": "Reason: {reason} · Decided by {actor}"
+    }
+  },
+  "public": {
+    "brand": "Association register",
+    "landing": {
+      "title": "Join the association register",
+      "lead": "Register your organisation to become a participant in the data space, or sign in to follow an application you already started.",
+      "countryLabel": "Country",
+      "registerCta": "Register now",
+      "loginPrompt": "Already registered?",
+      "loginCta": "Log in",
+      "adminAffordance": "Log in as admin",
+      "registerError": "Registration is not available for the selected country. Please choose another."
+    },
+    "register": {
+      "title": "Register your organisation",
+      "lead": "Registration for {country}. Enter your organisation details to apply for participation.",
+      "marketing": {
+        "eyebrow": "Association Register",
+        "lead": "Register your organisation to securely share information with verified partners across the network.",
+        "bullet1": "Verified participants only",
+        "bullet2": "Secure, auditable data exchange",
+        "bullet3": "Free onboarding for eligible organisations"
+      },
+      "formLead": "Takes about 5 minutes.",
+      "back": "← Back to home",
+      "countryLabel": "Country",
+      "fields": {
+        "legalName": "Organisation name",
+        "legalNamePlaceholder": "Example B.V.",
+        "contactEmail": "Contact email",
+        "contactEmailHint": "We use this address to contact you and to create your account.",
+        "contactEmailPlaceholder": "name{'@'}organisation.com",
+        "kvkNumber": "KvK number",
+        "enterpriseNumber": "Ondernemingsnummer",
+        "registerCourt": "Register court",
+        "registerCourtPlaceholder": "Search for a court…",
+        "registerType": "Register type",
+        "registerTypePlaceholder": "— Select register type —",
+        "registerNumber": "Register number"
+      },
+      "submit": "Submit registration",
+      "submitCta": "Register now",
+      "errorFallback": "Your registration could not be submitted. Please review the details and try again.",
+      "errorNetwork": "Could not reach the registration service. Please try again.",
+      "errors": {
+        "kvkNumber": "The KvK number must be exactly 8 digits.",
+        "enterpriseNumber": "The enterprise number must be 10 digits (dots optional).",
+        "registerNumber": "The register number must be digits only.",
+        "enterpriseNumberChecksum": "Enter a valid enterprise number.",
+        "registerCourtOptionsUnavailable": "The list of register courts could not be loaded. Please try again.",
+        "activeParticipantExists": "{label} {identifier} is already registered as a participant.",
+        "fieldInvalid": "This field is not valid."
+      }
+    },
+    "country": {
+      "nl": "Netherlands",
+      "de": "Germany",
+      "be": "Belgium"
+    }
+  },
+  "applicant": {
+    "brand": "Association register",
+    "signOut": "Sign out",
+    "approvedRelogin": {
+      "body": "Your request has been approved. Sign out and sign in again to open your organisation.",
+      "action": "Sign out and sign in again"
+    },
+    "myRequests": {
+      "title": "Requests",
+      "lead": "Your applications to join the association register.",
+      "empty": "You have not registered any organisations yet.",
+      "emptyHeading": "No applications yet",
+      "submittedOn": "Submitted {date}",
+      "lastSaved": "Last saved {date}",
+      "view": "View →",
+      "review": "Review →",
+      "continue": "Continue →",
+      "sentBackOn": "Sent back {date}",
+      "cancelledOn": "Cancelled {date}",
+      "cancelledToast": {
+        "named": "Application for {name} cancelled.",
+        "plain": "Application cancelled.",
+        "dismiss": "Dismiss"
+      },
+      "footerLead": "Want to register another organisation? Go to the",
+      "footerLink": "public website",
+      "waitingForSignatory": "Waiting for signatory",
+      "asSignatory": "As signatory"
+    },
+    "holderConfirmation": {
+      "titleOne": "New application linked to your account",
+      "titleMany": "New applications linked to your account",
+      "bodyOne": "This registration was submitted on your behalf using your email address. Confirm whether it belongs to your account.",
+      "bodyMany": "These registrations were submitted on your behalf using your email address. Tell us for each one whether it belongs to your organisation.",
+      "hint": "Set anything that is not yours to “No” — it is removed from your account. If you did not expect these registrations, contact the association register team.",
+      "country": "Country",
+      "kvk": "KvK number",
+      "belongs": "Belongs to our organisation",
+      "yes": "Yes",
+      "no": "No",
+      "accept": "Yes, add to my account",
+      "deny": "No, this is not mine",
+      "confirm": "Confirm",
+      "and": " and ",
+      "addedOne": "{names} was added to your applications",
+      "addedMany": "{names} were added to your applications",
+      "removedOne": "{names} was removed from your account",
+      "removedMany": "{names} were removed from your account",
+      "failed": "We could not save your answer. Please try again.",
+      "alreadyAnswered": "One or more requests no longer require your confirmation. The list has been updated",
+      "noLongerNeeded": "One or more requests no longer require your confirmation. The list has been updated.",
+      "dismiss": "Dismiss",
+      "answerAria": "Does {organisation} belong to your organisation?"
+    },
+    "apply": {
+      "next": "Next step →",
+      "previous": "Previous step",
+      "cancel": "Cancel",
+      "autosaveNote": "Your answers are saved automatically, so you can leave and come back at any time.",
+      "breadcrumb": "My applications",
+      "submit": "Submit application",
+      "notFound": "We could not find that application.",
+      "blockers": {
+        "heading": "Please fix the following:",
+        "stepPrefix": "Step {step}:",
+        "checks": {
+          "addressLine1Present": "The registered office address is required.",
+          "identifierPresent": "A register identifier is required.",
+          "aliasScheme": "Exactly one registration number from your country's business register is required.",
+          "termsSigned": "The consortium terms must be accepted.",
+          "verificationOnFile": "Verify your organisation with eHerkenning or upload a mandate document.",
+          "legalName": "The legal organisation name is required.",
+          "legalNameTooLong": "The legal organisation name is too long.",
+          "applicantName": "The authorised representative's name is required.",
+          "websiteUrl": "Enter a web address, such as www.example.com or https://example.com."
+        }
+      },
+      "card": {
+        "title": "My application",
+        "cancel": "Cancel application",
+        "cancelConfirm": {
+          "title": "Cancel this application?",
+          "body": "This can't be undone. You can start a new application afterwards if you change your mind.",
+          "confirm": "Yes, cancel",
+          "dismiss": "Keep"
+        }
+      },
+      "nav": {
+        "yourDetails": "Company details",
+        "verification": "Verification",
+        "complete": "Complete"
+      },
+      "yourDetails": {
+        "heading": "Your details",
+        "lead": "Enter company details",
+        "signatoryHeading": "Check the details",
+        "signatoryLead": "Check the details of your organisation.",
+        "legalName": "Registered name",
+        "country": "Country",
+        "registryId": "Registry identifier",
+        "registeredAddress": "Registered address",
+        "street": "Street",
+        "houseNumber": "House number",
+        "addition": "Addition",
+        "postalCode": "Postcode",
+        "city": "City",
+        "representativeName": "Full name",
+        "representativeRole": "Role",
+        "representativePhone": "Phone number",
+        "website": "Website",
+        "optional": "(optional)",
+        "sections": {
+          "organisation": "Organisation",
+          "contact": "Your details",
+          "contactHint": "This is the person who starts the request."
+        },
+        "contactEmail": "Contact email",
+        "contactNote": "We only use these details to contact you if there are questions about the registration.",
+        "required": "(required)",
+        "requiredError": "This field is required.",
+        "lookup": {
+          "heading": "Company details",
+          "legalName": "Registered legal name",
+          "tradingName": "Trading name",
+          "checking": "Checking with the {register}…",
+          "found": "Checked with the {register}",
+          "wrong-format": "This is not a valid {register} number. Check the number.",
+          "not-found": "The {register} does not know this number. Check the number.",
+          "inactive": "This number is not active with the {register}. Check the number.",
+          "participant": "This organisation cannot be registered. Please contact the ASR admin.",
+          "unavailable": "The {register} cannot be reached right now. Fill in the details yourself; the ASR admin checks them later.",
+          "check": "Check",
+          "toast": {
+            "wrong-format": "Not a valid {register} number",
+            "not-found": "Not found with the {register}",
+            "inactive": "Not active with the {register}",
+            "participant": "Cannot be registered",
+            "unavailable": "{register} cannot be reached"
+          },
+          "notChecked": "Not checked yet"
+        },
+        "requiredSummary": "These details are still missing:",
+        "addressSearch": {
+          "placeholder": "Search by postcode and house number, or street",
+          "empty": "No addresses found",
+          "results": "{0} addresses found",
+          "notFound": "Address not found. Fill it in below.",
+          "notPicked": "No address chosen. Pick one from the list or fill it in below."
+        }
+      },
+      "verification": {
+        "heading": "Verification",
+        "lead": "Choose how you'd like to verify your organisation.",
+        "verificationRequiredHint": "Complete verification above to continue.",
+        "verifyFirst": "Verify your organisation first. You can then sign the terms and conditions again.",
+        "tiles": {
+          "recommended": "RECOMMENDED",
+          "eherkenning": {
+            "title": "Verify with eHerkenning",
+            "text": "Log in with your organisation's eHerkenning to verify instantly — no documents needed."
+          },
+          "nfc": {
+            "title": "Passport or ID card and selfie",
+            "text": "Scan the chip of your passport or ID card with your phone and take a selfie."
+          },
+          "document": {
+            "title": "Upload documents",
+            "text": "Upload documents, such as a register extract, for the register team to review."
+          }
+        },
+        "yourOrganisation": "your organisation",
+        "eherkenning": {
+          "title": "Verify with eHerkenning",
+          "description": "You'll be redirected to your eHerkenning provider to confirm your identity, then returned here.",
+          "descriptionAgain": "Your identity is verified. You can run the eHerkenning check again if anything changed.",
+          "start": "Continue with eHerkenning",
+          "again": "Verify with eHerkenning again"
+        },
+        "nfc": {
+          "title": "Verify with your passport or ID card",
+          "description": "You are sent to a verification service. There you scan the chip of your passport or ID card with your phone and take a selfie. Then you come back to this page.",
+          "start": "Continue to the identity check"
+        },
+        "registerExtract": {
+          "title": "Register extract (KBO)",
+          "description": "Could we not read your company from the Crossroads Bank for Enterprises? Upload a recent KBO extract as a PDF and the register will check it.",
+          "choose": "Choose register extract",
+          "upload": "Upload register extract"
+        },
+        "document": {
+          "title": "Upload a verification document",
+          "description": {
+            "nl": "Upload an authorisation document (volmacht), on its own or alongside eHerkenning. You can upload as many documents as the review needs.",
+            "be": "Upload an authorisation document, such as a power of attorney. You can upload as many documents as the review needs.",
+            "de": "Upload an authorisation document, such as a power of attorney. You can upload as many documents as the review needs."
+          },
+          "choose": "Choose a document",
+          "chooseAnother": "Choose another document",
+          "remove": "Remove",
+          "upload": "Upload document",
+          "uploading": "Uploading…",
+          "chooseFirst": "Choose a PDF document to enable the upload.",
+          "hintStatic": "PDF · max 10 MB",
+          "invalidFile": "{fileName} is not supported. Upload a PDF.",
+          "noIdentifier": "This application has no register identifier to attach a document to.",
+          "unnamed": "Verification document",
+          "uploaded": "1 verification document uploaded — it will be reviewed by the register. | {count} verification documents uploaded — they will be reviewed by the register.",
+          "guidance": {
+            "recency": "The register extract or authorisation document must be no older than three months.",
+            "volmachtCondition": "A power of attorney is only needed when the representative is not named on the register extract.",
+            "downloadTemplate": "Download power of attorney template"
+          },
+          "tagging": {
+            "title": "Upload documents",
+            "lead": {
+              "organisation": "Upload your documents and say for each one what it is. The register team uses them to check your organisation.",
+              "signatory": "Upload your documents and say for each one what it is. The register team uses them to check who you are and that you may sign for your organisation.",
+              "identity": "Upload proof of your identity and say what it is. An administrator checks your identity after you send the request."
+            },
+            "needsTitle": "What your documents need to show",
+            "needs": {
+              "organisation": "Your organisation exists and is active",
+              "signingAuthority": "Who may sign for your organisation",
+              "identity": "Proof of identity"
+            },
+            "covered": "Document added",
+            "notCovered": "No document yet",
+            "dropTitle": "Add your documents",
+            "dropHere": "Drop the PDFs here",
+            "choose": "Choose files",
+            "hint": "PDF · max 10 MB per file · extracts no older than three months",
+            "listLabel": "Your documents",
+            "typeLabel": "What is this document?",
+            "why": "This tells the register team straight away what each document shows, so your request is checked faster.",
+            "typeMissing": "Say what this document is.",
+            "view": "View {fileName}",
+            "remove": "Remove {fileName}",
+            "removeTitle": "Remove this document?",
+            "removeText": "{fileName} is removed from your request. The register team will not see it.",
+            "removeTextEarlier": "{fileName} comes from step 1 and is removed there too. The register team will not see it.",
+            "removeConfirm": "Remove",
+            "cancel": "Cancel",
+            "untaggedHint": "Say for each document what it is.",
+            "types": {
+              "registerExtractNl": "KvK extract",
+              "registerExtractBe": "KBO extract",
+              "registerExtractDe": "Commercial register extract",
+              "shareholderRegister": "Shareholder register",
+              "articles": "Articles of association",
+              "identity": "Identity",
+              "signingAuthority": "Signing authority",
+              "other": "Other"
+            }
+          }
+        },
+        "outcome": {
+          "matched": {
+            "title": "KvK number confirmed",
+            "detail": "Assurance level {level}"
+          },
+          "mismatch": {
+            "title": "The eHerkenning account does not belong to {org}",
+            "detail": "We could not link this eHerkenning account to your organisation, so nothing was verified. Try again with an account for {org}, or upload documents instead."
+          },
+          "abandoned": {
+            "title": "eHerkenning was not completed",
+            "detail": "You came back before the check finished, so nothing was verified yet. You can pick it up again, or upload documents instead.",
+            "retry": "Try eHerkenning again"
+          },
+          "insufficientAssurance": {
+            "title": "This eHerkenning account's assurance level is too low",
+            "detail": "Verifying your organisation needs eHerkenning at assurance level 3 (substantial) or higher. The account you signed in with has a lower level, so nothing was verified. Use an account at level 3 or higher, or upload documents instead."
+          }
+        },
+        "signatory": {
+          "title": "Who signs the application?",
+          "lead": "Do you sign for {organisation} yourself, or do you invite someone who may?",
+          "self": "I sign myself",
+          "selfHint": "You may sign for the organisation. You then confirm your identity.",
+          "other": "Someone else signs",
+          "otherHint": "You invite that person. They check the application, sign it and send it.",
+          "fullName": "Name",
+          "email": "Email address",
+          "send": "Send invitation",
+          "errors": {
+            "nameMissing": "Enter the name.",
+            "emailMissing": "Enter the email address.",
+            "emailInvalid": "Enter a valid email address.",
+            "choose": "Choose who signs the application.",
+            "idMissing": "Add a copy of your ID.",
+            "notSent": "Send the invitation first."
+          },
+          "identity": {
+            "title": "Copy of your ID",
+            "lead": "An administrator of the association register checks your identity after you send the application. Cover your citizen service number (BSN) and document number.",
+            "how": "How do I do that?",
+            "howText": "Use, for example, the Dutch government's KopieID app. It covers your BSN and marks the image \"copy\".",
+            "exampleBsn": "BSN",
+            "exampleStrip": "BSN in the strip",
+            "dropTitle": "Add ID copy",
+            "hint": "Passport or ID card · PDF · max 10 MB",
+            "dropHere": "Drop your ID copy here",
+            "pending": "An administrator checks this after you send the application. You can send it now."
+          },
+          "sent": "Invitation sent",
+          "expired": "Invitation expired",
+          "toast": "Invitation sent to {email}",
+          "confirm": {
+            "title": "Is this email address right?",
+            "text": "Check it carefully. The invitation goes to this address.",
+            "send": "Yes, send",
+            "edit": "Edit"
+          },
+          "hint": "Say who signs the application.",
+          "resend": "Send again",
+          "switchConfirm": {
+            "title": "Withdraw the invitation?",
+            "text": "You then sign yourself. {name} then no longer has access to the application.",
+            "send": "Yes, sign myself"
+          },
+          "resendConfirm": {
+            "title": "Send the invitation again?",
+            "text": "The current invitation then stops working. If you choose someone else, {name} no longer has access to the application.",
+            "send": "Yes, send again"
+          },
+          "resent": "Invitation sent again to {email}"
+        }
+      },
+      "complete": {
+        "documentsUploaded": "Documents uploaded",
+        "documents": "Documents",
+        "signatory": "Who signs",
+        "signatorySelf": "You",
+        "idCopy": "ID copy",
+        "invitationSentTo": "Invitation sent to {email}",
+        "heading": "Complete your application",
+        "lead": "Review the summary and agree to the terms to submit.",
+        "summaryTitle": "Summary of your details",
+        "changeDetails": "Change your details",
+        "terms": "I have read and accept the terms & conditions of the association register.",
+        "viewTerms": "View terms & conditions",
+        "viewTermsError": "The terms & conditions could not be opened. Please try again.",
+        "reviewTerms": "Read and sign",
+        "viewTermsShort": "View",
+        "termsSignedBy": "Signed by {name} on {date} at {time} · version {version}",
+        "termsSignedByNoVersion": "Signed by {name} on {date} at {time}",
+        "viewTermsAgain": "View again",
+        "termsAccepted": "You signed version {version}.",
+        "termsAcceptedNoVersion": "You signed the terms.",
+        "termsNotAccepted": "Read and sign the terms to submit the application.",
+        "termsChanged": "The terms have changed, sign again.",
+        "termsRequired": "Accept the consortium terms to enable submission.",
+        "termsModalTitle": "Terms & conditions",
+        "termsModalVersion": "Version {version}",
+        "downloadTerms": "Download",
+        "acceptTerms": "Sign",
+        "closeTerms": "Close",
+        "signAgain": "Sign again",
+        "termsTitle": "Terms and conditions",
+        "termsSigned": "Signed",
+        "signFirst": "Please sign the terms and conditions first.",
+        "idCopyUploaded": "ID copy uploaded",
+        "inviteLead": "Check the summary. The signatory signs the terms and submits the application."
+      },
+      "resubmit": "Resubmit application",
+      "sentBack": {
+        "bar": "Sent back",
+        "viewMessage": "View message",
+        "title": "Your request was sent back",
+        "close": "Close",
+        "toDocument": "Go to the document",
+        "toTerms": "Go to the terms",
+        "summary": {
+          "documents": "replace 1 document | replace {count} documents",
+          "terms": "sign the terms again"
+        }
+      },
+      "signatoryWelcome": {
+        "title": "Welcome to the association register",
+        "text": "You have been invited to sign the application of {organisation}. Check all details, then submit the application.",
+        "invitedBy": "Invited by",
+        "name": "Name",
+        "role": "Job title",
+        "organisation": "Organisation"
+      },
+      "finish": "Finish"
+    },
+    "requestDetails": {
+      "title": "Application",
+      "breadcrumbList": "My applications",
+      "notFound": "We could not find that application.",
+      "meta": "Application",
+      "reference": "Reference",
+      "submitted": "Submitted",
+      "decided": "Decided",
+      "started": "Started",
+      "lastSaved": "Last saved",
+      "footer": {
+        "questions": "Got questions?",
+        "withdraw": "Would you like to cancel this application?",
+        "refuse": "Don't want to sign this application?"
+      },
+      "submittedDetails": {
+        "title": "Your submitted details",
+        "subtitle": "The organisation details we have on file for this application."
+      },
+      "fields": {
+        "status": "Status",
+        "organisation": "Organisation",
+        "country": "Country",
+        "identifier": "Identifier",
+        "street": "Street",
+        "houseNumber": "House number",
+        "addition": "Addition",
+        "postalCode": "Postal code",
+        "city": "City",
+        "representative": "Representative",
+        "email": "Contact email"
+      },
+      "feedback": {
+        "title": "Note from the register administrator",
+        "flag": "check this"
+      },
+      "documents": {
+        "title": "Documents"
+      },
+      "updateApplication": "Update your application",
+      "continueApplication": "Continue your application",
+      "contact": "Contact the register team",
+      "contactAction": "Contact us",
+      "contactSubject": "Question about application {ref}",
+      "reason": "Reason from the register team",
+      "rejectedItems": {
+        "terms": "Terms & conditions: sign again",
+        "document": "{name}: upload a replacement"
+      },
+      "people": {
+        "title": "People involved",
+        "role": {
+          "requestor": "Requestor",
+          "signatory": "Signatory"
+        },
+        "status": {
+          "pending": "Invitation open",
+          "accepted": "Accepted",
+          "expired": "Expired",
+          "revoked": "Revoked"
+        },
+        "revoked": {
+          "replaced": "Replaced on {date}",
+          "refused": "Refused on {date}"
+        }
+      },
+      "activity": {
+        "title": "Activity",
+        "tradeRegister": {
+          "found": "We found your details in the {register} register",
+          "differentName": "The {register} register has a different name from the one you entered",
+          "differentAddress": "The {register} register has a different address from the one you entered",
+          "differentNameAndAddress": "The {register} register has a different name and address from the ones you entered",
+          "struckOff": "According to the {register} register, your organisation is no longer registered",
+          "struckOffSince": "Since {date}",
+          "notFound": "We could not find your number in the {register} register",
+          "failed": "We could not get your details from the {register} register",
+          "details": "Details from the {register} register"
+        },
+        "VIES": {
+          "found": "Your VAT number is valid according to VIES, the European VAT register",
+          "notFound": "Your VAT number is not valid according to VIES, the European VAT register",
+          "failed": "We could not check your VAT number with VIES, the European VAT register"
+        },
+        "GLEIF": {
+          "found": "We found your LEI at GLEIF, the international register of company numbers",
+          "failed": "We could not get your LEI from GLEIF, the international register of company numbers"
+        }
+      },
+      "viewApplication": "View your application",
+      "refuse": {
+        "action": "I won't sign",
+        "confirm": {
+          "title": "Refuse to sign this application?",
+          "noteLabel": "Reason",
+          "text": "You then no longer have access to the application. {name} is told and can invite someone else."
+        },
+        "done": "You won't sign this application."
+      }
+    },
+    "appStatus": {
+      "Created": {
+        "headline": "Finish your application",
+        "body": "Your application has been started but not yet activated. Complete your details and submit it when you're ready — you can still change the register identifier at this stage."
+      },
+      "InProgress": {
+        "headline": "Your application is not finished yet",
+        "body": "Your application has not been submitted yet. Complete the remaining steps and submit it so the register team can start the assessment."
+      },
+      "NeedsReview": {
+        "headline": "We have received your application",
+        "body": "Your request has been submitted and is queued for review by the register team. We'll email you as soon as there's an update — nothing is needed from you right now."
+      },
+      "SentBack": {
+        "headline": "More details needed",
+        "body": "Update your application based on the note below, then resubmit it."
+      },
+      "Approved": {
+        "headline": "Good news — your application has been approved",
+        "body": "Your organisation is now an active participant in the association register."
+      },
+      "Declined": {
+        "headline": "Your application was not approved",
+        "body": "This application did not meet the acceptance criteria."
+      },
+      "Cancelled": {
+        "headline": "You cancelled this application",
+        "body": "You withdrew this application, so it is no longer being processed. You can start a new one whenever you are ready."
+      },
+      "HolderDeclined": {
+        "headline": "The account holder did not recognise this application",
+        "body": "The holder of the account named in this application said it was not theirs, so it is no longer being processed. If you believe this is a mistake, contact the account holder. You can start a new application whenever you are ready."
+      },
+      "Archived": {
+        "headline": "Not proceeding this time",
+        "body": "This application will not go ahead for now. You are welcome to apply again later."
+      },
+      "waitingForSignatory": {
+        "headline": "Your application is waiting for the signatory",
+        "body": "{name} ({email}) checks the application, signs the terms and submits it.",
+        "expiredBody": "The invitation to {name} ({email}) has expired. Send a new one, so {name} can check and sign the request."
+      },
+      "cancelledByOther": {
+        "headline": "{name} cancelled this application",
+        "body": "The application is no longer being processed."
+      },
+      "sentBackWithSignatory": {
+        "body": "Update the application based on the note below. {name} then resubmits it."
+      },
+      "signatoryRefused": {
+        "headline": "{name} won't sign this application",
+        "body": "Invite someone else to sign, or sign yourself."
+      }
+    }
+  },
+  "documentPreview": {
+    "title": "Document preview",
+    "close": "Close",
+    "download": "Download",
+    "loadError": "This document could not be loaded.",
+    "notPreviewable": "This file type cannot be previewed here. Use Download to open it.",
+    "metaLine": "{type} · {size}",
+    "genericFileType": "FILE"
+  },
+  "evidenceDetails": {
+    "title": "Evidence details",
+    "badge": "EVIDENCE",
+    "close": "Close",
+    "noDetails": "No details recorded for this verification record.",
+    "fields": {
+      "registrationNumber": "Registration number",
+      "officialName": "Official name",
+      "statutoryName": "Statutory name",
+      "legalForm": "Legal form",
+      "establishmentNumber": "Establishment number",
+      "address": "Address",
+      "registrationStartDate": "Registration start date",
+      "registrationEndDate": "Registration end date",
+      "alternativeNames": "Alternative names",
+      "reason": "Reason",
+      "actingSubjectPseudonym": "Acting subject pseudonym",
+      "assuranceLevel": "Assurance level",
+      "claims": "Claims",
+      "documentId": "Document ID",
+      "evidenceHash": "Evidence hash",
+      "examinedEvidenceId": "Examined evidence ID",
+      "fileName": "File name",
+      "judgedAt": "Judged at",
+      "judgedBy": "Judged by",
+      "rationale": "Rationale",
+      "represents": "Represents",
+      "signedBy": "Accepted by",
+      "signerUserId": "Signer ID",
+      "version": "Version"
+    }
+  },
+  "evidence": {
+    "reasonCode": {
+      "NotFoundInRegister": "Not found in the register",
+      "RejectedByRegister": "Number rejected as invalid by the register"
+    },
+    "type": {
+      "KvkCheck": "KvK check",
+      "LeiCheck": "LEI check",
+      "VatCheck": "VAT check",
+      "VatValidation": "VAT validated with VIES",
+      "VatDerivation": "VAT number derived from the KBO number",
+      "DnsVerification": "Domain name verification",
+      "EmailVerification": "Email address verification",
+      "EHerkenning": "eHerkenning verification",
+      "EuidDerivation": "EUID derived from the business register",
+      "RegisterExtract": "Register extract",
+      "Mandate": "Uploaded document",
+      "RegisterExtractDocument": "Uploaded register extract",
+      "TermsAndConditionsSignature": "Terms & conditions signature",
+      "OnboardingApproval": "Accepted by the register",
+      "unknown": "Verification record"
+    },
+    "status": {
+      "Pending": "Pending",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Expired": "Expired"
+    },
+    "source": {
+      "Automatic": "Automatic",
+      "ByParticipant": "Provided by participant",
+      "ByAdmin": "Added by admin"
+    },
+    "sourceSelf": {
+      "Automatic": "Checked automatically",
+      "ByParticipant": "Provided by you"
+    },
+    "addedBy": "Added by {name}",
+    "addedByFormerUser": "Added by former user ({id})",
+    "addedByUnavailable": "Added by: name currently unavailable ({id})",
+    "uploadedBy": "Uploaded by {name}",
+    "uploadedByFormerUser": "Uploaded by former user ({id})",
+    "uploadedByUnavailable": "Uploaded by: name currently unavailable ({id})",
+    "acceptedBy": "Accepted by {name}",
+    "acceptedByFormerUser": "Accepted by former user ({id})",
+    "acceptedByUnavailable": "Accepted by: name currently unavailable ({id})"
+  },
+  "actor": {
+    "formerUser": "former user ({id})",
+    "unavailable": "name currently unavailable ({id})"
+  },
+  "participant": {
+    "brand": "Participant portal",
+    "signOut": "Sign out",
+    "nav": {
+      "overview": "Overview",
+      "profile": "Organisation",
+      "systems": "Systems",
+      "requests": "My applications",
+      "sectionOrg": "Organisation",
+      "sectionYou": "You",
+      "users": "Users"
+    },
+    "overview": {
+      "title": "Welcome back, {org}",
+      "titleAnonymous": "Welcome back",
+      "leadActive": "Your organisation is an active participant in the register.",
+      "leadSuspended": "Your organisation's participation in the register is currently suspended.",
+      "tiles": {
+        "profile": {
+          "title": "Organisation",
+          "body": "The information registered for your organisation, and what you can change.",
+          "cta": "View organisation"
+        },
+        "systems": {
+          "title": "Systems",
+          "body": "Registered systems that connect to the register.",
+          "cta": "View systems"
+        }
+      },
+      "informationRequest": {
+        "answer": "Answer",
+        "modalTitle": "Answer the question",
+        "label": "Your answer",
+        "document": "Add a document",
+        "send": "Send",
+        "cancel": "Cancel",
+        "missing": "Enter an answer.",
+        "sent": "Answer sent",
+        "failed": "Sending did not work. Try again."
+      }
+    },
+    "profile": {
+      "page": {
+        "title": "Organisation",
+        "lead": "The information registered for your organisation.",
+        "detailsFootnote": "If you would like to change details that cannot be edited here, please contact the ASR team."
+      },
+      "attentionOne": "1 item needs your attention",
+      "attentionMany": "{count} items need your attention",
+      "allCurrent": "Everything the register holds is current",
+      "verifiedOn": "Oldest verification: {date}",
+      "identifierStatus": {
+        "Pending": "Pending",
+        "Verified": "Verified",
+        "Rejected": "Rejected"
+      },
+      "sections": {
+        "basics": "Details",
+        "identifiers": "Identifiers",
+        "contacts": "Contact",
+        "status": "Status",
+        "verification": "Verification",
+        "documents": "Documents",
+        "systems": "Connected systems",
+        "basicsGeneral": "General",
+        "basicsAddress": "Address",
+        "basicsOther": "Other",
+        "company": "Company details",
+        "identification": "Identification",
+        "people": "Contacts"
+      },
+      "fields": {
+        "legalName": "Legal name",
+        "street": "Street",
+        "houseNumber": "House number",
+        "addition": "Addition",
+        "address": "Address",
+        "postalCode": "Postcode",
+        "city": "City",
+        "country": "Country",
+        "participantId": "Participant reference",
+        "status": "Status",
+        "signedOn": "Signed on",
+        "name": "Name",
+        "lastUpdated": "Last updated",
+        "howValidated": "How it was validated",
+        "website": "Website"
+      },
+      "contactType": {
+        "Primary": "Primary contact",
+        "Billing": "Billing contact",
+        "Technical": "Technical contact",
+        "Other": "Other contact"
+      },
+      "status": {
+        "activeSince": "Active participant since {date}",
+        "Active": {
+          "label": "Active participant",
+          "body": "{name} can share and access trade data with verified partners across the network."
+        },
+        "Suspended": {
+          "label": "Suspended",
+          "body": "Access to the network is paused. The register team can tell you what is needed to resume."
+        }
+      },
+      "terms": "Terms of participation",
+      "identifierScheme": {
+        "kvk": {
+          "name": "KvK-nummer",
+          "description": "Chamber of Commerce number, Netherlands"
+        },
+        "kbo": {
+          "name": "KBO-nummer",
+          "description": "Enterprise number (Crossroads Bank for Enterprises), Belgium"
+        },
+        "lei": {
+          "name": "LEI",
+          "description": "Legal Entity Identifier"
+        },
+        "euid": {
+          "name": "EUID",
+          "description": "European Unique Identifier"
+        }
+      },
+      "documentsView": "View",
+      "documentsDownload": "Download",
+      "documentsType": "Type",
+      "documentsSharedOn": "shared",
+      "empty": {
+        "contacts": "No contacts have been recorded yet. The register will add them once contact management opens.",
+        "systems": "No systems are connected yet. Add your first system to get started.",
+        "systemsHeading": "No systems registered yet",
+        "evidence": "No verification records for this item.",
+        "documents": "No documents have been uploaded yet."
+      },
+      "systemsPage": {
+        "title": "Systems",
+        "lead": "Registered systems that connect to the register.",
+        "search": "Search by name or system ID",
+        "actionFailed": "We couldn't complete that action. Nothing has changed — please try again."
+      },
+      "addSystem": "Add system",
+      "addSystemModal": {
+        "title": "Add a new system",
+        "body": "Your TMS, WMS or integration uses this system to connect to the network.",
+        "nameLabel": "System name",
+        "namePlaceholder": "e.g. Production TMS",
+        "submit": "Add system",
+        "submitting": "Adding...",
+        "cancel": "Cancel",
+        "noteLabel": "Note / reference",
+        "notePlaceholder": "e.g. Internal asset tag"
+      },
+      "notFound": {
+        "title": "This organisation is not available",
+        "body": "Either it does not exist, or it is not one of the organisations linked to your account."
+      },
+      "loading": "Loading your organisation…",
+      "viewSystem": "View system",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "actionFailed": "Action failed. Please try again.",
+      "suspendModal": {
+        "title": "Suspend {name}?",
+        "body": "Suspension is temporary. The participant's access is paused and its connected systems are suspended with the reason \"participant suspended\". The participant is notified by email. Reactivating later does not reactivate the systems — those must be reactivated manually.",
+        "confirm": "Suspend participant",
+        "confirming": "Suspending...",
+        "cancel": "Cancel",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why is this participant being suspended?"
+      },
+      "reactivateModal": {
+        "title": "Reactivate {name}?",
+        "body": "The participant regains access and is notified by email. Its connected systems stay suspended and must be reactivated manually by the participant. The reason is recorded in the log with your name.",
+        "confirm": "Reactivate participant",
+        "confirming": "Reactivating...",
+        "cancel": "Cancel",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why is this participant being reactivated?"
+      },
+      "activeSince": "Active since {date}",
+      "acceptedOn": "Accepted on {date}",
+      "documentSharedOn": "Shared on {date}",
+      "edit": {
+        "tradingName": "Trading name",
+        "locked": "To change the legal name, country or identification, contact the register team.",
+        "saved": "Company details saved",
+        "failed": "Saving failed. Your changes are still in the form."
+      },
+      "terminateModal": {
+        "title": "Terminate {name}?",
+        "body": "Termination is final. Its users lose access immediately and its systems are switched off. Its users, contacts and people with an open invitation get an email with the reason and the date.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why is this participant being terminated?",
+        "typeLabel": "Type {name} to confirm",
+        "confirm": "Terminate participation",
+        "confirming": "Terminating...",
+        "cancel": "Cancel"
+      },
+      "cancelTerminationModal": {
+        "title": "Cancel the termination of {name}?",
+        "body": "{name} stays suspended. Its users get an email that the termination is cancelled.",
+        "bodyActive": "{name} stays active. Its users get an email that the termination is cancelled.",
+        "confirm": "Cancel termination",
+        "confirming": "Cancelling...",
+        "cancel": "Keep termination"
+      }
+    },
+    "systemDetail": {
+      "loading": "Loading system details...",
+      "breadcrumb": {
+        "systems": "Systems"
+      },
+      "reasonHint": "The reason is shown in this system's Recent activity.",
+      "back": "Back to overview",
+      "archivedBanner": "This system is archived. It is kept for the record and can no longer be used.",
+      "notFound": {
+        "title": "System not found",
+        "body": "The system you are looking for does not exist or you do not have permission to view it."
+      },
+      "general": {
+        "title": "General information",
+        "nameLabel": "System name",
+        "systemIdLabel": "Internal system ID",
+        "noteLabel": "Note / reference"
+      },
+      "credentials": {
+        "title": "API Credentials",
+        "lead": "Use these credentials to authenticate your system with the network using the client credentials flow.",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "tokenEndpoint": "Token endpoint",
+        "clientIdCopied": "Copied client ID successfully",
+        "secretCopied": "Copied secret successfully",
+        "tokenEndpointCopied": "Copied token endpoint successfully",
+        "curlCopied": "Copied cURL example successfully",
+        "copyFailed": "Could not copy. Please try again.",
+        "copyClientId": "Copy client ID",
+        "copyClientSecret": "Copy client secret",
+        "copyTokenEndpoint": "Copy token endpoint",
+        "revoked": "Credentials revoked. This system is archived and can no longer authenticate.",
+        "suspendedNotice": "This system is suspended. Its credentials are rejected until it is unsuspended.",
+        "secretWithheld": "Withheld by suspension",
+        "secretWithheldCopyReason": "Withheld while your participant is suspended",
+        "secretHint": "Store the secret securely. Anyone who has it can act as this system.",
+        "exampleTitle": "How to use (curl example)",
+        "exampleToggleShow": "Show curl example",
+        "exampleToggleHide": "Hide curl example"
+      },
+      "archive": {
+        "title": "Archive system",
+        "lead": "Archiving a system will permanently disable its API credentials and remove it from your active systems. This action cannot be undone.",
+        "archivedLead": "This system is archived and its credentials have been revoked.",
+        "button": "Archive system",
+        "confirm": "Are you sure you want to archive this system? This will permanently disable its API credentials.",
+        "modalTitle": "Archive {name}?",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Why is this system being archived?",
+        "checkboxLabel": "I understand that archiving {name} permanently revokes its credentials and cannot be undone.",
+        "cancel": "Cancel",
+        "confirmButton": "Archive system",
+        "confirming": "Archiving…",
+        "reasonRequired": "Enter a reason for archiving this system.",
+        "ackRequired": "Tick this box to confirm you want to archive the system."
+      },
+      "errors": {
+        "update": "Failed to update system name. Please try again.",
+        "archive": "Failed to archive system. Please try again.",
+        "suspend": "Failed to suspend system. Please try again.",
+        "unsuspend": "Failed to unsuspend system. Please try again."
+      },
+      "suspend": {
+        "title": "System suspension",
+        "activeLead": "Suspension temporarily pauses a system's access to the network. The credentials stay valid but will be rejected during authentication until the system is unsuspended.",
+        "suspendedLead": "This system is currently suspended. It cannot authenticate until it is unsuspended.",
+        "suspendButton": "Suspend system",
+        "unsuspendButton": "Unsuspend system",
+        "confirm": "Are you sure you want to suspend this system? It will lose access to the network until unsuspended.",
+        "modalTitle": "Suspend {name}?",
+        "reasonLabel": "Reason for suspension",
+        "reasonPlaceholder": "Why is this system being suspended?",
+        "cancel": "Cancel",
+        "confirmButton": "Suspend system",
+        "confirming": "Suspending…",
+        "reasonRequired": "Enter a reason for suspending this system.",
+        "unsuspendReasonRequired": "Enter a reason for lifting the suspension.",
+        "unsuspendModalTitle": "Unsuspend {name}?",
+        "unsuspendLead": "Unsuspending restores the system's access to the network. Its credentials authenticate again straight away.",
+        "unsuspendReasonLabel": "Reason for unsuspension",
+        "unsuspendReasonPlaceholder": "Why is this system being unsuspended?",
+        "unsuspendConfirming": "Unsuspending…",
+        "associationSuspendedTooltip": "Only the association can lift this suspension."
+      },
+      "dates": {
+        "title": "Registration",
+        "created": "Registered on",
+        "suspended": "Suspended on",
+        "archived": "Archived on"
+      },
+      "audit": {
+        "title": "Recent activity",
+        "empty": "No activity recorded yet.",
+        "byAdmin": "by admin"
+      },
+      "participantSuspendedTooltip": "System management actions are locked while your organisation is suspended.",
+      "subline": {
+        "active": "Registered on {date} · connected to the network",
+        "activeNoDate": "Registered · connected to the network",
+        "suspended": "Suspended on {date} · access paused",
+        "suspendedNoDate": "Suspended · access paused",
+        "archived": "Archived on {date} · read-only",
+        "archivedNoDate": "Archived · read-only"
+      }
+    },
+    "orgChip": {
+      "ariaLabel": "Active organisation",
+      "deactivatedTip": "Your access to this organisation was deactivated."
+    },
+    "suspendedBanner": {
+      "title": "Your participation is suspended",
+      "body": "Your organisation's access to this register is currently suspended. You cannot use register services while the suspension is in place. Contact your association register team to discuss the next steps for your organisation."
+    },
+    "users": {
+      "title": "Users",
+      "lead": "Users and invitations of {organisation}",
+      "you": "You",
+      "columns": {
+        "user": "Name",
+        "role": "Role",
+        "status": "Status",
+        "joined": "Joined",
+        "signals": "Signals"
+      },
+      "emptyTitle": "No other users yet",
+      "empty": "Invited colleagues appear here.",
+      "unavailableTitle": "Users not available",
+      "unavailable": "The users of this participant cannot be shown yet.",
+      "actions": {
+        "changeRole": "Change roles",
+        "changeOwnRole": "Change my roles",
+        "changeRoleHint": "Participant admin, IT responsible or Signatory",
+        "deactivate": "Deactivate",
+        "deactivateHint": "Loses access to this participant",
+        "resendInvitation": "Resend invitation",
+        "resendInvitationHint": "Edit the name, email and role",
+        "revokeInvitation": "Revoke invitation",
+        "revokeInvitationHint": "The invitation link stops working",
+        "inviteAgain": "Invite again",
+        "inviteAgainHint": "Edit the name, email and role",
+        "reactivate": "Reactivate",
+        "reactivateHint": "Gets access again, with their current roles",
+        "byAssociation": "Deactivated by the association",
+        "lastAdmin": "Last active participant admin",
+        "self": "Your own account",
+        "suspended": "Not available while your organisation is suspended"
+      },
+      "deactivated": "Deactivated {date}",
+      "deactivatedWithReason": "Deactivated {date}: {reason}",
+      "deactivateReason": {
+        "label": "Reason",
+        "placeholder": "For example: left the company",
+        "missing": "Enter a reason"
+      },
+      "inviteButton": "Invite user",
+      "invite": {
+        "title": "Invite user",
+        "description": "An invitation email goes to this address.",
+        "resendDescription": "A new invitation email goes to this address. The old link then stops working.",
+        "again": "This person is already invited, send again?",
+        "reactivate": "This person is deactivated, reactivate?",
+        "sendAgain": "Send again",
+        "fullName": "Full name",
+        "email": "Email address",
+        "emailPlaceholder": "name{'@'}company.com",
+        "role": "Role",
+        "roleHint": {
+          "PARTICIPANT_ADMIN": "Manages the participant’s details, users and roles",
+          "IT_RESPONSIBLE": "Registers and manages the participant’s systems",
+          "SIGNATORY": "Signs for the participant"
+        },
+        "send": "Send invitation",
+        "sending": "Sending…",
+        "cancel": "Cancel",
+        "errors": {
+          "nameMissing": "Enter a name",
+          "emailMissing": "Enter an email address",
+          "emailInvalid": "Enter a valid email address",
+          "alreadyUser": "Already a user of {organisation}",
+          "alreadyInvited": "Already invited",
+          "roleMissing": "Choose a role",
+          "failed": "The invitation was not sent. Try again."
+        }
+      },
+      "details": {
+        "open": "Show details of {name}",
+        "close": "Close",
+        "general": "General information",
+        "name": "Name",
+        "email": "Email address",
+        "role": "Role",
+        "status": "Status",
+        "invitedBy": "Invited by",
+        "invitedOn": "Invited on",
+        "acceptedOn": "Accepted on",
+        "deactivatedBy": "Deactivated by",
+        "deactivatedOn": "Deactivated on",
+        "deactivationReason": "Reason",
+        "reactivatedBy": "Reactivated by",
+        "reactivatedOn": "Reactivated on",
+        "history": "Activity",
+        "noActivity": "No activity yet.",
+        "events": {
+          "ONBOARDED": "Set up during onboarding",
+          "ONBOARDED_ROLE": "Became {role} during onboarding",
+          "INVITED": "Invited",
+          "INVITED_ROLE": "Invited as {role}",
+          "ACCEPTED": "Invitation accepted",
+          "EXPIRED": "Invitation expired",
+          "REVOKED": "Invitation revoked",
+          "ROLE_CHANGED": "Role changed",
+          "ROLE_CHANGED_ROLE": "Role changed to {role}",
+          "ROLE_CHANGED_FROM": "Role changed from {previous} to {role}",
+          "INVITATION_RESENT": "Invitation sent again",
+          "DEACTIVATED": "Deactivated",
+          "REACTIVATED": "Reactivated",
+          "PASSWORD_RESET": "Password reset forced"
+        }
+      },
+      "confirm": {
+        "cancel": "Cancel",
+        "changeRole": "{name}’s access changes. They get an email about it.",
+        "changeOwnRole": "Your access changes. You get an email about it.",
+        "deactivate": "{name} loses access to {organisation} within a few minutes and gets an email about it. Only participant admins and signatories see the reason; the email does not include it.",
+        "revokeInvitation": "The invitation link for {name} will stop working.",
+        "reactivate": "{name} gets access to {organisation} again, with their current roles, and gets an email about it.",
+        "roles": "Roles",
+        "roleMissing": "Choose at least one role"
+      },
+      "notice": {
+        "changeRole": "Roles of {name} changed",
+        "deactivate": "{name} deactivated",
+        "invite": "Invitation sent to {name}",
+        "revokeInvitation": "Invitation for {name} revoked",
+        "reactivate": "{name} reactivated",
+        "failed": "That did not work. Try again."
+      }
+    }
+  },
+  "onboarding": {
+    "evaluation": {
+      "address": {
+        "line1-present": "Registered office address is present"
+      },
+      "identifier": {
+        "alias-scheme": "Valid registration number for the intake country",
+        "available": "This company is not yet a participant",
+        "present": "Business registration number is present",
+        "vat-valid": "VAT number is valid",
+        "kvk": {
+          "verified": "KvK number is verified"
+        },
+        "kbo": {
+          "verified": "KBO/BCE number is verified"
+        },
+        "euid": {
+          "verified": "EUID is verified"
+        },
+        "lei": {
+          "verified": "LEI is verified"
+        },
+        "verified": "Registration number is verified"
+      },
+      "register": {
+        "active": "Company is active in the business register",
+        "entry-present": "Company entry is present in the business register",
+        "manual-judgement": "Manual review of register data",
+        "name-match": "Company name matches the register",
+        "no-blocked-writes": "No conflicts found during enrichment",
+        "vat-valid": "VAT number is valid"
+      },
+      "terms": {
+        "signatory-authorized": "Signatory is authorised to represent the company",
+        "signatory-authorized-eherkenning": "Signatory is authorised through eHerkenning",
+        "signatory-authorized-mandate": "Signatory is authorised through a mandate",
+        "signature-accepted": "Terms and conditions signature is accepted",
+        "signed": "Terms and conditions are signed"
+      },
+      "verification-on-file": "A matched eHerkenning verification or a mandate document is on file",
+      "decision": {
+        "valid-registered-company": "Company registration is valid",
+        "contact-person-identity": "Identity of the contact person",
+        "terms-and-conditions-accepted": "Terms & conditions signed",
+        "registration-confirmed": "Company registration confirmed"
+      }
+    },
+    "validation": {
+      "applicantEmail": {
+        "email": "must be a valid email address"
+      },
+      "enterpriseNumber": {
+        "notNull": "must not be null",
+        "pattern": "must be 10 digits (dots optional)",
+        "checksum": "{enterpriseNumber} is not a valid enterprise number"
+      },
+      "identifiers": {
+        "notEmpty": "must name at least one identifier",
+        "notNull": "must not be null"
+      },
+      "kvkNumber": {
+        "notNull": "must not be null",
+        "pattern": "must be 8 digits",
+        "patternValue": "{kvkNumber} must be 8 digits"
+      },
+      "registerCourt": {
+        "notBlank": "must not be blank"
+      },
+      "registerIdentifier": {
+        "incomplete": "register court, type and number must be given together, none of them blank"
+      },
+      "registerNumber": {
+        "notNull": "must not be null",
+        "pattern": "must be digits",
+        "patternValue": "{registerNumber} must be digits"
+      },
+      "registerType": {
+        "notNull": "must not be null",
+        "pattern": "must be one of HRA, HRB, GnR, PR, VR, GsR"
+      },
+      "isoCountryCode": "must be a two-letter ISO country code, e.g. NL",
+      "address": {
+        "postalCode": {
+          "pattern": "must be a valid postal code"
+        }
+      },
+      "judgementVerdict": {
+        "notNull": "must not be null"
+      },
+      "resolvableRegisterCourt": "must be a Registergericht that resolves to a BRIS/EUID court code",
+      "website": {
+        "noWhitespace": "must not contain whitespace",
+        "url": "must be a web address such as www.example.com or https://example.com"
+      }
+    },
+    "request": {
+      "activeParticipantExists": "A participant with {label} {identifier} already exists.",
+      "duplicateInProgress": "An onboarding request with {label} {identifier} is already in progress.",
+      "previouslyTerminated": "There was an earlier participant with {label} {identifier}; its participation was terminated.",
+      "registerEntry": "register entry"
+    }
+  },
+  "enrichment": {
+    "awaitingStep": "waiting for {step}",
+    "stepNotConfigured": "no enrichment step is configured for this",
+    "names": {
+      "ViesEnricher": "VIES VAT check",
+      "NlEuidEnricher": "NL EUID lookup",
+      "BeEuidEnricher": "BE EUID lookup",
+      "BeVatEnricher": "BE VAT derivation",
+      "GleifEnricher": "GLEIF (LEI) lookup",
+      "BeKboEnricher": "KBO/BCE register lookup",
+      "NlKvkEnricher": "KvK register lookup",
+      "unknown": "Enrichment step"
+    },
+    "errors": {
+      "vies-ms-unavailable": "VIES member state service is currently unavailable; try again later.",
+      "vies-service-unavailable": "VIES service is currently unavailable; try again later.",
+      "vies-service-busy": "VIES service is busy; try again later.",
+      "vies-timeout": "VIES service timed out; try again later.",
+      "vies-invalid-input": "The provided VAT number is invalid or formatted incorrectly.",
+      "vies-interrupted": "VIES check was interrupted; try again later.",
+      "vies-check-failed": "The VIES VAT check could not be completed.",
+      "unknown": "This step could not be completed."
+    }
+  },
+  "errors": {
+    "bulk-import-header-mismatch": {
+      "default": "The columns don't match the template. Download the template again and don't rename, reorder, add or remove columns."
+    },
+    "bulk-import-invalid-workbook": {
+      "default": "This file isn't a valid .xlsx workbook."
+    },
+    "bulk-import-missing-file": {
+      "default": "No file was uploaded. Choose an .xlsx file and try again."
+    },
+    "bulk-import-missing-header": {
+      "default": "The sheet has no header row."
+    },
+    "bulk-import-row-too-wide": {
+      "default": "Row {row} has data beyond the last template column."
+    },
+    "bulk-import-multiple-sheets": {
+      "default": "The workbook must contain exactly one sheet."
+    },
+    "bulk-import-too-many-rows": {
+      "default": "The sheet contains too many rows."
+    },
+    "bulk-import-upload-too-large": {
+      "default": "The upload exceeds the maximum allowed file size.",
+      "withLimit": "The upload exceeds the maximum allowed file size of {maxSize}."
+    },
+    "upstream-timeout": {
+      "default": "The server did not answer in time. Your action may still have been processed; check before you try again."
+    },
+    "upstream-unreachable": {
+      "default": "The server cannot be reached right now. Please try again later."
+    },
+    "approval-blocked": {
+      "default": "You cannot approve this request since there are issues that must be resolved: {blockers}"
+    },
+    "enrichment-incomplete": {
+      "default": "The onboarding request is incomplete and cannot be submitted: {blockers}"
+    },
+    "marker-already-applied": {
+      "default": "This action was already applied.",
+      "flag": "This request is already flagged.",
+      "unflag": "This request is already unflagged."
+    },
+    "marker-not-applicable": {
+      "default": "This action cannot be applied right now.",
+      "delete": "This request cannot be permanently deleted until it is archived.",
+      "remind": "This request is closed, so the applicant has nothing left to act on."
+    },
+    "send-back-blocked": {
+      "default": "This request cannot be sent back: the applicant cannot change a rejected identifier. Decline the request instead."
+    },
+    "account-provisioning-failed": {
+      "default": "The applicant's account could not be set up. Please try again later."
+    },
+    "active-participant-exists": {
+      "default": "An active participant with this identifier already exists."
+    },
+    "bulk-import-validation": {
+      "default": "The file contains rows with errors. Fix the rows listed and upload it again."
+    },
+    "cross-site-request": {
+      "default": "The request was blocked because it did not come from this site. Reload the page and try again."
+    },
+    "decision-override-blocked": {
+      "default": "This decision cannot be overridden: {blockers}"
+    },
+    "disallowed-mime-type": {
+      "default": "This file type is not allowed."
+    },
+    "document-not-found": {
+      "default": "The document could not be found."
+    },
+    "document-too-large": {
+      "default": "The document is too large."
+    },
+    "duplicate-request": {
+      "default": "A request for this organisation is already in progress."
+    },
+    "duplicate-terms-and-conditions-version": {
+      "default": "This version of the terms and conditions already exists."
+    },
+    "eherkenning-key-source-unavailable": {
+      "default": "The eHerkenning sign-in cannot be checked right now. Please try again in a few minutes."
+    },
+    "eherkenning-token": {
+      "default": "The eHerkenning sign-in could not be verified. Please sign in again."
+    },
+    "expiry-policy-violation": {
+      "default": "The expiry date does not meet the policy for this document type."
+    },
+    "identifier-already-held": {
+      "default": "This identifier is already held by another participant."
+    },
+    "illegal-attribute-transition": {
+      "default": "This action is not possible for the attribute in its current status."
+    },
+    "illegal-evidence-transition": {
+      "default": "This action is not possible for the evidence in its current status."
+    },
+    "illegal-transition": {
+      "default": "This action is not possible for the request in its current status."
+    },
+    "insufficient-assurance": {
+      "default": "The assurance level of your sign-in is not sufficient for this action."
+    },
+    "invalid-override": {
+      "default": "This override is not valid."
+    },
+    "member-of-suspended-participant": {
+      "default": "Your organisation is suspended, so its systems cannot be changed. Contact the association administrator."
+    },
+    "missing-kvk-number": {
+      "default": "Your eHerkenning sign-in did not include a KvK number, so it cannot be matched to this organisation. Please sign in with an eHerkenning means that carries the organisation's KvK number."
+    },
+    "not-editable": {
+      "default": "This request can no longer be edited."
+    },
+    "override-reason-required": {
+      "default": "A reason is required for this override."
+    },
+    "ownership-denied": {
+      "default": "You do not have access to this item."
+    },
+    "participant-busy": {
+      "default": "Another change to this organisation or its systems is still in progress. Try again in a moment."
+    },
+    "participant-suspended": {
+      "default": "This organisation is suspended. Reactivate it before registering a system or lifting a system's suspension."
+    },
+    "reason-required": {
+      "default": "Please give a reason for this assessment."
+    },
+    "single-request-validation": {
+      "default": "The request is not valid. Check the fields and try again."
+    },
+    "system-archived": {
+      "default": "This system is archived and cannot be changed."
+    },
+    "system-suspended-by-association": {
+      "default": "This system was suspended by the association. Only an association administrator can lift the suspension."
+    },
+    "terms-and-conditions-invalid-upload": {
+      "default": "This terms and conditions upload is not valid."
+    },
+    "terms-and-conditions-not-published": {
+      "default": "The terms and conditions are not published."
+    },
+    "terms-and-conditions-unsupported-media-type": {
+      "default": "This terms and conditions file type is not supported. Upload a PDF."
+    },
+    "terms-and-conditions-version-not-found": {
+      "default": "This version of the terms and conditions could not be found."
+    }
+  },
+  "common": {
+    "breadcrumb": "Breadcrumb",
+    "signingIn": "Signing you in…",
+    "save": "Save",
+    "saving": "Saving...",
+    "loading": "Loading...",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "copy": "Copy",
+    "archiving": "Archiving...",
+    "archived": "Archived",
+    "form": {
+      "required": "Required",
+      "optional": "(optional)"
+    },
+    "errors": {
+      "fieldRequired": "This field is required.",
+      "summaryTitle": "Some details still need attention:",
+      "legalNameTooLong": "The organisation name must be at most {max} characters.",
+      "applicantNameNotBlank": "The representative's name is required.",
+      "applicantNameTooLong": "The representative's name must be at most {max} characters.",
+      "addressStreetTooLong": "The street name must be at most {max} characters.",
+      "addressHouseNumberTooLong": "The house number must be at most {max} characters.",
+      "addressAdditionTooLong": "The addition must be at most {max} characters.",
+      "addressPostalCodeTooLong": "The postal code must be at most {max} characters.",
+      "addressCityTooLong": "The city name must be at most {max} characters.",
+      "postalCodePattern": "Enter a valid postal code (e.g. {example}).",
+      "emailDomainMissing": "Enter an email address with a domain, e.g. name{'@'}organisation.com.",
+      "websiteTooLong": "The website must be at most {max} characters."
+    },
+    "reveal": "Reveal",
+    "hide": "Hide",
+    "serviceUnavailable": {
+      "title": "Service unavailable",
+      "body": "We can't reach the register right now. Please try again in a moment.",
+      "retry": "Retry"
+    },
+    "showAll": "Show all ({count})",
+    "showLess": "Show less"
+  },
+  "importTask": {
+    "running": "Importing {total} request… | Importing {total} requests…",
+    "moreRunning": "(+{n} more running)",
+    "details": "Details",
+    "hideDetails": "Hide",
+    "dismiss": "Dismiss",
+    "steps": {
+      "checked": "{total} row checked | {total} rows checked",
+      "importing": "Importing",
+      "done": "Done"
+    },
+    "invitations": "Invitations are being sent to the contacts.",
+    "outcomes": {
+      "bulkImport": {
+        "succeeded": {
+          "headline": "{count} request imported | {count} requests imported"
+        },
+        "rowsRejected": {
+          "headline": "Import failed — nothing was imported."
+        },
+        "identityServiceUnavailable": {
+          "headline": "Import failed — nothing was imported.",
+          "detail": "The account service did not respond; upload the file again later."
+        }
+      },
+      "backgroundTask": {
+        "failed": {
+          "headline": "Import failed — nothing was imported.",
+          "detail": "Upload the file again."
+        },
+        "outcomeUnknown": {
+          "headline": "The outcome of this import is unknown.",
+          "detail": "Check the request list before uploading again."
+        }
+      }
+    }
+  },
+  "calendar": {
+    "chooseDate": "Choose a date",
+    "chooseMonth": "Choose a month",
+    "chooseYear": "Choose a year",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "prevDecade": "Previous decade",
+    "nextDecade": "Next decade"
+  },
+  "filters": {
+    "activeCount": "{count} active",
+    "clearAll": "Clear all",
+    "clearSearch": "Clear search",
+    "removeChip": "Remove filter {name}",
+    "chip": {
+      "kpiName": "Card",
+      "datePreset": {
+        "last7": "last 7 days",
+        "last30": "last 30 days"
+      },
+      "dateRange": "{from} – {to}",
+      "dateOpen": "…"
+    },
+    "country": {
+      "unknown": "Unknown"
+    },
+    "date": {
+      "periodTitle": "Period",
+      "preset": {
+        "all": "Any time",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "day": "One day",
+        "custom": "Custom period"
+      },
+      "now": "now"
+    },
+    "sort": {
+      "ascending": "sorted ascending",
+      "descending": "sorted descending"
+    },
+    "optionSearch": {
+      "participantPlaceholder": "Search participant",
+      "noMatch": "Nothing found"
+    }
+  },
+  "assessment": {
+    "card": {
+      "title": "Assessments",
+      "start": "Reassess",
+      "startOpen": "A reassessment is already running. Click to open it.",
+      "startFailed": "Could not start the reassessment.",
+      "columns": {
+        "date": "Date",
+        "by": "By",
+        "outcome": "Outcome",
+        "changes": "Changes"
+      },
+      "changes": "None | {n} change | {n} changes",
+      "view": "View",
+      "incomplete": "Decided with incomplete checks: {sources}"
+    },
+    "outcome": {
+      "Admitted": "Admitted",
+      "NoAction": "No action needed",
+      "Suspended": "Suspended",
+      "Reactivated": "Reactivated",
+      "Terminated": "Terminated"
+    },
+    "state": {
+      "Running": "Running",
+      "Interrupted": "Interrupted",
+      "Open": "Open",
+      "InfoRequested": "Information requested",
+      "InfoAnswered": "Answer received"
+    },
+    "head": {
+      "started": "Reassessment started {date}",
+      "title": "Reassessment: {name}"
+    },
+    "baseline": {
+      "Admission": "Compared with the admission of {date}",
+      "Reassessment": "Compared with the assessment of {date}"
+    },
+    "changed": "Changed",
+    "was": "Was: {value}",
+    "source": "{source}, {date}",
+    "override": "Overridden by {by} · “{reason}”",
+    "progress": {
+      "resume": "Resume"
+    },
+    "decision": {
+      "noAction": "No action needed",
+      "requestInfo": "Request information from participant",
+      "reactivate": "Reactivate",
+      "suspend": "Suspend"
+    },
+    "modal": {
+      "noAction": {
+        "title": "No action needed",
+        "text": "The assessment of {name} is closed. Status and access stay the same.",
+        "confirm": "Close",
+        "noteLabel": "Reason",
+        "textSuspended": "The assessment of {name} is closed. The participant stays suspended."
+      },
+      "requestInfo": {
+        "title": "Request information from participant",
+        "text": "{name} sees this text on their home page and gets an email.",
+        "confirm": "Send",
+        "noteLabel": "What do you need?",
+        "to": "To: {name}",
+        "needsDocument": "The participant must send a document"
+      },
+      "newData": "The new register data goes to the participant’s page."
+    },
+    "banner": {
+      "infoRequested": "Information requested from participant",
+      "line": "By {actor} on {date} · “{text}”",
+      "infoAnswered": "Participant answered",
+      "incomplete": "Decided with incomplete checks: no answer from {sources}."
+    },
+    "toast": {
+      "closed": "Assessment of {name} closed",
+      "infoRequested": "Question sent to {name}"
+    },
+    "title": "Reassessment",
+    "breadcrumb": "Reassessment {date}",
+    "summary": {
+      "running": "Running checks",
+      "runningLine": "{sources} are queried again.",
+      "interrupted": "Checks interrupted",
+      "interruptedLine": "Not every source was queried. Resume to fetch the rest.",
+      "fails": "Does not pass",
+      "sourceFailed": "Not every source answered",
+      "noChanges": "No changes",
+      "changes": "{n} change | {n} changes",
+      "changesLine": "See {fields}.",
+      "failedLine": "Does not pass: {fields}.",
+      "expiredLine": "Expired: {fields}.",
+      "missingLine": "Missing: {fields}."
+    },
+    "message": {
+      "by": "{actor}, {date}"
+    },
+    "new": "New"
+  }
+}

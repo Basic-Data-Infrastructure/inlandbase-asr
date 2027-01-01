@@ -1,0 +1,54 @@
+{
+  "name": "asr-design-system",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
+  "scripts": {
+    "generate:api": "openapi-typescript openapi/openapi.json -o src/data/api-types.gen.d.ts",
+    "prestorybook": "npm run generate:api",
+    "storybook": "storybook dev -p 6009 --no-open",
+    "prebuild-storybook": "npm run generate:api",
+    "build-storybook": "storybook build",
+    "pretypecheck": "npm run generate:api",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.5",
+    "@fontsource/ibm-plex-sans": "^5.2.5",
+    "@primeuix/themes": "^2.0.3",
+    "@tailwindcss/vite": "^4.1.5",
+    "openapi-fetch": "^0.17.0",
+    "pinia": "^3.0.1",
+    "primeicons": "^8.0.0",
+    "primevue": "^4.2.5",
+    "tailwindcss": "^4.1.5",
+    "vue": "^3.5.13",
+    "vue-i18n": "^11.4.6",
+    "vue-router": "^4.6.4"
+  },
+  "overrides": {
+    "storybook": {
+      "@vitest/expect": "4.1.12",
+      "@vitest/spy": "4.1.12"
+    },
+    "glob": "^14.0.2",
+    "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^10.6.2",
+    "@storybook/addon-docs": "^10.6.2",
+    "@storybook/vue3-vite": "^10.6.2",
+    "@tsconfig/node22": "^22.0.0",
+    "@types/node": "^22.13.9",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/tsconfig": "^0.7.0",
+    "openapi-typescript": "^7.13.0",
+    "storybook": "^10.6.2",
+    "typescript": "~5.8.0",
+    "vite": "^6.2.1",
+    "vue-tsc": "^2.2.8"
+  }
+}
