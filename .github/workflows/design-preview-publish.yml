@@ -1,0 +1,122 @@
+# design-preview-publish: builds the portals' mock builds and the Storybooks from main, plus every open design pull
+# request labelled design-review or design-approved, and publishes them to design.preview.inlandbase.com, behind the
+# Microsoft sign-in (tools/design-preview/).
+#
+# A designer publishes a design by labelling its pull request: it lands on a fixed path, /designs/<pr>/, of the one
+# site. Each run rebuilds the whole site from the labels as they are at that moment; a design whose label is removed,
+# or whose pull request is closed, drops out.
+#
+# The site has ONE publisher at a time, because each deploy replaces the whole site. CNCL-BDI publishes it until
+# DESIGN_PREVIEW_SWA_TOKEN is set here; switch its workflow off at the same moment.
+#
+# A labelled pull request's code is built without review. Within the job:
+# - pull_request_target runs this file as it is on main, never the pull request's copy; only one into main starts a
+#   run, because one into another branch would run that branch's copy;
+# - a fork's pull request is never built (checkout-designs.sh), and only people with triage rights can label;
+# - the checkout keeps no credentials, and no step that holds a token runs a design's code;
+# - build.sh builds each design in throwaway containers: the install runs no scripts and reaches only the npm
+#   registry, and the build, where the design's code does run, has no network and sees only its own checkout and
+#   output folder;
+# - the deploy token is a secret of the design-preview environment, which admits only main, and reaches only the
+#   deploy step.
+#
+# A pull request that touches the inputs builds the site without designs as a check, and deploys nothing.
+name: design-preview-publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - asr-participant-portal/src/main/webui/**
+      - asr-admin-portal/src/main/webui/**
+      - keycloak-theme/**
+      - tools/design-preview/**
+      - .github/workflows/design-preview-publish.yml
+  pull_request:
+    paths:
+      - asr-participant-portal/src/main/webui/**
+      - asr-admin-portal/src/main/webui/**
+      - keycloak-theme/**
+      - tools/design-preview/**
+      - .github/workflows/design-preview-publish.yml
+  pull_request_target:
+    types: [labeled, unlabeled, synchronize, reopened, closed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    # pull_request_target fires for every pull request; only one into main that has, or just lost, a design label matters.
+    if: >-
+      github.event_name != 'pull_request_target'
+      || (github.event.pull_request.base.ref == 'main'
+          && (startsWith(github.event.label.name, 'design-')
+              || contains(toJSON(github.event.pull_request.labels.*.name), '"design-')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Holds DESIGN_PREVIEW_SWA_TOKEN. Not for the pull_request check, which deploys nothing and whose ref the
+    # environment would refuse.
+    environment: ${{ github.event_name != 'pull_request' && 'design-preview' || '' }}
+    permissions:
+      contents: read
+      packages: read
+      pull-requests: read
+    # A site run rebuilds everything from the current labels, so the latest pending run is enough; one in progress is
+    # left to finish rather than cut off mid-deploy, and two deploys never overlap. A check only needs its latest commit.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'site' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      # For pull_request_target this is main, not the pull request: its code only arrives as a design below.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # Main's portals and theme read BDI Core's packages from GitHub Packages, which asks for a token even for public
+      # packages (their .npmrc).
+      - name: Install the portals' and the Keycloak theme's dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          npm ci --prefix asr-participant-portal/src/main/webui
+          npm ci --prefix asr-admin-portal/src/main/webui
+          # yarn 1, as keycloak-theme/pom.xml installs; the registry named so the npmjs-pinned lockfile is not rewritten.
+          npx --yes yarn@1.22.22 --cwd keycloak-theme install --frozen-lockfile --registry https://registry.npmjs.org
+
+      # Fetches the designs and runs none of their code.
+      - name: Check out the labelled designs
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESIGNS_DIR: ${{ runner.temp }}/designs
+        run: tools/design-preview/checkout-designs.sh
+
+      - name: Assemble the site
+        env:
+          # The .npmrc files name it, and npm warns when it is unset; nothing is fetched with it here.
+          NODE_AUTH_TOKEN: ""
+          SITE_DIR: ${{ runner.temp }}/design-preview-site
+          DESIGNS_FILE: ${{ github.event_name != 'pull_request' && format('{0}/designs/designs.json', runner.temp) || '' }}
+        run: tools/design-preview/build.sh
+
+      # The token is passed in this step's environment only and never written to disk.
+      # --swa-config-location: left to search, the CLI looks for staticwebapp.config.json from its working directory
+      # down and can find another site's. The deploy binary refuses a working directory inside the folder it uploads.
+      - name: Deploy to Azure Static Web Apps
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          SWA_TOKEN: ${{ secrets.DESIGN_PREVIEW_SWA_TOKEN }}
+        run: |
+          if [ -z "$SWA_TOKEN" ]; then
+            echo "::notice::DESIGN_PREVIEW_SWA_TOKEN is not set; site assembled but not deployed"
+            exit 0
+          fi
+          site="$RUNNER_TEMP/design-preview-site"
+          npx --yes @azure/static-web-apps-cli@2.0.10 deploy "$site" --swa-config-location "$site" \
+            --deployment-token "$SWA_TOKEN" --env production
