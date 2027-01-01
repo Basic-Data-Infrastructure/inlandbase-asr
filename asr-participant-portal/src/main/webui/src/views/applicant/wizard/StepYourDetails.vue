@@ -164,19 +164,24 @@ const address = computed<Address>({
 /** The address field's parts that are required; one message on the field covers them all. */
 const ADDRESS_REQUIRED = ['street', 'houseNumber', 'postalCode', 'city'] as const
 /**
- * The separate address fields, for an address the search cannot find. They open when a search finds nothing and
- * close when an address is picked from the list. Then each field carries its own message.
+ * The separate address fields, for an address that is not in the list. They open when a search finds nothing or
+ * when typed text is left unpicked, and close when an address is picked from the list. Then each field carries its own message.
  */
 const manualAddress = ref(false)
+/** Whether the last search found addresses: the message then asks to pick one, instead of saying there is none. */
+const addressFound = ref(true)
 function onAddressSearched(count: number): void {
+  addressFound.value = count > 0
   if (count === 0) manualAddress.value = true
 }
 const addressError = computed(() =>
   manualAddress.value ? undefined : ADDRESS_REQUIRED.map((field) => requiredErrors[field]).find(Boolean),
 )
-/** Under the search field while the separate fields are open: the search could not find the address. */
-const addressNotFound = computed(() =>
-  manualAddress.value ? t('applicant.apply.yourDetails.addressSearch.notFound') : undefined,
+/** Under the search field while the separate fields are open: why they opened. */
+const manualAddressReason = computed(() =>
+  manualAddress.value
+    ? t(`applicant.apply.yourDetails.addressSearch.${addressFound.value ? 'notPicked' : 'notFound'}`)
+    : undefined,
 )
 /** Whether the optional addition is longer than the register accepts. */
 const additionTooLong = computed(() => form.value.addition.trim().length > HOUSE_NUMBER_MAX_LENGTH)
@@ -698,7 +703,7 @@ function onIdFieldInput(field: IdFieldConfig): void {
              matching addresses; picking one fills street, house number, addition, postcode and city at once. -->
         <FormField
           :label="t('applicant.apply.yourDetails.registeredAddress')"
-          :error="addressError ?? addressNotFound"
+          :error="addressError ?? manualAddressReason"
           error-testid="error-address"
         >
           <div :ref="registerAddressInput" class="contents">
@@ -708,7 +713,7 @@ function onIdFieldInput(field: IdFieldConfig): void {
               :label="t('applicant.apply.yourDetails.registeredAddress')"
               testid="field-address"
               required
-              :invalid="Boolean(addressError ?? addressNotFound)"
+              :invalid="Boolean(addressError ?? manualAddressReason)"
               :readonly="lookupState === 'checking'"
               :placeholder="t('applicant.apply.yourDetails.addressSearch.placeholder')"
               :empty-message="t('applicant.apply.yourDetails.addressSearch.empty')"
@@ -720,12 +725,13 @@ function onIdFieldInput(field: IdFieldConfig): void {
               @blur="manualAddress || validateAddress()"
               @change="onAddressChange"
               @searched="onAddressSearched"
+              @unpicked="manualAddress = true"
               @picked="manualAddress = false"
             />
           </div>
         </FormField>
 
-        <!-- The address in separate fields, when the search cannot find it: street | house number + addition,
+        <!-- The address in separate fields, when it is not picked from the list: street | house number + addition,
              postcode | city. Street, house number, postcode and city are required, the addition is optional. -->
         <div v-if="manualAddress" data-testid="manual-address" class="grid grid-cols-1 gap-x-4 gap-y-4 desktop:col-span-2 desktop:grid-cols-2">
           <FormField

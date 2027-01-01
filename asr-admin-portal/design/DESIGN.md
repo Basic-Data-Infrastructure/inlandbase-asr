@@ -53,7 +53,9 @@ and no done line; step 0 just turns green.
   loaded; only the first is open. Picking a kind changes nothing else: the card stays open and where it is, showing
   the picked tag and "Telt voor: …" (closing or moving it on a pick read as confusing). No "is nu <kind> · Ongedaan
   maken" line: step 0's progress already says how far sorting is, and undoing is just clicking the picked tag again.
-  A closed card shows its kind as a tag, or "Geen soort" in red. Only the picked tag carries a tick.
+  The bar beside the panel drags it down to 28rem; undragged it is at least 38rem.
+  A closed card shows its kind as a tag, or "Geen soort" in red. In a narrow card the tag is only its coloured
+  icon, with the name in a tooltip, so the tag, the status and the arrow stay on the name's line. Only the picked tag carries a tick.
 - **Rename by double-click** on a document's name in the panel: the name turns into a field with the name selected
   and its extension kept; Enter or leaving the field saves, Escape cancels. A single click on the name does not fold
   the card. Backend ask: a write to rename a document (the mock keeps the name for this visit only).
@@ -245,6 +247,9 @@ COMP-1766) are a **proposal**, not yet an agreed design.
 - Suspending pauses the participant's access and **cascades to its systems**: they are suspended with the reason
   "participant suspended". The participant is told by email.
 - **Reactivating does not reactivate the systems**: an admin reactivates them by hand (milestone 1).
+- **Open reassessments** show in three places: a blue mark in the list's Signals column, "Open herbeoordeling" in the
+  Signals filter, and a card on the dashboard under the two work cards. The card lists the five that are open longest;
+  a row opens the reassessment, and its link opens the filtered list. With none open the card is not there.
 
 ### Participant details
 
@@ -256,12 +261,14 @@ document card, activity timeline).
 - **Order.** As on the request review: people, systems, then company details and registration side by side, then
   activity run down the left (the two cards stack until each has room for its pills); the documents sit on the right.
   Identifier checks show as pills lined up at the card's right edge; the participant id is shortened, whole on hover. A bar between the columns lets the admin drag the split
-  (kept in the browser, double click resets); the left column never gets narrower than its two tables need.
+  (kept in the browser, double click resets); the left column never gets narrower than its two tables need, and the documents keep
+  28rem, as on the request details, where the page has room for both.
 - **People** uses the shared users table and detail modal. A user's row shows their name, email, account and contact
   roles, status and last sign-in. Contacts without an account show a dash for status and have no menu. Clicking a
   row opens the person's details. Account activity appears below the details in the same modal. Inactive users
   stay on the users page. The ⋮ menu has the users page's support
-  actions plus Resend invitation (invited only) and Revoke access (this participant only, reason required).
+  actions plus Resend invitation (invited and expired only) and Revoke access (this participant only, reason required;
+  off for the last active participant admin, with that reason).
 - **Systems**: active and suspended first, archived under an "Inactive" line. ⋮ per system: suspend or lift with a
   reason, view activity, open in the systems list. A row or its View activity action opens the shared details
   modal, with the audit trail below the details. While the participant is suspended, lifting is off.
@@ -270,4 +277,63 @@ document card, activity timeline).
   registration card.
 - **Activity** shows the five newest events, then the shared "Alles tonen (n)" toggle under the list (ShowAllToggle).
 - **Registration** is headed by the register's extract, as in the review: logo, date, status, and Fetch again. The
-  fetch reports in the bottom pill (busy, done, failed); there is no separate reassessment page.
+  fetch reports in the bottom pill (busy, done, failed).
+- **Company details** always shows the participant's own address, on one line as on its organisation page, also when it
+  is the same as the register extract's address.
+- **Assessments** lists the admission and every reassessment, newest first, with the button to reassess. A reassessment
+  decided while a source had not answered has an orange outcome, with "Besloten met onvolledige controles" and the source
+  under it. Once the participant answered a question, the state reads "Antwoord ontvangen", here and on the dashboard. The
+  number of changes is the one the reassessment's page counts. A terminated participant keeps the card, to read only: no
+  button. Terminating closes an open reassessment as "Beëindigd", with the termination's reason.
+
+### Assessment details (reassessment)
+
+_Design proposal, awaiting PO sign-off._
+
+- **A page, not a modal**, laid out as the request details: the organisation step with what the applicant entered
+  and the extract check, documents and activity on the right. It opens from the participant's page and from its Assessments
+  card, and stays readable once decided. Checks that only matter at admission are left out ("is already a
+  participant", sorting documents by kind), and so is accepting or rejecting per step. The steps for the signatory's
+  identity and authority are left out in every country: the admission settled them.
+- **The step** is green only when every check answered and holds and no value changed. A check still waiting, one that
+  fails, and a document that expired or is missing keep it from green. Once decided, a failed check, or a document that
+  expired or is missing, makes it red: "Voldoet niet"; the outcome card keeps its own colour. A changed value keeps it orange
+  until the admin decides No action needed or Reactivate. A failed check an admin overrode does not, and neither does a
+  value that got better.
+- **Changed values** are orange, red when a check fails now (the company was struck off), and green when it got better.
+  The old value, its source and its date show on hover or focus.
+- **An earlier override** shows on hover or focus of its value, changed or not: who overrode it and why, after the
+  old value. A long text wraps to two or three lines and is never cut off. A dotted underline marks the value; one that did not change keeps its own colour.
+- **A check that is new** since the last assessment has the pill "Nieuw". A check that no longer applies is not shown.
+- **One card** above the steps, the same as the participant check on a request and in its place, says where the
+  reassessment stands. No banner over the page. While the checks run, a spinner turns at the right of the card, halfway down. It
+  counts what the admin has to look at and names it, a line per kind: "Voldoet niet" (a check that fails), "Verlopen" and
+  "Ontbreekt" (a document), "Zie" (a changed value). A failed check and a document count too when no value changed. An
+  improved value counts only when there is nothing else, on the grey card. The values are only in the steps. The whole card is tinted orange, with a border, when
+  there is something to look at, red when a check fails, and grey when all is well. On an orange or red card the title takes that colour and the line under it is grey. A button (Resume) stands at the right, halfway down. It also shows:
+  interrupted (with Resume), a source that did not answer, information requested or answered, and the outcome. While the
+  checks run it names the country's own sources (KvK or KBO, GLEIF, VIES).
+- **A check that failed at the last assessment and still fails** is no change, but the card is red and says "Voldoet niet",
+  with the check; never "Geen wijzigingen". One an admin overrode asks nothing again.
+- **A source that did not answer** makes the card orange, red only when a check fails too. "Opnieuw ophalen" updates the
+  card and the marks on the values. It does not stop the decision. Decided that way, the card is orange and says "Besloten met
+  onvolledige controles" with the source.
+- **Germany** has no register to query: the card says so in orange, and the admin compares by hand. The step is "In beoordeling"
+  until the decision.
+- **Activity** names a decision by its outcome ("Geen actie nodig: reason") and lists every "Opnieuw ophalen". The time
+  shows on hover of the date.
+- **Decision bar**, as on the request details: "Informatie opvragen bij participant" on the left; Suspend (yellow) and
+  No action needed (green) on the right. A suspended participant has No action needed (white) and Reactivate (green): with
+  No action needed it stays suspended. Terminating is not an outcome of a reassessment; it starts from the participant's page. Every decision
+  asks a reason in a modal; the suspend modal's icon and button are yellow too, wherever something is suspended.
+- **Closing updates the participant's page** with the new register data: the extract and the status of each identifier.
+  The modal says so when there is new data. An identifier whose source did not answer keeps its old status.
+- **A long number** (LEI, EUID) stays on one line. In a narrow card its status is only the icon, with the word on hover.
+- **Notes are internal**: the card is headed "Interne notities, alleen zichtbaar voor beheerders", here and on the
+  request details. What the participant must read goes through the information request.
+- **Information request**: the admin writes what they need and ticks whether a document must come with the answer. The
+  field is a white message box headed "Aan: {participant}" in blue, so it never reads as an internal note.
+- **Messages** use one box (MessageBox): headed by who wrote it and when. On the card both messages are white boxes, equally
+  wide; a blue envelope and name mark the admin's. The participant reads the admin's message in the blue box. They stay on the card once decided.
+- **The document** the participant sent, with the kind it gave, starts open in Documents, and joins the participant's own
+  documents once the reassessment is decided. While the answer is awaited, asking again is off; deciding stays possible.

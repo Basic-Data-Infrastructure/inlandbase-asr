@@ -84,6 +84,24 @@ export function pathOf<S>(scenarios: MockScenarios<S>, scenario: Scenario): stri
   return page.states.find((state) => state.id === scenario.state)?.path ?? page.path
 }
 
+/** The first scenario that opens on this path, its query parameters in any order. */
+export function scenarioAt<S>(scenarios: MockScenarios<S>, path: string): Scenario | undefined {
+  const wanted = normalised(path)
+  for (const phase of scenarios.phases) {
+    for (const page of phase.pages) {
+      const state = page.states.find((candidate) => normalised(candidate.path ?? page.path) === wanted)
+      if (state) return { phase: phase.id, page: page.id, state: state.id }
+    }
+  }
+  return undefined
+}
+
+function normalised(path: string): string {
+  const url = new URL(path, 'http://mock')
+  url.searchParams.sort()
+  return url.pathname + url.search
+}
+
 /** Resets the mock data, then seeds the scenario's phase and then its state. */
 export async function seedScenario<S>(scenarios: MockScenarios<S>, scenario: Scenario): Promise<void> {
   const phase = findPhase(scenarios, scenario.phase)

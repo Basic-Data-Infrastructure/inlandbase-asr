@@ -10,7 +10,7 @@
  * An `offered` address (the one a business register returned, next to an address the applicant typed) heads the list
  * as soon as the field gets focus, so the applicant can pick it without typing.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AutoComplete, { type AutoCompleteCompleteEvent, type AutoCompleteOptionSelectEvent } from 'primevue/autocomplete'
 import LucideIcon from './icons/LucideIcon.vue'
 import { FIELD_CONTROL } from '../lib/formField'
@@ -53,7 +53,8 @@ const props = defineProps<{
 }>()
 
 const model = defineModel<Address>({ required: true })
-const emit = defineEmits<{ blur: []; change: []; searched: [count: number]; picked: [] }>()
+/** `unpicked` comes just before `blur`: the field is left with text in it that is not an address from the list. */
+const emit = defineEmits<{ blur: []; change: []; searched: [count: number]; picked: []; unpicked: [] }>()
 
 const EMPTY: Address = { street: '', houseNumber: '', addition: '', postalCode: '', city: '' }
 
@@ -106,7 +107,9 @@ function onComplete(event: AutoCompleteCompleteEvent): void {
     return
   }
   const found = searchAddresses(event.query, props.country)
-  suggestions.value = offered ? [offered, ...found.filter((s) => s.label !== offered.label)] : found
+  // The search answers after a short delay: once the field is left, its list no longer opens over what comes below.
+  if (!focused) suggestions.value = []
+  else suggestions.value = offered ? [offered, ...found.filter((s) => s.label !== offered.label)] : found
   emit('searched', found.length)
 }
 
@@ -124,6 +127,40 @@ function onInput(): void {
   }
 }
 
+const holdsUnpickedText = () => typeof text.value === 'string' && text.value.trim() !== ''
+
+/**
+ * Whether the mouse is down: then the blur comes from a press on something else on the page. Mouse events, not pointer
+ * events: a tap sends its `pointerup` before the blur, but its `mouseup` after it.
+ */
+let pressing = false
+const onPress = () => (pressing = true)
+const onRelease = () => (pressing = false)
+onMounted(() => {
+  window.addEventListener('mousedown', onPress, true)
+  window.addEventListener('mouseup', onRelease, true)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('mousedown', onPress, true)
+  window.removeEventListener('mouseup', onRelease, true)
+})
+
+let focused = false
+
+function leave(): void {
+  if (holdsUnpickedText()) emit('unpicked')
+  emit('blur')
+}
+
+/**
+ * Leaving with unpicked text can open fields under this one. When a press on a button further down causes the blur,
+ * that waits until the press is done: otherwise the button moves from under the pointer and the click is lost.
+ */
+function onBlur(): void {
+  focused = false
+  if (pressing && holdsUnpickedText()) window.addEventListener('mouseup', () => setTimeout(leave), { once: true })
+  else leave()
+}
 </script>
 
 <template>
@@ -177,6 +214,8 @@ function onInput(): void {
         },
       },
       overlay: {
+        // A press on the list keeps the focus in the field, so picking an address never counts as leaving it.
+        onMousedown: (event: MouseEvent) => event.preventDefault(),
         class:
           'mt-1 overflow-hidden rounded-card border border-line bg-surface shadow-[0_8px_24px_rgb(16_24_40/0.12)]',
       },
@@ -191,7 +230,8 @@ function onInput(): void {
     @complete="onComplete"
     @option-select="onSelect"
     @input="onInput"
-    @blur="emit('blur')"
+    @focus="focused = true"
+    @blur="onBlur"
   >
     <template #option="{ option }">
       <span class="grid size-7 shrink-0 place-items-center rounded-full bg-canvas text-ink-secondary">

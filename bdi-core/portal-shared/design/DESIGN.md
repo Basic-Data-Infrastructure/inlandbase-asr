@@ -97,6 +97,11 @@ What lives elsewhere:
 - **A row that opens something opens from anywhere on the row**, and tints on hover. Its name is the one link or
   button for the keyboard and a screen reader. Controls inside the row (a checkbox, a link to something else, the
   ⋮ menu) keep working on their own.
+- **Every search forgives how something is typed:** capitals, accents and spaces around the text make no difference
+  ("liege" finds Liège). In register numbers, dots and spaces make no difference either.
+- **A filled search field shows a ×**, which Tab reaches; Escape does the same. Both clear only the search, never the
+  filters. In a menu, the first Escape clears the search and the next closes the menu. After the × or "Clear all" the
+  cursor is back in the search field.
 - **One ⋮ trigger for every row menu**: a small rounded square that greys on hover and while its menu is open.
   Stacked rows give the trigger a 44 × 44 px tap target.
 - **Narrow:** the admin portal keeps its columns and switches to a narrower set. The participant portal stacks each
@@ -225,11 +230,16 @@ action reachable, and when it is pressed, validate and say what is missing:
 
 ## Login and account
 
-- **One login page** for every user: Keycloak-hosted, one identity provider. There is no separate admin login. The role
-  is resolved after authentication, never on the login page.
+- **Two login pages**, both Keycloak-hosted: one for the participant portal and one for the admin portal. Both have
+  “Forgot password”. The role is resolved after authentication, never on the login page.
 - **The Auth pages theme Keycloak's standard page set** (`keycloak-theme/` is the base and the scope boundary); no
   bespoke pages. The set: Login (Default, Error: invalid credentials); Activate account / set password (Default, Error:
   invalid or expired link, Field error); Reset password (Default, Sent).
+- **Force password reset** is the only part of a password reset that lives in the portals: the action in a user's ⋮ menu,
+  its confirmation, and the amber key in Signals until the user has set a new password. Forgot password, setting the
+  new password and the reset emails are Keycloak's. The action is disabled, with its reason in the menu, for the
+  viewer's own account, an invitation not accepted yet, an inactive user and a user with an external login. The
+  participant portal differs for inactive users: only one the association deactivated is disabled there, with “Deactivated by the association”. When it fails, the confirmation stays open, says that nothing changed and offers Try again.
 - **After login, routing is role-aware.** An admin lands in the admin portal; an applicant or participant lands in the
   participant portal's shell.
 - **One active organisation per session.** An account can be linked to several organisations. Keycloak's organisation

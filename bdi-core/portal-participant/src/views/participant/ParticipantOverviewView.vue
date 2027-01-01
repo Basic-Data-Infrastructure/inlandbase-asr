@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import InformationRequestNotice from '@/components/InformationRequestNotice.vue'
 import ParticipantSuspendedBanner from '@/components/ParticipantSuspendedBanner.vue'
 import { PARTICIPANT_STATUS_TONE } from '@/lib/participantStatusTone'
 import { useParticipantsStore } from '@/stores/participants'
@@ -44,6 +45,7 @@ const tiles = [
 <template>
   <div data-testid="participant-overview" class="px-3 py-5 desktop:px-7 desktop:py-7 wide:px-10 wide:py-8">
     <ParticipantSuspendedBanner :participant-id="participants.soleParticipantId" />
+    <InformationRequestNotice :participant-id="participants.soleParticipantId" :country="summary?.countryCode ?? undefined" />
     <h1 class="text-page-title font-bold tracking-[-0.02em] text-ink">
       {{ summary ? t('participant.overview.title', { org: summary.legalName }) : t('participant.overview.titleAnonymous') }}
     </h1>

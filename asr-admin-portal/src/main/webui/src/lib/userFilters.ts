@@ -1,4 +1,5 @@
 import { USER_STATUSES, type UserListItem, type UserMembership, type UserRole, type UserStatus } from '@/data'
+import { foldText } from '@/lib/searchText'
 
 /**
  * The users page's search, filters and KPI cards: the request list's filter bar, with only the filters that help find
@@ -57,13 +58,13 @@ export function hasMfa(user: Pick<UserListItem, 'credentials'>): boolean {
 }
 
 /**
- * Whether a user matches the search: part of their name or email address, case-insensitive, surrounding spaces
- * ignored. Blank matches every user.
+ * Whether a user matches the search: part of their name or email address, with case, accents and surrounding
+ * spaces ignored. Blank matches every user.
  */
 export function matchesUserSearch(user: UserListItem, search: string): boolean {
-  const needle = search.trim().toLowerCase()
+  const needle = foldText(search.trim())
   if (!needle) return true
-  return [user.fullName, user.email].some((value) => !!value && value.toLowerCase().includes(needle))
+  return [user.fullName, user.email].some((value) => !!value && foldText(value).includes(needle))
 }
 
 /**
@@ -110,5 +111,5 @@ export function shownMembership(user: UserListItem, filters: UserFilters): UserM
   return user.memberships.find((membership) => fitsMembership(membership, filters)) ?? user.memberships[0]
 }
 
-/** Where a status sorts: active first, then invited, then inactive, as the Status filter lists them. */
+/** Where a status sorts: active first, then invited, then expired, then inactive, as the Status filter lists them. */
 export const userStatusRank = (status: UserStatus) => USER_STATUSES.indexOf(status)

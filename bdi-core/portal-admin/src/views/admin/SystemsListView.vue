@@ -184,11 +184,14 @@ const chips = computed<FilterChip[]>(() => {
 
 const anythingOn = computed(() => chips.value.length > 0 || filters.value.search.trim() !== '')
 
+const searchField = ref<InstanceType<typeof SearchField> | null>(null)
+
 function clearAll() {
   activeKpi.value = null
   filtersBeforeKpi.value = null
   filters.value = emptySystemFilters()
   openMenu.value = null
+  searchField.value?.focus()
 }
 
 const { toggleKpi } = useQuickFilterCards({ filters, activeKpi, filtersBeforeKpi }, emptySystemFilters, cloneSystemFilters)
@@ -301,7 +304,7 @@ const dateOrDash = (iso: string | null) => (iso ? formatDate(iso, locale.value) 
       <template v-else>
         <!-- The filter bar: search, then one button per filter. Each button counts its active options. -->
         <div class="flex flex-wrap items-center gap-2" data-testid="filter-bar">
-          <SearchField v-model="filters.search" class="w-64" :placeholder="t('systemsList.searchPlaceholder')" :label="t('systemsList.searchLabel')" />
+          <SearchField ref="searchField" v-model="filters.search" class="w-64" :placeholder="t('systemsList.searchPlaceholder')" :label="t('systemsList.searchLabel')" />
 
           <FilterButton
             v-model:open="menus.owner.value"

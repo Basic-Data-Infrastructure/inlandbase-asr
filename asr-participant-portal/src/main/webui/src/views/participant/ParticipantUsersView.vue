@@ -21,17 +21,18 @@ import type { FilterChip } from '@/components/filters/filterChip'
 import DetailsModal from '@/components/DetailsModal.vue'
 import UsersTable from '@/components/users/UsersTable.vue'
 import type { UsersTableColumn } from '@/components/users/usersTable'
-import { participantUserDetails, participantUserChip, participantUserRoles } from '@/components/users/participantUserDetails'
-import { onboardingDataSource, USER_ROLES, USER_STATUSES } from '@/data'
-import type { ParticipantInvite, ParticipantUser, ParticipantUserChange, UserRole, UserStatus } from '@/data'
+import { participantUserDetails, participantUserChip, participantUserRoles, passwordResetBlockedBy, passwordResetOpen } from '@/components/users/participantUserDetails'
+import { DEACTIVATION_REASON_MAX_LENGTH, hasParticipantAdminRights, onboardingDataSource, PARTICIPANT_USER_STATUSES, USER_ROLES } from '@/data'
+import { isMockBuild } from '@/data/dataSource'
+import type { ParticipantInvite, ParticipantUser, ParticipantUserChange, ParticipantUserStatus, UserRole } from '@/data'
 import { formatDate } from '@/lib/format'
+import { foldText } from '@/lib/searchText'
 import { toggleIn } from '@/lib/setToggle'
 import { useParticipantsStore } from '@/stores/participants'
 
 /*
- * "Users": who has access to the caller's organisation, and their roles. One page for every role: a participant admin
- * also sees inactive users and open invitations, with a status per row, and the Invite user button. Everyone else sees
- * only the active users, without status. Search and filters, and the table, are the admin portal users page's.
+ * "Users": who has access to the caller's organisation or is invited to it, with their roles and status. One page for
+ * every role: a participant admin also sees inactive users and the Invite user button, and acts on the rows. Search and filters, and the table, are the admin portal users page's.
  *
  * No endpoint lists them yet (a backend ask): the real seam answers `undefined`, and the page then says it is not
  * available.
@@ -74,23 +75,26 @@ async function load({ quiet = false } = {}) {
 watch(participantId, () => load(), { immediate: true })
 
 const viewer = computed(() => users.value.find((user) => user.id === viewerId.value))
-/** Only a participant admin sees statuses, inactive users and invitations, and invites; the server sends the rows. */
-const isAdmin = computed(() => viewer.value?.roles.includes('PARTICIPANT_ADMIN') ?? false)
+/**
+ * Only someone with a participant admin's rights (a participant admin or a signatory) sees inactive users, and invites
+ * and changes users; the server sends the rows.
+ */
+const isAdmin = computed(() => (viewer.value ? hasParticipantAdminRights(viewer.value.roles) : false))
 const isSuspended = computed(() => participants.isSuspended(participantId.value))
 
 // --- filters ---------------------------------------------------------------
 
 const search = ref('')
 const roleFilter = ref<Set<UserRole>>(new Set())
-const statusFilter = ref<Set<UserStatus>>(new Set())
+const statusFilter = ref<Set<ParticipantUserStatus>>(new Set())
 const roleMenu = ref(false)
 const statusMenu = ref(false)
 
 const lower = (value: string) => value.toLocaleLowerCase(locale.value)
 
 function matchesSearch(user: ParticipantUser): boolean {
-  const query = lower(search.value.trim())
-  return query === '' || lower(user.fullName).includes(query) || lower(user.email).includes(query)
+  const query = foldText(search.value.trim())
+  return query === '' || foldText(user.fullName).includes(query) || foldText(user.email).includes(query)
 }
 
 const passesRole = (user: ParticipantUser) => roleFilter.value.size === 0 || user.roles.some((role) => roleFilter.value.has(role))
@@ -99,10 +103,9 @@ const passesStatus = (user: ParticipantUser) => statusFilter.value.size === 0 ||
 const searched = computed(() => users.value.filter(matchesSearch))
 /** How many rows an option would show: the other filter stays on, the option's own filter is set to it. */
 const roleCount = (role: UserRole) => searched.value.filter((user) => passesStatus(user) && user.roles.includes(role)).length
-const statusCount = (key: UserStatus) => searched.value.filter((user) => passesRole(user) && user.status === key).length
+const statusCount = (key: ParticipantUserStatus) => searched.value.filter((user) => passesRole(user) && user.status === key).length
 
-/** A normal user only ever gets active users, so the Status filter would have one option: it is left out. */
-const statusOptions = computed(() => USER_STATUSES.filter((key) => users.value.some((user) => user.status === key)))
+const statusOptions = computed(() => PARTICIPANT_USER_STATUSES.filter((key) => users.value.some((user) => user.status === key)))
 
 const chips = computed<FilterChip[]>(() => {
   const out: FilterChip[] = []
@@ -118,7 +121,7 @@ const chips = computed<FilterChip[]>(() => {
     out.push({
       key: 'status',
       name: t('usersList.filters.status'),
-      values: USER_STATUSES.filter((key) => statusFilter.value.has(key)).map((key) => t(`usersList.status.${key}`)),
+      values: PARTICIPANT_USER_STATUSES.filter((key) => statusFilter.value.has(key)).map((key) => t(`usersList.status.${key}`)),
       remove: () => (statusFilter.value = new Set()),
     })
   }
@@ -127,10 +130,13 @@ const chips = computed<FilterChip[]>(() => {
 
 const anythingOn = computed(() => chips.value.length > 0 || search.value.trim() !== '')
 
+const searchField = ref<InstanceType<typeof SearchField> | null>(null)
+
 function clearAll() {
   search.value = ''
   roleFilter.value = new Set()
   statusFilter.value = new Set()
+  searchField.value?.focus()
 }
 
 // --- rows -------------------------------------------------------------------
@@ -150,9 +156,11 @@ const columns = computed<UsersTableColumn<(typeof rows.value)[number]>[]>(() => 
     // Invitations sort on the day they went out, alongside newly joined users.
     sortValue: ({ user }) => user.joinedAt ?? user.invitedAt,
   }
+  const status = { key: 'status', label: t('participant.users.columns.status') } as const
+  // Only an inactive user has a signal, and only an admin sees inactive users.
   return isAdmin.value
-    ? [user, { key: 'signals', label: t('participant.users.columns.signals') }, role, { key: 'status', label: t('participant.users.columns.status') }, joined]
-    : [user, role, joined]
+    ? [user, { key: 'signals', label: t('participant.users.columns.signals') }, role, status, joined]
+    : [user, role, status, joined]
 })
 
 const rows = computed(() =>
@@ -165,7 +173,7 @@ const rows = computed(() =>
     status: participantUserChip(user),
     isSelf: user.id === viewerId.value,
     deactivated: deactivationText(user),
-    expiredInvitation: expiryText(user),
+    resetPending: passwordResetOpen(user),
     joined: user.joinedAt ? day(user.joinedAt) : user.invitedAt ? t('usersList.invitedOn', { date: day(user.invitedAt) }) : undefined,
   })),
 )
@@ -177,11 +185,6 @@ function deactivationText(user: ParticipantUser): string | null {
   return user.deactivationReason
     ? t('participant.users.deactivatedWithReason', { date, reason: user.deactivationReason })
     : t('participant.users.deactivated', { date })
-}
-
-function expiryText(user: ParticipantUser): string | null {
-  if (user.status !== 'INVITED' || !user.invitationExpiresAt || Date.parse(user.invitationExpiresAt) > Date.now()) return null
-  return t('participant.users.invitationExpired', { date: day(user.invitationExpiresAt) })
 }
 
 /**
@@ -217,16 +220,30 @@ function closeDetails() {
 
 // --- row actions -------------------------------------------------------------
 
-type ConfirmedAction = Exclude<OrgUserAction, 'resendInvitation'>
+type ConfirmedAction = Exclude<OrgUserAction, 'resendInvitation' | 'inviteAgain'>
 
 const badgeFor: Record<ConfirmedAction, ConfirmationAction> = {
   changeRole: 'changeRole',
+  passwordReset: 'passwordReset',
   deactivate: 'suspend',
   revokeInvitation: 'reject',
   reactivate: 'reactivate',
 }
 const confirmation = ref<{ user: ParticipantUser; action: ConfirmedAction } | null>(null)
+/** The password reset did not go through: its dialog stays open, says so and offers a retry. */
+const resetFailed = ref(false)
 const newRoles = ref<UserRole[]>([])
+/**
+ * Why the user is deactivated (required) or reactivated (optional): at most 200 characters, kept on the user for the
+ * participant admins.
+ */
+const reason = ref('')
+const reasonPressed = ref(false)
+const reasonError = computed(() =>
+  confirmation.value?.action === 'deactivate' && reasonPressed.value && reason.value.trim() === ''
+    ? t('participant.users.deactivateReason.missing')
+    : null,
+)
 const rolesPressed = ref(false)
 const roleGroupName = useId()
 const changingUser = ref(false)
@@ -242,16 +259,32 @@ const roleOptions = computed(() => {
 })
 const changingOwnRole = computed(() => confirmation.value?.action === 'changeRole' && confirmation.value.user.id === viewerId.value)
 const roleError = computed(() =>
-  rolesPressed.value && !newRoles.value.length ? t('participant.users.invite.errors.roleMissing') : null,
+  rolesPressed.value && !newRoles.value.length ? t('participant.users.confirm.roleMissing') : null,
 )
 const confirmationDescription = computed(() => {
   const selected = confirmation.value
   if (!selected) return ''
+  if (selected.action === 'passwordReset') {
+    return t('usersList.dialog.passwordReset.text', { name: selected.user.fullName })
+  }
   const key = changingOwnRole.value ? 'changeOwnRole' : selected.action
-  return t(`participant.users.confirm.${key}`, { name: selected.user.fullName })
+  return t(`participant.users.confirm.${key}`, { name: selected.user.fullName, organisation: organisationName.value })
+})
+const confirmationTitle = computed(() => {
+  const selected = confirmation.value
+  if (!selected) return ''
+  if (selected.action === 'passwordReset') return t('usersList.dialog.passwordReset.title')
+  return t(`participant.users.actions.${changingOwnRole.value ? 'changeOwnRole' : selected.action}`)
+})
+const confirmLabel = computed(() => {
+  const selected = confirmation.value
+  if (!selected) return ''
+  if (selected.action !== 'passwordReset') return t(`participant.users.actions.${selected.action}`)
+  return t(`usersList.dialog.${resetFailed.value ? 'retry' : 'passwordReset.confirm'}`)
 })
 const confirmDisabled = computed(() => {
   const selected = confirmation.value
+  if (selected?.action === 'passwordReset') return changingUser.value
   return selected?.action === 'changeRole'
     && newRoles.value.length > 0
     && newRoles.value.length === selected.user.roles.length
@@ -270,20 +303,36 @@ function showNotice(text: string, ok: boolean) {
 onUnmounted(() => clearTimeout(noticeTimer))
 
 function onAction(user: ParticipantUser, action: OrgUserAction) {
-  if (changingUser.value) return
-  if (action === 'resendInvitation') {
+  if (changingUser.value || isSuspended.value) return
+  if (action === 'resendInvitation' || action === 'inviteAgain') {
     openInvite(user)
     return
   }
   newRoles.value = [...user.roles]
   rolesPressed.value = false
+  reason.value = ''
+  reasonPressed.value = false
+  resetFailed.value = false
   confirmation.value = { user, action }
+}
+
+/** Closes the confirmation, and drops the link that opened it, so a reload does not open it again. */
+function closeConfirmation() {
+  confirmation.value = null
+  if (!ACTION_QUERY.some((key) => key in route.query)) return
+  const query = { ...route.query }
+  for (const key of ACTION_QUERY) delete query[key]
+  void router.replace({ query })
 }
 
 async function confirmAction() {
   const selected = confirmation.value
   if (!selected || confirmDisabled.value) return
   const { user, action } = selected
+  if (action === 'passwordReset') {
+    await forcePasswordReset(user)
+    return
+  }
   if (action === 'changeRole') {
     if (!newRoles.value.length) {
       rolesPressed.value = true
@@ -292,10 +341,21 @@ async function confirmAction() {
       return
     }
     void changeUser(user, { kind: action, roles: newRoles.value })
+  } else if (action === 'deactivate') {
+    // The send stays pressable: pressed without a reason, it says so under the field and puts focus there.
+    if (reason.value.trim() === '') {
+      reasonPressed.value = true
+      await nextTick()
+      document.querySelector<HTMLTextAreaElement>('[data-testid="deactivate-reason"]')?.focus()
+      return
+    }
+    void changeUser(user, { kind: action, reason: reason.value.trim() })
+  } else if (action === 'reactivate') {
+    void changeUser(user, { kind: action, reason: reason.value.trim() || undefined })
   } else {
     void changeUser(user, { kind: action })
   }
-  confirmation.value = null
+  closeConfirmation()
 }
 
 async function changeUser(user: ParticipantUser, change: ParticipantUserChange) {
@@ -313,10 +373,34 @@ async function changeUser(user: ParticipantUser, change: ParticipantUserChange) 
   }
 }
 
+/** Runs from its open dialog, as in the admin portal: only a reset that went through closes it. */
+async function forcePasswordReset(user: ParticipantUser) {
+  const id = participantId.value
+  if (!id || changingUser.value) return
+  changingUser.value = true
+  resetFailed.value = false
+  try {
+    await onboardingDataSource.changeParticipantUser(id, user.id, { kind: 'passwordReset' })
+    closeConfirmation()
+    await load({ quiet: true })
+    showNotice(t('usersList.toast.passwordReset', { email: user.email }), true)
+  } catch {
+    // Closed while the reset ran: the dialog can no longer say it, so the notice does.
+    if (confirmation.value) resetFailed.value = true
+    else showNotice(t('participant.users.notice.failed'), false)
+  } finally {
+    changingUser.value = false
+  }
+}
+
 // --- invite -------------------------------------------------------------------
 
-/** `?invite=1` opens the form, so the mock toolbar and Design Preview can link straight to it. */
-const inviteOpen = ref(route.query.invite === '1')
+/**
+ * `?invite=1` opens the form, so the mock toolbar and Design Preview can link straight to it. In the mock build,
+ * `?invite=deactivated` opens it filled in with a deactivated user's address, which offers to reactivate them.
+ */
+const inviteOpen = ref(route.query.invite === '1' || route.query.invite === 'deactivated')
+const inviteModal = ref<InstanceType<typeof InviteUserModal> | null>(null)
 const invitationToReplace = ref<ParticipantUser>()
 const inviteSending = ref(false)
 const inviteError = ref<string | null>(null)
@@ -337,10 +421,45 @@ watch([() => route.query.changeOwnRole, status], ([requested, loadStatus]) => {
   onAction(viewer.value, 'changeRole')
 }, { immediate: true })
 
-async function sendInvite(invite: ParticipantInvite) {
+/**
+ * `?deactivate=<id>`, `?reactivate=<id>` and `?passwordReset=<id>` open that confirmation for that user, so the mock toolbar and Design
+ * Preview can link straight to it. In the mock build, `&reason=typed` fills a reason in and `&reason=missing` presses
+ * Deactivate without one, for the dialog's filled and error states; `&failed=1` presses Force reset.
+ */
+const ACTION_QUERY = ['deactivate', 'reactivate', 'passwordReset', 'reason', 'failed'] as const
+const SAMPLE_REASON = 'Moved to another team and no longer works on the register.'
+
+watch([() => route.query.deactivate, () => route.query.reactivate, () => route.query.passwordReset, status], async ([deactivateId, reactivateId, resetId, loadStatus]) => {
+  if (loadStatus !== 'ready' || !isAdmin.value || confirmation.value) return
+  const action = typeof deactivateId === 'string'
+    ? 'deactivate'
+    : typeof reactivateId === 'string' ? 'reactivate' : typeof resetId === 'string' ? 'passwordReset' : null
+  const user = users.value.find((row) => row.id === (deactivateId ?? reactivateId ?? resetId))
+  if (!action || !user || isSuspended.value) return
+  const isSelf = user.id === viewerId.value
+  const allowed = action === 'deactivate'
+    ? user.status === 'ACTIVE' && !isSelf && !isLastAdmin(user)
+    : action === 'passwordReset' ? !passwordResetBlockedBy(user, isSelf) : user.status === 'INACTIVE' && !user.deactivatedByAssociation
+  if (!allowed) return
+  onAction(user, action)
+  if (!isMockBuild(import.meta.env)) return
+  if (action === 'passwordReset' && route.query.failed === '1') await confirmAction()
+  if (action !== 'deactivate') return
+  if (route.query.reason === 'typed') reason.value = SAMPLE_REASON
+  if (route.query.reason === 'missing') await confirmAction()
+}, { immediate: true })
+
+/** The form's address belongs to a deactivated user: they get their access back, with the roles they had. */
+async function reactivateFromInvite(user: ParticipantUser) {
+  if (changingUser.value) return
+  inviteOpen.value = false
+  await changeUser(user, { kind: 'reactivate' })
+}
+
+async function sendInvite(invite: ParticipantInvite, again?: ParticipantUser) {
   const id = participantId.value
   if (!id || inviteSending.value) return
-  const existing = invitationToReplace.value
+  const existing = invitationToReplace.value ?? again
   inviteSending.value = true
   inviteError.value = null
   try {
@@ -357,6 +476,16 @@ async function sendInvite(invite: ParticipantInvite) {
   } finally {
     inviteSending.value = false
   }
+}
+
+if (isMockBuild(import.meta.env)) {
+  watch([status, inviteModal], async ([loadStatus, modal]) => {
+    if (loadStatus !== 'ready' || !modal || route.query.invite !== 'deactivated') return
+    const inactive = users.value.find((user) => user.status === 'INACTIVE')
+    if (!inactive) return
+    await nextTick()
+    modal.fill({ fullName: inactive.fullName, email: inactive.email, roles: inactive.roles })
+  })
 }
 
 /** Nobody but the viewer has access yet: the table shows their own row, and says so under it. */
@@ -388,7 +517,7 @@ const alone = computed(() => status.value === 'ready' && users.value.every((user
     <template v-else>
       <!-- Alone in the organisation there is nothing to search or filter. -->
       <div v-if="!alone" class="flex flex-wrap items-center gap-2" data-testid="filter-bar">
-        <SearchField v-model="search" class="w-64" :placeholder="t('usersList.searchPlaceholder')" :label="t('usersList.searchLabel')" />
+        <SearchField ref="searchField" v-model="search" class="w-64" :placeholder="t('usersList.searchPlaceholder')" :label="t('usersList.searchLabel')" />
 
         <FilterButton v-model:open="roleMenu" :label="t('usersList.filters.role')" :count="roleFilter.size" data-testid="filter-role">
           <FilterOption
@@ -403,7 +532,6 @@ const alone = computed(() => status.value === 'ready' && users.value.every((user
         </FilterButton>
 
         <FilterButton
-          v-if="isAdmin"
           v-model:open="statusMenu"
           :label="t('usersList.filters.status')"
           :count="statusFilter.size"
@@ -450,6 +578,7 @@ const alone = computed(() => status.value === 'ready' && users.value.every((user
             :user="row.user"
             :last-admin="isLastAdmin(row.user)"
             :is-self="row.isSelf"
+            :suspended="isSuspended"
             @action="onAction(row.user, $event)"
           />
         </template>
@@ -458,7 +587,7 @@ const alone = computed(() => status.value === 'ready' && users.value.every((user
             <EmptyState
               data-testid="participant-users-empty"
               :heading="t('participant.users.emptyTitle')"
-              :hint="t(isAdmin ? 'participant.users.emptyAdmin' : 'participant.users.empty')"
+              :hint="t('participant.users.empty')"
             >
               <template #icon>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -478,25 +607,46 @@ const alone = computed(() => status.value === 'ready' && users.value.every((user
     <ConfirmModal
       :visible="!!confirmation && !openUser"
       :action="confirmation ? badgeFor[confirmation.action] : 'sendBack'"
-      :title="confirmation ? t(`participant.users.actions.${changingOwnRole ? 'changeOwnRole' : confirmation.action}`) : ''"
+      :title="confirmationTitle"
       :description="confirmationDescription"
-      :confirm-label="confirmation ? t(`participant.users.actions.${confirmation.action}`) : ''"
+      :confirm-label="confirmLabel"
       :cancel-label="t('participant.users.confirm.cancel')"
       :disabled="confirmDisabled"
+      v-model="reason"
+      :note-label="
+        confirmation?.action === 'deactivate' || confirmation?.action === 'reactivate' ? t('participant.users.deactivateReason.label') : undefined
+      "
+      :note-placeholder="confirmation?.action === 'deactivate' ? t('participant.users.deactivateReason.placeholder') : undefined"
+      :note-required="confirmation?.action === 'deactivate'"
+      :note-max-length="DEACTIVATION_REASON_MAX_LENGTH"
+      :note-error="reasonError"
+      :error="resetFailed ? t('usersList.dialog.failed', { name: confirmation?.user.fullName }) : null"
       test-id="org-user-action-confirm"
-      @cancel="confirmation = null"
+      :test-ids="
+        confirmation?.action === 'reactivate'
+          ? { note: 'reactivate-reason', noteCount: 'reactivate-reason-count' }
+          : { note: 'deactivate-reason', noteError: 'deactivate-reason-error', noteCount: 'deactivate-reason-count' }
+      "
+      @cancel="closeConfirmation"
       @confirm="confirmAction"
     >
       <RadioCards
         v-if="confirmation?.action === 'changeRole'"
         v-model="newRoles"
         multiple
-        :legend="t('participant.users.invite.role')"
+        :legend="t('participant.users.confirm.roles')"
         :name="roleGroupName"
         :options="roleOptions"
         :error="roleError"
         class="mb-6"
       />
+      <p
+        v-if="confirmation?.action === 'passwordReset'"
+        class="mb-6 text-meta leading-relaxed text-ink-secondary desktop:-mt-2"
+        data-testid="password-reset-whole-account"
+      >
+        {{ t('usersList.dialog.wholeAccount', { name: confirmation.user.fullName }) }}
+      </p>
     </ConfirmModal>
 
     <div v-if="notice" class="pointer-events-none fixed inset-x-0 bottom-6 z-25 flex justify-center px-4">
@@ -508,6 +658,7 @@ const alone = computed(() => status.value === 'ready' && users.value.every((user
     </div>
 
     <InviteUserModal
+      ref="inviteModal"
       :visible="inviteOpen && isAdmin && status === 'ready' && !openUser && !confirmation"
       :organisation="organisationName"
       :users="users"
@@ -516,6 +667,7 @@ const alone = computed(() => status.value === 'ready' && users.value.every((user
       :error="inviteError"
       @cancel="inviteOpen = false"
       @send="sendInvite"
+      @reactivate="reactivateFromInvite"
     />
   </div>
 </template>

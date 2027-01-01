@@ -15,6 +15,7 @@ const meta = { title: 'Shared/Filters' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** Empty and filled. Text shows a cross that empties the field; Tab reaches it, and Escape does the same. */
 export const Search: Story = {
   name: 'Search field',
   render: () => ({

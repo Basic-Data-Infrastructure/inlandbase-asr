@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { computed, ref, watch } from 'vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
-import DateField from '@/components/DateField.vue'
 import FormField from '@/components/FormField.vue'
 
 type ConfirmationArgs = InstanceType<typeof ConfirmModal>['$props'] & {
   noteMode?: 'Required' | 'Optional'
-  previewState?: 'Default' | 'Saving' | 'Retry after failure'
+  previewState?: 'Default' | 'Saving' | 'Retry after failure' | 'Reason missing'
 }
 
 const meta = {
@@ -79,26 +78,37 @@ export const Terminate: Story = {
   name: 'Extra fields · Terminate',
   args: {
     action: 'terminate', title: 'Terminate Bauer Transport GmbH?',
-    description: 'Termination is final. Its users lose access and its systems are switched off.',
-    confirmLabel: 'Terminate participant', noteLabel: 'Reason', notePlaceholder: 'Why is this participant being terminated?',
+    description:
+      'Termination is final. Its users lose access immediately and its systems are switched off. ' +
+      'Its users, contacts and people with an open invitation get an email with the reason and the date.',
+    confirmLabel: 'Terminate participation', noteLabel: 'Reason', notePlaceholder: 'Why is this participant being terminated?',
   },
   render: (args) => ({
-    components: { ConfirmModal, DateField, FormField },
-    setup: () => {
-      const now = new Date()
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-      return { args, open: ref(true), reason: ref(''), typed: ref(''), date: ref(today), today }
-    },
+    components: { ConfirmModal, FormField },
+    setup: () => ({ args, open: ref(true), reason: ref(''), typed: ref('') }),
     template: `<button @click="open = true">Open termination</button>
       <ConfirmModal v-bind="args" v-model="reason" :visible="open" :disabled="!reason.trim() || typed.trim() !== 'Bauer Transport GmbH'" @cancel="open = false" @confirm="open = false">
         <template #after-note>
-          <FormField label="Date" tag="div" class="mb-6"><DateField v-model="date" :min-date="today" append-to="body" aria-label="Date" /></FormField>
           <FormField label="Type Bauer Transport GmbH to confirm" class="mb-6">
             <input v-model="typed" type="text" class="h-(--control-h) rounded-control border border-line-strong px-3 text-body" />
           </FormField>
         </template>
       </ConfirmModal>`,
   }),
+}
+
+/** The cancel of a scheduled termination names the status the participant keeps: Active here, or Suspended. */
+export const CancelTermination: Story = {
+  name: 'Cancel termination',
+  args: {
+    action: 'sendBack',
+    title: 'Cancel the termination of Bauer Transport GmbH?',
+    description: 'Bauer Transport GmbH stays active.',
+    confirmLabel: 'Cancel termination',
+    cancelLabel: 'Keep termination',
+    noteLabel: undefined,
+    noteRequired: false,
+  },
 }
 
 export const Reminder: Story = {
@@ -111,4 +121,46 @@ export const Reminder: Story = {
     noteRequired: false,
     focusCancel: true,
   },
+}
+
+/**
+ * A required reason with a length limit, as the participant portal's Deactivate asks it: the count runs under the
+ * field, and Deactivate stays pressable; pressed without a reason, it says so under the field.
+ */
+export const LimitedReason: Story = {
+  name: 'One field, limited · Deactivate user',
+  args: {
+    action: 'suspend',
+    title: 'Deactivate',
+    description:
+      'Joost de Wit loses access to North Sea Logistics B.V. straight away and gets an email about it. ' +
+      'Only participant admins see the reason; the email does not include it.',
+    confirmLabel: 'Deactivate',
+    noteLabel: 'Reason',
+    notePlaceholder: 'For example: left the company',
+    noteMaxLength: 200,
+    previewState: 'Default',
+  },
+  argTypes: {
+    previewState: { name: 'State', options: ['Default', 'Reason missing'], control: 'select' },
+  },
+  render: (args) => ({
+    components: { ConfirmModal },
+    setup: () => {
+      const reason = ref('')
+      const pressed = ref(args.previewState === 'Reason missing')
+      watch(() => args.previewState, (state) => (pressed.value = state === 'Reason missing'))
+      const error = computed(() => (pressed.value && !reason.value.trim() ? 'Enter a reason' : null))
+      // The preview's own controls are no props of the modal.
+      const modalArgs = computed(() => ({ ...args, noteMode: undefined, previewState: undefined }))
+      const open = ref(true)
+      function confirm() {
+        if (reason.value.trim()) open.value = false
+        else pressed.value = true
+      }
+      return { modalArgs, open, reason, error, confirm }
+    },
+    template: `<button @click="open = true">Open deactivation</button>
+      <ConfirmModal v-bind="modalArgs" v-model="reason" :visible="open" :note-error="error" @cancel="open = false" @confirm="confirm" />`,
+  }),
 }

@@ -53,3 +53,15 @@ export const EvidenceDetails: Story = {
     template: `<button @click="open = true">Open evidence details</button><EvidenceDetailsModal v-if="open && evidence" :evidence="evidence" @close="open = false" />`,
   }),
 }
+/** For the applicant: the register and the date head it, without the badge and the source. */
+export const EvidenceDetailsWithHeading: Story = {
+  render: () => ({
+    components: { EvidenceDetailsModal },
+    setup: () => {
+      const request = buildOnboardingRequestFixtures(Date.now())[0]!
+      const evidence = request.identifiers?.flatMap((identifier) => identifier.evidences ?? []).find((entry) => entry.type === 'RegisterExtract')
+      return { open: ref(true), evidence }
+    },
+    template: `<button @click="open = true">Open evidence details</button><EvidenceDetailsModal v-if="open && evidence" :evidence="evidence" heading="Details from the KvK register" @close="open = false" />`,
+  }),
+}

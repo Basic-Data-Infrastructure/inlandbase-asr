@@ -131,6 +131,10 @@ export const Variants: Story = {
           <DataCard :rows="REGISTRATION_ROWS" compact />
         </section>
         <section>
+          <h3 class="text-label font-semibold text-ink-secondary">The same rows in a narrow card: a status is its icon only, its word on hover</h3>
+          <div class="w-90"><DataCard :rows="REGISTRATION_ROWS" /></div>
+        </section>
+        <section>
           <h3 class="text-label font-semibold text-ink-secondary">Side by side with align-heads: the heads take the tallest height, the lines under them line up</h3>
           <div class="grid grid-cols-2 gap-x-5">
             <DataCard :rows="EH_ROWS" compact align-heads>

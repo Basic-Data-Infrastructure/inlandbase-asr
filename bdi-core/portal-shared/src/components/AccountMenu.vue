@@ -2,10 +2,12 @@
 import { useI18n } from 'vue-i18n'
 
 import { LOCALE_OPTIONS } from '../i18n'
+import type { AppVersions as Versions } from '../lib/appVersions'
+import AppVersions from './AppVersions.vue'
 
 /**
  * The account popover opened from the topbar avatar in AppTopbar (COMP-1023):
- * identity (name + optional email), the language list and Log out, replacing
+ * identity (name + optional email), the language list, Log out and the versions, replacing
  * what used to be three separate footer controls (the avatar-as-sign-out-link,
  * the always-visible name label, and a standalone locale selector block).
  *
@@ -25,6 +27,8 @@ defineProps<{
   name: string
   /** The signed-in caller's email, when the auth payload carries one. */
   email?: string
+  /** Only for a story; the portals show what is running. */
+  versions?: Versions
 }>()
 
 const { t, locale } = useI18n()
@@ -89,5 +93,6 @@ const { t, locale } = useI18n()
     >
       {{ t('nav.logOut') }}
     </a>
+    <AppVersions :versions="versions" class="mt-1 flex-col border-t border-line px-1 pt-2" />
   </div>
 </template>

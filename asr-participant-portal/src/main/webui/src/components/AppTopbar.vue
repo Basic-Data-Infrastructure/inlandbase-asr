@@ -11,7 +11,7 @@ import AccountMenu from '@/components/AccountMenu.vue'
 import MoreActionsItem from '@/components/MoreActionsItem.vue'
 import NavEntryIcon from '@/components/NavEntryIcon.vue'
 import OrgChip from '@/components/OrgChip.vue'
-import { onboardingDataSource } from '@/data'
+import { hasParticipantAdminRights, onboardingDataSource } from '@/data'
 import { useParticipantsStore } from '@/stores/participants'
 
 /**
@@ -67,7 +67,7 @@ watch([accountMenuOpen, participantId], async ([open, id], _, onCleanup) => {
   const listed = await onboardingDataSource.listMyParticipantUsers(id).catch(() => undefined)
   if (!current) return
   canChangeOwnRole.value = listed?.users.some((user) =>
-    user.id === listed.viewerId && user.status === 'ACTIVE' && user.roles.includes('PARTICIPANT_ADMIN'),
+    user.id === listed.viewerId && user.status === 'ACTIVE' && hasParticipantAdminRights(user.roles),
   ) ?? false
 })
 

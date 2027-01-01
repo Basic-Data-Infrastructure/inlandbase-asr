@@ -41,8 +41,6 @@ const props = defineProps<{
    * screen reader. Blank renders nothing.
    */
   deactivated?: string | null
-  /** An expired invitation's date, as tooltip text and accessible name. */
-  expiredInvitation?: string | null
   /** How many more participants a user belongs to: a grey mark with the number, "+1". 0 or less shows nothing. */
   moreParticipants?: number
   /** Who the others are, with their roles: the more-participants mark's tooltip and its name to a screen reader. */
@@ -65,6 +63,8 @@ const props = defineProps<{
   terminationPlanned?: string | null
   /** A participant's final termination: a grey mark with Lucide's calendar-x, and this text (its date) as its tooltip and accessible name. */
   terminatedOn?: string | null
+  /** A participant's reassessment not decided yet: a blue mark with Lucide's clipboard-check, and this text as its tooltip and accessible name. */
+  openAssessment?: string | null
   /** The height of a tag or status chip, for marks that sit in a row of chips (a document's kind tag). */
   chip?: boolean
 }>()
@@ -189,21 +189,20 @@ const tipId = { overdue: useId(), new: useId(), flagged: useId(), noSystem: useI
       >
     </span>
     <span
-      v-if="deactivated || expiredInvitation"
-      :data-testid="deactivated ? 'marker-deactivated' : 'marker-expired-invitation'"
+      v-if="deactivated"
+      data-testid="marker-deactivated"
       :tabindex="decorative ? undefined : 0"
       :aria-hidden="decorative || undefined"
-      :aria-label="decorative ? undefined : (deactivated || expiredInvitation || undefined)"
-      :class="deactivated ? 'bg-surface-muted text-ink-secondary' : 'bg-marker-overdue-soft text-marker-overdue'"
-      class="group/tip relative inline-flex h-5.25 w-5.25 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      :aria-label="decorative ? undefined : deactivated"
+      class="bg-surface-muted text-ink-secondary group/tip relative inline-flex h-5.25 w-5.25 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
-      <LucideIcon :name="deactivated ? 'user-x' : 'clock'" :size="10" />
+      <LucideIcon name="user-x" :size="10" />
       <!-- The label already says it to a screen reader; the tooltip is for the eye. -->
       <HoverTip
         v-if="!decorative"
-        :data-testid="deactivated ? 'marker-deactivated-tooltip' : 'marker-expired-invitation-tooltip'"
+        data-testid="marker-deactivated-tooltip"
         aria-hidden="true"
-      >{{ deactivated || expiredInvitation }}</HoverTip>
+      >{{ deactivated }}</HoverTip>
     </span>
     <span
       v-if="(moreParticipants ?? 0) > 0"
@@ -235,6 +234,7 @@ const tipId = { overdue: useId(), new: useId(), flagged: useId(), noSystem: useI
     <span
       v-for="mark in [
         { key: 'document-expired', text: expired, icon: 'calendar-x' as const, tint: 'border border-line bg-white text-ink-secondary' },
+        { key: 'open-assessment', text: openAssessment, icon: 'clipboard-check' as const, tint: 'bg-accent-soft text-accent' },
         { key: 'termination-planned', text: terminationPlanned, icon: 'calendar-x' as const, tint: 'bg-status-review-soft text-status-review' },
         { key: 'terminated-on', text: terminatedOn, icon: 'calendar-x' as const, tint: 'bg-surface-muted text-ink-secondary' },
       ].filter((candidate) => candidate.text)"

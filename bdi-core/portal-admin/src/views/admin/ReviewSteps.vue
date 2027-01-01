@@ -6,6 +6,8 @@ import { useI18n } from 'vue-i18n'
 
 import {
   type AdminOnboardingRequest,
+  type AssessmentChange,
+  type AssessmentOverride,
   type OnboardingRequestAsks,
   type CheckResult,
   type Evaluation,
@@ -14,8 +16,11 @@ import {
 } from '@/data'
 import ReasonVerdict from '@/components/ReasonVerdict.vue'
 import ToneMark from '@/components/ToneMark.vue'
+import ChangedNote, { type ChangedNoteProps } from '@/components/ChangedNote.vue'
 import DataCard, { type DataCardRow } from '@/components/DataCard.vue'
 import SourceHead from '@/components/SourceHead.vue'
+import StatusChip from '@/components/StatusChip.vue'
+import { changeNote, findingsOf, isDropped, overrideLine, withChanges } from '@/lib/assessmentChanges'
 import ReviewGuideDrawer from './ReviewGuideDrawer.vue'
 import SortDocumentsStep from './SortDocumentsStep.vue'
 import ParticipantCheckStep from './ParticipantCheckStep.vue'
@@ -81,6 +86,23 @@ const props = defineProps<{
    * steps 1 to 3 locked until every document has a kind, and every answer names the evidence it rests on.
    */
   kinds: DocumentKinds
+  /**
+   * A participant's reassessment rather than a request's review: the steps show what the checks found, compared with
+   * the baseline, and nobody answers a check or a step here. Only the organisation is assessed again: who signed, and
+   * whether they may, was settled at the admission. Holds the line that names the baseline, the changes, and the
+   * overrides that still stand.
+   */
+  reassessment?: {
+    readonly baseline: string
+    readonly changes: readonly AssessmentChange[]
+    readonly overrides: readonly AssessmentOverride[]
+    /** Closed with nothing against the participant: the admin settled the changed values. */
+    readonly settled: boolean
+    /** Decided, whatever the outcome: what still does not hold then reads as such, no longer as under review. */
+    readonly decided: boolean
+    /** The country's register is not queried: the admin compares the extract by hand. */
+    readonly byHand: boolean
+  }
 }>()
 
 const emit = defineEmits<{
@@ -223,6 +245,53 @@ const TONE_TEXT: Record<ReviewTone, string> = {
   rejected: 'text-status-rejected',
 }
 
+
+/**
+ * A reassessment's step, from its checks and its identifiers: good when every one holds and no changed value
+ * is left to settle, waiting while one has no answer, else to review. A failed one an admin set aside earlier asks
+ * nothing again. Where the admin compares by hand, it waits for the decision. Once decided, a check that fails or a
+ * document that expired or is missing makes it red.
+ */
+function reassessedTone(step: ReviewStep): ReviewTone {
+  const checks = [...step.checks, ...step.minor].filter((check) => !(check.outcome === 'FAILED' && overrideOf(check)))
+  if (props.reassessment?.decided && checks.some((check) => check.outcome === 'FAILED' || evidenceGap(check))) return 'rejected'
+  const tones = checks.map(foundTone)
+  if (tones.includes('waiting')) return 'waiting'
+  const toSettle =
+    !props.reassessment?.settled &&
+    (props.reassessment?.byHand || findingsOf(props.reassessment?.changes ?? [], props.evaluation).some(({ kind }) => kind === 'changed'))
+  return !toSettle && tones.every((tone) => tone === 'good') ? 'good' : 'toReview'
+}
+
+/** The steps as the page shows them: a reassessment's tones come from its checks. */
+const shownSteps = computed(() =>
+  props.reassessment
+    ? progress.value.steps.filter((step) => step.number === 1).map((step) => ({ ...step, tone: reassessedTone(step) }))
+    : progress.value.steps,
+)
+
+// ---- Changes since the baseline (a reassessment) ------------------------------------------------------------------
+
+/** A check's own outcome changed: the note under its title. */
+function checkChange(check: CheckResult): ChangedNoteProps | undefined {
+  const own = (props.reassessment?.changes ?? []).filter((change) => change.checkId === check.checkId && !change.field && !change.evidence)
+  const finding = findingsOf(own, props.evaluation)[0]
+  const changed = finding && changeNote(t, date, finding)
+  const override = overrideOf(check)
+  return changed && override ? { ...changed, override: overrideLine(t, override) } : changed
+}
+
+/** The check was added since the assessment it is compared with. */
+const isAdded = (check: CheckResult) =>
+  !!props.reassessment?.changes.some((change) => change.added && change.checkId === check.checkId)
+
+/** An admin's earlier override that still stands on a check. */
+const overrideOf = (check: CheckResult) =>
+  props.reassessment?.overrides.find((override) => override.checkId === check.checkId)
+
+/** Rows with what the reassessment says on them: a changed value coloured, a new check, a standing override. */
+const markChanges = <T,>(rows: DataCardRow<T>[]) =>
+  props.reassessment ? withChanges(t, date, rows, props.reassessment, props.evaluation) : rows
 
 function stepBadgeClass(step: ReviewStep): string {
   if (step.tone === 'good') return 'border-status-approved bg-status-approved text-white'
@@ -405,6 +474,8 @@ function descriptionOf(check: CheckResult): string {
       return t('details.review.check.registerActive.desc', { date: fetched })
     case IDENTIFIER_CHECK_ID:
     case 'register.manual-judgement':
+      // No extract to compare with: the card above says it is missing.
+      if (evidenceGap(check) === 'Missing') return ''
       return t('details.review.check.registerManual.desc')
     case 'identifier.available':
       return checkTone(check) === 'rejected'
@@ -466,6 +537,7 @@ function identifierRows(step: ReviewStep): DataCardRow[] {
     if (key === 'kbo' && (registerExtract.value || props.request.intakeCountry !== 'BE')) return []
     // A check that stops approval is a row of its own in the step (a German EUID), so it is not repeated here.
     if (step.checks.some((check) => check.checkId === checkId)) return []
+    if (props.reassessment && isDropped(props.evaluation, props.reassessment.changes, checkId)) return []
     const check = step.minor.find((candidate) => candidate.checkId === checkId)
     const number = fetchedNumber(scheme)
     const { tone, state } = identifierState(check, number)
@@ -503,8 +575,9 @@ function showsVerdict(check: CheckResult): boolean {
   return isAnsweredOnRow(check) && (checkTone(check) === 'toReview' || !!answeredBy(check))
 }
 
-/** A row's box, where its step is not one eHerkenning settled. */
-const rowShowsVerdict = (step: ReviewStep, check: CheckResult) => !settledByEherkenning(step) && showsVerdict(check)
+/** A row's box, where its step is not one eHerkenning settled; a reassessment has none. */
+const rowShowsVerdict = (step: ReviewStep, check: CheckResult) =>
+  !props.reassessment && !settledByEherkenning(step) && showsVerdict(check)
 
 /** A row's pair takes clicks only while the request is open and the step neither locked nor done. */
 function verdictLocked(step: ReviewStep): boolean {
@@ -528,11 +601,23 @@ function minorIn(step: ReviewStep, check: CheckResult): boolean {
   return host === check
 }
 
+/** The document a check of a reassessment leans on is expired or missing. */
+const evidenceGap = (check: CheckResult) =>
+  props.reassessment?.changes.find((change) => change.checkId === check.checkId && change.evidence)?.evidence?.state
+
+/** What a reassessment's check found: never good on a document that expired or is missing. */
+const foundTone = (check: CheckResult): ReviewTone => {
+  const tone = checkTone(check)
+  return tone === 'good' && evidenceGap(check) ? 'toReview' : tone
+}
+
 /**
  * A row's mark. The contact person's step shows no tick until the administrator accepted it: a mandate on file is not
  * yet a checked identity.
  */
 function rowTone(step: ReviewStep, check: CheckResult): ReviewTone {
+  // A reassessment answers nothing: a row shows what its check found.
+  if (props.reassessment) return foundTone(check)
   // No extract: red until the administrator accepted the step by hand, on documents.
   if (check.checkId === 'register.active' && props.registerFailed && !registerExtract.value) {
     return step.tone === 'good' ? 'good' : 'rejected'
@@ -795,6 +880,7 @@ function footerOf(step: ReviewStep): StepFooter {
  * or has been, or has a line to say.
  */
 function showsFooter(step: ReviewStep): boolean {
+  if (props.reassessment) return false
   if (settledByEherkenning(step)) return false
   if (step.number !== 3) return showsStepBox(step)
   return !!footerOf(step).text || showsStepBox(step)
@@ -890,14 +976,19 @@ watch(() => progress.value.steps, async (steps, previousSteps) => {
   <section
     ref="reviewSection"
     data-testid="review-steps"
-    :aria-label="t('details.review.title')"
+    :aria-label="reassessment ? t('assessment.title') : t('details.review.title')"
     class="rounded-card border border-line bg-white"
   >
     <div class="flex min-h-13 items-center justify-between gap-3 px-5 pt-5">
-      <h2 class="text-panel-title font-bold text-ink">
+      <h2 v-if="reassessment" class="flex items-baseline gap-2 text-panel-title font-bold text-ink">
+        <span>{{ t('assessment.title') }}</span>
+        <small data-testid="review-baseline" class="text-note font-normal text-ink-muted">{{ reassessment.baseline }}</small>
+      </h2>
+      <h2 v-else class="text-panel-title font-bold text-ink">
         {{ t('details.review.title') }}
       </h2>
       <button
+        v-if="!reassessment"
         ref="howReviewWorksButtonRef"
         type="button"
         data-testid="how-review-works"
@@ -907,6 +998,7 @@ watch(() => progress.value.steps, async (steps, previousSteps) => {
         {{ t('details.howReviewWorks.link') }}
       </button>
       <ReviewGuideDrawer
+        v-if="!reassessment"
         :open="howReviewWorksOpen"
         :trigger-el="howReviewWorksButtonRef"
         :criterion-ids="progress.steps.map((step) => (step.number === 1 ? COMPANY_DECISION_IDS[0]! : (step.decision.id ?? '')))"
@@ -914,19 +1006,21 @@ watch(() => progress.value.steps, async (steps, previousSteps) => {
       />
     </div>
     <div class="flex flex-col gap-5 p-5 pt-3">
+      <!-- Where a reassessment stands: the same card, in the same place, as a request's participant check. -->
+      <slot name="notice" />
       <ParticipantCheckStep
         v-if="participant"
         :taken="participant.taken"
         :earlier-termination="(request as OnboardingRequestAsks).earlierTermination"
       />
       <SortDocumentsStep
-        v-if="sortStepShown"
+        v-if="sortStepShown && !reassessment"
         :total="kinds.sortable.value.length"
         :untagged="kinds.untagged.value.length"
         @show-untagged="emit('showUntagged')"
       />
       <article
-        v-for="step in progress.steps"
+        v-for="step in shownSteps"
         :key="step.decision.id"
         :data-testid="`review-step-${step.number}`"
         :data-tone="step.tone"
@@ -952,7 +1046,7 @@ watch(() => progress.value.steps, async (steps, previousSteps) => {
               TONE_TEXT[step.tone],
               step.tone === 'locked' ? 'border-dashed border-line-strong' : 'border-current',
             ]"
-            >{{ t(toneLabelKey(step.tone)) }}</span
+            >{{ t(reassessment && step.tone === 'rejected' ? 'assessment.summary.fails' : toneLabelKey(step.tone)) }}</span
           >
         </header>
 
@@ -973,7 +1067,18 @@ watch(() => progress.value.steps, async (steps, previousSteps) => {
             <!-- No rules between the checks: the spacing and the white boxes separate them. -->
             <ToneMark :tone="rowTone(step, check)" class="absolute top-3.5 left-5" />
             <div class="flex items-baseline gap-2.5">
-              <span class="text-body font-semibold text-ink">{{ titleOf(check) }}</span>
+              <span class="text-body font-semibold text-ink">
+                <!-- Overridden earlier: who and why on hover. The register's own check says it on its row, as the identifiers do. -->
+                <ChangedNote
+                  v-if="overrideOf(check) && !checkChange(check) && check.checkId !== 'register.active'"
+                  :override="overrideLine(t, overrideOf(check)!)"
+                  >{{ titleOf(check) }}</ChangedNote
+                >
+                <template v-else>{{ titleOf(check) }}</template>
+              </span>
+              <StatusChip v-if="isAdded(check)" tone="active" :label="t('assessment.new')" />
+              <!-- Changed since the assessment it is compared with: what it was on hover. -->
+              <ChangedNote v-if="checkChange(check)" v-bind="checkChange(check)!" class="text-note font-semibold" />
               <!-- The check's status is its icon; the word is for screen readers only, so the step's pill stays the
                    one visible status label. -->
               <span :data-testid="`review-check-${check.checkId}-status`" class="sr-only">{{
@@ -990,7 +1095,7 @@ watch(() => progress.value.steps, async (steps, previousSteps) => {
             <!-- The register's extract itself (fetching again, expiring) or eHerkenning heads the data it returned. -->
             <DataCard
               v-if="headsWithExtract(check) || headsWithEh(check) || boxFor(check).length > 0"
-              :rows="boxFor(check)"
+              :rows="markChanges(boxFor(check))"
               :testid="`review-check-${check.checkId}-box`"
               :head-testid="headsWithExtract(check) ? 'review-register-extract' : 'review-eherkenning'"
               flag-testid="review-address-differs"
@@ -1029,7 +1134,7 @@ watch(() => progress.value.steps, async (steps, previousSteps) => {
                  itself; its button lines up under the extract's. -->
             <DataCard
               v-if="minorIn(step, check)"
-              :rows="identifierRows(step)"
+              :rows="markChanges(identifierRows(step))"
               testid="review-minor-box"
             >
               <!-- Headed like the register's extract, with the EU flag as its logo: these are EU identifiers. -->

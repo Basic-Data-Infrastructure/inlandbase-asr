@@ -22,6 +22,7 @@ export const Markers: Story = {
         <div class="flex items-center gap-4"><span class="w-40">Status to review (chip)</span><RequestMarkers :overdue="false" chip :tone="{ tone: 'toReview', label: 'In beoordeling' }" /></div>
         <div class="flex items-center gap-4"><span class="w-40">Status rejected (chip)</span><RequestMarkers :overdue="false" chip :tone="{ tone: 'rejected', label: 'Afgewezen' }" /></div>
         <div class="flex items-center gap-4"><span class="w-40">Document expired (chip)</span><RequestMarkers :overdue="false" chip expired="Verlopen" /></div>
+        <div class="flex items-center gap-4"><span class="w-40">Open reassessment</span><RequestMarkers :overdue="false" open-assessment="Open herbeoordeling" /></div>
         <div class="flex items-center gap-4"><span class="w-40">Termination planned</span><RequestMarkers :overdue="false" termination-planned="Beëindiging gepland op 15 jan 2027" /></div>
         <div class="flex items-center gap-4"><span class="w-40">Terminated</span><RequestMarkers :overdue="false" terminated-on="Beëindigd op 14 dec 2026" /></div>
       </div>`,

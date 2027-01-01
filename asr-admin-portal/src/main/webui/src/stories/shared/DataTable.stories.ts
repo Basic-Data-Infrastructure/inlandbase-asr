@@ -130,7 +130,6 @@ export const Stacked: Story = {
         status: person.status,
         isSelf: person.id === 'arda',
         joined: person.id === 'sanne' ? 'Invited 10 Nov 2026' : '10 Feb 2026',
-        expiredInvitation: person.id === 'sanne' ? 'Invitation expired on 24 November 2026' : undefined,
         deactivated: person.id === 'eva' ? 'Deactivated on 2 October 2026' : undefined,
       })),
     }),

@@ -1,21 +1,18 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
+import AdminMessage from '@/components/AdminMessage.vue'
 import type { RejectedItem, RejectedItemStep } from '@/lib/rejectedItems'
 
 /**
- * The amber "Note from the register administrator" callout shown while a
- * request is SentBack: the reviewer's `lastDecisionNote`, in place. Both the
- * application-status page and every step of the wizard render it. It is
- * deliberately amber (the status-review tone), NOT the admin queue's muted grey
- * "sentback", so the member reads it as an action they must take rather than a
- * neutral status.
+ * What the register administrator wrote when they sent the request back, on the request's status page: the
+ * reviewer's `lastDecisionNote`, in the blue message box every message from the administrator has.
  *
  * Under the note it lists the rejected items the applicant can fix (`items`);
  * each line asks its host to open the step where the fix happens. With no items
  * the list is not rendered at all.
  */
-defineProps<{ note?: string | null; items?: readonly RejectedItem[] }>()
+defineProps<{ note?: string | null; sentAt?: string | null; items?: readonly RejectedItem[] }>()
 
 const emit = defineEmits<{ 'open-step': [step: RejectedItemStep] }>()
 
@@ -30,28 +27,23 @@ function itemLabel(item: RejectedItem): string {
 </script>
 
 <template>
-  <div
+  <AdminMessage
     data-testid="changes-requested-callout"
-    class="rounded-card border border-status-review/40 bg-status-review-soft px-5 py-4"
+    message-testid="changes-requested-note"
+    :message="note"
+    :sent-at="sentAt"
   >
-    <p class="flex items-center gap-2 text-[14px] font-semibold text-status-review">
-      <span aria-hidden="true">⚑</span>
-      {{ t('applicant.requestDetails.feedback.title') }}
-    </p>
-    <p v-if="note" data-testid="changes-requested-note" class="mt-2 text-[13.5px] leading-relaxed text-ink">
-      {{ note }}
-    </p>
-    <ul v-if="items?.length" class="mt-3 flex flex-col gap-1 text-[13.5px]">
+    <ul v-if="items?.length" class="flex flex-col gap-1">
       <li v-for="(item, index) in items" :key="item.kind === 'terms' ? 'terms' : (item.evidenceId ?? index)">
         <button
           type="button"
           data-testid="rejected-item"
-          class="text-left font-medium text-accent underline underline-offset-2"
+          class="cursor-pointer text-left font-medium text-accent underline underline-offset-2"
           @click="emit('open-step', item.step)"
         >
           {{ itemLabel(item) }}
         </button>
       </li>
     </ul>
-  </div>
+  </AdminMessage>
 </template>

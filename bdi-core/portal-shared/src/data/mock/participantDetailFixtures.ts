@@ -1,6 +1,6 @@
 import { systemAuditPayload } from '../../lib/systemAuditPresentation'
 
-import type { ParticipantActivityItem, ParticipantDetailAsks, ParticipantProfile, ParticipantUserEvent, System, SystemAuditEntry, UserListItem } from '../types'
+import type { ParticipantActivityItem, ParticipantDetailAsks, ParticipantProfile, ParticipantUserEvent, ProfileFieldChange, System, SystemAuditEntry, UserListItem } from '../types'
 
 import { MOCK_ADMIN_USER_ID } from './fixtures'
 import { NORTH_SEA, NORTH_SEA_PEOPLE, northSeaContacts, northSeaLegalEntity, northSeaSystem, northSeaSystems } from './northSeaFixture'
@@ -146,7 +146,7 @@ export function designParticipantUserActivity(user: UserListItem): ParticipantUs
   if (user.fullName === 'Arda Yilmaz') {
     return [{ kind: 'ONBOARDED', at: '2026-03-12T14:00:00Z', by: ADMIN_NAME, role }]
   }
-  if (user.status === 'INVITED' && user.invitedAt) {
+  if ((user.status === 'INVITED' || user.status === 'EXPIRED') && user.invitedAt) {
     return [{ kind: 'INVITED', at: user.invitedAt, by: user.invitedByName ?? 'Arda Yilmaz', role }]
   }
   if (user.fullName === 'Rob Smit') {
@@ -260,14 +260,33 @@ export const DESIGN_ASKS: ParticipantDetailAsks = {
 /** The note on the KvK extract, as the reviewer left it during onboarding. */
 export const DESIGN_EXTRACT_NOTE_TEXT = 'KvK number matches the registration.'
 
-const event = ({ systemName, ...given }: Parameters<typeof participantActivity>[0] & { systemName?: string }): ParticipantActivityItem => ({
+const event = ({ systemName, changes, ...given }: Parameters<typeof participantActivity>[0] & { systemName?: string; changes?: ProfileFieldChange[] }): ParticipantActivityItem => ({
   ...participantActivity({ actorResolution: 'Known', ...given }),
   systemName: systemName ?? null,
+  ...(changes ? { changes } : {}),
 })
+
+/** The address the participant gave itself after admission, in the "own address" state; the register still has the old one. */
+export const DESIGN_OWN_ADDRESS = { street: 'Waalhaven Zuidzijde', houseNumber: '19', addition: null, postalCode: '3089 JH', city: 'Rotterdam' }
+
+/** The participant's own change to {@link DESIGN_OWN_ADDRESS}, as the activity shows it. */
+export function designAddressChange(): ParticipantActivityItem {
+  return event({
+    kind: 'profile-changed', occurredAt: '2026-12-15T10:05:00Z', actor: ARDA, actorName: 'Arda Yilmaz',
+    changes: [{ field: 'address', from: 'Havenweg 12 B, 3089 JB Rotterdam', to: 'Waalhaven Zuidzijde 19, 3089 JH Rotterdam' }],
+  })
+}
 
 /** The participant's history, newest first; system events name their system (a backend ask). */
 export function designParticipantActivity(): ParticipantActivityItem[] {
   return [
+    event({
+      kind: 'profile-changed', occurredAt: '2026-12-01T13:20:00Z', actor: ARDA, actorName: 'Arda Yilmaz',
+      changes: [
+        { field: 'tradingName', from: null, to: 'NSL' },
+        { field: 'website', from: 'https://northsea-logistics.nl', to: 'https://northsea.nl' },
+      ],
+    }),
     event({ kind: 'system-suspended', occurredAt: '2026-11-15T08:30:00Z', actor: MOCK_ADMIN_USER_ID, actorName: ADMIN_NAME, reason: 'Certificate expired.', systemName: 'Track & Trace feed' }),
     event({ kind: 'system-archived', occurredAt: '2026-11-02T11:00:00Z', actor: JOOST, actorName: 'Joost de Wit', systemName: 'Legacy EDI' }),
     event({ kind: 'system-created', occurredAt: '2026-06-09T09:00:00Z', actor: JOOST, actorName: 'Joost de Wit', systemName: 'Customs gateway' }),

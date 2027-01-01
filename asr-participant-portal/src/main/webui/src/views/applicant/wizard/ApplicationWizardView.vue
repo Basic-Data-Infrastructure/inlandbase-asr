@@ -38,7 +38,13 @@ import { rejectedItems, type RejectedItem } from '@/lib/rejectedItems'
 import { signedTermsVersion } from '@/lib/signedTermsVersion'
 import { refuseToSign, rememberSignatoryInvitation, signatoryInvitationOf } from '@/lib/signatoryInvitation'
 import { regionName, shortRef } from '@/lib/format'
-import { onboardingDataSource, type FieldOption, type IntakeCountry, type SubmitBlocker } from '@/data'
+import {
+  onboardingDataSource,
+  type FieldOption,
+  type IntakeCountry,
+  type OnboardingRequest,
+  type SubmitBlocker,
+} from '@/data'
 import DataCard, { type DataCardRow } from '@/components/DataCard.vue'
 import RequestFooter, { type RequestFooterAction } from '@/components/RequestFooter.vue'
 import RefuseToSignModal from '@/components/RefuseToSignModal.vue'
@@ -123,6 +129,9 @@ const termsAccepted = ref(false)
  */
 const saved = ref<{ form: WizardForm; termsAccepted: boolean }>({ form: emptyForm(), termsAccepted: false })
 
+/** The request whose answers the form holds; until it is the loaded one, Step 1 is not judged. */
+const seededId = ref<string>()
+
 const isSentBack = computed(() => current.value?.status === 'SentBack')
 
 /** What the review rejected, listed under the note; empty outside SentBack. */
@@ -131,6 +140,31 @@ const rejected = computed(() =>
 )
 const hasRejectedTerms = (items: readonly RejectedItem[]) => items.some((item) => item.kind === 'terms')
 const termsRejected = computed(() => hasRejectedTerms(rejected.value))
+
+/**
+ * A newer terms version became current after the applicant signed, so that signature no longer counts and Step 3
+ * asks for a new one. Only on a sent-back request: before the first submit nothing is signed.
+ */
+const termsChanged = ref(false)
+
+/** What the sent-back message lists: what the review rejected, and changed terms for whoever signs them. */
+const sentBackItems = computed<RejectedItem[]>(() =>
+  termsChanged.value && !termsRejected.value && !waitsForSignatory.value
+    ? [{ kind: 'terms', step: 3 }, ...rejected.value]
+    : rejected.value,
+)
+
+/** Drops the stored acceptance when it signed another version than the current one. */
+async function checkSignedTerms(request: OnboardingRequest) {
+  termsChanged.value = false
+  const signed = signedTermsVersion(request)
+  if (request.status !== 'SentBack' || !signed) return
+  const currentTerms = await onboardingDataSource.getCurrentTerms(locale.value).catch(() => null)
+  if (current.value?.id !== request.id || !currentTerms?.version || currentTerms.version === signed) return
+  termsChanged.value = true
+  termsAccepted.value = false
+  saved.value.termsAccepted = false
+}
 
 /** The country the edit PUT dispatches to (the request's own intake country). */
 const editCountry = computed<IntakeCountry>(
@@ -357,6 +391,8 @@ watch(
         !(request.status === 'SentBack' && hasRejectedTerms(rejectedItems(request)))
       saved.value = { form: copyOf(form.value), termsAccepted: termsAccepted.value }
       restoreDraft()
+      void checkSignedTerms(request)
+      seededId.value = request.id
     }
   },
   { immediate: true },
@@ -506,10 +542,12 @@ const activeKey = computed<WizardStepKey>(
 )
 
 watch(
-  [currentLoaded, isStep1Valid, isSavedStep1Valid, isStep2Verified, courtsLoading],
-  ([loaded, s1Valid, savedS1Valid, s2Verified, loadingCourts]) => {
+  [currentLoaded, isStep1Valid, isSavedStep1Valid, isStep2Verified, courtsLoading, seededId],
+  ([loaded, s1Valid, savedS1Valid, s2Verified, loadingCourts, seeded]) => {
     // A German request opened on a later step would otherwise drop back to Step 1 before its court is known.
     if (!loaded || loadingCourts) return
+    // This can run before the loaded answers reach the form: an empty form would drop a later step to Step 1.
+    if (seeded !== current.value?.id) return
     if ((s1Valid || savedS1Valid) && maxUnlockedStep.value < 2) {
       maxUnlockedStep.value = 2
     }
@@ -876,7 +914,7 @@ const blockerStep = (blocker: SubmitBlocker): 1 | 2 | 3 | undefined =>
         v-if="isSentBack"
         class="mb-5"
         :note="current.lastDecisionNote"
-        :items="rejected"
+        :items="sentBackItems"
         @open-item="openRejectedItem"
       />
 
@@ -980,6 +1018,7 @@ const blockerStep = (blocker: SubmitBlocker): 1 | 2 | 3 | undefined =>
         :resubmitting="isSentBack"
         :as-signatory="props.asSignatory"
         :terms-rejected="termsRejected"
+        :terms-changed="termsChanged"
         :signed-terms-version="current ? signedTermsVersion(current) : undefined"
         :waits-for-signatory="waitsForSignatory"
         @submit="onSubmit"

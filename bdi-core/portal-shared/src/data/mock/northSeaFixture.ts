@@ -49,11 +49,11 @@ export function northSeaContacts(): NonNullable<ParticipantProfile['contacts']> 
 /**
  * North Sea's people with an account, as both portals list them: the admin builds them from these names
  * (`userFixtures.ts`), the participant users page from `participantUserFixtures.ts`. Arda runs the organisation,
- * Joost its IT, Sanne is invited to sign, and Rob left the company.
+ * Joost its IT, Sanne was invited to sign, and Rob left the company.
  */
 export const NORTH_SEA_PEOPLE = {
   joost: { invitedAt: '2026-04-06T08:30:00Z', joinedAt: '2026-04-07T10:20:00Z', roleChangedAt: '2026-06-08T13:45:00Z' },
-  sanne: { invitedAt: '2026-11-10T09:00:00Z', invitedBy: 'Arda Yilmaz', invitationExpiresAt: '2026-11-24T09:00:00Z' },
+  sanne: { invitedAt: '2026-11-10T09:00:00Z', invitedBy: 'Arda Yilmaz', invitationExpiresAt: '2026-11-17T09:00:00Z' },
   rob: {
     invitedAt: '2026-03-16T09:00:00Z',
     joinedAt: '2026-03-17T08:45:00Z',

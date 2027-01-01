@@ -12,7 +12,16 @@ setup((app) => {
   app.use(createPinia())
   app.use(i18n)
   // A router that goes nowhere, so a story's RouterLink renders as a link (a table row's name, a back link).
-  app.use(createRouter({ history: createMemoryHistory(), routes: [{ path: '/:any(.*)*', component: { render: () => null } }] }))
+  // A link to a route by name needs that name here.
+  const nowhere = { render: () => null }
+  app.use(createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/admin/participants/:participantId/assessments/:assessmentId', name: 'admin-participant-assessment', component: nowhere },
+      { path: '/admin/requests/:requestId', name: 'admin-request-details', component: nowhere },
+      { path: '/:any(.*)*', component: nowhere },
+    ],
+  }))
   // shortcut: copies the PrimeVue options from src/main.ts; extract them to one export once they change again.
   app.use(PrimeVue, {
     theme: {

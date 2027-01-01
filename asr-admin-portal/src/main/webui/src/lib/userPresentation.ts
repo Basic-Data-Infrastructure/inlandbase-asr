@@ -16,22 +16,28 @@ export type UserAccessAction = (typeof USER_ACCESS_ACTIONS)[number]
 export type UserSupportAction = (typeof USER_SUPPORT_ACTIONS)[number] | UserAccessAction
 
 /** Why a support action is off for a user: a key under `usersList.actions`. */
-export type ActionBlock = 'notForInvited' | 'notForInactive' | 'noCredentials' | 'onlyInvited'
+export type ActionBlock = 'notForInvited' | 'notForInactive' | 'noCredentials' | 'onlyInvited' | 'ownAccount' | 'externalLogin'
+
+/** Whether the user has not accepted their invitation yet, still open or expired. */
+export const waitsOnInvitation = (user: Pick<UserListItem, 'status'>) => user.status === 'INVITED' || user.status === 'EXPIRED'
 
 /**
  * Why the action cannot run for this user, or null when it can. An invited user has no password or sign-in methods
  * yet, and an inactive one cannot sign in at all; resetting sign-in methods needs at least one to remove.
+ * An admin resets their own password on the sign-in page, and an external identity provider manages its own.
  */
-export function actionBlockedBy(user: UserListItem, action: UserSupportAction): ActionBlock | null {
-  if (action === 'resendInvitation') return user.status === 'INVITED' ? null : 'onlyInvited'
+export function actionBlockedBy(user: UserListItem, action: UserSupportAction, isSelf = false): ActionBlock | null {
+  if (action === 'resendInvitation') return waitsOnInvitation(user) ? null : 'onlyInvited'
   if (action === 'revokeAccess') return null
-  if (user.status === 'INVITED') return 'notForInvited'
+  if (waitsOnInvitation(user)) return 'notForInvited'
   if (user.status === 'INACTIVE') return 'notForInactive'
+  if (action === 'passwordReset' && isSelf) return 'ownAccount'
+  if (action === 'passwordReset' && user.externalLogin) return 'externalLogin'
   if (action === 'credentialsReset' && user.credentials.length === 0) return 'noCredentials'
   return null
 }
 
-const CHIP: Record<UserStatus, 'Active' | 'Invited' | 'Inactive'> = { ACTIVE: 'Active', INVITED: 'Invited', INACTIVE: 'Inactive' }
+const CHIP: Record<UserStatus, 'Active' | 'Invited' | 'Expired' | 'Inactive'> = { ACTIVE: 'Active', INVITED: 'Invited', EXPIRED: 'Expired', INACTIVE: 'Inactive' }
 
 /** The status chip's label for a user's account state. */
 export const userChipStatus = (user: Pick<UserListItem, 'status'>) => CHIP[user.status]

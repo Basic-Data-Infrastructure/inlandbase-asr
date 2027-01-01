@@ -7,6 +7,7 @@ import FilterButton from '@/components/filters/FilterButton.vue'
 import HoverTip from '@/components/HoverTip.vue'
 import SearchField from '@/components/filters/SearchField.vue'
 import ProofDocumentChip from '@/components/ProofDocumentChip.vue'
+import { foldText } from '@/lib/searchText'
 
 /** One of the request's documents, as the review offers it as evidence for a step. */
 export interface DocumentOption {
@@ -107,11 +108,11 @@ watch(menuOpen, (open) => {
   ].map((document) => document.id)
 })
 const menuItems = computed(() => {
-  const needle = query.value.trim().toLocaleLowerCase()
+  const needle = foldText(query.value.trim())
   return menuOrder.value
     .map((id) => props.documents.find((document) => document.id === id))
     .filter((document): document is DocumentOption => !!document && inMenu(document))
-    .filter((document) => !needle || document.title.toLocaleLowerCase().includes(needle))
+    .filter((document) => !needle || foldText(document.title).includes(needle))
 })
 
 /**

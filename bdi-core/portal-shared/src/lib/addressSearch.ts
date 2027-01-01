@@ -6,6 +6,8 @@
  * countries. A provider replaces {@link searchAddresses}; the field and its callers stay as they are.
  */
 
+import { foldText } from './searchText'
+
 /** An address in the five parts the register stores. */
 export interface Address {
   street: string
@@ -96,19 +98,17 @@ export function toSuggestion(address: Address): AddressSuggestion {
   }
 }
 
-const normalise = (text: string): string => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-
 /**
  * The addresses that match every word typed, best first: a postcode typed with or without its space matches, so
  * "3011ad 40" finds Coolsingel 40.
  */
 export function searchAddresses(query: string, country: string, limit = 5): AddressSuggestion[] {
-  const words = normalise(query).split(/[\s,]+/).filter(Boolean)
+  const words = foldText(query).split(/[\s,]+/).filter(Boolean)
   if (words.length === 0) return []
   const list = EXAMPLES[country as AddressCountry] ?? []
   return list
     .filter((address) => {
-      const haystack = normalise(
+      const haystack = foldText(
         `${formatAddress(address)} ${address.postalCode.replace(/\s/g, '')}`,
       )
       return words.every((word) => haystack.includes(word))

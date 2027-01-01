@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 import euFlag from '@/assets/logos/eu-flag.svg'
 import { registerLogo } from '@/lib/registerLogo'
@@ -17,6 +18,8 @@ import EvidenceDetailsModal from '@/components/EvidenceDetailsModal.vue'
 import LucideIcon from '@/components/icons/LucideIcon.vue'
 import MoreActionsItem from '@/components/MoreActionsItem.vue'
 import MoreActionsMenu from '@/components/MoreActionsMenu.vue'
+import ControlButton from '@/components/ControlButton.vue'
+import ParticipantAssessmentsTable from '@/components/participants/ParticipantAssessmentsTable.vue'
 import ParticipantStatusDialog, { type ParticipantStatusAction } from '@/components/participants/ParticipantStatusDialog.vue'
 import TerminateParticipantDialog, { type ParticipantTerminationAction } from '@/components/participants/TerminateParticipantDialog.vue'
 import ParticipantSystemsTable from '@/components/participants/ParticipantSystemsTable.vue'
@@ -41,24 +44,27 @@ import type {
   Evidence,
   IntakeCountry,
   ParticipantActivityItem,
+  ParticipantAssessment,
   ParticipantContact,
   ParticipantDetailAsks,
   ParticipantProfile,
   ParticipantShownStatus,
   ParticipantTermination,
   ParticipantUserEvent,
+  ProfileFieldChange,
   SystemListItem,
   UserListItem,
   UserRole,
 } from '@/data'
 import { actorLabel } from '@/lib/actorLabel'
+import { formatAddress } from '@/lib/addressSearch'
 import { readNoteTag } from '@/lib/documentNotes'
 import { formatDate, formatTime, regionName, shortId } from '@/lib/format'
 import { activityLabelKey } from '@/lib/participantActivityPresentation'
-import type { ReviewTone } from '@/lib/reviewSteps'
+import { toneLabelKey, type ReviewTone } from '@/lib/reviewSteps'
 import { useActivityTime } from '@/lib/useActivityTime'
 import { hasMfa } from '@/lib/userFilters'
-import { rolesText, userChipStatus, userDisplayName, type UserSupportAction } from '@/lib/userPresentation'
+import { rolesText, userChipStatus, userDisplayName, waitsOnInvitation, type UserSupportAction } from '@/lib/userPresentation'
 import DocumentKindsPanel from '@/views/admin/DocumentKindsPanel.vue'
 import NotesTab from '@/views/admin/NotesTab.vue'
 import { identifierRows } from '@/views/participant/profileRows'
@@ -138,6 +144,17 @@ async function readTermination(participantId: string) {
   termination.value = (await onboardingDataSource.listParticipantTerminations()).find((item) => item.participantId === participantId)
 }
 
+/** The participant's assessments, newest first, the admission last. */
+const assessments = ref<ParticipantAssessment[]>([])
+
+async function readAssessments(participantId: string) {
+  try {
+    assessments.value = await onboardingDataSource.listParticipantAssessments(participantId)
+  } catch {
+    assessments.value = []
+  }
+}
+
 async function load(participantId: string) {
   status.value = 'loading'
   try {
@@ -154,6 +171,7 @@ async function load(participantId: string) {
       readUsers(participantId),
       readSystems(participantId),
       readTermination(participantId),
+      readAssessments(participantId),
     ])
     activities.value = feed
     asks.value = detailAsks ?? {}
@@ -170,7 +188,13 @@ async function refresh() {
   try {
     profile.value = (await onboardingDataSource.getParticipantProfileForAdmin(participantId)) ?? profile.value
     activities.value = await onboardingDataSource.listParticipantActivity(participantId)
-    await Promise.all([readUsers(participantId), readSystems(participantId), readNoteCounts(), readTermination(participantId)])
+    await Promise.all([
+      readUsers(participantId),
+      readSystems(participantId),
+      readNoteCounts(),
+      readTermination(participantId),
+      readAssessments(participantId),
+    ])
   } catch {
     // The action itself went through; the page shows the old facts until the next load.
   }
@@ -187,6 +211,12 @@ const suspended = computed(() => profile.value?.status === 'Suspended')
 const terminated = computed(() => termination.value?.state === 'terminated')
 const terminationScheduled = computed(() => termination.value?.state === 'scheduled')
 const shownStatus = computed<ParticipantShownStatus | undefined>(() => (terminated.value ? 'Terminated' : profile.value?.status))
+/** Under the name: the day a terminated participant ended, else since when an Active one is active; a suspended one shows none. */
+const headerDate = computed(() => {
+  if (terminated.value && termination.value) return t('participantDetail.terminatedOn', { date: formatDate(termination.value.effectiveAt, locale.value) })
+  const admittedAt = profile.value?.admittedAt
+  return !suspended.value && admittedAt ? t('participantDetail.activeSince', { date: formatDate(admittedAt, locale.value) }) : null
+})
 
 /** The newest `suspended` entry of the feed: the banner's reason, date and who decided. */
 const suspendedFacts = computed(() => activities.value.find((event) => event.kind === 'suspended'))
@@ -228,6 +258,54 @@ const banner = computed(() => {
   }
 })
 
+// --- assessments ---------------------------------------------------------------
+
+const router = useRouter()
+/** Only an Active or Suspended participant is reassessed; a terminated one keeps its history only. */
+const assessable = computed(() => !terminated.value && (profile.value?.status === 'Active' || profile.value?.status === 'Suspended'))
+/** One reassessment at a time: while one is not decided, a new one cannot start, and the button opens that one. */
+const openReassessment = computed(() =>
+  assessments.value.find((assessment) => assessment.kind === 'Reassessment' && assessment.state !== 'Finished'),
+)
+const assessmentOpen = computed(() => !!openReassessment.value)
+const starting = ref(false)
+/** Its checks are still running: the button spins until they are done. */
+const assessmentRunning = computed(() => starting.value || openReassessment.value?.state === 'Running')
+
+/** The card's button: opens the reassessment under way, or starts one. */
+function reassess() {
+  if (openReassessment.value) openAssessment(openReassessment.value.id)
+  else void startReassessment()
+}
+
+/** While a reassessment runs, the page reads it again, so the button stops spinning when it is done. */
+const RUNNING_POLL_MS = 1500
+let runningPoll: ReturnType<typeof setTimeout> | undefined
+watch(assessments, () => {
+  clearTimeout(runningPoll)
+  if (openReassessment.value?.state !== 'Running') return
+  runningPoll = setTimeout(() => void readAssessments(props.participantId), RUNNING_POLL_MS)
+})
+onBeforeUnmount(() => clearTimeout(runningPoll))
+
+function openAssessment(assessmentId: string) {
+  void router.push({ name: 'admin-participant-assessment', params: { participantId: props.participantId, assessmentId } })
+}
+
+/** Starts a reassessment and opens it: its sources are fetched again and its checks run. */
+async function startReassessment() {
+  if (starting.value || assessmentOpen.value) return
+  starting.value = true
+  try {
+    const started = await onboardingDataSource.startReassessment(props.participantId)
+    openAssessment(started.id)
+  } catch {
+    pushToast(t('assessment.card.startFailed'), 'error')
+  } finally {
+    starting.value = false
+  }
+}
+
 // --- people --------------------------------------------------------------------
 
 interface Person {
@@ -248,7 +326,7 @@ const people = computed<Person[]>(() => {
   const contacts = profile.value?.contacts ?? []
   const shown = (users.value ?? [])
     .filter((user) => user.status !== 'INACTIVE')
-    .sort((a, b) => Number(a.status === 'INVITED') - Number(b.status === 'INVITED'))
+    .sort((a, b) => Number(waitsOnInvitation(a)) - Number(waitsOnInvitation(b)))
   const withAccount: Person[] = shown.map((user) => ({
     key: user.id,
     name: userDisplayName(user),
@@ -258,6 +336,13 @@ const people = computed<Person[]>(() => {
   // People with an account only, in their three roles: a contact without an account is not someone on the team here
   // (team FigJam feedback, 4 Dec 2026).
   return withAccount
+})
+
+/** The only active participant admin here, who keeps their access: at least one must remain. */
+const lastAdminId = computed(() => {
+  const admins = (users.value ?? []).filter((user) => user.status === 'ACTIVE'
+    && user.memberships.some((m) => m.participantId === props.participantId && m.roles.includes('PARTICIPANT_ADMIN')))
+  return admins.length === 1 ? admins[0]!.id : null
 })
 
 function accountRoles(person: Person) {
@@ -275,8 +360,9 @@ const peopleRows = computed(() => people.value.map((person) => {
     name,
     email: user?.email ?? contact?.email,
     roles: accountRoles(person) ?? '',
-    // A terminated participant's accounts are deleted; its people stay as history, marked Removed (designer).
-    status: user && (terminated.value ? ('Removed' as const) : userChipStatus(user)),
+    // A terminated participant's people stay as history, all marked No access: its own accounts are deleted, a shared
+    // account only loses this participant, so one chip names what is true for all of them (designer).
+    status: user && (terminated.value ? ('NoAccess' as const) : userChipStatus(user)),
     lastSignIn: user?.status === 'ACTIVE' ? lastSignIn(user) : undefined,
   }
 }))
@@ -368,7 +454,7 @@ function personRows(person: Person): DetailsCardRow[] {
     })
     rows.push({ label: t('participantDetail.people.fields.lastSignIn'), value: lastSignIn(user) })
   }
-  if (user?.status === 'INVITED') {
+  if (user && waitsOnInvitation(user)) {
     if (user.invitedAt) {
       const date = formatDate(user.invitedAt, locale.value)
       rows.push({
@@ -377,7 +463,10 @@ function personRows(person: Person): DetailsCardRow[] {
       })
     }
     if (user.invitationExpiresAt)
-      rows.push({ label: t('participantDetail.people.fields.linkExpires'), value: formatDate(user.invitationExpiresAt, locale.value) })
+      rows.push({
+        label: t(user.status === 'EXPIRED' ? 'participant.users.details.events.EXPIRED' : 'participantDetail.people.fields.linkExpires'),
+        value: formatDate(user.invitationExpiresAt, locale.value),
+      })
   }
   return rows
 }
@@ -397,7 +486,7 @@ async function supportDone(message: string) {
  * column never gets narrower than 47rem, where the people and systems tables still fit as tables.
  */
 const MAIN_SHARE_KEY = 'asr.admin.participantDetail.mainShare'
-const MAIN_SHARE_DEFAULT = 66
+const MAIN_SHARE_DEFAULT = 63
 const MAIN_SHARE_MIN = 55
 const MAIN_SHARE_MAX = 75
 function storedMainShare(): number {
@@ -448,8 +537,17 @@ const companyRows = computed<DataCardRow[]>(() => {
   const entity = profile.value?.legalEntity
   if (!profile.value || !entity) return []
   const signedAt = profile.value.termsAndConditions?.signedAt
+  // The participant's own address, written as on its organisation page; the register's is in the extract's card.
+  const address = formatAddress({
+    street: entity.street ?? '',
+    houseNumber: entity.houseNumber ?? '',
+    addition: entity.addition ?? '',
+    postalCode: entity.postalCode ?? '',
+    city: entity.city ?? '',
+  })
   const rows: (DataCardRow | false)[] = [
     !!entity.countryCode && { label: t('participant.profile.fields.country'), value: regionName(entity.countryCode, locale.value) },
+    !!address && { label: t('participant.profile.fields.address'), value: address },
     !!asks.value.tradeName && { label: t('participantDetail.company.tradeName'), value: asks.value.tradeName },
     !!entity.website && { label: t('participant.profile.fields.website'), value: entity.website.replace(/^https?:\/\//, '') },
     !!asks.value.businessKind && { label: t('participantDetail.company.kind'), value: asks.value.businessKind },
@@ -477,11 +575,13 @@ const registerExtractMeta = computed(() => {
   const at = asks.value.registerExtractRetrievedAt ?? registerExtract.value?.createdAt
   return at ? t('details.review.identifier.meta', { date: formatDate(at, locale.value) }) : ''
 })
-/** The extract's mark in its head, as in the review: only when it went out of date. */
+/** The extract's mark in its head, as in the review: red when it went out of date or says the company was struck off. */
 const registerExtractStatus = computed<{ tone: ReviewTone; label: string } | undefined>(() =>
   registerExtract.value?.validationStatus === 'Expired'
     ? { tone: 'rejected', label: t('details.review.extractStatus.expired') }
-    : undefined,
+    : (registerExtract.value?.details as { registrationEndDate?: string } | null | undefined)?.registrationEndDate
+      ? { tone: 'rejected', label: t(toneLabelKey('rejected')) }
+      : undefined,
 )
 
 const refetching = ref(false)
@@ -651,13 +751,29 @@ const ACTIVITY_DOT: Record<string, string> = {
   reactivated: 'bg-status-approved',
   'system-unsuspended': 'bg-status-approved',
   admitted: 'bg-status-approved',
+  // A planned termination is yellow like the banner that announces it; red is kept for the one that ran.
+  'termination-scheduled': 'bg-status-review',
   terminated: 'bg-status-rejected',
+}
+
+/** The label of a field a `profile-changed` event changed, as the participant's organisation page names it. */
+const CHANGE_FIELD: Record<ProfileFieldChange['field'], string> = {
+  tradingName: 'participant.profile.edit.tradingName',
+  address: 'participant.profile.fields.address',
+  website: 'participant.profile.fields.website',
 }
 
 const timeline = computed<TimelineEvent[]>(() =>
   activities.value.map((event, index) => {
     const label = t(activityLabelKey(event.kind))
-    const reason = [event.reason, event.motivation ? t('participantDetail.activity.motivation', { motivation: event.motivation }) : null]
+    const reason = [
+      ...(event.changes ?? []).map((change) =>
+        t('participantDetail.activity.change', { field: t(CHANGE_FIELD[change.field]), from: change.from || '—', to: change.to || '—' }),
+      ),
+      event.effectiveAt ? t('participantDetail.activity.takesEffect', { date: formatDate(event.effectiveAt, locale.value) }) : null,
+      event.reason,
+      event.motivation ? t('participantDetail.activity.motivation', { motivation: event.motivation }) : null,
+    ]
       .filter(Boolean)
       .join(' · ')
     return {
@@ -692,7 +808,8 @@ const terminationAction = ref<ParticipantTerminationAction | null>(null)
 
 function openTerminationAction(kind: ParticipantTerminationAction['kind']) {
   const participantId = profile.value?.participantId
-  if (participantId) terminationAction.value = { participantId, name: legalName.value, kind }
+  const status = profile.value?.status
+  if (participantId && (status === 'Active' || status === 'Suspended')) terminationAction.value = { participantId, name: legalName.value, kind, status }
 }
 
 async function terminationActionDone() {
@@ -734,7 +851,7 @@ async function terminationActionDone() {
         :identifiers="[registerHeadline, euidHeadline]"
         :country-code="countryCode"
         :country-name="countryCode ? regionName(countryCode, locale) : null"
-        :date="!suspended && profile.admittedAt ? t('participantDetail.activeSince', { date: formatDate(profile.admittedAt, locale) }) : null"
+        :date="headerDate"
         :summary="[headLegalForm, profile.legalEntity?.city, asks.businessKind]"
       >
         <template #actions>
@@ -746,7 +863,10 @@ async function terminationActionDone() {
             trigger-testid="participant-header-menu-toggle"
             menu-testid="participant-header-menu-panel"
           >
-            <MoreActionsItem v-if="!suspended" data-testid="suspend-participant-button" tone="destructive" @select="openStatusAction('suspend')">
+            <MoreActionsItem v-if="assessable && !assessmentOpen" data-testid="reassess-participant-button" @select="startReassessment">
+              {{ t('assessment.card.start') }}
+            </MoreActionsItem>
+            <MoreActionsItem v-if="!suspended" data-testid="suspend-participant-button" tone="caution" @select="openStatusAction('suspend')">
               {{ t('participantDetail.menu.suspend') }}
             </MoreActionsItem>
             <MoreActionsItem v-else data-testid="reactivate-participant-button" tone="accent" @select="openStatusAction('reactivate')">
@@ -767,8 +887,8 @@ async function terminationActionDone() {
 
       <div class="@container">
         <div
-          class="grid grid-cols-1 items-start gap-5 @6xl:grid-cols-(--participant-detail-columns) @6xl:gap-x-0"
-          :style="{ '--participant-detail-columns': `minmax(47rem, ${mainShare}%) 1.5rem minmax(22rem, 1fr)` }"
+          class="grid grid-cols-1 items-start gap-5 @participant-split:grid-cols-(--participant-detail-columns) @participant-split:gap-x-0"
+          :style="{ '--participant-detail-columns': `minmax(47rem, ${mainShare}%) 1.5rem minmax(24rem, 1fr)` }"
         >
           <div id="participant-main-column" class="@container/main flex min-w-0 flex-col gap-5">
             <SectionCard
@@ -800,6 +920,7 @@ async function terminationActionDone() {
                     v-if="row.person.user && !terminated"
                     :user="row.person.user"
                     :participant-id="props.participantId"
+                    :last-admin="row.person.user.id === lastAdminId"
                     @action="support = { user: row.person.user!, action: $event }"
                   />
                 </template>
@@ -830,6 +951,27 @@ async function terminationActionDone() {
                 @lift="systemAction = { system: $event, kind: 'lift' }"
                 @open="selectedSystem = $event"
               />
+            </SectionCard>
+            <!-- A terminated participant keeps its assessments, to read. -->
+            <SectionCard
+              v-if="assessable || (terminated && assessments.length > 0)"
+              :title="t('assessment.card.title')"
+              data-testid="participant-assessments"
+            >
+              <template v-if="assessable" #actions>
+                <span :title="assessmentOpen ? t('assessment.card.startOpen') : undefined">
+                  <ControlButton
+                    size="md"
+                    data-testid="participant-reassess"
+                    :busy="assessmentRunning"
+                    :disabled="starting"
+                    @click="reassess"
+                  >
+                    {{ t('assessment.card.start') }}
+                  </ControlButton>
+                </span>
+              </template>
+              <ParticipantAssessmentsTable :assessments="assessments" />
             </SectionCard>
 
             <!-- The review's own cards, stacked as in its step 1: the register's extract, the participant's details, the
@@ -906,7 +1048,7 @@ async function terminationActionDone() {
 
           <ColumnSplitter
             v-model="mainShare"
-            class="hidden @6xl:flex"
+            class="hidden @participant-split:flex"
             :min="MAIN_SHARE_MIN"
             :max="MAIN_SHARE_MAX"
             :initial="MAIN_SHARE_DEFAULT"

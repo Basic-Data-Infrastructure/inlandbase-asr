@@ -63,6 +63,18 @@ export const ACTIVITY_KIND: Record<string, { key: string; dot: string; withReaso
   },
   // A payload the backend could not classify; neutral, like the generic fallback.
   unknown: { key: 'details.activity.kind.unknown', dot: 'bg-line-strong' },
+  // A participant's reassessment: its run, a source that did not answer, the information asked and answered, its close.
+  'reassessment-started': { key: 'details.activity.kind.reassessmentStarted', dot: 'bg-accent' },
+  'reassessment-interrupted': { key: 'details.activity.kind.reassessmentInterrupted', dot: 'bg-status-review' },
+  'reassessment-resumed': { key: 'details.activity.kind.reassessmentResumed', dot: 'bg-accent' },
+  'source-unreachable': { key: 'details.activity.kind.sourceUnreachable', dot: 'bg-status-rejected', withReason: true },
+  'information-requested': { key: 'details.activity.kind.informationRequested', dot: 'bg-status-sentback', withReason: true },
+  'information-received': { key: 'details.activity.kind.informationReceived', dot: 'bg-accent', withReason: true },
+  'reassessment-refetched': { key: 'details.activity.kind.reassessmentRefetched', dot: 'bg-accent' },
+  'reassessment-no-action': { key: 'assessment.outcome.NoAction', dot: 'bg-status-approved', withReason: true },
+  'reassessment-suspended': { key: 'assessment.outcome.Suspended', dot: 'bg-status-review', withReason: true },
+  'reassessment-reactivated': { key: 'assessment.outcome.Reactivated', dot: 'bg-status-approved', withReason: true },
+  'reassessment-terminated': { key: 'assessment.outcome.Terminated', dot: 'bg-status-rejected', withReason: true },
   // A reader's reads of one stored document on one calendar day, grouped by the backend.
   'document-viewed': { key: 'details.activity.kind.documentViewed', dot: 'bg-ink-faint' },
 }

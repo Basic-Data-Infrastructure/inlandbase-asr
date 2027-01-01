@@ -25,6 +25,7 @@ export interface AdminPortalScreens {
   users: Component
   participants: Component
   participantDetail: Component
+  participantAssessment: Component
   systems: Component
   error: Component
 }
@@ -85,6 +86,13 @@ export function createAdminPortalRoutes(
       component: screens.participantDetail,
       props: true,
       meta: { layout: 'admin', screenName: 'Participant details' },
+    },
+    {
+      path: '/admin/participants/:participantId/assessments/:assessmentId',
+      name: 'admin-participant-assessment',
+      component: screens.participantAssessment,
+      props: true,
+      meta: { layout: 'admin', screenName: 'Assessment details' },
     },
     {
       path: '/admin/systems',

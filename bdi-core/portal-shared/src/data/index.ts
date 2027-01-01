@@ -17,6 +17,9 @@ import type {
   ParticipantActivityItem,
   ParticipantTermination,
   ParticipantDetailAsks,
+  ParticipantAssessment,
+  AssessmentInfoRequest,
+  AssessmentOutcome,
   ParticipantProfile,
   ParticipantSummary,
   ParticipantListItem,
@@ -80,48 +83,7 @@ export interface IntakeDescriptor {
   readonly fieldOptions: Readonly<Record<string, readonly FieldOption[]>>
 }
 
-/**
- * One row failure from the all-or-nothing bulk import. `column` is the import
- * template's column heading when the server names one, else the API field the
- * error addressed (errors address row[N].<field>).
- */
-export interface ImportRowError {
-  row: number
-  column?: string
-  /** The backend's own English sentence, kept for diagnostics; the portal renders `key` through its catalog instead. */
-  message?: string
-  /** The backend's translation key for the failure, when it sent one; the portal words it from its catalog. */
-  key?: string
-  /** The values the backend's message names (`max`, `identifier`, ...), for the catalog sentence to fill in. */
-  params?: Record<string, string>
-}
-
-/** The bulk import rejected the whole file: every row error, nothing persisted. */
-export class ImportValidationError extends Error {
-  constructor(readonly rowErrors: ImportRowError[]) {
-    super('Import rejected: one or more rows failed the intake-grade gate')
-    this.name = 'ImportValidationError'
-  }
-}
-
-/** Whole-file failure: not an .xlsx, unreadable workbook, missing column. */
-export class ImportFileError extends Error {
-  /**
-   * @param message what the server called the failure (problem detail, else title, else an HTTP fallback)
-   * @param detail the problem `detail` itself, only when the server sent one — the reason worth showing
-   * @param code the problem code derived from RFC 9457 URN type slug (e.g. bulk-import-header-mismatch)
-   * @param params optional structured problem parameters (e.g. { row: 2, column: 16 })
-   */
-  constructor(
-    message: string,
-    readonly detail?: string,
-    readonly code?: string,
-    readonly params?: Record<string, unknown>,
-  ) {
-    super(message)
-    this.name = 'ImportFileError'
-  }
-}
+export { ImportFileError, ImportValidationError, type ImportRowError } from './importErrors'
 
 export interface OnboardingDataSource {
   listOnboardingRequests(): Promise<AdminOnboardingRequest[]>
@@ -660,6 +622,34 @@ export interface OnboardingDataSource {
    */
   refetchParticipantRegister(participantId: string): Promise<void>
   /**
+   * The participant's assessments, newest first: its reassessments, then its admission. A backend ask; the real seam
+   * answers none.
+   */
+  listParticipantAssessments(participantId: string): Promise<ParticipantAssessment[]>
+  /** One assessment; undefined when unknown. Reading a running one reports how far its checks got. A backend ask. */
+  getParticipantAssessment(assessmentId: string): Promise<ParticipantAssessment | undefined>
+  /**
+   * Starts a reassessment of an Active or Suspended participant: fetches its external data again and reruns the
+   * country's checks, without the admission-only ones. A backend ask; the real seam refuses.
+   */
+  startReassessment(participantId: string): Promise<ParticipantAssessment>
+  /** Runs the checks an interrupted reassessment did not get to. A backend ask; the real seam refuses. */
+  resumeReassessment(assessmentId: string): Promise<void>
+  /** Asks the participant for information on a reassessment, with the admin's message, and a document if needed. A backend ask. */
+  requestAssessmentInformation(assessmentId: string, message: string, needsDocument: boolean): Promise<void>
+  /**
+   * The information an admin asks of the caller's own participant and that is not answered yet; undefined when none.
+   * A backend ask; the real seam answers none.
+   */
+  getMyInformationRequest(participantId: string): Promise<AssessmentInfoRequest | undefined>
+  /** Answers it, with the document asked for and what kind of document it is. A backend ask; the real seam refuses. */
+  answerMyInformationRequest(participantId: string, text: string, document?: { file: File; kind: string }): Promise<void>
+  /**
+   * Closes a reassessment with its outcome. Suspend, reactivate and terminate run through their own calls first;
+   * this only records the outcome on the assessment. A backend ask; the real seam refuses.
+   */
+  closeReassessment(assessmentId: string, outcome: AssessmentOutcome, reason: string): Promise<void>
+  /**
    * The onboarding lifecycle's backend-owned global settings (GET
    * /v1/onboarding/settings, @RolesAllowed(association-admin), COMP-580):
    * the single source of truth for policy thresholds such as the Overdue
@@ -729,6 +719,7 @@ export type {
   ParticipantActivity,
   ParticipantActivityAsks,
   ParticipantActivityItem,
+  ProfileFieldChange,
   ParticipantDetailAsks,
   OnboardingRequestAsks,
   EarlierTermination,
@@ -741,6 +732,13 @@ export type {
   ParticipantStatus,
   ParticipantTermination,
   ParticipantShownStatus,
+  AssessmentKind,
+  AssessmentState,
+  AssessmentOutcome,
+  AssessmentChange,
+  AssessmentOverride,
+  AssessmentInfoRequest,
+  ParticipantAssessment,
   System,
   SystemListItem,
   SystemListAsks,
@@ -752,6 +750,7 @@ export type {
   UserRole,
   ParticipantUserEvent,
   UserStatus,
+  ParticipantUserStatus,
   UserCredential,
   UserMembership,
   UserListItem,
@@ -760,4 +759,4 @@ export type {
   ParticipantInvite,
   ParticipantUserChange,
 } from './types'
-export { SYSTEM_KINDS, USER_CREDENTIALS, USER_ROLES, USER_STATUSES } from './types'
+export { DEACTIVATION_REASON_MAX_LENGTH, hasParticipantAdminRights, PARTICIPANT_USER_STATUSES, SYSTEM_KINDS, USER_CREDENTIALS, USER_ROLES, USER_STATUSES } from './types'

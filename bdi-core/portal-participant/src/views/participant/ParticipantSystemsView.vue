@@ -26,6 +26,7 @@ import { isMockBuild } from '@/data/dataSource'
 import { areMockSystemCreatesFailing } from '@/data/mock'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { FIELD_CONTROL } from '@/lib/formField'
+import { foldText } from '@/lib/searchText'
 import {
   focusFirstProblem,
   requiredFieldProblems,
@@ -96,8 +97,8 @@ const statusOrder = { Active: 0, Suspended: 1, Archived: 2 }
 const systemStatus = (system: System) => system.archived ? 'Archived' : system.suspended ? 'Suspended' : 'Active'
 const statusKey = (system: System) => systemStatus(system).toUpperCase() as StatusKey
 const matchesSearch = (system: System) => {
-  const query = search.value.trim().toLocaleLowerCase(locale.value)
-  return !query || [system.name, system.clientId].some((value) => value?.toLocaleLowerCase(locale.value).includes(query))
+  const query = foldText(search.value.trim())
+  return !query || [system.name, system.clientId].some((value) => !!value && foldText(value).includes(query))
 }
 /** How many systems the search leaves with this status: the Status filter's count. */
 const statusCount = (key: StatusKey) => systems.value.filter((system) => matchesSearch(system) && statusKey(system) === key).length

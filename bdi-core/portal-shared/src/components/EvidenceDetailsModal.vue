@@ -6,6 +6,7 @@ import Dialog from 'primevue/dialog'
 import type { Evidence } from '../data'
 import EvidenceFieldList from './EvidenceFieldList.vue'
 import { evidenceProvenanceLine, evidenceTypeLabel } from '../lib/evidenceVocabulary'
+import { formatDateTime } from '../lib/format'
 
 /**
  * Inspection modal for structured electronic evidence records (e.g. RegisterExtract,
@@ -16,13 +17,20 @@ import { evidenceProvenanceLine, evidenceTypeLabel } from '../lib/evidenceVocabu
 const props = defineProps<{
   /** The electronic evidence row being inspected. */
   evidence: Evidence
+  /** Replaces the evidence type as the title. The badge and the source are then left out: they are the reviewer's words. */
+  heading?: string
 }>()
 
 const emit = defineEmits<{ close: [] }>()
 
 const { t, te, locale } = useI18n()
 
-const title = computed(() => evidenceTypeLabel(t, te, props.evidence.type, 'register'))
+const title = computed(() => props.heading ?? evidenceTypeLabel(t, te, props.evidence.type, 'register'))
+
+const meta = computed(() => {
+  if (!props.heading) return evidenceProvenanceLine(t, props.evidence, locale.value)
+  return props.evidence.createdAt ? formatDateTime(props.evidence.createdAt, locale.value) : ''
+})
 
 function close() {
   emit('close')
@@ -61,6 +69,7 @@ onBeforeUnmount(() => {
   >
     <div class="flex items-center gap-3 border-b border-line px-[26px] py-[18px]">
       <span
+        v-if="!heading"
         data-testid="evidence-details-type-badge"
         class="flex h-[30px] shrink-0 items-center justify-center rounded-icon bg-accent-soft px-[8px] font-mono text-[10.5px] font-bold uppercase text-accent"
       >
@@ -74,7 +83,7 @@ onBeforeUnmount(() => {
           data-testid="evidence-details-meta"
           class="truncate text-note text-ink-secondary"
         >
-          {{ evidenceProvenanceLine(t, evidence, locale) }}
+          {{ meta }}
         </p>
       </div>
     </div>

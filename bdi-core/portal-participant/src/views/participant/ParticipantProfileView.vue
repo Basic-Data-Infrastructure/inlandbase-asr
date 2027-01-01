@@ -18,8 +18,8 @@ import SourceHead from '@/components/SourceHead.vue'
 import StatusBanner from '@/components/StatusBanner.vue'
 import StatusChip from '@/components/StatusChip.vue'
 import { useDocumentPreview } from '@/composables/useDocumentPreview'
-import { onboardingDataSource } from '@/data'
-import type { Evidence, ParticipantProfile } from '@/data'
+import { hasParticipantAdminRights, onboardingDataSource } from '@/data'
+import type { Evidence, ParticipantProfile, UserRole } from '@/data'
 import type { Address } from '@/lib/addressSearch'
 import { formatDate, regionName, shortId } from '@/lib/format'
 import { registerLogo } from '@/lib/registerLogo'
@@ -39,7 +39,7 @@ import { validatePostalCode } from '@/views/applicant/wizard/wizardForm'
 
 /**
  * The organisation page, with the same section and document cards as the admin detail page. A participant admin
- * changes the address, website and trading name right in the company card; everything else is locked.
+ * or signatory changes the address, website and trading name right in the company card; everything else is locked.
  */
 const props = defineProps<{ participantId?: string }>()
 const { t, te, locale } = useI18n()
@@ -57,12 +57,15 @@ async function load(participantId: string | undefined) {
   }
   status.value = 'loading'
   try {
-    const [found, listed] = await Promise.all([
+    const [found, listed, asks] = await Promise.all([
       onboardingDataSource.getParticipantProfile(participantId),
       onboardingDataSource.listMyParticipantUsers(participantId).catch(() => undefined),
+      onboardingDataSource.getParticipantDetailAsks(participantId).catch(() => undefined),
     ])
     profile.value = found
     viewerRoles.value = listed?.users.find((user) => user.id === listed.viewerId)?.roles ?? []
+    tradingName.value = asks?.tradeName ?? ''
+    registerAddress.value = found?.legalEntity ? addressOf(found.legalEntity) : null
     resetForm()
     status.value = found ? 'ready' : 'not-found'
   } catch {
@@ -76,14 +79,24 @@ const attention = computed(() => (profile.value ? attentionCount(profile.value) 
 const oldestDate = computed(() => oldestEvidenceDate(evidence.value))
 const countryCode = computed(() => profile.value?.legalEntity?.countryCode)
 
-// --- company details: locked rows, and the fields a participant admin may change ---------------------------------
+// --- company details: locked rows, and the fields a participant admin or signatory may change ---------------------------------
 
-const viewerRoles = ref<readonly string[]>([])
-/** Only a participant admin of an active participant edits; everyone else reads the same card as text. */
-const canEdit = computed(() => viewerRoles.value.includes('PARTICIPANT_ADMIN') && !participants.isSuspended(props.participantId))
+const viewerRoles = ref<readonly UserRole[]>([])
+/** Only a participant admin or signatory of an active participant edits; everyone else reads the same card as text. */
+const canEdit = computed(() => hasParticipantAdminRights(viewerRoles.value) && !participants.isSuspended(props.participantId))
 
-/** The trading name has no field in the register yet; the mock keeps it on the page. */
+/** The trading name given at onboarding (a backend ask, read with the admin detail's asks); a save keeps it on the page. */
 const tradingName = ref('')
+/**
+ * The address the register returned at admission. Only this address carries the register's logo: one the participant
+ * changed is their own, not register evidence.
+ *
+ * @implNote backend ask: the profile read sends only the current address, so the page takes the one it loaded.
+ */
+const registerAddress = ref<Address | null>(null)
+function addressOf(org: { street?: string | null; houseNumber?: string | null; addition?: string | null; postalCode?: string | null; city?: string | null }): Address {
+  return { street: org.street ?? '', houseNumber: org.houseNumber ?? '', addition: org.addition ?? '', postalCode: org.postalCode ?? '', city: org.city ?? '' }
+}
 type EditableField = 'tradingName' | 'street' | 'houseNumber' | 'addition' | 'postalCode' | 'city' | 'website'
 const REQUIRED: readonly EditableField[] = ['street', 'houseNumber', 'postalCode', 'city']
 function savedValues(): Record<EditableField, string> {
@@ -119,15 +132,13 @@ const address = computed<Address>({
     for (const part of ADDRESS_PARTS) form[part] = value[part]
   },
 })
-/** The saved address, which the register vouched for: it carries the register's logo and heads the list on focus. */
-const savedAddress = computed<Address>(() => {
-  const saved = savedValues()
-  return { street: saved.street, houseNumber: saved.houseNumber, addition: saved.addition, postalCode: saved.postalCode, city: saved.city }
-})
 const registerName = computed(() => (countryCode.value === 'BE' ? 'KBO' : 'KvK'))
-/** The separate address fields open only when the search cannot find the address, and close again on a pick. */
+/** The separate address fields open when the search finds nothing or typed text is left unpicked, and close on a pick. */
 const manualAddress = ref(false)
+/** Whether the last search found addresses: the message then asks to pick one, instead of saying there is none. */
+const addressFound = ref(true)
 function onAddressSearched(count: number) {
+  addressFound.value = count > 0
   if (count === 0) manualAddress.value = true
 }
 function onAddressPicked() {
@@ -136,7 +147,9 @@ function onAddressPicked() {
 }
 /** One message on the search field covers the required parts; with the separate fields open, each carries its own. */
 const addressError = computed(() =>
-  manualAddress.value ? t('applicant.apply.yourDetails.addressSearch.notFound') : REQUIRED.map((field) => errors[field]).find(Boolean),
+  manualAddress.value
+    ? t(`applicant.apply.yourDetails.addressSearch.${addressFound.value ? 'notPicked' : 'notFound'}`)
+    : REQUIRED.map((field) => errors[field]).find(Boolean),
 )
 
 /** As in the wizard: an error goes while the field is being fixed, so the buttons below do not jump on blur. */
@@ -350,15 +363,16 @@ const {
                         :empty-message="t('applicant.apply.yourDetails.addressSearch.empty')"
                         :results-message="t('applicant.apply.yourDetails.addressSearch.results')"
                         :manual="manualAddress"
-                        :offered="savedAddress"
+                        :offered="registerAddress"
                         :offered-source="registerName"
                         :offered-logo="registerLogo(countryCode)"
                         @blur="manualAddress || REQUIRED.forEach(check)"
                         @searched="onAddressSearched"
+                        @unpicked="manualAddress = true"
                         @picked="onAddressPicked"
                       />
                     </FormField>
-                    <!-- The address in separate fields, only when the search cannot find it. -->
+                    <!-- The address in separate fields, when it is not picked from the list. -->
                     <div v-if="manualAddress" data-testid="manual-address" class="col-span-2 grid grid-cols-2 gap-4">
                       <FormField :label="t('participant.profile.fields.street')" :error="errors.street" class="col-span-2">
                         <input v-model="form.street" data-testid="field-street" type="text" aria-required="true" :aria-invalid="errors.street ? 'true' : undefined" :maxlength="ADDRESS_FIELD_MAX_LENGTH" :class="FIELD_CONTROL" @blur="check('street')" @input="clearError('street')" />

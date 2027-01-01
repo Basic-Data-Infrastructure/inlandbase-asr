@@ -82,14 +82,28 @@
       },
       "tokens": {
         "title": "Ausgetauschte Token",
-        "context": "Heute"
+        "context": "Heute",
+        "periods": {
+          "today": "Heute",
+          "week": "7 Tage",
+          "month": "30 Tage"
+        },
+        "periodContext": {
+          "today": "Heute",
+          "week": "Letzte 7 Tage",
+          "month": "Letzte 30 Tage"
+        },
+        "periodLabel": "Zeitraum"
       },
       "users": {
         "title": "Aktive Benutzer",
         "context": "Eindeutige Benutzer heute",
         "link": "Aktivität"
       }
-    }
+    },
+    "reassessments": "Offene Neubewertungen",
+    "reassessmentStarted": "Gestartet",
+    "reassessmentsAll": "Alle offenen Neubewertungen"
   },
   "requests": {
     "title": "Onboarding-Anträge",
@@ -317,9 +331,11 @@
     "Archived": "Archiviert",
     "Suspended": "Gesperrt",
     "Invited": "Eingeladen",
+    "Expired": "Abgelaufen",
+    "Revoked": "Zurückgezogen",
     "Inactive": "Inaktiv",
     "Terminated": "Beendet",
-    "Removed": "Gelöscht"
+    "NoAccess": "Kein Zugang"
   },
   "statusGuide": {
     "title": "Statusleitfaden",
@@ -530,7 +546,14 @@
         "identifierRejected": "Kennung abgelehnt",
         "documentViewed": "Dokument gelesen: {fileName} ({count}x)",
         "unknown": "Aktivität erfasst",
-        "decisionReopened": "Entscheidung wieder geöffnet"
+        "decisionReopened": "Entscheidung wieder geöffnet",
+        "reassessmentStarted": "Neubewertung gestartet",
+        "reassessmentInterrupted": "Neubewertung unterbrochen",
+        "reassessmentResumed": "Neubewertung fortgesetzt",
+        "sourceUnreachable": "Quelle nicht erreichbar",
+        "informationRequested": "Informationen angefordert",
+        "informationReceived": "Antwort erhalten",
+        "reassessmentRefetched": "Daten erneut abgerufen"
       },
       "reminderType": {
         "activate-account": "Kontoaktivierung"
@@ -940,8 +963,8 @@
         "title": "Aktivität"
       },
       "notes": {
-        "title": "Notizen",
-        "subtitle": "intern, nur Administratoren"
+        "title": "Interne Notizen",
+        "subtitle": "nur für Administratoren sichtbar"
       },
       "blocker": {
         "identifierMissing": "Es wurde keine Registernummer angegeben.",
@@ -1155,6 +1178,10 @@
       "identifier": "Kennung"
     }
   },
+  "appVersions": {
+    "frontend": "Frontend",
+    "backend": "Backend"
+  },
   "appError": {
     "error": {
       "title": "Etwas ist schiefgelaufen",
@@ -1175,6 +1202,16 @@
       "message": "Fordern Sie einen neuen Link an. Wir senden ihn an dieselbe E-Mail-Adresse.",
       "newLink": "Neuen Link senden",
       "sent": "Ein neuer Link wurde gesendet. Sehen Sie in Ihrem Postfach nach."
+    },
+    "userInvitationEnded": {
+      "title": "Dieser Einladungslink funktioniert nicht mehr",
+      "message": "Wenden Sie sich an die Person, die Sie eingeladen hat."
+    },
+    "noAccess": {
+      "title": "Sie haben keinen Zugang mehr zu {participant}",
+      "message": "Wenden Sie sich an eine(n) Teilnehmer-Admin von {participant}, wenn Sie wieder Zugang benötigen.",
+      "titleNoName": "Sie haben keinen Zugang mehr zu diesem Teilnehmer",
+      "messageNoName": "Wenden Sie sich an eine(n) Teilnehmer-Admin dieses Teilnehmers, wenn Sie wieder Zugang benötigen."
     }
   },
   "forbidden": {
@@ -1200,7 +1237,8 @@
       "status": "Status",
       "users": "Benutzer",
       "systems": "Systeme",
-      "registered": "Registriert"
+      "registered": "Registriert",
+      "assessed": "Zuletzt bewertet"
     },
     "viewProfile": "Profil ansehen",
     "emptyTitle": "Noch keine Teilnehmer",
@@ -1220,7 +1258,8 @@
       "growthBar": "{month}: {count}",
       "new": "Neu in 30 Tagen",
       "suspended": "Gesperrt",
-      "noSystems": "Noch kein System"
+      "noSystems": "Noch kein System",
+      "openAssessment": "Offene Neubewertung"
     },
     "newTooltip": "In den letzten 30 Tagen zugelassen",
     "loading": "Teilnehmer werden geladen…",
@@ -1313,12 +1352,15 @@
     "status": {
       "ACTIVE": "Aktiv",
       "INVITED": "Eingeladen",
+      "EXPIRED": "Abgelaufen",
+      "REVOKED": "Zurückgezogen",
       "INACTIVE": "Inaktiv"
     },
     "resultCount": "{count} Benutzer | {count} Benutzer",
     "kpi": {
       "active": "Aktive Benutzer",
       "invitedCount": "{count} eingeladen",
+      "expiredCount": "{count} abgelaufen",
       "inactiveCount": "{count} inaktiv",
       "invited": "Einladung offen",
       "resetPending": "Passwort-Reset offen",
@@ -1350,6 +1392,8 @@
       "notForInvited": "Einladung noch nicht angenommen",
       "notForInactive": "Konto ist inaktiv",
       "noCredentials": "Nichts eingerichtet zum Zurücksetzen",
+      "externalLogin": "Externes Konto: Passwort hier nicht änderbar",
+      "ownAccount": "Ihr eigenes Konto",
       "resendInvitation": "Einladung erneut senden",
       "resendInvitationHint": "Neuer Link; der alte funktioniert nicht mehr",
       "revokeAccess": "Zugang entziehen",
@@ -1359,7 +1403,7 @@
     "dialog": {
       "passwordReset": {
         "title": "Passwort-Reset erzwingen?",
-        "text": "{name} erhält eine E-Mail mit einem Link, um ein neues Passwort festzulegen. Alle Sitzungen enden, und eine Anmeldung ist erst danach wieder möglich. Danach bestätigt eine E-Mail den Abschluss.",
+        "text": "{name} wird überall abgemeldet und erhält eine E-Mail, um ein neues Passwort festzulegen. Danach ist die Anmeldung mit dem neuen Passwort wieder möglich.",
         "confirm": "Reset erzwingen"
       },
       "credentialsReset": {
@@ -1368,9 +1412,9 @@
         "legend": "Entfernen",
         "confirm": "Zurücksetzen"
       },
-      "keeps": "Rollen und Teilnehmer bleiben gleich.",
       "keepsPassword": "Passwort, Rollen und Teilnehmer bleiben gleich.",
       "severalParticipants": "Dies ist ein Konto bei {count} Teilnehmern: {names}.",
+      "wholeAccount": "Dies gilt für das gesamte Konto, bei allen Organisationen, zu denen {name} Zugang hat.",
       "notice": "Wir informieren {email} per E-Mail und halten es im Audit-Log fest.",
       "cancel": "Abbrechen",
       "failed": "Das hat nicht geklappt. Für {name} hat sich nichts geändert. Bitte gleich noch einmal versuchen.",
@@ -1445,6 +1489,8 @@
       "empty": "Noch keine Aktivität erfasst.",
       "by": "Von {actor}",
       "motivation": "Begründung: {motivation}",
+      "takesEffect": "Wirksam ab {date}",
+      "change": "{field}: {from} → {to}",
       "kind": {
         "suspended": "Teilnehmer gesperrt",
         "reactivated": "Teilnehmer reaktiviert",
@@ -1457,8 +1503,10 @@
         "requestCreated": "Antrag erstellt",
         "systemCreated": "System registriert",
         "systemArchived": "System archiviert",
+        "terminationScheduled": "Beendigung geplant",
         "terminated": "Teilnahme beendet",
-        "terminationCancelled": "Beendigung storniert"
+        "terminationCancelled": "Beendigung storniert",
+        "profileChanged": "Unternehmensdaten geändert"
       },
       "title": "Aktivität",
       "about": "{label}: {name}"
@@ -1526,6 +1574,7 @@
       "loadFailed": "Die Benutzer konnten nicht geladen werden."
     },
     "activeSince": "Aktiv seit {date}",
+    "terminatedOn": "Beendet am {date}",
     "actionFailed": "Das hat nicht geklappt. Es wurde nichts geändert. Versuchen Sie es gleich noch einmal.",
     "people": {
       "title": "Personen",
@@ -1760,7 +1809,7 @@
           "contactHint": "Das ist die Person, die den Antrag beginnt."
         },
         "contactEmail": "Kontakt-E-Mail",
-        "contactNote": "Wir verwenden diese Angaben ausschließlich, um die bevollmächtigte Person bei Rückfragen zur Registrierung zu kontaktieren.",
+        "contactNote": "Wir verwenden diese Angaben ausschließlich, um Sie bei Rückfragen zur Registrierung zu kontaktieren.",
         "required": "(erforderlich)",
         "requiredError": "Dieses Feld ist erforderlich.",
         "lookup": {
@@ -1789,7 +1838,8 @@
           "placeholder": "Nach Postleitzahl und Hausnummer oder Straße suchen",
           "empty": "Keine Adressen gefunden",
           "results": "{0} Adressen gefunden",
-          "notFound": "Adresse nicht gefunden. Bitte unten eingeben."
+          "notFound": "Adresse nicht gefunden. Bitte unten eingeben.",
+          "notPicked": "Keine Adresse gewählt. Bitte aus der Liste wählen oder unten eingeben."
         }
       },
       "verification": {
@@ -1890,7 +1940,7 @@
               "registerExtractBe": "KBO-Auszug",
               "registerExtractDe": "Handelsregisterauszug",
               "shareholderRegister": "Gesellschafterliste",
-              "articles": "Satzung / Gründungsurkunde",
+              "articles": "Satzung",
               "identity": "Identität",
               "signingAuthority": "Zeichnungsbefugnis",
               "other": "Sonstiges"
@@ -1992,6 +2042,7 @@
         "termsAccepted": "Sie haben Version {version} unterzeichnet.",
         "termsAcceptedNoVersion": "Sie haben die Bedingungen unterzeichnet.",
         "termsNotAccepted": "Lesen und unterzeichnen Sie die Bedingungen, um den Antrag einzureichen.",
+        "termsChanged": "Die Bedingungen haben sich geändert, bitte erneut unterzeichnen.",
         "termsRequired": "Akzeptieren Sie die Konsortialbedingungen, um einreichen zu können.",
         "termsModalTitle": "Allgemeine Geschäftsbedingungen",
         "termsModalVersion": "Version {version}",
@@ -2092,6 +2143,29 @@
         "revoked": {
           "replaced": "Ersetzt am {date}",
           "refused": "Abgelehnt am {date}"
+        }
+      },
+      "activity": {
+        "title": "Aktivität",
+        "tradeRegister": {
+          "found": "Wir haben Ihre Angaben im {register}-Register gefunden",
+          "differentName": "Im {register}-Register steht ein anderer Name, als Sie angegeben haben",
+          "differentAddress": "Im {register}-Register steht eine andere Adresse, als Sie angegeben haben",
+          "differentNameAndAddress": "Im {register}-Register stehen ein anderer Name und eine andere Adresse, als Sie angegeben haben",
+          "struckOff": "Laut {register}-Register ist Ihre Organisation gelöscht",
+          "struckOffSince": "Seit {date}",
+          "notFound": "Wir haben Ihre Nummer im {register}-Register nicht gefunden",
+          "failed": "Wir konnten Ihre Angaben nicht aus dem {register}-Register abrufen",
+          "details": "Angaben aus dem {register}-Register"
+        },
+        "VIES": {
+          "found": "Ihre USt-IdNr. ist laut VIES, dem europäischen Mehrwertsteuerregister, gültig",
+          "notFound": "Ihre USt-IdNr. ist laut VIES, dem europäischen Mehrwertsteuerregister, nicht gültig",
+          "failed": "Wir konnten Ihre USt-IdNr. nicht bei VIES, dem europäischen Mehrwertsteuerregister, prüfen"
+        },
+        "GLEIF": {
+          "found": "Wir haben Ihre LEI bei GLEIF gefunden, dem internationalen Register für Unternehmensnummern",
+          "failed": "Wir konnten Ihre LEI nicht bei GLEIF abrufen, dem internationalen Register für Unternehmensnummern"
         }
       },
       "viewApplication": "Antrag ansehen",
@@ -2280,6 +2354,17 @@
           "body": "Registrierte Systeme, die mit dem Register interagieren.",
           "cta": "Systeme ansehen"
         }
+      },
+      "informationRequest": {
+        "answer": "Beantworten",
+        "modalTitle": "Frage beantworten",
+        "label": "Ihre Antwort",
+        "document": "Dokument hinzufügen",
+        "send": "Senden",
+        "cancel": "Abbrechen",
+        "missing": "Geben Sie eine Antwort ein.",
+        "sent": "Antwort gesendet",
+        "failed": "Senden hat nicht funktioniert. Versuchen Sie es erneut."
       }
     },
     "profile": {
@@ -2432,10 +2517,9 @@
       },
       "terminateModal": {
         "title": "Teilnahme von {name} beenden?",
-        "body": "Die Beendigung ist endgültig. Die Benutzer verlieren ihren Zugang und die Systeme werden abgeschaltet. Die Benutzer erhalten eine E-Mail mit dem Grund und dem Datum.",
+        "body": "Die Beendigung ist endgültig. Die Benutzer verlieren sofort ihren Zugang und die Systeme werden abgeschaltet. Benutzer, Kontaktpersonen und Personen mit offener Einladung erhalten eine E-Mail mit dem Grund und dem Datum.",
         "reasonLabel": "Grund",
         "reasonPlaceholder": "Warum wird die Teilnahme beendet?",
-        "dateLabel": "Datum",
         "typeLabel": "Geben Sie {name} zur Bestätigung ein",
         "confirm": "Teilnahme beenden",
         "confirming": "Wird beendet...",
@@ -2443,7 +2527,8 @@
       },
       "cancelTerminationModal": {
         "title": "Beendigung von {name} zurücknehmen?",
-        "body": "{name} bleibt gesperrt.",
+        "body": "{name} bleibt gesperrt. Die Benutzer erhalten eine E-Mail, dass die Beendigung storniert ist.",
+        "bodyActive": "{name} bleibt aktiv. Die Benutzer erhalten eine E-Mail, dass die Beendigung storniert ist.",
         "confirm": "Beendigung zurücknehmen",
         "confirming": "Wird zurückgenommen...",
         "cancel": "Beendigung behalten"
@@ -2557,7 +2642,7 @@
     },
     "orgChip": {
       "ariaLabel": "Aktive Organisation",
-      "blocked": "Ihr Konto bei dieser Organisation ist gesperrt."
+      "deactivatedTip": "Ihr Zugang zu dieser Organisation wurde deaktiviert."
     },
     "suspendedBanner": {
       "title": "Ihre Teilnahme ist gesperrt",
@@ -2565,7 +2650,7 @@
     },
     "users": {
       "title": "Benutzer",
-      "lead": "Personen mit Zugang zu {organisation}",
+      "lead": "Benutzer und Einladungen von {organisation}",
       "you": "Sie",
       "columns": {
         "user": "Name",
@@ -2575,8 +2660,7 @@
         "signals": "Signale"
       },
       "emptyTitle": "Noch keine weiteren Benutzer",
-      "emptyAdmin": "Eingeladene Kollegen erscheinen hier.",
-      "empty": "Kollegen erscheinen hier, sobald sie Zugang haben.",
+      "empty": "Eingeladene Kollegen erscheinen hier.",
       "unavailableTitle": "Benutzer nicht verfügbar",
       "unavailable": "Die Benutzer dieses Teilnehmers können noch nicht angezeigt werden.",
       "actions": {
@@ -2584,27 +2668,39 @@
         "changeOwnRole": "Meine Rollen ändern",
         "changeRoleHint": "Teilnehmer-Admin, IT-Verantwortliche(r) oder Unterzeichner(in)",
         "deactivate": "Deaktivieren",
-        "deactivateHint": "Benutzer kann sich nicht mehr anmelden",
+        "deactivateHint": "Verliert den Zugang zu diesem Teilnehmer",
         "resendInvitation": "Einladung erneut senden",
-        "resendInvitationHint": "Name, E-Mail-Adresse und Rollen ändern",
+        "resendInvitationHint": "Name, E-Mail-Adresse und Rolle ändern",
         "revokeInvitation": "Einladung zurückziehen",
         "revokeInvitationHint": "Der Einladungslink funktioniert nicht mehr",
+        "inviteAgain": "Erneut einladen",
+        "inviteAgainHint": "Name, E-Mail-Adresse und Rolle ändern",
         "reactivate": "Reaktivieren",
-        "reactivateHint": "Benutzer kann sich wieder anmelden",
+        "reactivateHint": "Erhält wieder Zugang, mit den bisherigen Rollen",
+        "byAssociation": "Vom Verband deaktiviert",
         "lastAdmin": "Letzte(r) aktive(r) Teilnehmer-Admin",
-        "self": "Ihr eigenes Konto"
+        "self": "Ihr eigenes Konto",
+        "suspended": "Nicht verfügbar, solange Ihre Organisation gesperrt ist"
       },
       "deactivated": "Deaktiviert am {date}",
       "deactivatedWithReason": "Deaktiviert am {date}: {reason}",
-      "invitationExpired": "Einladung abgelaufen am {date}",
+      "deactivateReason": {
+        "label": "Grund",
+        "placeholder": "Zum Beispiel: hat das Unternehmen verlassen",
+        "missing": "Geben Sie einen Grund ein"
+      },
       "inviteButton": "Benutzer einladen",
       "invite": {
         "title": "Benutzer einladen",
         "description": "Eine Einladung geht per E-Mail an diese Adresse.",
+        "resendDescription": "Eine neue Einladung geht per E-Mail an diese Adresse. Der alte Link funktioniert dann nicht mehr.",
+        "again": "Diese Person ist bereits eingeladen, erneut senden?",
+        "reactivate": "Diese Person ist deaktiviert, reaktivieren?",
+        "sendAgain": "Erneut senden",
         "fullName": "Vollständiger Name",
         "email": "E-Mail-Adresse",
         "emailPlaceholder": "name{'@'}firma.de",
-        "role": "Rollen",
+        "role": "Rolle",
         "roleHint": {
           "PARTICIPANT_ADMIN": "Verwaltet die Daten, Benutzer und Rollen des Teilnehmers",
           "IT_RESPONSIBLE": "Registriert und verwaltet die Systeme des Teilnehmers",
@@ -2619,7 +2715,7 @@
           "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein",
           "alreadyUser": "Bereits Benutzer von {organisation}",
           "alreadyInvited": "Bereits eingeladen",
-          "roleMissing": "Wählen Sie mindestens eine Rolle",
+          "roleMissing": "Wählen Sie eine Rolle",
           "failed": "Die Einladung wurde nicht gesendet. Versuchen Sie es erneut."
         }
       },
@@ -2634,7 +2730,11 @@
         "invitedBy": "Eingeladen von",
         "invitedOn": "Eingeladen am",
         "acceptedOn": "Angenommen am",
+        "deactivatedBy": "Deaktiviert von",
         "deactivatedOn": "Deaktiviert am",
+        "deactivationReason": "Grund",
+        "reactivatedBy": "Reaktiviert von",
+        "reactivatedOn": "Reaktiviert am",
         "history": "Aktivität",
         "noActivity": "Noch keine Aktivität.",
         "events": {
@@ -2643,21 +2743,26 @@
           "INVITED": "Eingeladen",
           "INVITED_ROLE": "Eingeladen als {role}",
           "ACCEPTED": "Einladung angenommen",
+          "EXPIRED": "Einladung abgelaufen",
+          "REVOKED": "Einladung zurückgezogen",
           "ROLE_CHANGED": "Rolle geändert",
           "ROLE_CHANGED_ROLE": "Rolle geändert zu {role}",
           "ROLE_CHANGED_FROM": "Rolle von {previous} zu {role} geändert",
           "INVITATION_RESENT": "Einladung erneut gesendet",
           "DEACTIVATED": "Deaktiviert",
-          "REACTIVATED": "Wieder aktiviert"
+          "REACTIVATED": "Wieder aktiviert",
+          "PASSWORD_RESET": "Passwort-Reset erzwungen"
         }
       },
       "confirm": {
         "cancel": "Abbrechen",
         "changeRole": "Die Zugriffsrechte von {name} ändern sich. Die Person erhält dazu eine E-Mail.",
         "changeOwnRole": "Ihre Zugriffsrechte ändern sich. Sie erhalten dazu eine E-Mail.",
-        "deactivate": "{name} kann sich danach nicht mehr anmelden.",
+        "deactivate": "{name} verliert innerhalb weniger Minuten den Zugang zu {organisation} und erhält dazu eine E-Mail. Den Grund sehen nur Teilnehmer-Admins und Unterzeichner; die E-Mail nennt ihn nicht.",
         "revokeInvitation": "Der Einladungslink für {name} wird ungültig.",
-        "reactivate": "{name} kann sich danach wieder anmelden."
+        "reactivate": "{name} erhält wieder Zugang zu {organisation}, mit den bisherigen Rollen, und dazu eine E-Mail.",
+        "roles": "Rollen",
+        "roleMissing": "Wählen Sie mindestens eine Rolle"
       },
       "notice": {
         "changeRole": "Rollen von {name} geändert",
@@ -3040,6 +3145,7 @@
   "filters": {
     "activeCount": "{count} aktiv",
     "clearAll": "Alle löschen",
+    "clearSearch": "Suche löschen",
     "removeChip": "Filter {name} entfernen",
     "chip": {
       "kpiName": "Karte",
@@ -3072,5 +3178,105 @@
       "participantPlaceholder": "Teilnehmer suchen",
       "noMatch": "Nichts gefunden"
     }
+  },
+  "assessment": {
+    "card": {
+      "title": "Bewertungen",
+      "start": "Erneut bewerten",
+      "startOpen": "Es läuft bereits eine Prüfung. Klicken Sie, um sie zu öffnen.",
+      "startFailed": "Die Neubewertung konnte nicht gestartet werden.",
+      "columns": {
+        "date": "Datum",
+        "by": "Von",
+        "outcome": "Ergebnis",
+        "changes": "Änderungen"
+      },
+      "changes": "Keine | {n} Änderung | {n} Änderungen",
+      "view": "Ansehen",
+      "incomplete": "Mit unvollständigen Prüfungen entschieden: {sources}"
+    },
+    "outcome": {
+      "Admitted": "Zugelassen",
+      "NoAction": "Keine Maßnahme nötig",
+      "Suspended": "Gesperrt",
+      "Reactivated": "Reaktiviert",
+      "Terminated": "Beendet"
+    },
+    "state": {
+      "Running": "Läuft",
+      "Interrupted": "Unterbrochen",
+      "Open": "Offen",
+      "InfoRequested": "Informationen angefordert",
+      "InfoAnswered": "Antwort erhalten"
+    },
+    "head": {
+      "started": "Neubewertung gestartet {date}",
+      "title": "Neubewertung: {name}"
+    },
+    "baseline": {
+      "Admission": "Verglichen mit der Zulassung vom {date}",
+      "Reassessment": "Verglichen mit der Bewertung vom {date}"
+    },
+    "changed": "Geändert",
+    "was": "Vorher: {value}",
+    "source": "{source}, {date}",
+    "override": "Übersteuert von {by} · „{reason}“",
+    "progress": {
+      "resume": "Fortsetzen"
+    },
+    "decision": {
+      "noAction": "Keine Maßnahme nötig",
+      "requestInfo": "Informationen beim Teilnehmer anfordern",
+      "reactivate": "Reaktivieren",
+      "suspend": "Sperren"
+    },
+    "modal": {
+      "noAction": {
+        "title": "Keine Maßnahme nötig",
+        "text": "Die Bewertung von {name} wird abgeschlossen. Status und Zugang bleiben gleich.",
+        "confirm": "Abschließen",
+        "noteLabel": "Grund",
+        "textSuspended": "Die Bewertung von {name} wird abgeschlossen. Der Teilnehmer bleibt gesperrt."
+      },
+      "requestInfo": {
+        "title": "Informationen beim Teilnehmer anfordern",
+        "text": "{name} sieht diesen Text auf der Startseite und erhält eine E-Mail.",
+        "confirm": "Senden",
+        "noteLabel": "Was benötigen Sie?",
+        "to": "An: {name}",
+        "needsDocument": "Der Teilnehmer muss ein Dokument mitsenden"
+      },
+      "newData": "Die neuen Registerdaten erscheinen auf der Seite des Teilnehmers."
+    },
+    "banner": {
+      "infoRequested": "Informationen beim Teilnehmer angefordert",
+      "line": "Von {actor} am {date} · „{text}“",
+      "infoAnswered": "Teilnehmer hat geantwortet",
+      "incomplete": "Mit unvollständigen Prüfungen entschieden: keine Antwort von {sources}."
+    },
+    "toast": {
+      "closed": "Bewertung von {name} abgeschlossen",
+      "infoRequested": "Frage an {name} gesendet"
+    },
+    "title": "Neubewertung",
+    "breadcrumb": "Neubewertung {date}",
+    "summary": {
+      "running": "Prüfungen laufen",
+      "runningLine": "{sources} werden erneut abgefragt.",
+      "interrupted": "Prüfungen unterbrochen",
+      "interruptedLine": "Nicht alle Quellen wurden abgefragt. Fortsetzen, um den Rest abzurufen.",
+      "fails": "Nicht erfüllt",
+      "sourceFailed": "Nicht alle Quellen haben geantwortet",
+      "noChanges": "Keine Änderungen",
+      "changes": "{n} Änderung | {n} Änderungen",
+      "changesLine": "Siehe {fields}.",
+      "failedLine": "Nicht erfüllt: {fields}.",
+      "expiredLine": "Abgelaufen: {fields}.",
+      "missingLine": "Fehlt: {fields}."
+    },
+    "message": {
+      "by": "{actor}, {date}"
+    },
+    "new": "Neu"
   }
 }

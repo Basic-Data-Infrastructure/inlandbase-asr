@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
 
+import DocumentTagRow from '@/components/DocumentTagRow.vue'
 import DocumentTypeTags, { type DocumentTypeTag } from '@/components/DocumentTypeTags.vue'
 
 const meta = { title: 'Shared/Document type tags' } satisfies Meta
@@ -12,7 +13,7 @@ type Story = StoryObj<typeof meta>
 const TYPES: DocumentTypeTag[] = [
   { id: 'register-extract', label: 'KvK-uittreksel', tone: 'sky', icon: 'building-2' },
   { id: 'shareholder-register', label: 'Aandeelhoudersregister', tone: 'brown', icon: 'users' },
-  { id: 'articles', label: 'Statuten / oprichtingsakte', tone: 'teal', icon: 'book-open' },
+  { id: 'articles', label: 'Statuten', tone: 'teal', icon: 'book-open' },
   { id: 'identity', label: 'Identiteit', tone: 'indigo', icon: 'id-card' },
   { id: 'signing-authority', label: 'Tekenbevoegdheid', tone: 'plum', icon: 'gavel' },
   { id: 'other', label: 'Overig', tone: 'slate', icon: 'file' },
@@ -69,6 +70,22 @@ export const AllStates: Story = {
           <h3 class="text-label font-semibold text-ink-secondary">Read-only and openable: hover darkens the border, a click opens the document</h3>
           <DocumentTypeTags v-model="readonly" :options="TYPES" readonly openable aria-label="Document type" />
         </section>
+      </div>`,
+  }),
+}
+
+/** An upload its sender says the type of: in the application wizard, and in the answer to the register administrator. */
+export const UploadRow: Story = {
+  name: 'Uploaded document row',
+  render: () => ({
+    components: { DocumentTagRow },
+    setup: () => ({ TYPES, none: ref<string[]>([]), one: ref<string[]>(['other']), missing: ref<string[]>([]), flagged: ref<string[]>(['articles']) }),
+    template: `
+      <div class="flex max-w-xl flex-col gap-2">
+        <DocumentTagRow v-model="none" :options="TYPES" name="huurovereenkomst-havenweg-40.pdf" />
+        <DocumentTagRow v-model="one" :options="TYPES" name="huurovereenkomst-havenweg-40.pdf" why="Why this document gets a type." />
+        <DocumentTagRow v-model="missing" :options="TYPES" name="huurovereenkomst-havenweg-40.pdf" attempted />
+        <DocumentTagRow v-model="flagged" :options="TYPES" name="statuten-2019.pdf" flagged />
       </div>`,
   }),
 }

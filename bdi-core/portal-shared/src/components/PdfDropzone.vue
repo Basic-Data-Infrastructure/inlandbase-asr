@@ -213,7 +213,8 @@ defineExpose({ focus })
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </div>
-        <div class="min-w-0 flex-1">
+        <!-- In a narrow card the two buttons wrap under the name rather than squeezing it. -->
+        <div class="min-w-0 flex-1 basis-40">
           <div class="flex items-center gap-3">
             <span class="truncate text-body-lg font-semibold text-ink" :data-testid="`${prefix}-dropzone-title`">
               {{ chosenTitle ?? title }}

@@ -11,13 +11,14 @@ import { HINTED_ITEM_DISPLAY, MORE_ACTIONS, MORE_ACTIONS_LOOKS, type MoreActions
  * a link cannot be disabled. Its look follows the menu's variant.
  *
  * `tone` colours the label: `destructive` for an action that cannot be taken back (Delete,
- * Suspend), `accent` for the one that restores (Reactivate).
+ * Terminate), `caution` for one that pauses and can be undone (Suspend), `accent` for the one that
+ * restores (Reactivate).
  */
 const props = withDefaults(
   defineProps<{
     /** A second, quieter line under the label saying what the action does. */
     hint?: string
-    tone?: 'neutral' | 'destructive' | 'accent'
+    tone?: 'neutral' | 'destructive' | 'caution' | 'accent'
     disabled?: boolean
     to?: RouteLocationRaw
   }>(),
@@ -36,11 +37,16 @@ const display = computed(() => (props.hint ? HINTED_ITEM_DISPLAY : look.value.it
 
 const typography = computed(() => {
   if (props.tone === 'destructive') return 'text-[13px] font-semibold text-status-rejected'
+  if (props.tone === 'caution') return 'text-[13px] font-semibold text-caution'
   if (props.tone === 'accent') return 'text-[13px] font-semibold text-accent'
   return `text-[13px] ${look.value.neutralWeight} text-ink`
 })
 
-const hover = computed(() => (props.tone === 'destructive' ? 'hover:bg-status-rejected-soft' : 'hover:bg-canvas'))
+const hover = computed(() => {
+  if (props.tone === 'destructive') return 'hover:bg-status-rejected-soft'
+  if (props.tone === 'caution') return 'hover:bg-caution-soft'
+  return 'hover:bg-canvas'
+})
 
 function choose() {
   if (props.disabled) return

@@ -16,8 +16,9 @@ import type { ParticipantSummary } from '@/data'
  * organisations opens it as a dropdown and switches there; with one it is a plain label. On desktop the chip and its
  * dropdown are one width, so the list reads as the chip folding open.
  *
- * An organisation where the person's own account was deactivated stays in the list, greyed out, and does not open;
- * hovering or focusing it says why. Their other organisations stay reachable.
+ * An organisation where the person's own access was deactivated stays in the list greyed out, and a tooltip says their access there was deactivated; choosing it
+ * opens the No access page instead of the organisation. Their other organisations stay reachable. A design proposal,
+ * pending the PO's answer to Q40.
  *
  * The list comes from {@link useParticipantsStore}, which the shell loads once the identity is known.
  */
@@ -42,11 +43,16 @@ const rows = computed(() =>
   })),
 )
 
-/** Never open in an organisation the person is blocked from: fall to the first one they can still open. */
+/**
+ * Never open in an organisation the person is blocked from: fall to the first one they can still open. When none is
+ * left (their only organisation, or every one), sign-in lands on No access for it instead.
+ */
 watchEffect(() => {
-  if (!canSwitch.value || !isAccessBlocked(activeSummary.value?.participantId)) return
+  const active = activeSummary.value?.participantId
+  if (!active || !isAccessBlocked(active)) return
   const open = rows.value.find((row) => !row.blocked)?.summary.participantId
   if (open) participants.selectParticipant(open)
+  else void router.replace({ name: 'no-access', params: { participantId: active } })
 })
 
 const open = ref(false)
@@ -84,8 +90,12 @@ function onPanelKeydown(event: KeyboardEvent) {
 }
 
 async function choose(summary: ParticipantSummary, blocked: boolean) {
-  if (blocked || !summary.participantId) return
+  if (!summary.participantId) return
   close()
+  if (blocked) {
+    await router.push({ name: 'no-access', params: { participantId: summary.participantId } })
+    return
+  }
   triggerRef.value?.focus()
   if (summary.participantId === activeSummary.value?.participantId) return
   participants.selectParticipant(summary.participantId)
@@ -163,18 +173,22 @@ const chipClass =
         type="button"
         role="menuitemradio"
         :aria-checked="row.active"
-        :aria-disabled="row.blocked || undefined"
         data-testid="org-chip-option"
         :data-participant-id="row.summary.participantId"
-        class="group/tip relative flex w-full items-center justify-between gap-3 rounded-icon px-3 py-2 text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        :class="
-          row.blocked
-            ? 'cursor-not-allowed text-ink-faint'
-            : ['cursor-pointer hover:bg-canvas', row.active ? 'font-semibold text-accent' : 'text-ink']
-        "
+        :data-inactive="row.blocked || undefined"
+        :aria-describedby="row.blocked ? `${menuId}-blocked-${row.summary.participantId}` : undefined"
+        class="group/tip relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-icon px-3 py-2 text-left text-[13px] hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        :class="row.blocked ? 'text-ink-muted' : row.active ? 'font-semibold text-accent' : 'text-ink'"
         @click="choose(row.summary, row.blocked)"
       >
         <span class="truncate">{{ row.summary.legalName }}</span>
+        <!-- Rendered, not a native title: it also shows on keyboard focus. -->
+        <HoverTip
+          v-if="row.blocked"
+          :id="`${menuId}-blocked-${row.summary.participantId}`"
+          data-testid="org-chip-inactive-tooltip"
+        >{{ t('participant.orgChip.deactivatedTip') }}</HoverTip
+        >
         <svg
           v-if="row.active"
           width="14"
@@ -190,7 +204,6 @@ const chipClass =
         >
           <path d="m5 12 5 5 9-10" />
         </svg>
-        <HoverTip v-if="row.blocked" side="left" data-testid="org-chip-blocked-tip">{{ t('participant.orgChip.blocked') }}</HoverTip>
       </button>
     </div>
   </div>

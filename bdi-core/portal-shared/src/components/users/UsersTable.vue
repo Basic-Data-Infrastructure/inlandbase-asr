@@ -39,35 +39,30 @@ const sortedRows = computed(() => {
 
 /**
  * Where each layout's columns come from, and below which width its rows stack. Written out in full: Tailwind only
- * builds the classes it can read. `member` keeps its columns down to a narrower card: it has three.
+ * builds the classes it can read. `member` is `organization` without signals and menu.
  */
-const compact = {
-  stack: 'lg',
-  columnOnly: '@lg/list:flex',
-  name: '@lg/list:truncate',
+const usersPage = {
+  stack: '3xl',
+  columnOnly: '@3xl/list:flex',
+  name: '@3xl/list:truncate',
+  email: '@max-3xl/list:mt-1 @max-3xl/list:wrap-anywhere @3xl/list:truncate',
 } as const
 
 const layouts = {
-  organization: {
-    grid: '@3xl/list:grid-cols-(--org-user-cols)',
-    stack: '3xl',
-    columnOnly: '@3xl/list:flex',
-    name: '@3xl/list:truncate',
-    email: '@max-3xl/list:mt-1 @max-3xl/list:wrap-anywhere @3xl/list:truncate',
-  },
-  member: {
-    ...compact,
-    grid: '@lg/list:grid-cols-(--org-user-cols-member)',
-    email: '@max-lg/list:mt-1 @max-lg/list:wrap-anywhere @lg/list:truncate',
-  },
+  organization: { ...usersPage, grid: '@3xl/list:grid-cols-(--org-user-cols)' },
+  member: { ...usersPage, grid: '@3xl/list:grid-cols-(--org-user-cols-member)' },
   'participant-detail': {
-    ...compact,
     grid: '@lg/list:grid-cols-(--participant-people-cols)',
+    stack: 'lg',
+    columnOnly: '@lg/list:flex',
+    name: '@lg/list:truncate',
     email: '@max-lg/list:mt-1 wrap-anywhere',
   },
 } as const
 
 const tableLayout = computed(() => layouts[props.layout])
+/** Someone without access, now or ever: their name is faded. */
+const isMuted = ({ status }: Row) => status === 'Inactive' || status === 'Revoked' || status === 'NoAccess'
 const showStatus = computed(() => props.columns.some(({ key }) => key === 'status'))
 const showSignals = computed(() => props.columns.some(({ key }) => key === 'signals'))
 </script>
@@ -107,7 +102,7 @@ const showSignals = computed(() => props.columns.some(({ key }) => key === 'sign
               <DataTableRowLink
                 v-if="openable"
                 data-testid="user-row-name"
-                :muted="row.status === 'Inactive' || row.status === 'Removed'"
+                :muted="isMuted(row)"
                 :class="tableLayout.name"
                 :label="t('participant.users.details.open', { name: row.name })"
                 wrap
@@ -115,16 +110,16 @@ const showSignals = computed(() => props.columns.some(({ key }) => key === 'sign
               >
                 {{ row.name }}
               </DataTableRowLink>
-              <span v-else data-testid="user-row-name" class="min-w-0 wrap-anywhere text-body font-semibold text-ink" :class="tableLayout.name">{{ row.name }}</span>
+              <span v-else data-testid="user-row-name" class="min-w-0 wrap-anywhere text-body font-semibold" :class="[tableLayout.name, isMuted(row) ? 'text-ink-secondary' : 'text-ink']">{{ row.name }}</span>
               <span v-if="row.isSelf" data-testid="user-row-you" class="shrink-0 text-note text-ink-muted">{{ t('participant.users.you') }}</span>
-              <template v-if="(showStatus && row.status) || (showSignals && (row.deactivated || row.expiredInvitation))" #stacked>
+              <template v-if="(showStatus && row.status) || (showSignals && (row.deactivated || row.resetPending))" #stacked>
                 <StatusChip v-if="showStatus && row.status" :status="row.status" />
                 <RequestMarkers
-                  v-if="showSignals && (row.deactivated || row.expiredInvitation)"
+                  v-if="showSignals && (row.deactivated || row.resetPending)"
                   class="relative z-10"
                   :overdue="false"
                   :deactivated="row.deactivated"
-                  :expired-invitation="row.expiredInvitation"
+                  :reset-pending="row.resetPending"
                 />
               </template>
             </DataTableRowHeading>
@@ -147,7 +142,7 @@ const showSignals = computed(() => props.columns.some(({ key }) => key === 'sign
               data-testid="user-row-signals"
               :overdue="false"
               :deactivated="row.deactivated"
-              :expired-invitation="row.expiredInvitation"
+              :reset-pending="row.resetPending"
             />
           </span>
 

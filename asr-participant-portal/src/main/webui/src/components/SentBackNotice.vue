@@ -89,12 +89,8 @@ function goToFirst() {
         <li
           v-for="(item, index) in items"
           :key="item.kind === 'terms' ? 'terms' : (item.evidenceId ?? index)"
-          class="flex items-center gap-3 rounded-control border border-line px-3 py-2 text-body"
+          class="rounded-control border border-line px-3 py-2 text-body"
         >
-          <span
-            aria-hidden="true"
-            class="grid size-5.5 shrink-0 place-items-center rounded-full bg-status-review-soft text-label font-bold text-status-review"
-          >{{ index + 1 }}</span>
           {{ itemLabel(item) }}
         </li>
       </ul>

@@ -162,11 +162,14 @@ const chips = computed<FilterChip[]>(() => {
 
 const anythingOn = computed(() => chips.value.length > 0 || filters.value.search.trim() !== '')
 
+const searchField = ref<InstanceType<typeof SearchField> | null>(null)
+
 function clearAll() {
   activeKpi.value = null
   filtersBeforeKpi.value = null
   filters.value = emptyUserFilters()
   openMenu.value = null
+  searchField.value?.focus()
 }
 
 const { toggleKpi } = useQuickFilterCards({ filters, activeKpi, filtersBeforeKpi }, emptyUserFilters, cloneUserFilters)
@@ -230,8 +233,6 @@ function closeDetails() {
   void router.replace({ query })
 }
 
-const DETAILS_CHIP = { ACTIVE: 'Active', INVITED: 'Invited', INACTIVE: 'Inactive' } as const
-
 /** The read-only details of a listed user: the roles at the participant the row shows, and the dated events the list carries. */
 const details = computed(() => {
   const user = openUser.value
@@ -240,7 +241,7 @@ const details = computed(() => {
   return {
     title: name,
     subtitle: user.email,
-    status: DETAILS_CHIP[user.status],
+    status: userChipStatus(user),
     rows: [
       { label: t('participant.users.details.name'), value: name },
       { label: t('participant.users.details.email'), value: user.email, breakAll: true },
@@ -296,17 +297,17 @@ async function supportDone(message: string) {
       <div class="mb-6 grid grid-cols-4 gap-3" data-testid="kpi-tiles">
         <div class="@container flex flex-col gap-1.5 rounded-card border border-line bg-white px-5 py-4" data-testid="kpi-active">
           <span class="whitespace-nowrap text-label text-ink-secondary">{{ t('usersList.kpi.active') }}</span>
-          <!-- What the active count leaves out, so the card accounts for every user. A narrow card has no room for it. It sits beside the count, on its baseline. -->
-          <div class="flex min-w-0 items-baseline gap-2.5">
+          <!-- What the active count leaves out, so the card accounts for every user. A narrow card has no room for it. It sits beside the count, on two lines when it needs them. -->
+          <div class="flex min-w-0 items-center gap-2.5">
             <span data-testid="kpi-value" class="text-detail-title font-bold tracking-title">{{
                 status === 'ready' ? countWith((user) => user.status === 'ACTIVE') : '–'
               }}</span>
             <p
               v-if="status === 'ready' && users.length > 0"
-              class="hidden min-w-0 truncate whitespace-nowrap text-note text-ink-muted @kpi-split:block"
+              class="hidden min-w-0 text-note leading-tight text-ink-muted @kpi-split:block"
               data-testid="kpi-rest"
             >
-              {{ t('usersList.kpi.invitedCount', { count: countWith((user) => user.status === 'INVITED') }) }} · {{ t('usersList.kpi.inactiveCount', { count: countWith((user) => user.status === 'INACTIVE') }) }}
+              <span class="whitespace-nowrap">{{ t('usersList.kpi.invitedCount', { count: countWith((user) => user.status === 'INVITED') }) }}</span> · <template v-if="countWith((user) => user.status === 'EXPIRED') > 0"><span class="whitespace-nowrap">{{ t('usersList.kpi.expiredCount', { count: countWith((user) => user.status === 'EXPIRED') }) }}</span> · </template><span class="whitespace-nowrap">{{ t('usersList.kpi.inactiveCount', { count: countWith((user) => user.status === 'INACTIVE') }) }}</span>
             </p>
           </div>
         </div>
@@ -342,7 +343,7 @@ async function supportDone(message: string) {
       <template v-else>
         <!-- The filter bar: search, then one button per filter. Each button counts its active options. -->
         <div class="flex flex-wrap items-center gap-2" data-testid="filter-bar">
-          <SearchField v-model="filters.search" class="w-64" :placeholder="t('usersList.searchPlaceholder')" :label="t('usersList.searchLabel')" />
+          <SearchField ref="searchField" v-model="filters.search" class="w-64" :placeholder="t('usersList.searchPlaceholder')" :label="t('usersList.searchLabel')" />
 
           <FilterButton
             v-model:open="menus.participant.value"

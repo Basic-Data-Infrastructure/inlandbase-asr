@@ -10,6 +10,8 @@ export interface ParticipantStatusAction {
   participantId: string
   name: string
   kind: 'suspend' | 'reactivate'
+  /** One more sentence for the dialog: what else confirming does where it was opened (a reassessment). */
+  extra?: string
 }
 
 /**
@@ -18,7 +20,8 @@ export interface ParticipantStatusAction {
  * submit keeps what the admin typed. Used by the participant detail's header menu and the participants list's row menu.
  */
 const props = defineProps<{ action: ParticipantStatusAction | null }>()
-const emit = defineEmits<{ cancel: []; done: [] }>()
+/** `done` carries the reason given, so a reassessment that ends in this change records it. */
+const emit = defineEmits<{ cancel: []; done: [reason: string] }>()
 
 const { t } = useI18n()
 const reason = ref('')
@@ -35,6 +38,7 @@ watch(
 
 const suspending = computed(() => props.action?.kind === 'suspend')
 const reactivating = computed(() => props.action?.kind === 'reactivate')
+const describe = (key: string) => [t(key), props.action?.extra].filter(Boolean).join(' ')
 const name = computed(() => props.action?.name ?? '')
 const canConfirm = computed(() => reason.value.trim() !== '')
 
@@ -49,7 +53,7 @@ async function confirm() {
       ? onboardingDataSource.suspendParticipant(action.participantId, reason.value.trim())
       : // One text box (designer); the reactivate call still takes a reason and a motivation, so it gets the text twice.
         onboardingDataSource.reactivateParticipant(action.participantId, reason.value.trim(), reason.value.trim()))
-    emit('done')
+    emit('done', reason.value.trim())
   } catch {
     failed.value = true
   } finally {
@@ -64,7 +68,7 @@ async function confirm() {
     :visible="suspending"
     action="suspend"
     :title="t('participant.profile.suspendModal.title', { name })"
-    :description="t('participant.profile.suspendModal.body')"
+    :description="describe('participant.profile.suspendModal.body')"
     :confirm-label="pending ? t('participant.profile.suspendModal.confirming') : t('participant.profile.suspendModal.confirm')"
     :cancel-label="t('participant.profile.suspendModal.cancel')"
     :note-label="t('participant.profile.suspendModal.reasonLabel')"
@@ -83,7 +87,7 @@ async function confirm() {
     :visible="reactivating"
     action="reactivate"
     :title="t('participant.profile.reactivateModal.title', { name })"
-    :description="t('participant.profile.reactivateModal.body')"
+    :description="describe('participant.profile.reactivateModal.body')"
     :confirm-label="pending ? t('participant.profile.reactivateModal.confirming') : t('participant.profile.reactivateModal.confirm')"
     :cancel-label="t('participant.profile.reactivateModal.cancel')"
     :note-label="t('participant.profile.reactivateModal.reasonLabel')"

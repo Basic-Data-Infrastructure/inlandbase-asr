@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * What happened after an action, on the dark bottom bar: a green check or a red bell, and one line, e.g. "Acme
+ * What happened after an action, on the dark bottom bar: a green check or a red bell, and one line (more on mobile), e.g. "Acme
  * Logistics B.V. flagged". It is the content of the bar, not the bar itself: the caller places it, usually in the
  * same bar that held the selection, so the selection rolls over into the notice in place.
  *
@@ -21,7 +21,7 @@ const emit = defineEmits<{ action: []; dismiss: [] }>()
   <div
     data-testid="action-notice"
     role="status"
-    class="flex h-13 items-center gap-2.5 whitespace-nowrap px-5 text-meta font-semibold text-sidebar-ink-active"
+    class="flex min-h-13 items-center gap-2.5 px-5 py-2 desktop:whitespace-nowrap text-meta font-semibold text-sidebar-ink-active"
   >
     <span
       data-testid="action-notice-icon"
@@ -37,7 +37,7 @@ const emit = defineEmits<{ action: []; dismiss: [] }>()
         <path d="M10 19a2 2 0 0 0 4 0z" />
       </svg>
     </span>
-    <span class="min-w-0 truncate" :title="props.text">{{ props.text }}</span>
+    <span class="min-w-0 wrap-anywhere desktop:truncate" :title="props.text">{{ props.text }}</span>
     <template v-if="props.actionLabel">
       <button
         type="button"

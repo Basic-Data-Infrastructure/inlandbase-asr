@@ -5,6 +5,7 @@ const examples: { action: ConfirmationAction; label: string }[] = [
   { action: 'approve', label: 'Approve / Reactivate' },
   { action: 'reject', label: 'Decline' },
   { action: 'sendBack', label: 'Send back' },
+  { action: 'passwordReset', label: 'Force password reset' },
   { action: 'archive', label: 'Archive' },
   { action: 'delete', label: 'Delete' },
   { action: 'suspend', label: 'Suspend' },

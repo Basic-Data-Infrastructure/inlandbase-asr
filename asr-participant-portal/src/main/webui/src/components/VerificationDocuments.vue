@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import CheckOutcomeIcon from '@/components/CheckOutcomeIcon.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import DocumentPreviewModal from '@/components/DocumentPreviewModal.vue'
-import DocumentTypeTags from '@/components/DocumentTypeTags.vue'
+import DocumentTagRow from '@/components/DocumentTagRow.vue'
 import HoverTip from '@/components/HoverTip.vue'
 import IdCopyExample from '@/components/IdCopyExample.vue'
 import PdfDropzone from '@/components/PdfDropzone.vue'
@@ -297,88 +297,23 @@ function confirmRemove() {
       :aria-label="t('applicant.apply.verification.document.tagging.listLabel')"
       class="grid gap-2"
     >
-      <li
+      <DocumentTagRow
         v-for="document in rows"
         :key="keyOf(document)"
+        as="li"
         :data-testid="isEarlier(document) ? 'evidence-earlier-row' : 'evidence-row'"
         :data-evidence-id="document.id"
-        :data-untagged="tagsOf(document).length === 0"
-        class="flex items-center gap-3 rounded-control border p-3"
-        :class="isFlaggedEvidence(document) ? 'border-status-review/40 bg-status-review-soft' : 'border-line bg-canvas'"
-      >
-        <div class="min-w-0 flex-1">
-          <div class="flex min-w-0 items-center gap-2">
-            <span data-testid="evidence-document" class="min-w-0 truncate text-body font-semibold text-ink" :title="documentName(document)">
-              {{ documentName(document) }}
-            </span>
-          </div>
-          <!-- What the document is: one click per type; what it proves follows from the types. -->
-          <div class="mt-2">
-            <p class="mb-1.5 flex items-center gap-1 text-label font-medium text-ink-secondary">
-              {{ t('applicant.apply.verification.document.tagging.typeLabel') }}
-              <!-- Why the applicant tags at all, on hover or keyboard focus. -->
-              <button
-                type="button"
-                data-testid="evidence-type-why"
-                class="group/tip relative grid h-5 w-5 cursor-help place-items-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
-                :aria-label="t('applicant.apply.verification.document.tagging.why')"
-              >
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.75" r="1.1" fill="currentColor" stroke="none" />
-                </svg>
-                <HoverTip wrap>{{ t('applicant.apply.verification.document.tagging.why') }}</HoverTip>
-              </button>
-            </p>
-            <!-- As narrow as the 1974 document viewer's tag block: the tags wrap instead of running the row's width. -->
-            <DocumentTypeTags
-              class="max-w-lg"
-              :model-value="tagsOf(document)"
-              :options="isEarlier(document) ? allTypeOptions : typeOptions"
-              :invalid="untaggedAttempted && tagsOf(document).length === 0"
-              :aria-label="t('applicant.apply.verification.document.tagging.typeLabel')"
-              testid="evidence-type"
-              @update:model-value="(ids: string[]) => setTags(document, ids)"
-            />
-            <p
-              v-if="untaggedAttempted && tagsOf(document).length === 0"
-              data-testid="evidence-type-missing"
-              class="mt-2 text-label text-status-rejected"
-            >
-              {{ t('applicant.apply.verification.document.tagging.typeMissing') }}
-            </p>
-          </div>
-        </div>
-
-        <!-- View the file before sending it, and take it out again: the same two buttons as a chosen file in the
-             drop card. -->
-        <div class="flex shrink-0 items-center gap-2">
-          <button
-            v-if="documentId(document) !== ''"
-            type="button"
-            data-testid="evidence-view"
-            class="grid size-(--control-h) cursor-pointer place-items-center rounded-control border border-line bg-white text-ink hover:bg-canvas"
-            :aria-label="t('applicant.apply.verification.document.tagging.view', { fileName: documentName(document) })"
-            :title="t('applicant.apply.verification.document.tagging.view', { fileName: documentName(document) })"
-            @click="previewDocument = document"
-          >
-            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            data-testid="evidence-remove"
-            class="grid size-(--control-h) cursor-pointer place-items-center rounded-control border border-line bg-white text-ink hover:border-status-rejected/40 hover:bg-status-rejected-soft hover:text-status-rejected"
-            :aria-label="t('applicant.apply.verification.document.tagging.remove', { fileName: documentName(document) })"
-            :title="t('applicant.apply.verification.document.tagging.remove', { fileName: documentName(document) })"
-            @click="removing = document"
-          >
-            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
-            </svg>
-          </button>
-        </div>
-      </li>
+        :name="documentName(document)"
+        :model-value="tagsOf(document)"
+        :options="isEarlier(document) ? allTypeOptions : typeOptions"
+        :attempted="untaggedAttempted"
+        :why="t('applicant.apply.verification.document.tagging.why')"
+        :flagged="isFlaggedEvidence(document)"
+        :viewable="documentId(document) !== ''"
+        @update:model-value="(ids: string[]) => setTags(document, ids)"
+        @view="previewDocument = document"
+        @remove="removing = document"
+      />
     </ul>
 
     <ConfirmModal

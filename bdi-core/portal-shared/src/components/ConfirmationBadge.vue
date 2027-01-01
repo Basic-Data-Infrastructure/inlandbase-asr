@@ -5,9 +5,10 @@ export const confirmationActions = {
   reject: { tone: 'rejected', path: 'M18 6 6 18M6 6l12 12' },
   sendBack: { tone: 'review', path: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5' },
   changeRole: { tone: 'review', icon: 'shield-check' },
+  passwordReset: { tone: 'review', icon: 'key' },
   archive: { tone: 'review', path: 'M3 3h18v5H3zM5 8v13h14V8M10 12h4' },
   delete: { tone: 'rejected', path: 'M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7' },
-  suspend: { tone: 'rejected', path: 'M9 5v14M15 5v14' },
+  suspend: { tone: 'caution', path: 'M9 5v14M15 5v14' },
   terminate: { tone: 'rejected', path: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M5.6 5.6l12.8 12.8' },
   flag: { tone: 'review', path: 'M5 21V3h14l-3 5 3 5H5' },
   unflag: { tone: 'review', path: 'M5 21V3h14l-3 5 3 5H5' },
@@ -29,6 +30,8 @@ const badge = {
   approved: 'bg-status-approved-soft text-status-approved',
   rejected: 'bg-status-rejected-soft text-status-rejected',
   review: 'bg-status-review-soft text-status-review',
+  /** Pauses something and can be undone, as the button that opens it. */
+  caution: 'bg-caution-soft text-caution',
 }
 </script>
 

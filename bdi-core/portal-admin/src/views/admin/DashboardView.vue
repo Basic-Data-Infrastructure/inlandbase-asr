@@ -99,7 +99,8 @@ const activityTime = (event: RecentActivity) => activityTimeOf(event.occurredAt)
                 aria-hidden="true"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="stroke-status-review" stroke-width="2">
-                  <path d="M12 9v4M12 17h.01" />
+                  <path d="M12 9v4" stroke-linecap="round" />
+                  <circle cx="12" cy="17" r="1.25" class="fill-status-review" stroke="none" />
                   <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
                 </svg>
               </span>
@@ -127,7 +128,8 @@ const activityTime = (event: RecentActivity) => activityTimeOf(event.occurredAt)
                 aria-hidden="true"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="stroke-status-review" stroke-width="2">
-                  <path d="M12 9v4M12 17h.01" />
+                  <path d="M12 9v4" stroke-linecap="round" />
+                  <circle cx="12" cy="17" r="1.25" class="fill-status-review" stroke="none" />
                   <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
                 </svg>
               </span>

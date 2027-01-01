@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
 import { onboardingDataSource } from '@/data'
+import NotesCard from '@/views/admin/NotesCard.vue'
 import NotesTab from '@/views/admin/NotesTab.vue'
 
 /**
  * The administrators' notes: a field with "Notitie toevoegen" in it, and the notes below, newest first. Full on the
- * request's Notes tab; dense (no heading, a two-line field) under a document. Reads and writes the portal's mock data,
+ * request's Notes tab; as a card with its heading under the review and in a reassessment; dense (no heading, a
+ * two-line field) under a document. Reads and writes the portal's mock data,
  * so a note added here shows in the list.
  */
 const meta = { title: 'Admin portal/Notes' } satisfies Meta
@@ -49,5 +51,15 @@ export const Dense: Story = {
     components: { NotesTab },
     setup: () => ({ GERMAN }),
     template: `<div class="max-w-lg rounded-card bg-canvas p-3"><NotesTab :request-id="GERMAN" document-id="any-document" dense /></div>`,
+  }),
+}
+
+export const Card: Story = {
+  name: 'Notes card (request review, reassessment)',
+  loaders: [withNotes],
+  render: () => ({
+    components: { NotesCard },
+    setup: () => ({ GERMAN }),
+    template: `<div class="max-w-3xl bg-canvas p-4"><NotesCard :request-id="GERMAN" /></div>`,
   }),
 }

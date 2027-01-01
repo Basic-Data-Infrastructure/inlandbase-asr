@@ -34,6 +34,8 @@ import { useRouter } from 'vue-router'
 import type {
   AdminOnboardingRequest,
   EnrichmentRun,
+  ParticipantAssessment,
+  ParticipantShownStatus,
   Evaluation,
   Evidence,
   OnboardingActivity,
@@ -43,7 +45,7 @@ import type {
 import { enrichmentFailureReason, enrichmentStepLabel } from '@/lib/enrichmentStepLabel'
 import { actorLabel } from '@/lib/actorLabel'
 import { enteredAddress } from '@/lib/addressDiffers'
-import { formatDate, regionName, shortRef } from '@/lib/format'
+import { formatDate, formatDateTime, regionName, shortRef } from '@/lib/format'
 import { REGISTRATION_COUNTRIES, registerIdField, type RegistrationCountryCode } from '@/lib/registrationCountries'
 import { evidenceReasonRow, evidenceTypeLabel } from '@/lib/evidenceVocabulary'
 import { isMarkerAlreadyApplied, markerErrorMessage, type MarkerVerb } from '@/lib/markerErrors'
@@ -67,7 +69,9 @@ import RequestDetailsSkeleton from '@/components/RequestDetailsSkeleton.vue'
 import ReviewDocumentCard from '@/components/ReviewDocumentCard.vue'
 import ColumnSplitter from '@/components/ColumnSplitter.vue'
 import DecisionPanel from './DecisionPanel.vue'
+import NotesCard from './NotesCard.vue'
 import NotesTab from './NotesTab.vue'
+import ReviewNoticeCard, { type ReviewNoticeTone } from './ReviewNoticeCard.vue'
 import ReviewSteps from './ReviewSteps.vue'
 import DocumentKindsPanel from './DocumentKindsPanel.vue'
 import DocumentTypeTags from '@/components/DocumentTypeTags.vue'
@@ -75,6 +79,11 @@ import { useDocumentKinds } from '@/composables/useDocumentKinds'
 import type { IntakeCountry } from '@/data'
 import UploadDocumentDialog from './UploadDocumentDialog.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
+import ControlButton from '@/components/ControlButton.vue'
+import { errorMessage } from '@/lib/errorTranslations'
+import { findingNames, findingsOf, needsLook, standingFailures, type FindingKind } from '@/lib/assessmentChanges'
+import MessageBox from '@/components/MessageBox.vue'
+import ReassessmentDecisionBar from './ReassessmentDecisionBar.vue'
 
 /**
  * Request-details screen: intake facts, the evidence documents, the live
@@ -83,7 +92,20 @@ import ConfirmModal from '@/components/ConfirmModal.vue'
  * Submitted can enter review), and reject/send-back demand the decision note
  * the contract requires — the design omitted that input, the contract wins.
  */
-const props = defineProps<{ requestId: string }>()
+const props = defineProps<{
+  requestId: string
+  /**
+   * A participant's reassessment, shown in this screen: `requestId` is then its review record. The page says whose
+   * reassessment it is, compares with the baseline, and ends in the reassessment's one decision instead of a request's.
+   */
+  assessment?: ParticipantAssessment
+  /** The reassessed participant's status, shown in the header instead of a request status. */
+  participantStatus?: ParticipantShownStatus
+}>()
+const emit = defineEmits<{
+  /** The reassessment changed (resumed, information requested, decided): read it again. */
+  assessmentChanged: []
+}>()
 const admission = ref<AdmissionSummary | null>(null)
 watch(() => props.requestId, () => { admission.value = null })
 
@@ -92,7 +114,17 @@ const requests = useOnboardingRequestsStore()
 const settings = useSettingsStore()
 const router = useRouter()
 
-const liveRequest = computed(() => requests.byId(props.requestId))
+/**
+ * The read-one view of this request, source of the evidence rows. The shared queue store's
+ * request (`request` below) carries the admin-list projection, which never populates an
+ * evidence's `details` — only this byId read enriches `Document` evidence with `documentId`.
+ * Refreshed on the same trigger as the evaluation/enrichment read below, so it does not need its
+ * own guard against the queue store briefly losing the row: that watch key already holds steady while the queue
+ * store is mid-refresh.
+ */
+const requestDetail = ref<AdminOnboardingRequest | undefined>()
+// A reassessment's review record is not in the onboarding queue: the page reads it on its own.
+const liveRequest = computed(() => (props.assessment ? requestDetail.value : requests.byId(props.requestId)))
 /**
  * COMP-908: stable request ref. During a store refresh, the shared list may
  * briefly miss the current request, causing the computed `liveRequest` to become
@@ -151,15 +183,6 @@ const failedEnrichmentLines = computed<string[]>(() =>
     .map((outcome) => `${enrichmentStepLabel(t, te, outcome)}: ${enrichmentFailureReason(t, te, outcome)}`),
 )
 /**
- * The read-one view of this request, source of the evidence rows. The shared queue store's
- * request (`request` above) carries the admin-list projection, which never populates an
- * evidence's `details` — only this byId read enriches `Document` evidence with `documentId`.
- * Refreshed on the same trigger as the evaluation/enrichment read below, so it does not need its
- * own store's COMP-908 stability guard: that watch key already holds steady while the queue
- * store is mid-refresh.
- */
-const requestDetail = ref<AdminOnboardingRequest | undefined>()
-/**
  * The request's real, recorded activity feed (COMP-424) — read from the audit trail and the
  * notes table, never derived from the request's current status: an Approved request whose feed
  * still names an earlier send-back renders that event, which a status-derived timeline could not.
@@ -170,6 +193,7 @@ const activityItems = computed(() => activities.value.map((event) => ({
   label: activityLabel(t, event),
   reason: activityVerdictReason(t, event),
   date: event.occurredAt ? formatDate(event.occurredAt, locale.value) : '',
+  dateTitle: event.occurredAt ? formatDateTime(event.occurredAt, locale.value) : undefined,
   actor: activityActor(event),
   dot: activityDot(event),
 })))
@@ -207,8 +231,10 @@ requests.forgetRead(props.requestId)
  * other request reads that request's run.
  */
 let enrichmentRunReadFor: string | undefined
+// Two sources, compared one by one: a reassessment's request is a fresh read each time, and a new object with the
+// same version must not read it all again.
 watch(
-  () => [props.requestId, request.value?.updatedAt],
+  [() => props.requestId, () => request.value?.updatedAt],
   async ([id]) => {
     if (!id) {
       if (!requests.loading) {
@@ -220,7 +246,8 @@ watch(
     if (firstTick) {
       enrichedThisMount = true
       try {
-        await ensureEnrichedOnce(props.requestId)
+        // A reassessment fetched its sources when it started; opening it again changes nothing.
+        if (!props.assessment) await ensureEnrichedOnce(props.requestId)
         await readEnrichmentRun(props.requestId)
       } catch (error) {
         console.error('enrichNow failed; falling back to the existing evaluation', error)
@@ -433,14 +460,15 @@ const extractCardStatus = computed<{ tone: ReviewTone; label: string } | undefin
   if (checks.some((check) => check.checkId === 'register.active' && check.outcome === 'FAILED')) {
     return { tone: 'rejected', label: t('details.review.extractStatus.deregistered') }
   }
-  if (extract.validationStatus !== 'Approved') return undefined
+  // Nobody accepts a step of a reassessment: the extract then shows its own result.
+  if (props.assessment || extract.validationStatus !== 'Approved') return undefined
   if (reviewProgress(evaluation.value).steps[0]?.tone === 'good') return undefined
   return { tone: 'toReview', label: t(toneLabelKey('toReview')) }
 })
 
 /** The register's own extract, while the request is open: the one document that can be fetched again. */
 function refetchable(evidence: Evidence): boolean {
-  return decidable.value && evidence.type === 'RegisterExtract' && evidence.source === 'Automatic' && !evidence.supersededAt
+  return refetchAllowed.value && evidence.type === 'RegisterExtract' && evidence.source === 'Automatic' && !evidence.supersededAt
 }
 
 const refetching = ref(false)
@@ -464,12 +492,18 @@ async function refetchRegister() {
       return
     }
     await onVerdictRecorded()
+    emitRefetched()
     toasts.update(pill, t('details.review.refetch.done'), 'success')
   } catch {
     toasts.update(pill, t('details.review.refetch.down'), 'error')
   } finally {
     refetching.value = false
   }
+}
+
+/** A source fetched again can find another change, or take one away: a reassessment is then read again too. */
+function emitRefetched() {
+  if (props.assessment) emit('assessmentChanged')
 }
 
 const refetchingIdentifiers = ref(false)
@@ -492,6 +526,7 @@ async function refetchIdentifiers() {
       return
     }
     await onVerdictRecorded()
+    emitRefetched()
     toasts.update(pill, t('details.review.identifier.refetch.done'), 'success')
   } catch {
     toasts.update(pill, t('details.review.identifier.refetch.down'), 'error')
@@ -508,12 +543,14 @@ async function refetchIdentifiers() {
 const REVIEW_SHARE_KEY = 'asr.admin.requestDetails.reviewShare'
 const REVIEW_SHARE_DEFAULT = 54.5
 const REVIEW_SHARE_MIN = 40
-const REVIEW_SHARE_MAX = 65
+const REVIEW_SHARE_MAX = 75
 function storedReviewShare(): number {
   const stored = Number(localStorage.getItem(REVIEW_SHARE_KEY))
   return stored >= REVIEW_SHARE_MIN && stored <= REVIEW_SHARE_MAX ? stored : REVIEW_SHARE_DEFAULT
 }
 const reviewShare = ref(storedReviewShare())
+/** Until the bar is dragged the documents get room for their full tags; dragged, their tags may shrink to icons. */
+const documentsMinWidth = computed(() => (reviewShare.value === REVIEW_SHARE_DEFAULT ? '38rem' : '28rem'))
 watch(reviewShare, (share) => localStorage.setItem(REVIEW_SHARE_KEY, String(share)))
 
 /** Bumped when a note is added on a document, so the request's own notes list reads it too. */
@@ -552,7 +589,185 @@ function activityActor(event: OnboardingActivity): string | null {
 // COMP-410 folded the admin's separate startReview claim step into submit:
 // a request reaches NeedsReview straight from the applicant's own submit,
 // so there is no more intermediate "reviewable but not yet claimed" state.
-const decidable = computed(() => request.value?.status === 'NeedsReview')
+const decidable = computed(() => !props.assessment && request.value?.status === 'NeedsReview')
+
+/** A reassessment's checks have all run and it is not decided yet: its decision bar shows, and its sources can be fetched again. */
+const assessmentOpen = computed(
+  () => props.participantStatus !== 'Terminated' && (props.assessment?.state === 'Open' || props.assessment?.state === 'InfoRequested'),
+)
+/** Fetching the register or the identifiers again: on a request under review, or on a reassessment still open. */
+const refetchAllowed = computed(() => decidable.value || assessmentOpen.value)
+
+/** The reassessment's line under the review's title: what it is compared with. */
+const reassessment = computed(() => {
+  const assessment = props.assessment
+  if (!assessment) return undefined
+  const baseline = assessment.baseline
+  return {
+    baseline: baseline ? t(`assessment.baseline.${baseline.kind}`, { date: formatDate(baseline.decidedAt, locale.value) }) : '',
+    changes: assessment.changes,
+    overrides: assessment.overrides ?? [],
+    settled: assessment.outcome === 'NoAction' || assessment.outcome === 'Reactivated',
+    decided: assessment.state === 'Finished',
+    byHand: noRegisterCheck.value,
+  }
+})
+
+const resuming = ref(false)
+/** Runs the checks an interrupted reassessment did not get to. */
+async function resumeAssessment() {
+  if (!props.assessment || resuming.value) return
+  resuming.value = true
+  try {
+    await onboardingDataSource.resumeReassessment(props.assessment.id)
+    emit('assessmentChanged')
+  } catch (error) {
+    actionError.value = errorMessage(t, te, error)
+  } finally {
+    resuming.value = false
+  }
+}
+
+/** A reassessment's progress, step and outcome move its review on: read the evaluation, the record and the feed again. */
+watch(
+  () => [props.assessment?.progress.done, props.assessment?.state],
+  () => {
+    if (props.assessment) void Promise.all([refreshEvaluationAndActivity(), refreshRequestDetail()])
+  },
+)
+
+/** The reassessed participant's status, for its decision: suspend or reactivate. */
+const participantActiveStatus = computed(() => (props.participantStatus === 'Suspended' ? 'Suspended' : 'Active'))
+
+const OUTCOME_TONE: Record<string, ReviewNoticeTone> = {
+  NoAction: 'good',
+  Reactivated: 'good',
+  Admitted: 'good',
+  Suspended: 'toReview',
+  Terminated: 'rejected',
+}
+
+/** What the reassessment found, one per fact; none until its checks are read, as they say which finding is bad news. */
+const findings = computed(() => (evaluation.value ? findingsOf(props.assessment?.changes ?? [], evaluation.value) : []))
+const toLookAt = computed(() => needsLook(findings.value))
+/** What failed at the baseline too: no change to count, but never "No changes". */
+const standing = computed(() => standingFailures(props.assessment?.changes ?? [], props.assessment?.overrides ?? [], evaluation.value))
+
+/** The findings named, a line per kind: what fails first. The values themselves are marked in the step. */
+const FINDING_LINES: readonly (readonly [FindingKind, string])[] = [
+  ['failed', 'assessment.summary.failedLine'],
+  ['expired', 'assessment.summary.expiredLine'],
+  ['missing', 'assessment.summary.missingLine'],
+  ['changed', 'assessment.summary.changesLine'],
+]
+const checkName = (checkId: string) =>
+  checkLabel(t, te, (evaluation.value?.checks ?? []).find((check) => check.checkId === checkId) ?? ({ checkId } as CheckResult))
+const findingLines = computed<BannerLine[]>(() =>
+  FINDING_LINES.flatMap(([kind, key]) => {
+    const own = [...toLookAt.value, ...standing.value].filter((finding) => finding.kind === kind)
+    return own.length ? [{ text: t(key, { fields: findingNames(t, locale.value, own, checkName) }) }] : []
+  }),
+)
+
+/** What the admin asked the participant and what it answered, as the messages on the card; it stays once decided. */
+const conversation = computed(() => {
+  const info = props.assessment?.infoRequest
+  if (!info) return []
+  const by = (actor: string, at: string) => t('assessment.message.by', { actor, date: formatDate(at, locale.value) })
+  return [
+    { tone: 'sent' as const, label: by(info.sentBy, info.sentAt), text: info.message, testid: 'assessment-question' },
+    ...(info.answer
+      ? [{ tone: 'received' as const, label: by(info.answer.by, info.answer.at), text: info.answer.text, testid: 'assessment-answer' }]
+      : []),
+  ]
+})
+
+/** The country's register is not queried (Germany): the admin compares the uploaded extract by hand. */
+const noRegisterCheck = computed(() => !!requestDetail.value && !automaticExtract.value && !registerFetchFailed.value)
+
+/** The sources a run queries: the country's own register, where it has one to query, then the EU ones. */
+const REGISTER_SOURCE: Readonly<Record<string, string>> = { NL: 'KvK', BE: 'KBO' }
+const querySources = computed(() => {
+  const register = REGISTER_SOURCE[request.value?.intakeCountry ?? '']
+  return new Intl.ListFormat(locale.value).format([...(register ? [register] : []), 'GLEIF', 'VIES'])
+})
+
+/**
+ * Where a reassessment stands, on the card above its steps: once decided, the outcome, who, when and why; the
+ * information asked of the participant and its answer, in full; else its run (busy, stopped, a source that did not
+ * answer) or how much changed.
+ */
+const assessmentNotice = computed<
+  { tone: ReviewNoticeTone; title: string; lines: readonly BannerLine[]; alert?: boolean } | undefined
+>(() => {
+  const assessment = props.assessment
+  if (!assessment) return undefined
+  const day = (iso: string) => formatDate(iso, locale.value)
+  if (assessment.state === 'Finished' && assessment.outcome) {
+    const incomplete = assessment.incompleteSources ?? []
+    const tone = OUTCOME_TONE[assessment.outcome] ?? 'good'
+    return {
+      // Decided while a source had not answered: never the green card of a complete one.
+      tone: incomplete.length > 0 && tone === 'good' ? 'toReview' : tone,
+      title: t(`assessment.outcome.${assessment.outcome}`),
+      lines: [
+        ...(incomplete.length > 0
+          ? [{ text: t('assessment.banner.incomplete', { sources: new Intl.ListFormat(locale.value).format(incomplete) }), testid: 'assessment-incomplete' }]
+          : []),
+        {
+          text: t('assessment.banner.line', {
+            actor: assessment.decidedBy ?? '',
+            date: day(assessment.decidedAt ?? ''),
+            text: assessment.outcomeReason ?? '',
+          }),
+        },
+      ],
+    }
+  }
+  if (assessment.state === 'Running') {
+    return { tone: 'busy', title: t('assessment.summary.running'), lines: [{ text: t('assessment.summary.runningLine', { sources: querySources.value }) }] }
+  }
+  if (assessment.state === 'Interrupted') {
+    return { tone: 'toReview', title: t('assessment.summary.interrupted'), lines: [{ text: t('assessment.summary.interruptedLine') }] }
+  }
+  const info = assessment.infoRequest
+  if (info) {
+    return {
+      tone: 'toReview',
+      title: t(info.answer ? 'assessment.banner.infoAnswered' : 'assessment.banner.infoRequested'),
+      lines: fetchProblems.value,
+    }
+  }
+  const fails = [...toLookAt.value, ...standing.value].some((finding) => finding.kind === 'failed')
+  if (fetchProblems.value.length > 0) {
+    // A silent source is no failed participant: orange, unless a check fails too.
+    return { tone: fails ? 'rejected' : 'toReview', title: t('assessment.summary.sourceFailed'), lines: [...fetchProblems.value, ...findingLines.value], alert: true }
+  }
+  const n = toLookAt.value.length
+  const byHand = noRegisterCheck.value && !toLookAt.value.some((finding) => finding.kind === 'missing') ? [{ text: t('details.review.check.registerManual.desc') }] : []
+  if (n === 0) {
+    if (standing.value.length > 0) {
+      const names = findingNames(t, locale.value, standing.value, checkName)
+      return { tone: 'rejected', title: t('assessment.summary.fails'), lines: [{ text: t('assessment.summary.changesLine', { fields: names }) }, ...byHand] }
+    }
+    if (byHand.length > 0) return { tone: 'toReview', title: t('assessment.summary.noChanges'), lines: byHand }
+    // Only better news: the green card counts and names it.
+    const better = findings.value.length
+    return better > 0
+      ? {
+          tone: 'good',
+          title: t('assessment.summary.changes', { n: better }, better),
+          lines: [{ text: t('assessment.summary.changesLine', { fields: findingNames(t, locale.value, findings.value, checkName) }) }],
+        }
+      : { tone: 'good', title: t('assessment.summary.noChanges'), lines: [] }
+  }
+  return {
+    // Red when a check fails now (struck off the register), orange when the admin only has to look at it.
+    tone: fails ? 'rejected' : 'toReview',
+    title: t('assessment.summary.changes', { n }, n),
+    lines: [...findingLines.value, ...byHand],
+  }
+})
 
 // COMP-572: archived is the `Archived` status itself, not the tab-level
 // "closed more than 14 days ago" concept (requestQueue's isArchived) — the
@@ -669,6 +884,8 @@ const fetchProblems = computed<BannerLine[]>(() => {
  * request whose fetch failed keeps its status and lists the failure under it.
  */
 const pageBanner = computed(() => {
+  // A reassessment says where it stands on the card above its steps.
+  if (props.assessment) return undefined
   const statusBanner = banner.value ?? (admission.value ? presentationFor('Approved', 'adminDetails').banner : undefined)
   const admissionLines: BannerLine[] = admission.value ? [
     { text: t('details.admission.participant', { name: request.value?.legalName ?? '', participantId: shortRef(admission.value.participantId) }), strong: true, testid: 'admission-participant' },
@@ -856,7 +1073,22 @@ async function refreshEvaluationAndActivity() {
 
 <template>
   <div class="relative px-[40px] py-[32px]">
-    <p class="text-[12.5px] text-ink-secondary">
+    <!-- A reassessment sits under its participant, never under the onboarding requests. -->
+    <nav v-if="assessment" :aria-label="t('common.breadcrumb')" class="text-meta text-ink-secondary">
+      <RouterLink to="/admin/participants" data-testid="assessment-back" class="text-ink-secondary hover:underline">{{
+        t('participantsList.title')
+      }}</RouterLink>
+      /
+      <RouterLink
+        :to="{ name: 'admin-participant-detail', params: { participantId: assessment.participantId } }"
+        data-testid="assessment-participant-link"
+        class="text-ink-secondary hover:underline"
+        >{{ request?.legalName }}</RouterLink
+      >
+      /
+      <span class="font-medium text-ink">{{ t('assessment.breadcrumb', { date: formatDate(assessment.startedAt, locale) }) }}</span>
+    </nav>
+    <p v-else class="text-[12.5px] text-ink-secondary">
       <RouterLink to="/admin/requests" data-testid="details-back" class="text-ink-secondary">{{
         t('details.back')
       }}</RouterLink>
@@ -872,7 +1104,7 @@ async function refreshEvaluationAndActivity() {
       distinguishing a background refresh from a genuine "not found" (which only
       shows once the refresh finishes and the request is still missing).
     -->
-    <template v-if="request || requests.loading">
+    <template v-if="request || requests.loading || (assessment && !requestDetail)">
       <!-- The request itself is not here yet: the page's shape in grey, rather than an empty screen. -->
       <RequestDetailsSkeleton v-if="!request" />
       <!-- Which company this is: the same head as the participant page (team FigJam feedback, 4 Dec 2026). No signal
@@ -880,14 +1112,20 @@ async function refreshEvaluationAndActivity() {
       <DetailHeaderCard
         v-if="request"
         testid="details-head-card"
-        :title="request.legalName ?? ''"
+        :title="assessment ? t('assessment.head.title', { name: request.legalName ?? '' }) : (request.legalName ?? '')"
         :identifiers="[registerHeadline, euidHeadline]"
         :country-code="request.intakeCountry"
         :country-name="regionName(request.intakeCountry, locale)"
-        :date="request.createdAt ? `${t('details.head.created')} ${formatDate(request.createdAt, locale)}` : null"
+        :date="assessment
+          ? t('assessment.head.started', { date: formatDate(assessment.startedAt, locale) })
+          : request.createdAt ? `${t('details.head.created')} ${formatDate(request.createdAt, locale)}` : null"
         :summary="[headLegalForm, request.city]"
       >
-        <template #actions>
+        <template v-if="assessment" #actions>
+          <!-- The participant keeps its own status while it is reassessed. -->
+          <StatusChip v-if="participantStatus" :status="participantStatus" size="large" data-testid="assessment-participant-status" />
+        </template>
+        <template v-else #actions>
           <StatusChip v-if="request.status" :status="request.status" size="large" data-testid="details-status-chip" />
           <!-- Send reminder, Flag, Archive and Delete behind one ⋮ menu, each with a line on what it does. Flag and unflag are
                legal on any status, independent of archive. Archive is the soft reject, offered only under
@@ -972,11 +1210,7 @@ async function refreshEvaluationAndActivity() {
         </button>
       </div>
 
-      <StatusBanner
-        v-if="pageBanner"
-        class="mb-5.5"
-        v-bind="pageBanner"
-      />
+      <StatusBanner v-if="pageBanner" class="mb-5.5" v-bind="pageBanner" />
 
       <!-- Two columns once the content area is wide enough; stacked below that (a narrow window, or 200% zoom). Measured
            on the content area itself, as the sidebar takes a fixed share of the window. -->
@@ -984,7 +1218,7 @@ async function refreshEvaluationAndActivity() {
       <!-- Side by side, the bar between the columns sets how wide each is; the gap is the bar's own track. -->
       <div
         class="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-(--review-columns) @4xl:gap-x-0"
-        :style="{ '--review-columns': `minmax(30rem, ${reviewShare}%) 1.5rem minmax(min(38rem, calc(100% - 31.5rem)), 1fr)` }"
+        :style="{ '--review-columns': `minmax(30rem, ${reviewShare}%) 1.5rem minmax(min(${documentsMinWidth}, calc(100% - 31.5rem)), 1fr)` }"
       >
         <!-- Left: the three-step review, then the company details as entered. -->
         <div id="review-column" class="flex min-w-0 flex-col gap-5">
@@ -1001,10 +1235,45 @@ async function refreshEvaluationAndActivity() {
             :register-failed="registerFetchFailed"
             :identifiers-fetched-at="enrichmentRun?.ranAt"
             :kinds="documentKinds"
+            :reassessment="reassessment"
             @show-untagged="documentsPanel?.showUntagged()"
             @changed="onVerdictRecorded"
             @open="openEvidenceView"
           >
+            <template v-if="assessmentNotice" #notice>
+              <ReviewNoticeCard
+                data-testid="assessment-notice"
+                :tone="assessmentNotice.tone"
+                :title="assessmentNotice.title"
+                :role="assessmentNotice.alert ? 'alert' : 'status'"
+              >
+                <template v-if="assessmentNotice.lines.length > 0 || conversation.length > 0" #default>
+                  <p v-for="(line, index) in assessmentNotice.lines" :key="index" :data-testid="line.testid">{{ line.text }}</p>
+                  <div v-if="conversation.length > 0" class="mt-2 flex flex-col gap-2.5">
+                    <MessageBox
+                      v-for="message in conversation"
+                      :key="message.tone"
+                      :tone="message.tone"
+                      :label="message.label"
+                      white
+                    >
+                      <p :data-testid="message.testid" class="px-4 pt-2 pb-3 text-body-sm whitespace-pre-line">{{ message.text }}</p>
+                    </MessageBox>
+                  </div>
+                </template>
+                <template v-if="assessment?.state === 'Interrupted' && participantStatus !== 'Terminated'" #action>
+                  <ControlButton
+                    size="md"
+                    icon="undo"
+                    data-testid="assessment-resume"
+                    :disabled="resuming"
+                    @click="resumeAssessment"
+                  >
+                    {{ t('assessment.progress.resume') }}
+                  </ControlButton>
+                </template>
+              </ReviewNoticeCard>
+            </template>
             <template v-if="automaticExtract" #register-extract>
               <ReviewDocumentCard
                 :evidence="automaticExtract"
@@ -1041,7 +1310,7 @@ async function refreshEvaluationAndActivity() {
                 head-only
                 status-marker
               >
-                <template v-if="decidable" #actions>
+                <template v-if="refetchAllowed" #actions>
                   <button
                     type="button"
                     data-testid="review-refetch-register"
@@ -1058,7 +1327,7 @@ async function refreshEvaluationAndActivity() {
             </template>
             <!-- The identifiers come from several sources (the register, GLEIF, VIES): their card fetches them again
                  itself, also on a German request, which has no extract to fetch. -->
-            <template v-if="decidable" #identifiers-refetch>
+            <template v-if="refetchAllowed" #identifiers-refetch>
               <button
                 type="button"
                 data-testid="review-refetch-identifiers"
@@ -1113,6 +1382,17 @@ async function refreshEvaluationAndActivity() {
                the top. It stays in its place rather than following the scroll. Once decided, the banner says the
                outcome, so the bar is gone rather than repeating it. The panel has more than one root, so the wrapper
                is what sits in the column. -->
+          <!-- A reassessment's one decision, once its checks have run and until it is decided: the request's decision bar,
+               in its place and at its width. -->
+          <ReassessmentDecisionBar
+            v-if="assessment && assessmentOpen"
+            :assessment="assessment"
+            :participant-name="request.legalName ?? ''"
+            :participant-status="participantActiveStatus"
+            :new-data="findings.length > 0 && !noRegisterCheck"
+            @changed="emit('assessmentChanged')"
+            @error="onDecisionError"
+          />
           <div v-if="request && decidable" data-testid="decision-bar">
             <DecisionPanel
               variant="actions"
@@ -1138,13 +1418,7 @@ async function refreshEvaluationAndActivity() {
 
           <!-- Internal notes, under what the applicant entered: written while reviewing, read with the review. The
                activity log stays in the right column. -->
-          <section data-testid="notes-card" class="overflow-hidden rounded-card border border-line bg-white">
-            <h3 class="flex items-baseline gap-2 px-5 pt-5 text-panel-title font-bold text-ink">
-              <span>{{ t('details.review.notes.title') }}</span>
-              <small class="text-note font-normal text-ink-muted">{{ t('details.review.notes.subtitle') }}</small>
-            </h3>
-            <NotesTab :version="notesVersion" :request-id="request.id ?? ''" :document-label="noteDocumentLabel" />
-          </section>
+          <NotesCard :version="notesVersion" :request-id="request.id ?? ''" :document-label="noteDocumentLabel" />
         </div>
 
         <ColumnSplitter
@@ -1163,6 +1437,8 @@ async function refreshEvaluationAndActivity() {
             ref="documentsPanel"
             :kinds="documentKinds"
             :meta-of="documentRowMeta"
+            :readonly="!!assessment"
+            :open-id="assessment?.infoRequest?.answer?.evidenceId ?? undefined"
             :loading="!requestDetail"
             @upload="uploadOpen = true"
             @enlarge="openEvidenceView"

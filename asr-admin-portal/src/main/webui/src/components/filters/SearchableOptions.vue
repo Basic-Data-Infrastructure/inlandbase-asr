@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import SearchField from '@/components/filters/SearchField.vue'
+import { foldText } from '@/lib/searchText'
 
 /**
  * A filter menu's option list that scrolls inside the menu. From {@link SEARCH_FROM} options on, a search field above
@@ -33,9 +34,9 @@ const query = ref('')
 const scrolled = ref(false)
 
 const shown = computed(() => {
-  const needle = query.value.trim().toLocaleLowerCase()
+  const needle = foldText(query.value.trim())
   if (!needle) return props.items
-  return props.items.filter((item) => props.nameOf(item).toLocaleLowerCase().includes(needle))
+  return props.items.filter((item) => foldText(props.nameOf(item)).includes(needle))
 })
 </script>
 

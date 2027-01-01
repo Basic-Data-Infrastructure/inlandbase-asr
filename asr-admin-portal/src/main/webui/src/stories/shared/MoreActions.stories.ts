@@ -8,7 +8,7 @@ const meta = { title: 'Shared/More actions menu' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Every item look: with a hint, accent, disabled and destructive. */
+/** Every item look: with a hint, accent, disabled, caution and destructive. */
 export const Items: Story = {
   name: 'Item looks',
   render: () => ({
@@ -20,6 +20,7 @@ export const Items: Story = {
           <MoreActionsItem hint="Remove from the active queue; details and audit trail are preserved.">Archive</MoreActionsItem>
           <MoreActionsItem tone="accent">Send reminder</MoreActionsItem>
           <MoreActionsItem disabled>Export</MoreActionsItem>
+          <MoreActionsItem tone="caution" hint="Can be undone by reactivating.">Suspend</MoreActionsItem>
           <MoreActionsItem tone="destructive" hint="Permanently delete this archived request.">Delete</MoreActionsItem>
         </MoreActionsMenu>
       </div>`,

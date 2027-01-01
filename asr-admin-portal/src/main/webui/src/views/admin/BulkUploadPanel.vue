@@ -444,7 +444,8 @@ const stepDot = (active: boolean) =>
           aria-hidden="true"
         >
           <circle cx="12" cy="12" r="9" />
-          <path d="M12 8v4M12 16h.01" />
+          <path d="M12 8v4" stroke-linecap="round" />
+          <circle cx="12" cy="16" r="1.25" class="fill-status-rejected" stroke="none" />
         </svg>
         <div>
           <div data-testid="file-rejected-title" class="text-meta font-semibold text-status-rejected">
@@ -624,7 +625,8 @@ const stepDot = (active: boolean) =>
         <div class="flex items-center gap-[11px] px-4 py-[13px]">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" class="shrink-0 stroke-status-review" stroke-width="2.2" aria-hidden="true">
             <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-            <path d="M12 9v4M12 17h.01" />
+            <path d="M12 9v4" stroke-linecap="round" />
+            <circle cx="12" cy="17" r="1.25" class="fill-status-review" stroke="none" />
           </svg>
           <span class="text-[13px] font-semibold text-status-review">{{
             t('bulk.warningsTitle', { count: warningRowCount }, warningRowCount)

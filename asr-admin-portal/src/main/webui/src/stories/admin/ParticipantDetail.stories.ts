@@ -7,9 +7,10 @@ import MoreActionsMenu from '@/components/MoreActionsMenu.vue'
 import ParticipantSystemsTable from '@/components/participants/ParticipantSystemsTable.vue'
 import SectionCard from '@/components/SectionCard.vue'
 import DetailsModal from '@/components/DetailsModal.vue'
+import UserActionsMenu from '@/components/users/UserActionsMenu.vue'
 import UsersTable from '@/components/users/UsersTable.vue'
 import type { UsersTableColumn, UsersTableRow } from '@/components/users/usersTable'
-import type { SystemListItem } from '@/data'
+import type { SystemListItem, UserListItem } from '@/data'
 import { designParticipantProfile, DESIGN_SYSTEM_ACTIVITY } from '@/data/mock/participantDetailFixtures'
 
 /**
@@ -99,5 +100,40 @@ export const Timeline: Story = {
     components: { ActivityTimeline },
     setup: () => ({ EVENTS }),
     template: `<div class="max-w-md rounded-card border border-line bg-white p-5"><ActivityTimeline :events="EVENTS" /></div>`,
+  }),
+}
+
+const account = (status: UserListItem['status'], fullName: string): UserListItem => ({
+  id: fullName,
+  fullName,
+  email: `${fullName.toLowerCase().replace(' ', '.')}@north.example`,
+  status,
+  memberships: [],
+  lastSignInAt: null,
+  invitedAt: null,
+  credentials: ['AUTHENTICATOR'],
+  passwordResetPending: false,
+})
+
+/** The ⋮ menu of a person at the participant, per account state. The last active participant admin keeps their access. */
+export const PersonMenu: Story = {
+  name: 'Person menu',
+  render: () => ({
+    components: { UserActionsMenu },
+    setup: () => ({
+      rows: [
+        { label: 'Active', user: account('ACTIVE', 'Joost Bakker'), lastAdmin: false },
+        { label: 'Last active admin', user: account('ACTIVE', 'Arda Yilmaz'), lastAdmin: true },
+        { label: 'Invited', user: account('INVITED', 'Lotte Peters'), lastAdmin: false },
+        { label: 'Expired', user: account('EXPIRED', 'Sanne Bakker'), lastAdmin: false },
+      ],
+    }),
+    template: `
+      <div class="flex flex-wrap gap-16 pb-96">
+        <section v-for="row in rows" :key="row.label" class="flex w-72 items-center justify-between gap-3">
+          <span class="text-label text-ink-secondary">{{ row.label }}</span>
+          <UserActionsMenu :user="row.user" participant-id="north" :last-admin="row.lastAdmin" />
+        </section>
+      </div>`,
   }),
 }

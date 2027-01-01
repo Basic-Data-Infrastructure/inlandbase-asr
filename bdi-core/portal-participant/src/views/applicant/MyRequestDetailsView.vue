@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
+import ActivityCard from '@/components/ActivityCard.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import RefuseToSignModal from '@/components/RefuseToSignModal.vue'
 import RequestFooter, { type RequestFooterAction } from '@/components/RequestFooter.vue'
@@ -12,6 +13,7 @@ import FormField from '@/components/FormField.vue'
 import StatusChip from '@/components/StatusChip.vue'
 import ChangesRequestedCallout from '@/components/ChangesRequestedCallout.vue'
 import DocumentPreviewModal from '@/components/DocumentPreviewModal.vue'
+import EvidenceDetailsModal from '@/components/EvidenceDetailsModal.vue'
 import DocumentTypeTags, { type DocumentTypeTag } from '@/components/DocumentTypeTags.vue'
 import ReviewDocumentCard from '@/components/ReviewDocumentCard.vue'
 import SectionCard from '@/components/SectionCard.vue'
@@ -22,6 +24,7 @@ import { errorMessage } from '@/lib/errorTranslations'
 import { presentationFor } from '@/lib/presentationFor'
 import { isUploadedDocument } from '@/lib/wizardVerification'
 import { openWizard } from '@/lib/openWizard'
+import { registerCheckItem, registerChecksOf, type RegisterCheck } from '@/lib/registerChecks'
 import {
   cancelledByOf,
   refuseToSign,
@@ -413,6 +416,17 @@ function closePreview() {
   previewDocument.value = null
 }
 
+/** Every automatic register check on this request, newest first; the card starts with five. */
+const checks = computed(() => registerChecksOf(current.value?.id))
+const CHECKS_SHOWN = 5
+const allChecksShown = ref(false)
+const checkItems = computed(() =>
+  (allChecksShown.value ? checks.value : checks.value.slice(0, CHECKS_SHOWN)).map((check) => registerCheckItem(t, check, locale.value)),
+)
+
+/** What a register returned, opened from its line in the activity. */
+const openedCheck = ref<RegisterCheck | null>(null)
+
 const notFound = computed(() => currentLoaded.value && !current.value)
 
 /**
@@ -554,7 +568,7 @@ const loadFailed = computed(() => !currentLoaded.value && currentError.value !==
 
       <!-- SentBack: the reviewer's note sits under the body copy that points at it. -->
       <div v-if="isSentBack" class="mt-4">
-        <ChangesRequestedCallout :note="current.lastDecisionNote" />
+        <ChangesRequestedCallout :note="current.lastDecisionNote" :sent-at="current.lastDecidedAt" />
       </div>
 
       <!-- Who is involved, and where the signatory's invitation stands. -->
@@ -743,6 +757,21 @@ const loadFailed = computed(() => !currentLoaded.value && currentError.value !==
         </div>
       </div>
 
+      <!-- Where we looked the applicant up, and what came back. No card before the first check. -->
+      <ActivityCard
+        v-if="checks.length > 0"
+        class="mt-4"
+        data-testid="request-activity"
+        :title="t('applicant.requestDetails.activity.title')"
+        :items="checkItems"
+        :empty-label="t('details.activity.empty')"
+        @open="openedCheck = checks[$event] ?? null"
+      >
+        <template v-if="checks.length > CHECKS_SHOWN" #footer>
+          <ShowAllToggle v-model:expanded="allChecksShown" class="self-start" :count="checks.length" data-testid="request-activity-toggle" />
+        </template>
+      </ActivityCard>
+
       <p
         v-if="currentError && !showCancelConfirm"
         data-testid="my-request-action-error"
@@ -834,6 +863,12 @@ const loadFailed = computed(() => !currentLoaded.value && currentError.value !==
       :document-id="documentId(previewDocument)"
       :file-name="documentName(previewDocument)"
       @close="closePreview"
+    />
+    <EvidenceDetailsModal
+      v-if="openedCheck?.extract"
+      :evidence="openedCheck.extract"
+      :heading="t('applicant.requestDetails.activity.tradeRegister.details', { register: openedCheck.register })"
+      @close="openedCheck = null"
     />
   </section>
 </template>

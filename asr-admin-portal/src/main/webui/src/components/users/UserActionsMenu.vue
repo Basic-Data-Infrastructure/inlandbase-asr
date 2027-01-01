@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import MoreActionsItem from '@/components/MoreActionsItem.vue'
 import MoreActionsMenu from '@/components/MoreActionsMenu.vue'
 import type { UserListItem } from '@/data'
-import { actionBlockedBy, userDisplayName, USER_SUPPORT_ACTIONS, type UserAccessAction, type UserSupportAction } from '@/lib/userPresentation'
+import { actionBlockedBy, userDisplayName, USER_SUPPORT_ACTIONS, waitsOnInvitation, type UserAccessAction, type UserSupportAction } from '@/lib/userPresentation'
+import { useAuthStore } from '@/stores/auth'
 
 /**
  * The ⋮ menu at the end of a user's row: the support actions, each saying what it does or why it is off.
@@ -15,10 +17,15 @@ const props = defineProps<{
   user: UserListItem
   /** Set on a participant's page: the menu adds the actions on the user's access to that participant. */
   participantId?: string
+  /** The participant's only active participant admin keeps their access: at least one must remain. */
+  lastAdmin?: boolean
 }>()
 const emit = defineEmits<{ action: [action: UserSupportAction] }>()
 
 const { t } = useI18n()
+const auth = useAuthStore()
+/** The signed-in admin's own row, by email address: the session carries no user id. */
+const isSelf = computed(() => auth.user?.email?.toLowerCase() === props.user.email.toLowerCase())
 
 const ACTION_TEXT: Record<UserSupportAction, { label: string; hint: string }> = {
   passwordReset: { label: 'usersList.actions.passwordReset', hint: 'usersList.actions.passwordResetHint' },
@@ -27,12 +34,15 @@ const ACTION_TEXT: Record<UserSupportAction, { label: string; hint: string }> = 
   revokeAccess: { label: 'usersList.actions.revokeAccess', hint: 'usersList.actions.revokeAccessHint' },
 }
 
-/** An invited user can only get a new invitation; everyone can lose access to this participant. */
+/** An invited user can only get a new invitation; everyone but the last admin can lose access to this participant. */
 const accessActions = (): UserAccessAction[] =>
-  props.user.status === 'INVITED' ? ['resendInvitation', 'revokeAccess'] : ['revokeAccess']
+  waitsOnInvitation(props.user) ? ['resendInvitation', 'revokeAccess'] : ['revokeAccess']
+
+const isLocked = (action: UserSupportAction) => action === 'revokeAccess' && props.lastAdmin
 
 function hintFor(action: UserSupportAction): string {
-  const blocked = actionBlockedBy(props.user, action)
+  if (isLocked(action)) return t('participant.users.actions.lastAdmin')
+  const blocked = actionBlockedBy(props.user, action, isSelf.value)
   return t(blocked ? `usersList.actions.${blocked}` : ACTION_TEXT[action].hint)
 }
 </script>
@@ -48,7 +58,7 @@ function hintFor(action: UserSupportAction): string {
       v-for="action in USER_SUPPORT_ACTIONS"
       :key="action"
       :data-testid="`user-menu-${action}`"
-      :disabled="actionBlockedBy(props.user, action) !== null"
+      :disabled="actionBlockedBy(props.user, action, isSelf) !== null"
       :hint="hintFor(action)"
       @select="emit('action', action)"
     >
@@ -63,6 +73,7 @@ function hintFor(action: UserSupportAction): string {
         :key="action"
         :data-testid="`user-menu-${action}`"
         :tone="action === 'revokeAccess' ? 'destructive' : 'neutral'"
+        :disabled="isLocked(action)"
         :hint="hintFor(action)"
         @select="emit('action', action)"
       >

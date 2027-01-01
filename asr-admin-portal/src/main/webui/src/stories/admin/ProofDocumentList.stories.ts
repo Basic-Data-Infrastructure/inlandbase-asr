@@ -13,7 +13,7 @@ type Story = StoryObj<typeof meta>
 const TYPES: DocumentTypeTag[] = [
   { id: 'register-extract', label: 'KvK-uittreksel', tone: 'sky', icon: 'building-2' },
   { id: 'shareholder-register', label: 'Aandeelhoudersregister', tone: 'brown', icon: 'users' },
-  { id: 'articles', label: 'Statuten / oprichtingsakte', tone: 'teal', icon: 'book-open' },
+  { id: 'articles', label: 'Statuten', tone: 'teal', icon: 'book-open' },
   { id: 'identity', label: 'Identiteit', tone: 'indigo', icon: 'id-card' },
   { id: 'signing-authority', label: 'Tekenbevoegdheid', tone: 'plum', icon: 'gavel' },
   { id: 'other', label: 'Overig', tone: 'slate', icon: 'file' },

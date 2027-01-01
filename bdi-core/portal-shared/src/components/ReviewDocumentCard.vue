@@ -237,7 +237,7 @@ const fileLine = computed(() => {
     <div class="flex flex-wrap items-center gap-3" :class="headOnly ? '' : 'p-3'">
       <!-- The drawing and the name open the row too; the toggle at the end is the one control a keyboard reaches. -->
       <div
-        class="flex min-w-48 flex-1 items-center gap-3"
+        class="flex min-w-48 flex-1 items-center gap-3 @max-[33rem]/doc:min-w-32"
         :class="foldable ? 'cursor-pointer' : ''"
         @click="foldable && (open = !open)"
       >
@@ -256,12 +256,12 @@ const fileLine = computed(() => {
             testid="review-document"
             @rename="(name: string) => emit('rename', name)"
           />
-          <!-- When the line must wrap, it wraps between the parts, so the name and the date each stay whole. -->
+          <!-- When the line must wrap, it wraps between the parts, so the name and the date each stay whole if they fit a line. -->
           <!-- The status follows the meta on its line, so it reads as part of what is said about the document. -->
           <p v-if="meta" data-testid="review-document-meta" class="text-meta text-ink-muted">
             <template v-for="(part, i) in metaParts" :key="i"
               ><template v-for="(piece, j) in partPieces(part, i === metaParts.length - 1)" :key="j"
-                ><span class="whitespace-nowrap">{{ piece }}</span>{{ ' ' }}</template
+                ><span class="inline-block max-w-full">{{ piece }}</span>{{ ' ' }}</template
               ></template
             ><span v-if="tone && !statusMarker" data-testid="review-document-status" class="ml-1 inline-flex align-middle"
               ><TonePill :tone="tone" :label="status?.label"
@@ -284,18 +284,19 @@ const fileLine = computed(() => {
         <slot name="badge" />
       </div>
 
+      <!-- A card that folds keeps its status mark right after the tag, on the name's line, however narrow it is. -->
+      <RequestMarkers v-if="mark && (foldable || !$slots.actions)" chip :overdue="false" :tone="mark.tone" :expired="mark.expired" />
+
       <!-- What else can be done with this document (fetch again, expire), on the row's own line. In a narrow card it
            drops under the name, so the toggle keeps its place at the end of the first line. The status mark comes before
            the buttons, centred with them, so the buttons end the line and line up with the cards' buttons below. -->
       <div
         v-if="$slots.actions"
-        class="flex shrink-0 flex-wrap items-center justify-end gap-2 @max-md/doc:order-last @max-md/doc:basis-full @max-md/doc:justify-start @max-md/doc:pl-13"
+        class="flex shrink-0 flex-wrap items-center justify-end gap-2 empty:hidden @max-md/doc:order-last @max-md/doc:basis-full @max-md/doc:justify-start @max-md/doc:pl-13"
       >
-        <RequestMarkers v-if="mark" chip :overdue="false" :tone="mark.tone" :expired="mark.expired" />
+        <RequestMarkers v-if="mark && !foldable" chip :overdue="false" :tone="mark.tone" :expired="mark.expired" />
         <slot name="actions" />
       </div>
-      <!-- Without actions, the status mark follows the tag. -->
-      <RequestMarkers v-else-if="mark" chip :overdue="false" :tone="mark.tone" :expired="mark.expired" />
 
       <button
         v-if="foldable"

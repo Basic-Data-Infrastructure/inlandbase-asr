@@ -17,6 +17,7 @@ import type { DocumentKinds } from '@/composables/useDocumentKinds'
 import type { Evidence } from '@/data'
 import { reviewDocumentMeta } from '@/lib/reviewDocument'
 import type { ReviewTone } from '@/lib/reviewTone'
+import { foldText } from '@/lib/searchText'
 
 /**
  * The review's Documents panel when documents are sorted by kind (mock design). Every upload says what it is with
@@ -37,6 +38,8 @@ const props = defineProps<{
   readonly?: boolean
   /** The documents to list instead of the kinds' own list: a participant keeps every document of its request. */
   documents?: readonly Evidence[]
+  /** The document that starts open (the one a participant sent with its answer). */
+  openId?: string
   /** The status a card shows instead of the evidence's own (signed terms: "Getekend"). */
   statusOf?: (evidence: Evidence) => { tone: ReviewTone; label: string } | undefined
   /** Said after the status in its mark's tooltip (a participant's page: what the document proves). */
@@ -78,8 +81,8 @@ function toggleIn(set: Set<string>, value: string, on: boolean): Set<string> {
 }
 
 function matches(evidence: Evidence, skip?: 'kind' | 'step' | 'uploader'): boolean {
-  const query = search.value.trim().toLowerCase()
-  if (query && !fileNameOf(evidence).toLowerCase().includes(query)) return false
+  const query = foldText(search.value.trim())
+  if (query && !foldText(fileNameOf(evidence)).includes(query)) return false
   const kind = props.kinds.kindOf(evidence) ?? NO_KIND
   if (skip !== 'kind' && kindFilter.value.size > 0 && !kindFilter.value.has(kind)) return false
   const steps = props.kinds.stepsOf(evidence).map(String)
@@ -120,6 +123,8 @@ const chips = computed<FilterChip[]>(() => {
     ...chip('uploader', t(`${T}.filterUploader`), uploaderFilter.value, uploaderOptions.value, () => (uploaderFilter.value = new Set())),
   ]
 })
+
+const searchField = ref<InstanceType<typeof SearchField> | null>(null)
 
 function clearAll() {
   search.value = ''
@@ -167,7 +172,7 @@ watch(
   () => documents.value.map((evidence) => evidence.id ?? ''),
   (ids) => {
     const fresh = ids.filter((id) => !expanded.has(id))
-    for (const id of fresh) expanded.set(id, false)
+    for (const id of fresh) expanded.set(id, id === props.openId)
     const next = props.readonly ? undefined : firstUntagged()
     if (fresh.length > 0 && next?.id && ![...expanded.values()].some(Boolean)) expanded.set(next.id, true)
   },
@@ -255,6 +260,7 @@ defineExpose({ showUntagged, pick })
       <template v-else>
       <div class="flex items-center gap-2">
         <SearchField
+          ref="searchField"
           v-model="search"
           class="min-w-0 flex-1"
           :placeholder="t(`${T}.searchPlaceholder`)"
@@ -316,7 +322,7 @@ defineExpose({ showUntagged, pick })
           :result-text="t(`${T}.result`, { shown: shown.length, total: documents.length })"
           :chips="chips"
           :clearable="chips.length > 0 || search.trim() !== ''"
-          @clear-all="clearAll"
+          @clear-all="(clearAll(), searchField?.focus())"
         />
         <p class="flex shrink-0 items-center gap-1 text-note text-ink-secondary">
           <button type="button" data-testid="documents-open-all" class="cursor-pointer hover:text-ink hover:underline" @click="setAll(true)">
@@ -354,6 +360,7 @@ defineExpose({ showUntagged, pick })
             :options="kinds.options.value"
             :notes="notesOf(evidence)"
             readonly
+            icon-when-narrow
             :aria-label="t(`${T}.filterKind`)"
           />
           <span

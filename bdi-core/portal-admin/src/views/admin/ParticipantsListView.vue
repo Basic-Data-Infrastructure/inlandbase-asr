@@ -18,6 +18,7 @@ const filtersBeforeKpi = moduleRef<ParticipantFilters | null>(null)
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 
 import CountryFlag from '@/components/CountryFlag.vue'
 import EmptyStateCard from '@/components/EmptyStateCard.vue'
@@ -47,6 +48,7 @@ import SortHeader from '@/components/filters/SortHeader.vue'
 import type { FilterChip } from '@/components/filters/filterChip'
 import { periodChipText } from '@/components/filters/periodChip'
 import { onboardingDataSource } from '@/data'
+import { useToasts } from '@/composables/useToasts'
 import type { ParticipantListItem, ParticipantShownStatus, ParticipantTermination } from '@/data'
 import { formatDate, formatDateTime, regionName } from '@/lib/format'
 import { sortRows, useListSort, type SortValue } from '@/lib/listSort'
@@ -105,7 +107,28 @@ async function load() {
   systemsByParticipant.value = await systems
 }
 
-onMounted(load)
+const route = useRoute()
+
+/**
+ * `?signal=openAssessment` opens the list on the participants with that signal, whatever was on before; the dashboard
+ * links here.
+ *
+ * @implNote the link leaves the address once applied, so the way back from a participant's page keeps the filters.
+ */
+function applySignalLink() {
+  const signal = PARTICIPANT_SIGNALS.find((candidate) => candidate === route.query.signal)
+  if (!signal) return
+  activeKpi.value = null
+  filtersBeforeKpi.value = null
+  filters.value = { ...emptyParticipantFilters(), signals: new Set([signal]) }
+  const { signal: _applied, ...rest } = route.query
+  void router.replace({ query: rest })
+}
+
+onMounted(() => {
+  applySignalLink()
+  return load()
+})
 
 /** Scheduled and final terminations, by participant id. */
 const terminations = ref(new Map<string, ParticipantTermination>())
@@ -144,7 +167,9 @@ const inRegister = computed(() => participants.value.filter((participant) => sho
 const terminationAction = ref<ParticipantTerminationAction | null>(null)
 
 function openTerminationAction(participant: ParticipantListItem, kind: ParticipantTerminationAction['kind']) {
-  terminationAction.value = { participantId: participant.participantId, name: participant.legalName ?? '', kind }
+  const status = participant.status
+  if (status !== 'Active' && status !== 'Suspended') return
+  terminationAction.value = { participantId: participant.participantId, name: participant.legalName ?? '', kind, status }
 }
 
 async function terminationActionDone() {
@@ -158,6 +183,25 @@ async function terminationActionDone() {
 
 /** A row menu's suspend or reactivate, waiting for its reason in the dialog. */
 const statusAction = ref<ParticipantStatusAction | null>(null)
+
+/** Only an Active or Suspended participant is reassessed, one reassessment at a time. */
+const reassessable = (participant: ParticipantListItem) =>
+  shownStatus(participant) !== 'Terminated' &&
+  (participant.status === 'Active' || participant.status === 'Suspended') &&
+  !participant.openAssessment
+
+const router = useRouter()
+const { push: pushToast } = useToasts()
+
+/** Starts a reassessment from the row and opens it, as the participant page's Assessments card does. */
+async function startReassessment(participant: ParticipantListItem) {
+  try {
+    const started = await onboardingDataSource.startReassessment(participant.participantId)
+    await router.push({ name: 'admin-participant-assessment', params: { participantId: participant.participantId, assessmentId: started.id } })
+  } catch {
+    pushToast(t('assessment.card.startFailed'), 'error')
+  }
+}
 
 function openStatusAction(participant: ParticipantListItem, kind: ParticipantStatusAction['kind']) {
   statusAction.value = { participantId: participant.participantId, name: participant.legalName ?? '', kind }
@@ -237,11 +281,14 @@ const chips = computed<FilterChip[]>(() => {
 
 const anythingOn = computed(() => chips.value.length > 0 || filters.value.search.trim() !== '')
 
+const searchField = ref<InstanceType<typeof SearchField> | null>(null)
+
 function clearAll() {
   activeKpi.value = null
   filtersBeforeKpi.value = null
   filters.value = emptyParticipantFilters()
   openMenu.value = null
+  searchField.value?.focus()
 }
 
 const { toggleKpi } = useQuickFilterCards({ filters, activeKpi, filtersBeforeKpi }, emptyParticipantFilters, cloneParticipantFilters)
@@ -287,7 +334,7 @@ const filteredFacts = computed(() => {
   return searchedFacts.value.filter((facts) => passesParticipantFilters(facts, filters.value, at))
 })
 
-const COLUMNS = ['organisation', 'signals', 'location', 'status', 'users', 'systems', 'registered'] as const
+const COLUMNS = ['organisation', 'signals', 'location', 'status', 'users', 'systems', 'registered', 'assessed'] as const
 type Column = Exclude<(typeof COLUMNS)[number], 'signals'>
 /** Signals is the one column without a sort, as on the request list. */
 const isSortable = (column: (typeof COLUMNS)[number]): column is Column => column !== 'signals'
@@ -304,8 +351,12 @@ function sortValue(facts: ParticipantFacts, key: Column): SortValue {
   if (key === 'status') return STATUS_ORDER.indexOf(facts.status)
   if (key === 'users') return participant.userNames ? participant.userNames.length : null
   if (key === 'systems') return facts.systemCount
+  if (key === 'assessed') return lastAssessedAt(participant)
   return participant.createdAt
 }
+
+/** When the participant was last assessed: its last decided reassessment, else its admission. */
+const lastAssessedAt = (participant: ParticipantListItem) => participant.lastAssessedAt ?? participant.createdAt
 
 const rows = computed(() => sortRows(filteredFacts.value, sortState.value, sortValue))
 
@@ -395,6 +446,7 @@ const countOrDash = (count: number | null | undefined) => (count === null || cou
         <!-- The filter bar: search, then one button per filter. Each button counts its active options. -->
         <div class="flex flex-wrap items-center gap-2" data-testid="filter-bar">
           <SearchField
+            ref="searchField"
             v-model="filters.search"
             class="w-72"
             :placeholder="t('participantsList.searchPlaceholder')"
@@ -431,7 +483,7 @@ const countOrDash = (count: number | null | undefined) => (count === null || cou
               :count="facet('signals', (facts) => participantSignalMatches(facts, signal))"
               @change="filters.signals = toggleIn(filters.signals, signal, $event)"
             >
-              <RequestMarkers decorative :overdue="false" :is-new="signal === 'new'" :no-system="signal === 'noSystems'" />
+              <RequestMarkers decorative :overdue="false" :is-new="signal === 'new'" :no-system="signal === 'noSystems'" :open-assessment="signal === 'openAssessment' ? t('participantsList.kpi.openAssessment') : null" />
               {{ t(`participantsList.kpi.${signal}`) }}
             </FilterOption>
           </FilterButton>
@@ -512,7 +564,7 @@ const countOrDash = (count: number | null | undefined) => (count === null || cou
                 participant.primaryIdentifier ?? t('participantsList.notGiven')
               }}</span>
             </span>
-            <!-- The marks its KPI cards and the Signals filter name: New, and No system yet. -->
+            <!-- The marks the Signals filter names: Open reassessment, New, and No system yet. -->
             <span role="cell" class="relative z-10 flex items-center justify-self-start">
               <RequestMarkers
                 data-testid="participant-signals"
@@ -520,6 +572,7 @@ const countOrDash = (count: number | null | undefined) => (count === null || cou
                 :is-new="isNew"
                 :new-tooltip="t('participantsList.newTooltip')"
                 :no-system="systemCount === 0"
+                :open-assessment="participant.openAssessment ? t('participantsList.kpi.openAssessment') : null"
                 :termination-planned="terminationPlanned(participant)"
                 :terminated-on="terminatedOn(participant)"
               />
@@ -553,6 +606,13 @@ const countOrDash = (count: number | null | undefined) => (count === null || cou
               :title="formatDateTime(participant.createdAt, locale)"
               >{{ formatDate(participant.createdAt, locale) }}</span
             >
+            <span
+              role="cell"
+              data-testid="participant-last-assessed"
+              class="truncate whitespace-nowrap text-meta text-ink-muted"
+              :title="formatDateTime(lastAssessedAt(participant), locale)"
+              >{{ formatDate(lastAssessedAt(participant), locale) }}</span
+            >
             <DataTableActions>
               <MoreActionsMenu
                 v-if="shownStatus(participant) !== 'Terminated'"
@@ -562,9 +622,16 @@ const countOrDash = (count: number | null | undefined) => (count === null || cou
                 menu-testid="participant-row-menu"
               >
                 <MoreActionsItem
+                  v-if="reassessable(participant)"
+                  data-testid="participant-row-menu-reassess"
+                  @select="startReassessment(participant)"
+                >
+                  {{ t('assessment.card.start') }}
+                </MoreActionsItem>
+                <MoreActionsItem
                   v-if="participant.status === 'Active'"
                   data-testid="participant-row-menu-suspend"
-                  tone="destructive"
+                  tone="caution"
                   @select="openStatusAction(participant, 'suspend')"
                 >
                   {{ t('participantDetail.menu.suspend') }}

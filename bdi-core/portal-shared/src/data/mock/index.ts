@@ -1,11 +1,5 @@
-import {
-  ImportFileError,
-  ImportValidationError,
-  type FieldOption,
-  type IntakeCountry,
-  type IntakeDescriptor,
-  type OnboardingDataSource,
-} from '..'
+import type { FieldOption, IntakeCountry, IntakeDescriptor, OnboardingDataSource } from '..'
+import { ImportFileError, ImportValidationError } from '../importErrors'
 import { applyDevSeedReview, buildDevSeedRequests, DEV_SEED_FAILED_ENRICHMENT_ID } from './devSeedFixtures'
 import { APPLICANT_TAGGED_REQUEST_IDS, buildApplicantTaggedRequests } from './applicantTaggedRequests'
 import { ApiError, ConflictError, ValidationError } from '../api'
@@ -13,6 +7,11 @@ import ctnCheckSets from './ctn-check-sets.json'
 import type {
   AdminOnboardingRequest,
   AdmissionSummary,
+  AssessmentChange,
+  AssessmentOverride,
+  AssessmentInfoRequest,
+  AssessmentOutcome,
+  ParticipantAssessment,
   CheckOverride,
   CheckResult,
   AttributeRequirement,
@@ -52,10 +51,26 @@ import type {
   ParticipantUserChange,
   ParticipantUserEvent,
 } from '../types'
+import { DEACTIVATION_REASON_MAX_LENGTH, hasParticipantAdminRights } from '../types'
 import { buildUsers } from './userFixtures'
-import { participantUsersFor, VIEWER_ID, VIEWER_NAME, type MockViewer } from './participantUserFixtures'
+import { invitationExpiry, participantUsersFor, VIEWER_ID, VIEWER_NAME, type MockViewer } from './participantUserFixtures'
 import { mockAuditCaller } from './auditCaller'
-import { NORTH_SEA_PEOPLE, northSeaSystems } from './northSeaFixture'
+import { NORTH_SEA, NORTH_SEA_PEOPLE, northSeaSystems } from './northSeaFixture'
+import {
+  ADMISSION_ADDRESS,
+  ASSESSMENT_STORY,
+  ASSESSOR_NAME,
+  DEREGISTERED_ON,
+  DESIGN_ASSESSMENT,
+  DESIGN_ASSESSMENT_REVIEW,
+  LEI_OVERRIDE,
+  SEPTEMBER_REASSESSMENT,
+  storyOf,
+  type AssessmentCountry,
+  type AssessmentScenario,
+  type AssessmentStory,
+  NEW_VAT_NUMBER,
+} from './assessmentFixtures'
 import { mockPdf } from './mockPdf'
 
 import {
@@ -101,6 +116,8 @@ import {
   DESIGN_SYSTEM_ACTIVITY,
   DESIGN_USER_NAMES,
   MANY_DESIGN_USER_NAMES,
+  DESIGN_OWN_ADDRESS,
+  designAddressChange,
   designParticipantActivity,
   designParticipantProfile,
   designParticipantUserActivity,
@@ -115,6 +132,7 @@ import {
   countryParticipantDocument,
   countryParticipantListItem,
   countryParticipantProfile,
+  countryParticipantSummary,
   type CountryParticipant,
 } from './countryParticipantFixtures'
 import { tagNote } from '../../lib/documentNotes'
@@ -148,6 +166,7 @@ import {
   type ReviewScenario,
 } from './reviewScenarios'
 import { MOCK_REGISTER_COURTS } from './registerIdentifier'
+import { buildRegisterChecks, type MockRegisterCheck } from './registerChecks'
 
 export { MOCK_REGISTER_COURTS, mintedRegisterIdentifier, type IdentifierUri } from './registerIdentifier'
 
@@ -479,6 +498,15 @@ function seededDecisionEvent(request: MockQueueRow): OnboardingActivity | undefi
   })
 }
 
+/**
+ * Who started the request, as they named themselves in Step 1 of the wizard. An invited applicant who has not begun
+ * has given no name yet. Unit tests keep the bare `created` feed, as in {@link seededDecisionEvent}.
+ */
+function seededRequestor(request: MockQueueRow): Pick<OnboardingActivity, 'actorName'> | undefined {
+  if (import.meta.env.MODE === 'test' || request.status === 'Created' || !request.applicantName) return undefined
+  return { actorName: request.applicantName }
+}
+
 /** Records one activity event (COMP-424), newest first. Test-only seam: {@link setMockActivity}. */
 function recordActivity(
   requestId: string,
@@ -551,61 +579,87 @@ const mintEnrichmentRunId = () =>
 const seedTerms = (): TermsAndConditions[] => [
   {
     id: '77777777-0000-4000-8000-000000000001',
-    version: '1.0.0',
+    version: '2.0.0',
     locale: 'en',
     isCurrent: true,
     documentId: '66666666-0000-4000-8000-000000000001',
-    fileName: 'terms_en_1.0.0.pdf',
+    fileName: 'terms_en_2.0.0.pdf',
     createdAt: new Date('2026-01-01T00:00:00Z').toISOString(),
   },
   {
     id: '77777777-0000-4000-8000-000000000002',
-    version: '1.0.0',
+    version: '2.0.0',
     locale: 'nl',
     isCurrent: true,
     documentId: '66666666-0000-4000-8000-000000000002',
-    fileName: 'voorwaarden_nl_1.0.0.pdf',
+    fileName: 'voorwaarden_nl_2.0.0.pdf',
     createdAt: new Date('2026-01-01T00:00:00Z').toISOString(),
   },
   {
     id: '77777777-0000-4000-8000-000000000003',
-    version: '1.0.0',
+    version: '2.0.0',
     locale: 'de',
     isCurrent: true,
     documentId: '66666666-0000-4000-8000-000000000003',
-    fileName: 'agb_de_1.0.0.pdf',
+    fileName: 'agb_de_2.0.0.pdf',
     createdAt: new Date('2026-01-01T00:00:00Z').toISOString(),
   },
   {
     id: '77777777-0000-4000-8000-000000000101',
-    version: '0.9.0',
+    version: '1.0.0',
     locale: 'en',
     isCurrent: false,
     documentId: '66666666-0000-4000-8000-000000000101',
-    fileName: 'terms_en_0.9.0.pdf',
+    fileName: 'terms_en_1.0.0.pdf',
     createdAt: new Date('2025-10-01T00:00:00Z').toISOString(),
   },
   {
     id: '77777777-0000-4000-8000-000000000102',
-    version: '0.9.0',
+    version: '1.0.0',
     locale: 'nl',
     isCurrent: false,
     documentId: '66666666-0000-4000-8000-000000000102',
-    fileName: 'voorwaarden_nl_0.9.0.pdf',
+    fileName: 'voorwaarden_nl_1.0.0.pdf',
     createdAt: new Date('2025-10-01T00:00:00Z').toISOString(),
   },
   {
     id: '77777777-0000-4000-8000-000000000103',
-    version: '0.9.0',
+    version: '1.0.0',
     locale: 'de',
     isCurrent: false,
     documentId: '66666666-0000-4000-8000-000000000103',
-    fileName: 'agb_de_0.9.0.pdf',
+    fileName: 'agb_de_1.0.0.pdf',
     createdAt: new Date('2025-10-01T00:00:00Z').toISOString(),
   },
 ]
 
 let terms = seedTerms()
+
+/** Seam for the "terms changed" state: publishes a newer version, current in every language, until the next reset. */
+export function publishMockTermsVersion(version: string): void {
+  for (const previous of terms.filter((tc) => tc.isCurrent)) {
+    const documentId = crypto.randomUUID()
+    uploadedDocumentBytes.set(
+      documentId,
+      new File([mockPdf(`Terms and conditions, version ${version}`, ['Synthetic sample.'])], 'terms.pdf', { type: 'application/pdf' }),
+    )
+    previous.isCurrent = false
+    terms.push({
+      ...previous,
+      id: crypto.randomUUID(),
+      version,
+      isCurrent: true,
+      documentId,
+      fileName: previous.fileName?.replace(previous.version ?? '', version),
+      createdAt: new Date().toISOString(),
+    })
+  }
+}
+
+/** Whether {@link publishMockTermsVersion} replaced the seeded current version. */
+export function areMockTermsChanged(): boolean {
+  return terms.some((tc) => tc.isCurrent && !seedTerms().some((seeded) => seeded.isCurrent && seeded.version === tc.version))
+}
 
 /** Audit records the system verbs wrote since the last reset, newest first, as the API orders them. */
 let systemAuditLog: SystemAuditEntry[] = []
@@ -725,12 +779,12 @@ export function resetMockOnboardingData(): void {
   viewerAlone = false
   sentInvites = []
   participantUserEdits = new Map()
-  revokedInvites = new Set()
   userActionsFail = false
   userChanges = new Map()
   backgroundTasks = []
   participantDetailScenario = undefined
-  participantDetailAsks = {}
+  // The design participant's onboarding answers, so both portals show the same trading name.
+  participantDetailAsks = { [DESIGN_PARTICIPANT_ID]: clone(DESIGN_ASKS) }
   participantActionsFail = false
   participantTerminations = new Map()
   registerRefetchFails = false
@@ -738,12 +792,17 @@ export function resetMockOnboardingData(): void {
   systemLastActivity = {}
   userAsks = new Map()
   revokedMemberships = new Set()
+  assessments = []
+  assessmentRows = []
+  assessmentOutcomes = new Map()
+  assessmentScenario = undefined
   seedCountryParticipants()
 }
 
 /** The participant detail states the mock toolbar can put on screen. */
 export const PARTICIPANT_DETAIL_SCENARIOS = [
   'full',
+  'own-address',
   'suspended',
   'no-users',
   'no-systems',
@@ -763,6 +822,21 @@ let participantDetailAsks: Record<string, ParticipantDetailAsks> = {}
 let participantActionsFail = false
 /** Terminations an admin confirmed, by participant id, until the next reset (a backend ask). */
 let participantTerminations = new Map<string, ParticipantTermination>()
+
+/** Runs every planned termination whose date has passed, as the scheduler would; returns the terminated participants. */
+function settleDueTerminations(): Set<string> {
+  const now = Date.now()
+  const terminated = new Set<string>()
+  for (const termination of participantTerminations.values()) {
+    if (termination.state === 'scheduled' && Date.parse(termination.effectiveAt) <= now) {
+      termination.state = 'terminated'
+      recordParticipantActivity(termination.participantId, 'terminated', termination.reason)
+      closeForTermination(termination)
+    }
+    if (termination.state === 'terminated') terminated.add(termination.participantId)
+  }
+  return terminated
+}
 /** Whether fetching a participant's register extract again fails, until the next reset. */
 let registerRefetchFails = false
 /** Whether the admin profile read fails, as when the service does not answer, until the next reset. */
@@ -785,6 +859,7 @@ export function mockParticipantDetailScenario(): ParticipantDetailScenario | und
  */
 export function seedMockParticipantDetail(scenario: ParticipantDetailScenario): void {
   participantDetailScenario = scenario
+  assessmentScenario = undefined
   const profile = designParticipantProfile()
   let activity = designParticipantActivity()
   let userNames = [...DESIGN_USER_NAMES]
@@ -801,6 +876,10 @@ export function seedMockParticipantDetail(scenario: ParticipantDetailScenario): 
     profile.contacts = []
   }
   if (scenario === 'no-activity') activity = []
+  if (scenario === 'own-address') {
+    Object.assign(profile.legalEntity!, DESIGN_OWN_ADDRESS)
+    activity = [designAddressChange(), ...activity]
+  }
   if (scenario === 'suspended') {
     profile.status = 'Suspended'
     const cascaded = (profile.linkedSystems?.m2mClients ?? []).filter((system) => system.status === 'ACTIVE')
@@ -847,6 +926,7 @@ export function seedMockParticipantDetail(scenario: ParticipantDetailScenario): 
     Object.assign(summary, { status: profile.status, createdAt: profile.createdAt, city: 'Rotterdam' })
   }
   setNorthSeaPeople(userNames)
+  seedDesignAssessments(scenario === 'suspended')
   // The note the reviewer left on the KvK extract during onboarding.
   notesByRequestId.set(DESIGN_ONBOARDING_REQUEST_ID, [
     {
@@ -949,6 +1029,7 @@ export function seedMockDashboard(scenario: MockDashboardScenario): void {
     return
   }
 
+  seedMockOpenReassessments()
   const samples = buildBusyQueueFixtures()
   queue.push(...samples)
   const recentlyReminded = samples.find((request) => request.legalName === 'Limburg Expresse B.V.')
@@ -967,16 +1048,21 @@ export function seedMockDashboard(scenario: MockDashboardScenario): void {
   if (olderReminder) olderReminder.lastReminderAt = new Date(now.getTime() - 11 * 86_400_000).toISOString()
 }
 
-/** Illustrative daily total until the register exposes its token exchange counter. Retry recovers this fixture. */
-export async function readMockTokenExchanges(retry = false): Promise<number> {
+/** The period the dashboard's token figure counts over. */
+export type TokenPeriod = 'today' | 'week' | 'month'
+const MOCK_TOKEN_EXCHANGES: Record<TokenPeriod, number> = { today: 12480, week: 84310, month: 361920 }
+
+/** Illustrative totals until the register exposes its token exchange counter. Retry recovers this fixture. */
+export async function readMockTokenExchanges(retry = false, period: TokenPeriod = 'today'): Promise<number> {
   if (dashboardScenario === 'figure-error') {
     if (retry) dashboardScenario = 'busy'
     else throw new Error('Mock: token exchange count unavailable')
   }
-  return 12480
+  return MOCK_TOKEN_EXCHANGES[period]
 }
 
 export { DOCUMENT_KIND_DETAIL } from './reviewScenarios'
+export { ASSESSMENT_SCENARIOS, ASSESSMENT_STORY, DESIGN_ASSESSMENT, type AssessmentCountry, type AssessmentScenario } from './assessmentFixtures'
 export { IN_PROGRESS_REQUEST_ID, type InProgressStage, type InProgressCountry } from './fixtures'
 
 /**
@@ -1074,6 +1160,12 @@ const cancelledByOther = new Map<string, string>()
 export function setMockCancelledBy(requestId: string, name: string | null): void {
   if (name) cancelledByOther.set(requestId, name)
   else cancelledByOther.delete(requestId)
+}
+
+/** The automatic register checks of this request, newest first. */
+export function mockRegisterChecks(requestId: string | undefined): readonly MockRegisterCheck[] {
+  const row = queue.find((candidate) => candidate.id === requestId)
+  return row ? buildRegisterChecks(row) : []
 }
 
 /** The name of the other person who cancelled this request, if it was not the viewer. */
@@ -1221,9 +1313,8 @@ let viewerAlone = false
 
 /** The invitations the users page sent since the last reset, newest last. */
 let sentInvites: ParticipantUser[] = []
-/** The users page's changes since the last reset: each changed row as it is now, and the revoked invitations. */
+/** The users page's changes since the last reset: each changed row as it is now. */
 let participantUserEdits = new Map<string, ParticipantUser>()
-let revokedInvites = new Set<string>()
 
 /** Seam into the participant users page's roles: the signed-in person is its admin, or a normal user. */
 export function setMockParticipantViewer(viewer: MockViewer): void {
@@ -1234,20 +1325,58 @@ export function setMockParticipantViewer(viewer: MockViewer): void {
 export function mockParticipantViewer(): MockViewer {
   const edited = participantUserEdits.get(VIEWER_ID)
   if (!edited) return participantViewer
-  return edited.roles.includes('PARTICIPANT_ADMIN') ? 'admin' : 'user'
+  if (edited.roles.includes('PARTICIPANT_ADMIN')) return 'admin'
+  return hasParticipantAdminRights(edited.roles) ? 'signatory' : 'user'
+}
+
+/** Whether an invited user's link stopped working, so the admin listing shows the invitation as expired. */
+function invitationRanOut({ invitedAt, invitationExpiresAt }: UserListItem): boolean {
+  const expiresAt = invitationExpiresAt ?? (invitedAt ? invitationExpiry(Date.parse(invitedAt)) : null)
+  return expiresAt !== null && Date.parse(expiresAt) < Date.now()
 }
 
 function listParticipantUsers(participantId: string): ParticipantUsers | undefined {
   if (!participantSummaries.some((summary) => summary.participantId === participantId)) return undefined
   const listed = participantUsersFor(participantViewer, viewerAlone, sentInvites)
-  const users = listed.users.filter((row) => !revokedInvites.has(row.id)).map((row) => participantUserEdits.get(row.id) ?? row)
-  const visible = mockParticipantViewer() === 'admin' ? users : users.filter((row) => row.status === 'ACTIVE')
+  const users = listed.users.map((row) => participantUserEdits.get(row.id) ?? row)
+  const visible = mockParticipantViewer() === 'user' ? users.filter((row) => row.status !== 'INACTIVE') : users
   return { ...listed, users: visible }
 }
 
 /** Seam into the participant users page's empty state: nobody else has access yet, until the next reset. */
 export function leaveMockViewerAlone(): void {
   viewerAlone = true
+}
+
+/**
+ * Seam into the users page's "reactivated" details: this user was deactivated once and the signed-in participant admin
+ * reactivated them `days` days ago, until the next reset. Their joined date stays the one they first joined on.
+ */
+export function reactivateMockParticipantUserEarlier(participantId: string, userId: string, days = 3): void {
+  const row = listParticipantUsers(participantId)?.users.find((user) => user.id === userId)
+  if (!row) return
+  participantUserEdits.set(userId, {
+    ...row,
+    status: 'ACTIVE',
+    deactivatedAt: null,
+    deactivatedBy: null,
+    deactivationReason: null,
+    reactivatedAt: new Date(Date.now() - days * 86_400_000).toISOString(),
+    reactivatedBy: VIEWER_NAME,
+  })
+}
+
+/**
+ * Seam into the participant users page's sign-in states (an open password reset, an external login, a user the
+ * association deactivated): sets those facts on one user, until the next reset.
+ */
+export function setMockParticipantUserSignIn(
+  participantId: string,
+  userId: string,
+  signIn: Pick<ParticipantUser, 'passwordResetAt' | 'externalLogin' | 'deactivatedBy' | 'deactivatedByAssociation' | 'deactivationReason'>,
+): void {
+  const row = listParticipantUsers(participantId)?.users.find((user) => user.id === userId)
+  if (row) participantUserEdits.set(userId, { ...row, ...signIn })
 }
 
 /** Whether {@link hideAllMockUsers} emptied the users listing, until the next reset. */
@@ -1530,15 +1659,16 @@ export function tagMockDocument(requestId: string, evidenceId: string, tag: { ki
 /**
  * Seam for a sent-back state on a request the wizard sent fully tagged: the administrator sent it back an hour ago
  * with a note and rejected its board resolution, so the applicant's wizard opens on what to fix. Keeps each country's
- * one example company in every state, instead of an older fixture.
+ * one example company in every state, instead of an older fixture. Without `rejectsDocument` every document stands.
  */
-export function sendBackMockTaggedRequest(requestId: string, note: string): void {
+export function sendBackMockTaggedRequest(requestId: string, note: string, rejectsDocument = true): void {
   const row = requireRequest(requestId)
   const at = new Date(Date.now() - 60 * 60_000).toISOString()
   row.status = 'SentBack'
   row.lastDecisionNote = note
   row.lastDecidedAt = at
   row.updatedAt = at
+  if (!rejectsDocument) return
   const resolution = (row.identifiers ?? [])
     .flatMap((identifier) => identifier.evidences ?? [])
     .find((evidence) => (evidence.details as Record<string, unknown> | undefined)?.[DOCUMENT_KIND_DETAIL] === 'signing-authority')
@@ -1631,7 +1761,7 @@ function findEvidence(request: OnboardingRequest, evidenceId: string): Evidence 
 const TERMINAL_STATUSES: OnboardingRequest['status'][] = ['Approved', 'Declined', 'Cancelled', 'Archived']
 
 function requireRequest(requestId: string): MockQueueRow {
-  const match = queue.find((request) => request.id === requestId)
+  const match = findRow(requestId)
   if (!match) throw new Error(`No onboarding request ${requestId}`)
   return match
 }
@@ -2649,6 +2779,686 @@ function withDerivedRollup<T extends OnboardingRequest>(view: T): T {
  * The mock queue's write hooks for an association's own mock endpoints: its intake and edit bodies are its own, so
  * Core's mock only stores what they produce.
  */
+// ---- Assessments: the admission and the reassessments of a participant (a backend ask) ---------------------------
+
+/** Every participant's reassessments, as this mock run has them; the admission is derived from the participant. */
+let assessments: ParticipantAssessment[] = []
+/**
+ * The review records of the reassessments: the participant's data with that run's check results. Read through the
+ * request reads, so the review screen shows them, but never in the onboarding queue.
+ */
+let assessmentRows: MockQueueRow[] = []
+/** Per review record: the outcomes that run found where they differ from what the review's own data gives. */
+let assessmentOutcomes = new Map<string, Record<string, CheckResult['outcome']>>()
+/** Which reassessment moment the toolbar seeded, until the next reset. */
+let assessmentScenario: AssessmentScenario | undefined
+
+/** A queue row, or a reassessment's review record. */
+function findRow(requestId: string): MockQueueRow | undefined {
+  return queue.find((request) => request.id === requestId) ?? assessmentRows.find((row) => row.id === requestId)
+}
+
+/** Checks only an admission asks: a reassessment never runs them. */
+const ADMISSION_ONLY_CHECKS: ReadonlySet<string> = new Set(['identifier.available', 'verification.on-file'])
+/** Who signed and whether they may was settled at the admission: a reassessment looks at the organisation only. */
+const ADMISSION_ONLY_DECISIONS: ReadonlySet<string> = new Set(['contact-person-identity', 'terms-and-conditions-accepted'])
+
+/**
+ * A reassessment's evaluation: the country's checks without the admission-only ones, with that run's outcomes. While it
+ * runs, the checks it has not reached yet wait. Any other request's evaluation is returned as it is.
+ */
+function withAssessmentRun(row: MockQueueRow, evaluation: Evaluation): Evaluation {
+  const outcomes = assessmentOutcomes.get(row.id ?? '')
+  if (!outcomes) return evaluation
+  const assessment = assessments.find((candidate) => candidate.reviewId === row.id)
+  const running = assessment?.state === 'Running' || assessment?.state === 'Interrupted'
+  let ran = 0
+  const adjust = (check: CheckResult): CheckResult => {
+    const reached = !running || ran++ < (assessment?.progress.done ?? 0)
+    return { ...check, outcome: reached ? (outcomes[check.checkId ?? ''] ?? check.outcome) : 'MISSING' }
+  }
+  const keep = (check: CheckResult) => !ADMISSION_ONLY_CHECKS.has(check.checkId ?? '')
+  const attributeRequirements = (evaluation.attributeRequirements ?? [])
+    .filter((requirement) => !ADMISSION_ONLY_DECISIONS.has(requirement.id ?? ''))
+    .map((requirement) => ({ ...requirement, checks: (requirement.checks ?? []).filter(keep).map(adjust) }))
+  return { ...evaluation, attributeRequirements, checks: attributeRequirements.flatMap((requirement) => requirement.checks) }
+}
+
+/** How many checks a reassessment's review runs. */
+function assessmentCheckCount(row: MockQueueRow): number {
+  return (evaluationFor(row).attributeRequirements ?? [])
+    .filter((requirement) => !ADMISSION_ONLY_DECISIONS.has(requirement.id ?? ''))
+    .flatMap((requirement) => requirement.checks ?? [])
+    .filter((check) => !ADMISSION_ONLY_CHECKS.has(check.checkId ?? '')).length
+}
+
+const extractOf = (row: MockQueueRow) =>
+  (row.identifiers ?? []).flatMap((identifier) => identifier.evidences ?? []).find((evidence) => evidence.type === 'RegisterExtract')
+
+/**
+ * A reassessment's review record for the design participant: North Sea's own data, as its admission reviewed it, with
+ * what the register and GLEIF answer on `startedAt`.
+ */
+function designAssessmentReview(id: string, startedAt: string): MockQueueRow {
+  const row: MockQueueRow = adminOnboardingRequest({
+    id,
+    status: 'NeedsReview',
+    createdAt: startedAt,
+    submittedAt: startedAt,
+    updatedAt: startedAt,
+    legalName: NORTH_SEA.legalName,
+    applicantName: 'Arda Yilmaz',
+    applicantEmail: 'arda.yilmaz@north.nl',
+    representativeRole: 'Directeur',
+    representativePhone: '06 1234 5678',
+    intakeCountry: 'NL',
+    countryCode: 'NL',
+    street: NORTH_SEA.street,
+    houseNumber: NORTH_SEA.houseNumber,
+    addition: NORTH_SEA.addition,
+    postalCode: NORTH_SEA.postalCode,
+    city: NORTH_SEA.city,
+    website: NORTH_SEA.website,
+    identifiers: [
+      {
+        id: `${id.slice(0, 8)}-0000-4000-8000-00000000c0c0`,
+        label: `KvK ${NORTH_SEA.kvk}`,
+        identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: NORTH_SEA.kvk },
+        validationStatus: 'Verified',
+        primary: true,
+        evidences: [],
+      },
+    ],
+  })
+  row.tradeName = 'NSL'
+  applyReviewScenario(row, 'all-good', Date.parse(startedAt))
+  const lei = row.identifiers?.find((identifier) => identifier.identifierUri?.scheme?.value === 'urn:iso6523:0199')
+  if (lei) Object.assign(lei, { label: `LEI ${NORTH_SEA.lei}`, identifierUri: { scheme: { value: 'urn:iso6523:0199' }, value: NORTH_SEA.lei } })
+  const extract = extractOf(row)
+  if (extract) Object.assign(extract.details ?? {}, { registrationStartDate: '2011-04-05', address: ADMISSION_ADDRESS })
+  return row
+}
+
+/**
+ * A reassessment's review record for any other participant: its profile's company and identifiers, reviewed the way its
+ * country reviews a request that is ready to approve.
+ */
+function profileAssessmentReview(id: string, profile: ParticipantProfile, startedAt: string): MockQueueRow {
+  const entity = profile.legalEntity
+  const country = entity?.countryCode ?? 'NL'
+  const signatory = (profile.contacts ?? []).find((candidate) => candidate.contactType === 'Primary')
+  const row: MockQueueRow = adminOnboardingRequest({
+    id,
+    status: 'NeedsReview',
+    createdAt: startedAt,
+    submittedAt: startedAt,
+    updatedAt: startedAt,
+    legalName: entity?.primaryLegalName ?? '',
+    intakeCountry: country,
+    countryCode: country,
+    street: entity?.street,
+    houseNumber: entity?.houseNumber,
+    postalCode: entity?.postalCode,
+    city: entity?.city,
+    website: entity?.website,
+    applicantName: signatory?.fullName ?? undefined,
+    applicantEmail: signatory?.email ?? undefined,
+    representativePhone: signatory?.phone ?? undefined,
+    identifiers: (profile.identifiers ?? []).map((identifier, index) => {
+      const [, scheme = '', value = ''] = /^(.*):([^:]+)$/.exec(identifier.identifierUri ?? '') ?? []
+      return {
+        id: `${id.slice(0, 8)}-0000-4000-8000-${String(index).padStart(12, '0')}`,
+        label: value,
+        identifierUri: { scheme: { value: scheme }, value },
+        validationStatus: identifier.validationStatus ?? 'Pending',
+        primary: !!identifier.primary,
+        evidences: [],
+      }
+    }),
+  })
+  const own = clone(row)
+  applyReviewScenario(row, country === 'DE' ? 'german-ready' : country === 'BE' ? 'belgian' : 'all-good', Date.parse(startedAt))
+  // The Belgian preset is another company: this one keeps its own name, address, people and numbers.
+  if (country === 'BE') {
+    const { legalName, street, houseNumber, postalCode, city, website, applicantName, applicantEmail, representativePhone } = own
+    Object.assign(row, { legalName, street, houseNumber, postalCode, city, website, applicantName, applicantEmail, representativePhone })
+    row.representativeRole = null
+    row.identifiers = (row.identifiers ?? []).map((identifier) => {
+      const mine = own.identifiers?.find((candidate) => candidate.identifierUri?.scheme?.value === identifier.identifierUri?.scheme?.value)
+      return { ...identifier, label: mine?.label ?? identifier.label, identifierUri: mine?.identifierUri ?? identifier.identifierUri }
+    })
+    const admitted = profileExtract(profile)
+    const extract = extractOf(row)
+    if (extract && admitted) extract.details = clone(admitted.details)
+  }
+  row.tradeName = participantDetailAsks[profile.participantId ?? '']?.tradeName ?? null
+  // The documents carry the kind they were tagged with at the admission.
+  for (const evidence of (row.identifiers ?? []).flatMap((identifier) => identifier.evidences ?? [])) {
+    const details = evidence.details as Record<string, unknown> | undefined
+    if (!details?.documentId || details.documentKind) continue
+    details.documentKind = evidence.type === 'RegisterExtract' ? 'register-extract' : evidence.type === 'Mandate' ? 'signing-authority' : 'identity'
+  }
+  return row
+}
+
+/** The register extract a participant keeps: the register's data, not an uploaded file. */
+const profileExtract = (profile: ParticipantProfile) =>
+  (profile.identifiers ?? []).flatMap((identifier) => identifier.evidence ?? []).find((evidence) => evidence.type === 'RegisterExtract' && evidence.source === 'Automatic')
+
+/** Where a reassessment opens: its own page, under its participant. */
+const assessmentPath = (assessment: ParticipantAssessment) =>
+  `/admin/participants/${assessment.participantId}/assessments/${assessment.id}`
+
+/** Stores a reassessment with its review record, the outcomes its run found and its activity so far. */
+function storeReassessment(
+  assessment: ParticipantAssessment,
+  row: MockQueueRow,
+  outcomes: Record<string, CheckResult['outcome']>,
+  activity: OnboardingActivity[],
+  run?: EnrichmentRun,
+): void {
+  assessmentRows = [...assessmentRows.filter((candidate) => candidate.id !== row.id), row]
+  assessmentOutcomes.set(row.id!, { ...outcomes })
+  const extract = extractOf(row)
+  if (extract?.source === 'Automatic') extract.validationStatus = outcomes['register.active'] === 'FAILED' ? 'Rejected' : 'Approved'
+  reviewScenarios.set(row.id!, 'all-good')
+  assessment.progress.total = assessmentCheckCount(row)
+  if (assessment.state !== 'Running' && assessment.state !== 'Interrupted') assessment.progress.done = assessment.progress.total
+  assessments = [...assessments.filter((candidate) => candidate.id !== assessment.id), assessment]
+  activityLog.set(row.id!, activity)
+  enrichmentRuns.set(row.id!, run ?? {
+    id: mintEnrichmentRunId(),
+    trigger: 'MANUAL',
+    status: 'SUCCEEDED',
+    failureReason: null,
+    blockedWrites: [],
+    enricherOutcomes: [],
+    ranAt: assessment.startedAt,
+  })
+}
+
+/** One activity entry of a reassessment, by the admin unless another actor is named. */
+function assessmentEvent(kind: string, occurredAt: string, reason?: string, actorName: string | null = MOCK_ADMIN_NAME): OnboardingActivity {
+  return onboardingActivity({
+    kind,
+    occurredAt,
+    reason: reason ?? null,
+    actor: actorName ? MOCK_ADMIN_USER_ID : null,
+    actorName,
+    actorResolution: actorName ? 'Known' : null,
+  })
+}
+
+/** The activity a decision is logged as: its outcome is the entry's name. */
+const CLOSED_EVENT: Readonly<Record<Exclude<AssessmentOutcome, 'Admitted'>, string>> = {
+  NoAction: 'reassessment-no-action',
+  Suspended: 'reassessment-suspended',
+  Reactivated: 'reassessment-reactivated',
+  Terminated: 'reassessment-terminated',
+}
+
+const minutesAfter = (iso: string, minutes: number) => new Date(Date.parse(iso) + minutes * 60_000).toISOString()
+
+/** The design participant's September reassessment: nothing changed, no action needed; suspended in the suspended moment. */
+function seedSeptemberReassessment(suspended: boolean): void {
+  const { decidedAt, reason } = SEPTEMBER_REASSESSMENT
+  const outcome = suspended ? 'Suspended' : 'NoAction'
+  const outcomeReason = suspended ? DESIGN_SUSPENSION.reason : reason
+  const at = suspended ? DESIGN_SUSPENSION.at : decidedAt
+  // A suspended participant was suspended by that reassessment: it ran on the day of the suspension.
+  const startedAt = previousAssessmentStart(suspended)
+  const row = designAssessmentReview(DESIGN_ASSESSMENT_REVIEW.september, startedAt)
+  storeReassessment(
+    {
+      id: DESIGN_ASSESSMENT.september,
+      participantId: DESIGN_PARTICIPANT_ID,
+      kind: 'Reassessment',
+      state: 'Finished',
+      startedAt,
+      startedBy: ASSESSOR_NAME,
+      decidedAt: at,
+      decidedBy: ASSESSOR_NAME,
+      outcome,
+      outcomeReason,
+      reviewId: row.id!,
+      baseline: { kind: 'Admission', decidedAt: NORTH_SEA.admittedAt },
+      changes: [],
+      overrides: designOverrides(),
+      progress: { done: 0, total: 0 },
+    },
+    row,
+    { 'identifier.lei.verified': 'FAILED' },
+    [
+      assessmentEvent(CLOSED_EVENT[outcome], at, outcomeReason, ASSESSOR_NAME),
+      assessmentEvent('reassessment-started', startedAt, undefined, ASSESSOR_NAME),
+    ],
+  )
+  const summary = allParticipantSummaries.find((candidate) => candidate.participantId === DESIGN_PARTICIPANT_ID)
+  if (summary) summary.lastAssessedAt = at
+}
+
+/** When the design participant's previous reassessment started, and so when its sources were fetched. */
+function previousAssessmentStart(suspended: boolean): string {
+  return suspended ? new Date(Date.parse(DESIGN_SUSPENSION.at) - 80 * 60_000).toISOString() : SEPTEMBER_REASSESSMENT.startedAt
+}
+
+/** The design participant's assessments every participant detail state shows: the admission, then September's. */
+function seedDesignAssessments(suspended: boolean): void {
+  assessments = assessments.filter((assessment) => assessment.participantId !== DESIGN_PARTICIPANT_ID)
+  seedSeptemberReassessment(suspended)
+}
+
+/** The changes the current reassessment finds on North Sea: it moved, and its LEI holds again. */
+function designChanges(): AssessmentChange[] {
+  return [
+    { checkId: 'register.active', field: 'address', before: ADMISSION_ADDRESS, source: 'KvK', fetchedAt: SEPTEMBER_REASSESSMENT.startedAt },
+    {
+      checkId: 'identifier.lei.verified',
+      field: 'lei',
+      beforeOutcome: 'FAILED',
+      source: 'GLEIF',
+      fetchedAt: SEPTEMBER_REASSESSMENT.startedAt,
+    },
+  ]
+}
+
+/** The override that stands on the design participant since its admission: its LEI was not valid. */
+const designOverrides = (): AssessmentOverride[] => [{ checkId: 'identifier.lei.verified', ...LEI_OVERRIDE }]
+const overridesOf = (participantId: string) => (participantId === DESIGN_PARTICIPANT_ID ? designOverrides() : [])
+
+/** What a country's reassessment finds: North Sea's changes, Belgium's new address, nothing where no register is queried. */
+function storyChanges(story: AssessmentStory): AssessmentChange[] {
+  if (story.participantId === DESIGN_PARTICIPANT_ID) return designChanges()
+  const profile = participantProfiles[story.participantId]
+  const admitted = profile && profileExtract(profile)
+  if (!story.register || !admitted) return []
+  const before = (admitted.details as { address?: string } | undefined)?.address ?? ''
+  return [{ checkId: 'register.active', field: 'address', before, source: story.register, fetchedAt: admitted.createdAt ?? '' }]
+}
+
+/** The review record of a story's reassessment, as the register answers now: at the new address when it `moved`. */
+function storyReview(story: AssessmentStory, id: string, startedAt: string, moved: boolean): MockQueueRow {
+  const row = story.participantId === DESIGN_PARTICIPANT_ID
+    ? designAssessmentReview(id, startedAt)
+    : profileAssessmentReview(id, participantProfiles[story.participantId]!, startedAt)
+  const extract = extractOf(row)
+  if (moved && extract?.source === 'Automatic') Object.assign(extract.details ?? {}, { address: story.movedAddress })
+  return row
+}
+
+/**
+ * Seeds the design participant with the reassessment the toolbar state shows, and returns the page to open: the
+ * current reassessment, or September's for the finished one.
+ */
+export function seedMockAssessment(scenario: AssessmentScenario, country: AssessmentCountry = 'NL'): string {
+  const story = ASSESSMENT_STORY[country]
+  const suspended = scenario === 'suspended-changes'
+  if (country === 'NL') seedMockParticipantDetail(suspended ? 'suspended' : 'full')
+  else {
+    installCountryParticipant(country)
+    assessments = assessments.filter((assessment) => assessment.participantId !== story.participantId)
+  }
+  assessmentScenario = scenario
+
+  const incomplete = scenario === 'incomplete' || scenario === 'finished-incomplete'
+  const finished = scenario === 'finished' || scenario === 'finished-incomplete'
+  const answered = scenario === 'info-answered' || scenario === 'finished'
+  const infoRequested = scenario === 'info-requested' || answered
+  // A question goes out after the checks ran, so a reassessment with one started a day before it.
+  const startedAt = new Date(Date.now() - (infoRequested ? 3 * 86_400_000 : 50 * 60_000)).toISOString()
+  const evidenceState = scenario === 'extract-expired' ? 'Expired' : scenario === 'extract-missing' ? 'Missing' : undefined
+  const changed = !['no-changes', 'failed-check', 'still-fails', 'new-check'].includes(scenario) && !evidenceState
+  const row = storyReview(story, story.reviewId, startedAt, changed)
+  const extract = extractOf(row)
+  const outcomes: Record<string, CheckResult['outcome']> = {}
+  let changes = changed ? storyChanges(story) : []
+  if (suspended) {
+    if (extract) Object.assign(extract.details ?? {}, { address: ADMISSION_ADDRESS, registrationEndDate: DEREGISTERED_ON })
+    outcomes['register.active'] = 'FAILED'
+    // The company is still in the register, as struck off: only being active fails.
+    outcomes['register.entry-present'] = 'SATISFIED'
+    changes = [
+      { checkId: 'register.active', beforeOutcome: 'SATISFIED', source: 'KvK', fetchedAt: previousAssessmentStart(true) },
+      {
+        checkId: 'register.active',
+        field: 'registrationStatus',
+        before: `Ingeschreven sinds ${formatDutchDate('2011-04-05')}`,
+        source: 'KvK',
+        fetchedAt: previousAssessmentStart(true),
+      },
+    ]
+  }
+  // The LEI that was set aside at the admission still does not hold: the override stands, and asks nothing again.
+  if (country === 'NL' && (suspended || !changed)) outcomes['identifier.lei.verified'] = 'FAILED'
+  if (scenario === 'failed-check') {
+    outcomes['identifier.euid.verified'] = 'FAILED'
+    changes = [{ checkId: 'identifier.euid.verified', beforeOutcome: 'SATISFIED', source: 'EUID', fetchedAt: SEPTEMBER_REASSESSMENT.startedAt }]
+  }
+  // It failed at the last review too, so nothing changed.
+  if (scenario === 'still-fails') outcomes['identifier.euid.verified'] = 'FAILED'
+  if (scenario === 'new-check') {
+    // Since the last review the btw number is checked too, and the LEI no longer is.
+    outcomes['identifier.vat-valid'] = 'SATISFIED'
+    outcomes['identifier.lei.verified'] = 'NOT_APPLICABLE'
+    row.identifiers = [...(row.identifiers ?? []), {
+      id: `${row.id!.slice(0, 8)}-0000-4000-8000-00000000c0c1`,
+      label: NEW_VAT_NUMBER,
+      identifierUri: { scheme: { value: 'urn:bdi:legal-id:vat' }, value: NEW_VAT_NUMBER },
+      validationStatus: 'Verified',
+      primary: false,
+      evidences: [],
+    }]
+    changes = [
+      { checkId: 'identifier.vat-valid', added: true, source: 'VIES', fetchedAt: startedAt },
+      { checkId: 'identifier.lei.verified', beforeOutcome: 'FAILED', source: 'GLEIF', fetchedAt: SEPTEMBER_REASSESSMENT.startedAt },
+    ]
+  }
+  if (evidenceState) {
+    if (extract && evidenceState === 'Expired') extract.validationStatus = 'Expired'
+    if (evidenceState === 'Missing') {
+      for (const identifier of row.identifiers ?? []) identifier.evidences = (identifier.evidences ?? []).filter((evidence) => evidence !== extract)
+    }
+    changes = [{ checkId: 'identifier.euid.verified', evidence: { type: 'RegisterExtract', state: evidenceState }, source: '', fetchedAt: startedAt }]
+  }
+  const activity = [assessmentEvent('reassessment-started', startedAt)]
+  let run: EnrichmentRun | undefined
+  if (incomplete) {
+    outcomes['identifier.lei.verified'] = 'MISSING'
+    changes = changes.filter((change) => change.field !== 'lei')
+    run = {
+      id: mintEnrichmentRunId(),
+      trigger: 'MANUAL',
+      status: 'FAILED',
+      failureReason: 'GleifEnricher: GLEIF did not answer',
+      blockedWrites: [],
+      enricherOutcomes: [
+        { enricher: 'CtnNlReviewEnricher', outcome: 'FAILED', failureReason: 'gleif-timeout', failedStep: 'GleifEnricher' },
+      ],
+      ranAt: minutesAfter(startedAt, 2),
+    }
+    activity.unshift(assessmentEvent('source-unreachable', minutesAfter(startedAt, 2), 'GLEIF', null))
+  }
+  const sentAt = new Date(Date.now() - 2 * 86_400_000).toISOString()
+  const answeredAt = new Date(Date.now() - 3 * 3_600_000).toISOString()
+  if (infoRequested) {
+    activity.unshift(assessmentEvent('information-requested', sentAt, story.question))
+    if (answered) activity.unshift(assessmentEvent('information-received', answeredAt, story.answer.text, story.answer.by))
+  }
+  const running = scenario === 'running'
+  if (running) activity.unshift(assessmentEvent('reassessment-interrupted', minutesAfter(startedAt, 3), undefined, null))
+  const baseline = lastDecided(story.participantId)
+  storeReassessment(
+    {
+      id: story.assessmentId,
+      participantId: story.participantId,
+      kind: 'Reassessment',
+      state: running ? 'Interrupted' : infoRequested ? 'InfoRequested' : 'Open',
+      startedAt,
+      startedBy: MOCK_ADMIN_NAME,
+      reviewId: row.id!,
+      baseline: baseline ? { kind: baseline.kind, decidedAt: baseline.decidedAt ?? baseline.startedAt } : null,
+      changes,
+      overrides: overridesOf(story.participantId),
+      progress: { done: running ? 5 : 0, total: 0 },
+      infoRequest: infoRequested
+        ? {
+            message: story.question,
+            sentAt,
+            sentBy: MOCK_ADMIN_NAME,
+            needsDocument: true,
+            answer: answered
+              ? { text: story.answer.text, at: answeredAt, by: story.answer.by, evidenceId: addAnswerDocument(row, storyDocument(story), story.answer.by, answeredAt) }
+              : null,
+          }
+        : null,
+    },
+    row,
+    outcomes,
+    activity,
+    run,
+  )
+  const stored = requireAssessment(story.assessmentId)
+  if (finished) finishReassessment(stored, 'NoAction', incomplete ? 'Verhuizing telefonisch bevestigd.' : story.outcomeReason, new Date(Date.now() - 2 * 3_600_000).toISOString())
+  return assessmentPath(stored)
+}
+
+/**
+ * Three reassessments not decided yet, one per country and each at another point, for the lists that show which
+ * participants wait: the participants list and the dashboard. Until the next {@link resetMockOnboardingData}.
+ */
+export function seedMockOpenReassessments(): void {
+  seedDesignAssessments(false)
+  const open = [
+    { country: 'NL', state: 'Open', daysAgo: 4 },
+    { country: 'BE', state: 'InfoRequested', daysAgo: 2 },
+    { country: 'DE', state: 'Interrupted', daysAgo: 1 },
+  ] as const
+  for (const { country, state, daysAgo } of open) {
+    const story = ASSESSMENT_STORY[country]
+    const startedAt = new Date(Date.now() - daysAgo * 86_400_000).toISOString()
+    const row = storyReview(story, story.reviewId, startedAt, true)
+    const baseline = lastDecided(story.participantId)
+    storeReassessment(
+      {
+        id: story.assessmentId,
+        participantId: story.participantId,
+        kind: 'Reassessment',
+        state,
+        startedAt,
+        startedBy: MOCK_ADMIN_NAME,
+        reviewId: row.id!,
+        baseline: baseline ? { kind: baseline.kind, decidedAt: baseline.decidedAt ?? baseline.startedAt } : null,
+        changes: storyChanges(story),
+        overrides: overridesOf(story.participantId),
+        progress: { done: state === 'Interrupted' ? 2 : 0, total: 0 },
+        infoRequest: state === 'InfoRequested'
+          ? { message: story.question, sentAt: startedAt, sentBy: MOCK_ADMIN_NAME, needsDocument: true, answer: null }
+          : null,
+      },
+      row,
+      {},
+      [assessmentEvent('reassessment-started', startedAt)],
+    )
+  }
+}
+
+/** A story's document as the file the participant uploads, with a page to read. */
+function storyDocument(story: AssessmentStory): { file: File; kind: string } {
+  const { name, kind, title, lines } = story.answer.document
+  return { file: new File([mockPdf(title, lines)], name, { type: 'application/pdf' }), kind }
+}
+
+/** The identifiers a run checks, each with the source that answers for it. */
+const IDENTIFIER_SOURCES = [
+  { checkId: 'identifier.euid.verified', scheme: 'urn:bdi:legal-id:euid', name: 'EUID' },
+  { checkId: 'identifier.lei.verified', scheme: 'urn:iso6523:0199', name: 'GLEIF' },
+  { checkId: 'identifier.vat-valid', scheme: 'urn:bdi:legal-id:vat', name: 'VIES' },
+] as const
+
+/** The sources a run still waits for, by name. */
+function unansweredSources(assessment: ParticipantAssessment): string[] {
+  const outcomes = assessmentOutcomes.get(assessment.reviewId) ?? {}
+  const register = storyOf(assessment.participantId)?.register ?? 'KvK'
+  return [
+    ...(outcomes['register.active'] === 'MISSING' ? [register] : []),
+    ...IDENTIFIER_SOURCES.filter(({ checkId }) => outcomes[checkId] === 'MISSING').map(({ name }) => name),
+  ]
+}
+
+/**
+ * Closes a reassessment, and puts what it brought on the participant: the registers' fresh data, and the document
+ * the participant sent, which its own page then lists with the others.
+ */
+function finishReassessment(assessment: ParticipantAssessment, outcome: AssessmentOutcome, reason: string, at: string): void {
+  const incompleteSources = unansweredSources(assessment)
+  Object.assign(assessment, { state: 'Finished', outcome, outcomeReason: reason, decidedAt: at, decidedBy: MOCK_ADMIN_NAME, incompleteSources })
+  activityLog.get(assessment.reviewId)?.unshift(assessmentEvent(CLOSED_EVENT[outcome === 'Admitted' ? 'NoAction' : outcome], at, reason))
+  const summary = allParticipantSummaries.find((candidate) => candidate.participantId === assessment.participantId)
+  if (summary) summary.lastAssessedAt = at
+  const row = findRow(assessment.reviewId)
+  const profile = participantProfiles[assessment.participantId]
+  if (!row || !profile) return
+  const fresh = extractOf(row)
+  const kept = profileExtract(profile)
+  const asks = participantDetailAsks[assessment.participantId]
+  if (fresh?.source === 'Automatic' && kept) {
+    Object.assign(kept, { details: clone(fresh.details), createdAt: assessment.startedAt, updatedAt: at })
+    if (asks) asks.registerExtractRetrievedAt = assessment.startedAt
+  }
+  // Each identifier takes what its source answered; one whose source did not answer keeps what it had.
+  const answers = new Map((withAssessmentRun(row, evaluationFor(row)).checks ?? []).map((check) => [check.checkId, check.outcome]))
+  for (const identifier of profile.identifiers ?? []) {
+    const source = IDENTIFIER_SOURCES.find(({ scheme }) => identifier.identifierUri?.startsWith(`${scheme}:`))
+    const answer = source && answers.get(source.checkId)
+    if (answer === 'SATISFIED') identifier.validationStatus = 'Verified'
+    if (answer === 'FAILED') identifier.validationStatus = 'Rejected'
+  }
+  const evidenceId = assessment.infoRequest?.answer?.evidenceId
+  const sent = (row.identifiers ?? []).flatMap((identifier) => identifier.evidences ?? []).find((evidence) => evidence.id === evidenceId)
+  const identifier = profile.identifiers?.[0]
+  if (evidenceId && sent && identifier) {
+    sent.validationStatus = 'Approved'
+    identifier.evidence = [...(identifier.evidence ?? []), clone(sent)]
+  }
+}
+
+/** A termination ends the participant's open reassessment too, with its own reason; nothing it found is kept. */
+function closeForTermination({ participantId, reason, decidedBy }: ParticipantTermination): void {
+  const open = assessments.find((assessment) => assessment.participantId === participantId && assessment.state !== 'Finished')
+  if (!open) return
+  const at = new Date().toISOString()
+  Object.assign(open, { state: 'Finished', outcome: 'Terminated', outcomeReason: reason, decidedAt: at, decidedBy })
+  activityLog.get(open.reviewId)?.unshift(assessmentEvent(CLOSED_EVENT.Terminated, at, reason))
+}
+
+/** Files the document the participant sent with its answer on the review record, and returns its evidence id. */
+function addAnswerDocument(row: MockQueueRow, { file, kind }: { file: File; kind: string }, by: string, at: string): string {
+  const documentId = crypto.randomUUID()
+  uploadedDocumentBytes.set(documentId, file)
+  const evidence = evidenceRow({
+    id: mintEvidenceId(),
+    type: 'Document',
+    validationStatus: 'Pending',
+    source: 'ByParticipant',
+    details: { documentId, fileName: file.name, documentKind: kind },
+    createdAt: at,
+    createdBy: { id: MOCK_ADMIN_USER_ID, name: by },
+  })
+  const identifier = row.identifiers?.[0]
+  if (identifier) identifier.evidences = [...(identifier.evidences ?? []), evidence]
+  row.updatedAt = at
+  return evidence.id!
+}
+
+/** The participant's own side of it: the admin asked for information, and nobody answered yet. */
+export function seedMockInformationRequest(country: AssessmentCountry = 'NL'): void {
+  const story = ASSESSMENT_STORY[country]
+  if (country !== 'NL') {
+    installCountryParticipant(country)
+    setMockParticipantSummaries([countryParticipantSummary(country)])
+  }
+  const startedAt = new Date(Date.now() - 2 * 86_400_000).toISOString()
+  const row = storyReview(story, story.reviewId, startedAt, true)
+  storeReassessment(
+    {
+      id: story.assessmentId,
+      participantId: story.participantId,
+      kind: 'Reassessment',
+      state: 'InfoRequested',
+      startedAt,
+      startedBy: MOCK_ADMIN_NAME,
+      reviewId: row.id!,
+      baseline: null,
+      changes: [],
+      progress: { done: 0, total: 0 },
+      infoRequest: { message: story.question, sentAt: startedAt, sentBy: MOCK_ADMIN_NAME, needsDocument: true, answer: null },
+    },
+    row,
+    {},
+    [],
+  )
+}
+
+/** The participant's reassessment that waits for its answer. */
+const awaitingAnswer = (participantId: string) =>
+  assessments.find((assessment) => assessment.participantId === participantId && assessment.state === 'InfoRequested' && !assessment.infoRequest?.answer)
+
+/** "5 apr. 2011" as the register's Dutch line writes it. */
+function formatDutchDate(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** Which reassessment moment the toolbar seeded; undefined when none. */
+export function mockAssessmentScenario(): AssessmentScenario | undefined {
+  return assessmentScenario
+}
+
+/** The admission, read from the participant: when it was admitted and the request it came through. */
+function admissionOf(participantId: string): ParticipantAssessment | undefined {
+  const profile = participantProfiles[participantId]
+  const admittedAt = profile?.admittedAt ?? profile?.createdAt
+  if (!profile || !admittedAt) return undefined
+  return {
+    id: participantId === DESIGN_PARTICIPANT_ID ? DESIGN_ASSESSMENT.admission : `admission-${participantId}`,
+    participantId,
+    kind: 'Admission',
+    state: 'Finished',
+    startedAt: admittedAt,
+    startedBy: ASSESSOR_NAME,
+    decidedAt: admittedAt,
+    decidedBy: participantId === DESIGN_PARTICIPANT_ID ? ASSESSOR_NAME : null,
+    outcome: 'Admitted',
+    reviewId: participantDetailAsks[participantId]?.onboardingRequestId ?? '',
+    baseline: null,
+    changes: [],
+    progress: { done: 0, total: 0 },
+  }
+}
+
+/** The last decided assessment of a participant: what a new reassessment compares with. */
+function lastDecided(participantId: string): ParticipantAssessment | undefined {
+  const decided = assessments
+    .filter((assessment) => assessment.participantId === participantId && assessment.state === 'Finished')
+    .sort((a, b) => (b.decidedAt ?? '').localeCompare(a.decidedAt ?? ''))[0]
+  return decided ?? admissionOf(participantId)
+}
+
+/** A reassessment's changes, each with what its check says now. */
+function changesWithOutcome(assessment: ParticipantAssessment): AssessmentChange[] {
+  const row = findRow(assessment.reviewId)
+  if (!row) return assessment.changes
+  const outcomes = new Map((withAssessmentRun(row, evaluationFor(row)).checks ?? []).map((check) => [check.checkId, check.outcome]))
+  return assessment.changes.map((change) => ({ ...change, afterOutcome: outcomes.get(change.checkId) ?? null }))
+}
+
+/** What the last decided reassessment left failing, without an override: the next one finds the same. */
+function stillFailing(participantId: string) {
+  const last = lastDecided(participantId)
+  const outcomes = (last && assessmentOutcomes.get(last.reviewId)) ?? {}
+  const overridden = new Set(overridesOf(participantId).map((override) => override.checkId))
+  if (!Object.entries(outcomes).some(([checkId, outcome]) => outcome === 'FAILED' && !overridden.has(checkId))) return undefined
+  const row = last && findRow(last.reviewId)
+  return { outcomes: { ...outcomes }, extract: (row && extractOf(row)?.details) ?? {} }
+}
+
+/** Moves a running reassessment on by one check, as the service's run would between two reads. */
+function advanceRun(assessment: ParticipantAssessment): void {
+  if (assessment.state !== 'Running' || import.meta.env.MODE === 'test') return
+  assessment.progress.done = Math.min(assessment.progress.total, assessment.progress.done + 1)
+  const row = findRow(assessment.reviewId)
+  if (row) row.updatedAt = new Date().toISOString()
+  if (assessment.progress.done >= assessment.progress.total) assessment.state = 'Open'
+}
+
+function requireAssessment(assessmentId: string): ParticipantAssessment {
+  const found = assessments.find((assessment) => assessment.id === assessmentId)
+  if (!found) throw new Error(`No assessment ${assessmentId}`)
+  return found
+}
+
+const OPEN_ASSESSMENT_STATES: readonly ParticipantAssessment['state'][] = ['Running', 'Interrupted', 'Open', 'InfoRequested']
+
+
 export const mockRequestQueue = {
   /** The stored request, live: a change to it is what the next read returns. Throws for an unknown id. */
   require(requestId: string): MockQueueRow {
@@ -2671,7 +3481,7 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
   // The byId read is the one enriched with each evidence's `details` — the admin
   // request-details screen reads evidence documents from here, never from the list.
   getOnboardingRequest(requestId: string): Promise<AdminOnboardingRequest | undefined> {
-    const match = queue.find((request) => request.id === requestId)
+    const match = findRow(requestId)
     return Promise.resolve(match ? { ...withDerivedRollup(toAdminView(match)), judgements: judgementRows(requestId) } : undefined)
   },
 
@@ -2825,10 +3635,10 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
   },
 
   getEvaluation(requestId: string): Promise<Evaluation | undefined> {
-    const match = queue.find((request) => request.id === requestId)
+    const match = findRow(requestId)
     // The `loading` review state: the evaluation never arrives, so the screen stays on its loading placeholder.
     if (reviewScenarios.get(requestId) === 'loading') return new Promise(() => {})
-    return Promise.resolve(match ? evaluationFor(match) : undefined)
+    return Promise.resolve(match ? withAssessmentRun(match, evaluationFor(match)) : undefined)
   },
 
   getCurrentTerms(locale?: string): Promise<TermsAndConditions> {
@@ -3319,9 +4129,37 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
     return Promise.resolve()
   },
 
-  enrichNow(requestId: string): Promise<void> {
+  async enrichNow(requestId: string): Promise<void> {
     // An unknown request throws at once, as before; the run itself may take a moment (see enrichRun).
     requireRequest(requestId)
+    // A reassessment fetches its sources again: they answer now, so what was missing comes in.
+    const reassessed = assessmentOutcomes.get(requestId)
+    if (reassessed) {
+      if (import.meta.env.MODE !== 'test') await new Promise((resolve) => setTimeout(resolve, 1200))
+      const answered = Object.keys(reassessed).filter((checkId) => reassessed[checkId] === 'MISSING')
+      for (const checkId of answered) delete reassessed[checkId]
+      // What a source says now is compared with the baseline too.
+      const assessment = assessments.find((candidate) => candidate.reviewId === requestId)
+      const story = assessment && storyOf(assessment.participantId)
+      if (assessment && story) {
+        assessment.changes.push(...storyChanges(story).filter(
+          (change) => answered.includes(change.checkId) && !assessment.changes.some(({ field }) => field === change.field),
+        ))
+      }
+      recordActivity(requestId, 'reassessment-refetched')
+      enrichmentRuns.set(requestId, {
+        id: mintEnrichmentRunId(),
+        trigger: 'MANUAL',
+        status: 'SUCCEEDED',
+        failureReason: null,
+        blockedWrites: [],
+        enricherOutcomes: [],
+        ranAt: new Date().toISOString(),
+      })
+      const row = findRow(requestId)
+      if (row) row.updatedAt = new Date().toISOString()
+      return
+    }
     if (reviewEverywhere || reviewScenarios.has(requestId) || reviewOutcomes.has(requestId)) return enrichRun(requestId)
     // The stuck request has no register lookup configured, so a run settles nothing there.
     if (requestId !== STUCK_ENRICHMENT_REQUEST_ID) {
@@ -3381,7 +4219,7 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
     const request = requireRequest(requestId)
     if (!activityLog.has(requestId)) {
       activityLog.set(requestId, [
-        onboardingActivity({ kind: 'created', occurredAt: request.createdAt }),
+        onboardingActivity({ kind: 'created', occurredAt: request.createdAt, ...seededRequestor(request) }),
       ])
       const decision = seededDecisionEvent(request)
       if (decision) activityLog.get(requestId)?.unshift(decision)
@@ -3455,7 +4293,13 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
   },
 
   listAllParticipants(): Promise<ParticipantListItem[]> {
-    return Promise.resolve(clone(allParticipantSummaries))
+    const terminated = settleDueTerminations()
+    const openOf = (participantId: string): ParticipantListItem['openAssessment'] => {
+      const open = assessments.find((assessment) => assessment.participantId === participantId && assessment.state !== 'Finished')
+      if (!open || open.state === 'Finished' || terminated.has(participantId)) return null
+      return { id: open.id, state: open.state, startedAt: open.startedAt, answered: !!open.infoRequest?.answer }
+    }
+    return Promise.resolve(clone(allParticipantSummaries).map((summary) => ({ ...summary, openAssessment: openOf(summary.participantId) })))
   },
 
   getParticipantProfile(participantId: string): Promise<ParticipantProfile | undefined> {
@@ -3528,7 +4372,15 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
       state: effectiveAt ? 'scheduled' : 'terminated',
       decidedBy: MOCK_ADMIN_NAME,
     })
-    if (!effectiveAt) recordParticipantActivity(participantId, 'terminated', reason.trim())
+    // Running it records "terminated" (now, or when its date passes); planning it records the plan, with its date.
+    if (!effectiveAt) {
+      recordParticipantActivity(participantId, 'terminated', reason.trim())
+      closeForTermination(participantTerminations.get(participantId)!)
+    } else {
+      recordParticipantActivity(participantId, 'termination-scheduled', reason.trim())
+      const newest = participantActivityLog.get(participantId)?.[0]
+      if (newest) Object.assign(newest, { effectiveAt })
+    }
     return Promise.resolve()
   },
 
@@ -3544,13 +4396,7 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
 
   /** A scheduled termination whose date has passed reads as final, as the scheduler would have run it. */
   listParticipantTerminations(): Promise<ParticipantTermination[]> {
-    const now = Date.now()
-    for (const termination of participantTerminations.values()) {
-      if (termination.state === 'scheduled' && Date.parse(termination.effectiveAt) <= now) {
-        termination.state = 'terminated'
-        recordParticipantActivity(termination.participantId, 'terminated', termination.reason)
-      }
-    }
+    settleDueTerminations()
     return Promise.resolve(clone([...participantTerminations.values()]))
   },
 
@@ -3668,15 +4514,21 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
 
   listAllUsers(): Promise<UserListItem[] | undefined> {
     if (noUsersAnywhere) return Promise.resolve([])
+    // A termination deletes the participant's Keycloak organisation: its users lose that membership, and a user of only
+    // that participant has no account left, so drops off the list. Shared users keep their other participants.
+    const terminated = settleDueTerminations()
     const users = buildUsers(allParticipantSummaries)
       .map((user) => ({
         ...user,
         lastSignInAt: dashboardSignIns.get(user.id) ?? user.lastSignInAt,
         ...userChanges.get(user.id),
         ...userAsks.get(user.id),
-        memberships: user.memberships.filter((m) => !revokedMemberships.has(`${user.id}|${m.participantId}`)),
+        memberships: user.memberships.filter(
+          (m) => !revokedMemberships.has(`${user.id}|${m.participantId}`) && !terminated.has(m.participantId),
+        ),
       }))
       .filter((user) => user.memberships.length > 0)
+      .map((user) => (user.status === 'INVITED' && invitationRanOut(user) ? { ...user, status: 'EXPIRED' as const } : user))
     return Promise.resolve(clone(users))
   },
 
@@ -3688,12 +4540,12 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
 
   async resendUserInvitation(userId: string): Promise<void> {
     const user = await mockUser(userId)
-    if (user.status !== 'INVITED') throw new ConflictError('Only an invited user gets a new invitation', [])
+    if (user.status !== 'INVITED' && user.status !== 'EXPIRED') throw new ConflictError('Only an invited user gets a new invitation', [])
     const now = Date.now()
     userAsks.set(userId, {
       invitedAt: new Date(now).toISOString(),
       invitedByName: MOCK_ADMIN_NAME,
-      invitationExpiresAt: new Date(now + 14 * 86_400_000).toISOString(),
+      invitationExpiresAt: invitationExpiry(now),
     })
   },
 
@@ -3708,6 +4560,105 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
     if (extract) Object.assign(extract, { createdAt: now, updatedAt: now })
     const asks = participantDetailAsks[participantId]
     if (asks) asks.registerExtractRetrievedAt = now
+  },
+
+  listParticipantAssessments(participantId: string): Promise<ParticipantAssessment[]> {
+    // The service runs a reassessment whether or not its page is open: a read of the list moves it on too.
+    assessments.filter((assessment) => assessment.participantId === participantId && assessment.state === 'Running').forEach(advanceRun)
+    const own = assessments
+      .filter((assessment) => assessment.participantId === participantId)
+      .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+      .map((assessment) => ({ ...assessment, changes: changesWithOutcome(assessment) }))
+    const admission = admissionOf(participantId)
+    return Promise.resolve(clone(admission ? [...own, admission] : own))
+  },
+
+  getParticipantAssessment(assessmentId: string): Promise<ParticipantAssessment | undefined> {
+    const found = assessments.find((assessment) => assessment.id === assessmentId)
+    if (found) advanceRun(found)
+    return Promise.resolve(found && clone(found))
+  },
+
+  startReassessment(participantId: string): Promise<ParticipantAssessment> {
+    const profile = participantProfiles[participantId]
+    if (!profile || (profile.status !== 'Active' && profile.status !== 'Suspended') || participantTerminations.get(participantId)?.state === 'terminated') {
+      return Promise.reject(new ConflictError('Only an Active or Suspended participant can be reassessed', []))
+    }
+    if (assessments.some((assessment) => assessment.participantId === participantId && OPEN_ASSESSMENT_STATES.includes(assessment.state))) {
+      return Promise.reject(new ConflictError('An assessment of this participant is still open', []))
+    }
+    const startedAt = new Date().toISOString()
+    const id = crypto.randomUUID()
+    const reviewId = crypto.randomUUID()
+    // The company moved since its last assessment, in every country's story.
+    const story = storyOf(participantId)
+    const failing = story && stillFailing(participantId)
+    const row = story ? storyReview(story, reviewId, startedAt, !failing) : profileAssessmentReview(reviewId, profile, startedAt)
+    if (failing) Object.assign(extractOf(row)?.details ?? {}, clone(failing.extract))
+    // Its page already shows the move once a reassessment that found it is closed: then nothing is new.
+    const keptAddress = (profileExtract(profile)?.details as { address?: string } | undefined)?.address
+    const known = !!story && keptAddress === story.movedAddress
+    const baseline = lastDecided(participantId)
+    const assessment: ParticipantAssessment = {
+      id,
+      participantId,
+      kind: 'Reassessment',
+      state: 'Running',
+      startedAt,
+      startedBy: MOCK_ADMIN_NAME,
+      reviewId,
+      baseline: baseline ? { kind: baseline.kind, decidedAt: baseline.decidedAt ?? baseline.startedAt } : null,
+      changes: story && !known && !failing ? storyChanges(story) : [],
+      overrides: known ? [] : overridesOf(participantId),
+      progress: { done: 0, total: 0 },
+    }
+    storeReassessment(assessment, row, failing?.outcomes ?? {}, [assessmentEvent('reassessment-started', startedAt)])
+    return Promise.resolve(clone(assessment))
+  },
+
+  resumeReassessment(assessmentId: string): Promise<void> {
+    const assessment = requireAssessment(assessmentId)
+    if (assessment.state !== 'Interrupted') return Promise.reject(new ConflictError('Only an interrupted assessment resumes', []))
+    assessment.state = 'Running'
+    recordActivity(assessment.reviewId, 'reassessment-resumed')
+    return Promise.resolve()
+  },
+
+  requestAssessmentInformation(assessmentId: string, message: string, needsDocument: boolean): Promise<void> {
+    const assessment = requireAssessment(assessmentId)
+    if (!message.trim()) return Promise.reject(reasonRequired())
+    assessment.state = 'InfoRequested'
+    assessment.infoRequest = { message: message.trim(), sentAt: new Date().toISOString(), sentBy: MOCK_ADMIN_NAME, needsDocument, answer: null }
+    recordActivity(assessment.reviewId, 'information-requested', message.trim())
+    return Promise.resolve()
+  },
+
+  getMyInformationRequest(participantId: string): Promise<AssessmentInfoRequest | undefined> {
+    const request = awaitingAnswer(participantId)?.infoRequest
+    return Promise.resolve(request ? clone(request) : undefined)
+  },
+
+  answerMyInformationRequest(participantId: string, text: string, document?: { file: File; kind: string }): Promise<void> {
+    const assessment = awaitingAnswer(participantId)
+    const row = assessment && findRow(assessment.reviewId)
+    if (!assessment?.infoRequest || !row) return Promise.reject(new ConflictError('Nothing was asked, or it is answered already', []))
+    const at = new Date().toISOString()
+    const by = storyOf(participantId)?.answer.by ?? ''
+    assessment.infoRequest.answer = {
+      text: text.trim(),
+      at,
+      by,
+      evidenceId: document ? addAnswerDocument(row, document, by, at) : null,
+    }
+    activityLog.get(row.id!)?.unshift(assessmentEvent('information-received', at, text.trim(), by))
+    return Promise.resolve()
+  },
+
+  closeReassessment(assessmentId: string, outcome: AssessmentOutcome, reason: string): Promise<void> {
+    const assessment = requireAssessment(assessmentId)
+    if (!reason.trim()) return Promise.reject(reasonRequired())
+    finishReassessment(assessment, outcome, reason.trim(), new Date().toISOString())
+    return Promise.resolve()
   },
 
   getParticipantDetailAsks(participantId: string): Promise<ParticipantDetailAsks | undefined> {
@@ -3726,12 +4677,18 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
     return Promise.resolve(listed && clone(listed))
   },
 
-  inviteParticipantUser(participantId: string, invite: ParticipantInvite): Promise<void> {
+  async inviteParticipantUser(participantId: string, invite: ParticipantInvite): Promise<void> {
     if (!participantSummaries.some((summary) => summary.participantId === participantId)) {
-      return Promise.reject(new Error(`No participant ${participantId}`))
+      throw new Error(`No participant ${participantId}`)
     }
-    if (!invite.roles.length) return Promise.reject(new Error('Choose at least one role'))
-    const now = new Date().toISOString()
+    if (invite.roles.length !== 1) throw new Error('Choose one role')
+    // Every state but a revoked invitation counts: a deactivated user is reactivated, never invited again (backend ask).
+    const address = invite.email.trim().toLowerCase()
+    const known = listParticipantUsers(participantId)?.users.find((user) => user.email.toLowerCase() === address)
+    // The person's revoked invitation opens again, so they never get a second row.
+    if (known?.status === 'REVOKED') return mockOnboardingDataSource.changeParticipantUser(participantId, known.id, { kind: 'resendInvitation', invite })
+    if (known) throw new ConflictError('Email already belongs to a user or an invitation of this participant', [])
+    const now = Date.now()
     sentInvites.push({
       id: `pu-invite-${sentInvites.length + 1}`,
       fullName: invite.fullName,
@@ -3739,12 +4696,12 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
       status: 'INVITED',
       roles: [...invite.roles],
       joinedAt: null,
-      invitedAt: now,
+      invitedAt: new Date(now).toISOString(),
       deactivatedAt: null,
       deactivationReason: null,
       invitedBy: VIEWER_NAME,
+      invitationExpiresAt: invitationExpiry(now),
     })
-    return Promise.resolve()
   },
 
   async changeParticipantUser(participantId: string, userId: string, change: ParticipantUserChange): Promise<void> {
@@ -3752,33 +4709,77 @@ export const mockOnboardingDataSource: OnboardingDataSource = {
     const row = listed?.users.find((user) => user.id === userId)
     if (!row || !listed) throw new Error(`No user ${userId}`)
     const activeAdmins = listed.users.filter((user) => user.status === 'ACTIVE' && user.roles.includes('PARTICIPANT_ADMIN'))
-    if (!activeAdmins.some((user) => user.id === listed.viewerId)) throw new Error('Participant admin required')
+    const viewer = listed.users.find((user) => user.id === listed.viewerId)
+    if (viewer?.status !== 'ACTIVE' || !hasParticipantAdminRights(viewer.roles)) throw new Error('Participant admin rights required')
     const removesAdmin = change.kind === 'changeRole' && !change.roles.includes('PARTICIPANT_ADMIN')
     if (activeAdmins.length === 1 && activeAdmins[0]?.id === userId && (removesAdmin || change.kind === 'deactivate')) {
       throw new Error('Last active participant admin')
     }
-    if (change.kind === 'revokeInvitation') {
-      revokedInvites.add(userId)
-      return
-    }
-    const at = new Date().toISOString()
+    const now = Date.now()
+    const at = new Date(now).toISOString()
     const next = { ...row }
+    if (change.kind === 'passwordReset') {
+      if (userActionsFail) throw new ApiError(502, 'The identity provider did not answer')
+      if ((row.status !== 'ACTIVE' && row.status !== 'INACTIVE') || row.deactivatedByAssociation || row.externalLogin || userId === listed.viewerId) throw new Error('No password to reset here')
+      Object.assign(next, { passwordResetAt: at })
+    }
+    if (change.kind === 'revokeInvitation') {
+      if (row.status !== 'INVITED') throw new Error('No open invitation to revoke')
+      Object.assign(next, { status: 'REVOKED', revokedAt: at, revokedBy: VIEWER_NAME })
+    }
     if (change.kind === 'changeRole') {
       if (!change.roles.length) throw new Error('Choose at least one role')
       next.roles = [...change.roles]
     }
     if (change.kind === 'resendInvitation') {
       const { fullName, email, roles } = change.invite
-      if (row.status !== 'INVITED') throw new Error('No open invitation')
-      if (!roles.length) throw new Error('Choose at least one role')
-      if (listed.users.some((user) => user.id !== userId && user.email.toLowerCase() === email.toLowerCase())) {
-        throw new Error('Email already in use')
-      }
-      Object.assign(next, { fullName, email, roles: [...roles], invitedAt: at, invitedBy: VIEWER_NAME })
-      delete next.invitationExpiresAt
+      if (row.status !== 'INVITED' && row.status !== 'EXPIRED' && row.status !== 'REVOKED') throw new Error('No invitation')
+      if (roles.length !== 1) throw new Error('Choose one role')
+      const sameAddress = listed.users.find((user) => user.id !== userId && user.email.toLowerCase() === email.toLowerCase())
+      if (sameAddress) throw new Error('Email already in use')
+      Object.assign(next, {
+        fullName,
+        email,
+        roles: [...roles],
+        status: 'INVITED',
+        invitedAt: at,
+        invitedBy: VIEWER_NAME,
+        invitationExpiresAt: invitationExpiry(now),
+        revokedAt: null,
+        revokedBy: null,
+      })
     }
-    if (change.kind === 'deactivate') Object.assign(next, { status: 'INACTIVE', deactivatedAt: at, deactivationReason: null })
-    if (change.kind === 'reactivate') Object.assign(next, { status: 'ACTIVE', deactivatedAt: null, deactivationReason: null })
+    // Only the last change shows, so each clears the other's who and when. The actor is the signed-in participant admin.
+    if (change.kind === 'deactivate') {
+      const reason = change.reason.trim()
+      if (row.status !== 'ACTIVE') throw new Error('Only an active user can be deactivated')
+      if (!reason) throw new Error('A reason is required')
+      if (reason.length > DEACTIVATION_REASON_MAX_LENGTH) throw new Error(`A reason has at most ${DEACTIVATION_REASON_MAX_LENGTH} characters`)
+      Object.assign(next, {
+        status: 'INACTIVE',
+        deactivatedAt: at,
+        deactivatedBy: VIEWER_NAME,
+        deactivationReason: reason,
+        reactivatedAt: null,
+        reactivatedBy: null,
+        reactivationReason: null,
+      })
+    }
+    if (change.kind === 'reactivate') {
+      const reason = change.reason?.trim() ?? ''
+      if (row.status !== 'INACTIVE') throw new Error('Only an inactive user can be reactivated')
+      if (row.deactivatedByAssociation) throw new Error('Only the association can reactivate this user')
+      if (reason.length > DEACTIVATION_REASON_MAX_LENGTH) throw new Error(`A reason has at most ${DEACTIVATION_REASON_MAX_LENGTH} characters`)
+      Object.assign(next, {
+        status: 'ACTIVE',
+        deactivatedAt: null,
+        deactivatedBy: null,
+        deactivationReason: null,
+        reactivatedAt: at,
+        reactivatedBy: VIEWER_NAME,
+        reactivationReason: reason || null,
+      })
+    }
     participantUserEdits.set(userId, next)
   },
 

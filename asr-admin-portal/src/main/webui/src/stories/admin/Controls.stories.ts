@@ -31,7 +31,7 @@ export const ButtonIcons: Story = {
   name: 'Button icons',
   render: () => ({
     components: { ControlIcon },
-    setup: () => ({ icons: ['check', 'cross', 'enlarge', 'upload', 'download', 'undo'] }),
+    setup: () => ({ icons: ['check', 'cross', 'enlarge', 'upload', 'download', 'undo', 'info', 'alert'] }),
     template: `<div class="flex flex-col gap-4 text-ink">
       <p class="text-label text-ink-secondary">Decorative icons; the button supplies the accessible name.</p>
       <div v-for="icon in icons" :key="icon" class="flex items-center gap-6">

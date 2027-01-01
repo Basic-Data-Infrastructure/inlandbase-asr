@@ -82,14 +82,28 @@
       },
       "tokens": {
         "title": "Uitgewisselde tokens",
-        "context": "Vandaag"
+        "context": "Vandaag",
+        "periods": {
+          "today": "Vandaag",
+          "week": "7 dagen",
+          "month": "30 dagen"
+        },
+        "periodContext": {
+          "today": "Vandaag",
+          "week": "Afgelopen 7 dagen",
+          "month": "Afgelopen 30 dagen"
+        },
+        "periodLabel": "Periode"
       },
       "users": {
         "title": "Actieve gebruikers",
         "context": "Unieke gebruikers vandaag",
         "link": "Activiteit"
       }
-    }
+    },
+    "reassessments": "Open herbeoordelingen",
+    "reassessmentStarted": "Gestart",
+    "reassessmentsAll": "Alle open herbeoordelingen"
   },
   "requests": {
     "title": "Onboardingaanvragen",
@@ -317,9 +331,11 @@
     "Archived": "Gearchiveerd",
     "Suspended": "Geschorst",
     "Invited": "Uitgenodigd",
+    "Expired": "Verlopen",
+    "Revoked": "Ingetrokken",
     "Inactive": "Inactief",
     "Terminated": "Beëindigd",
-    "Removed": "Verwijderd"
+    "NoAccess": "Geen toegang"
   },
   "statusGuide": {
     "title": "Statusgids",
@@ -530,7 +546,14 @@
         "identifierRejected": "Identificatienummer afgewezen",
         "documentViewed": "Document gelezen: {fileName} ({count}x)",
         "unknown": "Activiteit geregistreerd",
-        "decisionReopened": "Beslissing heropend"
+        "decisionReopened": "Beslissing heropend",
+        "reassessmentStarted": "Herbeoordeling gestart",
+        "reassessmentInterrupted": "Herbeoordeling onderbroken",
+        "reassessmentResumed": "Herbeoordeling hervat",
+        "sourceUnreachable": "Bron niet bereikbaar",
+        "informationRequested": "Informatie opgevraagd",
+        "informationReceived": "Antwoord ontvangen",
+        "reassessmentRefetched": "Gegevens opnieuw opgehaald"
       },
       "reminderType": {
         "activate-account": "Accountactivatie"
@@ -940,8 +963,8 @@
         "title": "Activiteit"
       },
       "notes": {
-        "title": "Notities",
-        "subtitle": "intern, alleen beheerders"
+        "title": "Interne notities",
+        "subtitle": "alleen zichtbaar voor beheerders"
       },
       "blocker": {
         "identifierMissing": "Er is geen registratienummer opgegeven.",
@@ -1155,6 +1178,10 @@
       "identifier": "identificatienummer"
     }
   },
+  "appVersions": {
+    "frontend": "Frontend",
+    "backend": "Backend"
+  },
   "appError": {
     "error": {
       "title": "Er is iets misgegaan",
@@ -1175,6 +1202,16 @@
       "message": "Vraag een nieuwe link aan. Die sturen we naar hetzelfde e-mailadres.",
       "newLink": "Stuur mij een nieuwe link",
       "sent": "Er is een nieuwe link verstuurd. Kijk in uw mailbox."
+    },
+    "userInvitationEnded": {
+      "title": "Deze uitnodigingslink werkt niet meer",
+      "message": "Neem contact op met de persoon die u uitnodigde."
+    },
+    "noAccess": {
+      "title": "U heeft geen toegang meer tot {participant}",
+      "message": "Neem contact op met een beheerder van {participant} als u weer toegang nodig heeft.",
+      "titleNoName": "U heeft geen toegang meer tot deze participant",
+      "messageNoName": "Neem contact op met een beheerder van deze participant als u weer toegang nodig heeft."
     }
   },
   "forbidden": {
@@ -1200,7 +1237,8 @@
       "status": "Status",
       "users": "Gebruikers",
       "systems": "Systemen",
-      "registered": "Geregistreerd"
+      "registered": "Geregistreerd",
+      "assessed": "Laatst beoordeeld"
     },
     "viewProfile": "Bekijk profiel",
     "emptyTitle": "Nog geen participanten",
@@ -1220,7 +1258,8 @@
       "growthBar": "{month}: {count}",
       "new": "Nieuw in 30 dagen",
       "suspended": "Geschorst",
-      "noSystems": "Nog geen systeem"
+      "noSystems": "Nog geen systeem",
+      "openAssessment": "Open herbeoordeling"
     },
     "newTooltip": "Toegelaten in de laatste 30 dagen",
     "loading": "Participanten laden…",
@@ -1313,12 +1352,15 @@
     "status": {
       "ACTIVE": "Actief",
       "INVITED": "Uitgenodigd",
+      "EXPIRED": "Verlopen",
+      "REVOKED": "Ingetrokken",
       "INACTIVE": "Inactief"
     },
     "resultCount": "{count} gebruiker | {count} gebruikers",
     "kpi": {
       "active": "Actieve gebruikers",
       "invitedCount": "{count} uitgenodigd",
+      "expiredCount": "{count} verlopen",
       "inactiveCount": "{count} inactief",
       "invited": "Uitnodiging open",
       "resetPending": "Wachtwoordreset open",
@@ -1350,6 +1392,8 @@
       "notForInvited": "Uitnodiging nog niet geaccepteerd",
       "notForInactive": "Account is inactief",
       "noCredentials": "Niets ingesteld om te resetten",
+      "externalLogin": "Extern account: wachtwoord niet hier te wijzigen",
+      "ownAccount": "Je eigen account",
       "resendInvitation": "Uitnodiging opnieuw sturen",
       "resendInvitationHint": "Nieuwe link; de oude werkt niet meer",
       "revokeAccess": "Toegang intrekken",
@@ -1359,7 +1403,7 @@
     "dialog": {
       "passwordReset": {
         "title": "Wachtwoordreset afdwingen?",
-        "text": "{name} krijgt een e-mail met een link om een nieuw wachtwoord in te stellen. Alle sessies stoppen, en inloggen kan pas weer daarna. Een e-mail bevestigt wanneer dat gelukt is.",
+        "text": "{name} wordt overal uitgelogd en krijgt een e-mail om een nieuw wachtwoord in te stellen. Inloggen kan daarna weer met het nieuwe wachtwoord.",
         "confirm": "Reset afdwingen"
       },
       "credentialsReset": {
@@ -1368,9 +1412,9 @@
         "legend": "Verwijderen",
         "confirm": "Resetten"
       },
-      "keeps": "Rollen en participanten blijven hetzelfde.",
       "keepsPassword": "Wachtwoord, rollen en participanten blijven hetzelfde.",
       "severalParticipants": "Dit is één account bij {count} participanten: {names}.",
+      "wholeAccount": "Dit geldt voor het hele account, bij elke organisatie waar {name} toegang toe heeft.",
       "notice": "We mailen {email} hierover en leggen het vast in het auditlog.",
       "cancel": "Annuleren",
       "failed": "Dit is niet gelukt. Er is niets veranderd voor {name}. Probeer het zo opnieuw.",
@@ -1445,6 +1489,8 @@
       "empty": "Nog geen activiteit vastgelegd.",
       "by": "Door {actor}",
       "motivation": "Motivatie: {motivation}",
+      "takesEffect": "Gaat in op {date}",
+      "change": "{field}: {from} → {to}",
       "kind": {
         "suspended": "Participant geschorst",
         "reactivated": "Participant geheractiveerd",
@@ -1457,8 +1503,10 @@
         "requestCreated": "Aanvraag aangemaakt",
         "systemCreated": "Systeem geregistreerd",
         "systemArchived": "Systeem gearchiveerd",
+        "terminationScheduled": "Beëindiging gepland",
         "terminated": "Deelname beëindigd",
-        "terminationCancelled": "Beëindiging geannuleerd"
+        "terminationCancelled": "Beëindiging geannuleerd",
+        "profileChanged": "Bedrijfsgegevens gewijzigd"
       },
       "title": "Activiteit",
       "about": "{label}: {name}"
@@ -1526,6 +1574,7 @@
       "loadFailed": "De gebruikers konden niet worden geladen."
     },
     "activeSince": "Actief sinds {date}",
+    "terminatedOn": "Beëindigd op {date}",
     "actionFailed": "Dit is niet gelukt. Er is niets veranderd. Probeer het zo opnieuw.",
     "people": {
       "title": "Mensen",
@@ -1760,7 +1809,7 @@
           "contactHint": "Dit is de persoon die de aanvraag start."
         },
         "contactEmail": "Contact-e-mailadres",
-        "contactNote": "We gebruiken deze gegevens alleen om de vertegenwoordiger te bereiken als er vragen zijn over de registratie.",
+        "contactNote": "We gebruiken deze gegevens alleen om u te bereiken als er vragen zijn over de registratie.",
         "required": "(verplicht)",
         "requiredError": "Dit veld is verplicht.",
         "lookup": {
@@ -1789,7 +1838,8 @@
           "placeholder": "Zoek op postcode en huisnummer of straat",
           "empty": "Geen adressen gevonden",
           "results": "{0} adressen gevonden",
-          "notFound": "Adres niet gevonden. Vul het hieronder in."
+          "notFound": "Adres niet gevonden. Vul het hieronder in.",
+          "notPicked": "Geen adres gekozen. Kies uit de lijst of vul het hieronder in."
         }
       },
       "verification": {
@@ -1890,7 +1940,7 @@
               "registerExtractBe": "KBO-uittreksel",
               "registerExtractDe": "Handelsregisteruittreksel",
               "shareholderRegister": "Aandeelhoudersregister",
-              "articles": "Statuten / oprichtingsakte",
+              "articles": "Statuten",
               "identity": "Identiteit",
               "signingAuthority": "Tekenbevoegdheid",
               "other": "Overig"
@@ -1992,6 +2042,7 @@
         "termsAccepted": "U heeft versie {version} ondertekend.",
         "termsAcceptedNoVersion": "U heeft de voorwaarden ondertekend.",
         "termsNotAccepted": "Lees en onderteken de voorwaarden om de aanvraag in te dienen.",
+        "termsChanged": "De voorwaarden zijn gewijzigd, teken opnieuw.",
         "termsRequired": "Accepteer de consortiumvoorwaarden om te kunnen indienen.",
         "termsModalTitle": "Algemene voorwaarden",
         "termsModalVersion": "Versie {version}",
@@ -2092,6 +2143,29 @@
         "revoked": {
           "replaced": "Vervangen op {date}",
           "refused": "Geweigerd op {date}"
+        }
+      },
+      "activity": {
+        "title": "Activiteit",
+        "tradeRegister": {
+          "found": "We hebben uw gegevens gevonden bij de {register}",
+          "differentName": "De {register} heeft een andere naam dan u invulde",
+          "differentAddress": "De {register} heeft een ander adres dan u invulde",
+          "differentNameAndAddress": "De {register} heeft een andere naam en een ander adres dan u invulde",
+          "struckOff": "Volgens de {register} is uw organisatie uitgeschreven",
+          "struckOffSince": "Sinds {date}",
+          "notFound": "We hebben uw nummer niet gevonden bij de {register}",
+          "failed": "We konden uw gegevens niet ophalen bij de {register}",
+          "details": "Gegevens van de {register}"
+        },
+        "VIES": {
+          "found": "Uw btw-nummer is geldig volgens VIES, het Europese btw-register",
+          "notFound": "Uw btw-nummer is niet geldig volgens VIES, het Europese btw-register",
+          "failed": "We konden uw btw-nummer niet controleren bij VIES, het Europese btw-register"
+        },
+        "GLEIF": {
+          "found": "We hebben uw LEI gevonden bij GLEIF, het internationale register voor bedrijfsnummers",
+          "failed": "We konden uw LEI niet ophalen bij GLEIF, het internationale register voor bedrijfsnummers"
         }
       },
       "viewApplication": "Aanvraag inzien",
@@ -2280,6 +2354,17 @@
           "body": "Geregistreerde systemen die met het register communiceren.",
           "cta": "Systemen bekijken"
         }
+      },
+      "informationRequest": {
+        "answer": "Beantwoorden",
+        "modalTitle": "Vraag beantwoorden",
+        "label": "Uw antwoord",
+        "document": "Document toevoegen",
+        "send": "Versturen",
+        "cancel": "Annuleren",
+        "missing": "Vul een antwoord in.",
+        "sent": "Antwoord verstuurd",
+        "failed": "Versturen is niet gelukt. Probeer het opnieuw."
       }
     },
     "profile": {
@@ -2432,10 +2517,9 @@
       },
       "terminateModal": {
         "title": "{name} beëindigen?",
-        "body": "Beëindigen is definitief. De gebruikers verliezen hun toegang en de systemen worden uitgeschakeld. De gebruikers krijgen een e-mail met de reden en de datum.",
+        "body": "Beëindigen is definitief. De gebruikers verliezen direct hun toegang en de systemen worden uitgeschakeld. De gebruikers, contactpersonen en openstaande uitnodigingen krijgen een e-mail met de reden en de datum.",
         "reasonLabel": "Reden",
         "reasonPlaceholder": "Waarom wordt deze participant beëindigd?",
-        "dateLabel": "Datum",
         "typeLabel": "Typ {name} om te bevestigen",
         "confirm": "Deelname beëindigen",
         "confirming": "Bezig met beëindigen...",
@@ -2443,7 +2527,8 @@
       },
       "cancelTerminationModal": {
         "title": "Beëindiging van {name} annuleren?",
-        "body": "{name} blijft geschorst.",
+        "body": "{name} blijft geschorst. De gebruikers krijgen een e-mail dat de beëindiging is geannuleerd.",
+        "bodyActive": "{name} blijft actief. De gebruikers krijgen een e-mail dat de beëindiging is geannuleerd.",
         "confirm": "Beëindiging annuleren",
         "confirming": "Bezig met annuleren...",
         "cancel": "Beëindiging houden"
@@ -2557,7 +2642,7 @@
     },
     "orgChip": {
       "ariaLabel": "Actieve organisatie",
-      "blocked": "Uw account is bij deze organisatie geblokkeerd."
+      "deactivatedTip": "Uw toegang tot deze organisatie is gedeactiveerd."
     },
     "suspendedBanner": {
       "title": "Uw deelname is geschorst",
@@ -2565,7 +2650,7 @@
     },
     "users": {
       "title": "Gebruikers",
-      "lead": "Mensen met toegang tot {organisation}",
+      "lead": "Gebruikers en uitnodigingen van {organisation}",
       "you": "Jij",
       "columns": {
         "user": "Naam",
@@ -2575,8 +2660,7 @@
         "signals": "Signalen"
       },
       "emptyTitle": "Nog geen andere gebruikers",
-      "emptyAdmin": "Uitgenodigde collega’s verschijnen hier.",
-      "empty": "Collega’s verschijnen hier zodra ze toegang hebben.",
+      "empty": "Uitgenodigde collega’s verschijnen hier.",
       "unavailableTitle": "Gebruikers niet beschikbaar",
       "unavailable": "De gebruikers van deze participant kunnen nog niet worden getoond.",
       "actions": {
@@ -2584,27 +2668,39 @@
         "changeOwnRole": "Mijn rollen wijzigen",
         "changeRoleHint": "Beheerder, IT-verantwoordelijke of tekenbevoegde",
         "deactivate": "Deactiveren",
-        "deactivateHint": "Gebruiker kan niet meer inloggen",
+        "deactivateHint": "Verliest de toegang tot deze participant",
         "resendInvitation": "Uitnodiging opnieuw sturen",
-        "resendInvitationHint": "Naam, e-mailadres en rollen aanpassen",
+        "resendInvitationHint": "Naam, e-mailadres en rol aanpassen",
         "revokeInvitation": "Uitnodiging intrekken",
         "revokeInvitationHint": "De uitnodigingslink werkt niet meer",
+        "inviteAgain": "Opnieuw uitnodigen",
+        "inviteAgainHint": "Naam, e-mailadres en rol aanpassen",
         "reactivate": "Heractiveren",
-        "reactivateHint": "Gebruiker kan weer inloggen",
+        "reactivateHint": "Krijgt weer toegang, met de huidige rollen",
+        "byAssociation": "Gedeactiveerd door de associatie",
         "lastAdmin": "Laatste actieve beheerder participant",
-        "self": "Je eigen account"
+        "self": "Je eigen account",
+        "suspended": "Niet beschikbaar zolang je organisatie geschorst is"
       },
       "deactivated": "Gedeactiveerd op {date}",
       "deactivatedWithReason": "Gedeactiveerd op {date}: {reason}",
-      "invitationExpired": "Uitnodiging verlopen op {date}",
+      "deactivateReason": {
+        "label": "Reden",
+        "placeholder": "Bijvoorbeeld: uit dienst",
+        "missing": "Vul een reden in"
+      },
       "inviteButton": "Gebruiker uitnodigen",
       "invite": {
         "title": "Gebruiker uitnodigen",
         "description": "Er gaat een uitnodiging per e-mail naar dit adres.",
+        "resendDescription": "Er gaat een nieuwe uitnodiging per e-mail naar dit adres. De oude link werkt dan niet meer.",
+        "again": "Deze persoon is al uitgenodigd, opnieuw sturen?",
+        "reactivate": "Deze persoon is gedeactiveerd, heractiveren?",
+        "sendAgain": "Opnieuw sturen",
         "fullName": "Volledige naam",
         "email": "E-mailadres",
         "emailPlaceholder": "naam{'@'}bedrijf.nl",
-        "role": "Rollen",
+        "role": "Rol",
         "roleHint": {
           "PARTICIPANT_ADMIN": "Beheert de gegevens, gebruikers en rollen van de participant",
           "IT_RESPONSIBLE": "Registreert en beheert de systemen van de participant",
@@ -2619,7 +2715,7 @@
           "emailInvalid": "Vul een geldig e-mailadres in",
           "alreadyUser": "Al gebruiker van {organisation}",
           "alreadyInvited": "Al uitgenodigd",
-          "roleMissing": "Kies minstens één rol",
+          "roleMissing": "Kies een rol",
           "failed": "De uitnodiging is niet verstuurd. Probeer het opnieuw."
         }
       },
@@ -2634,7 +2730,11 @@
         "invitedBy": "Uitgenodigd door",
         "invitedOn": "Uitgenodigd op",
         "acceptedOn": "Geaccepteerd op",
+        "deactivatedBy": "Gedeactiveerd door",
         "deactivatedOn": "Gedeactiveerd op",
+        "deactivationReason": "Reden",
+        "reactivatedBy": "Geheractiveerd door",
+        "reactivatedOn": "Geheractiveerd op",
         "history": "Activiteit",
         "noActivity": "Nog geen activiteit.",
         "events": {
@@ -2643,21 +2743,26 @@
           "INVITED": "Uitgenodigd",
           "INVITED_ROLE": "Uitgenodigd als {role}",
           "ACCEPTED": "Uitnodiging geaccepteerd",
+          "EXPIRED": "Uitnodiging verlopen",
+          "REVOKED": "Uitnodiging ingetrokken",
           "ROLE_CHANGED": "Rol gewijzigd",
           "ROLE_CHANGED_ROLE": "Rol gewijzigd naar {role}",
           "ROLE_CHANGED_FROM": "Rol gewijzigd van {previous} naar {role}",
           "INVITATION_RESENT": "Uitnodiging opnieuw verstuurd",
           "DEACTIVATED": "Gedeactiveerd",
-          "REACTIVATED": "Opnieuw geactiveerd"
+          "REACTIVATED": "Opnieuw geactiveerd",
+          "PASSWORD_RESET": "Wachtwoordreset afgedwongen"
         }
       },
       "confirm": {
         "cancel": "Annuleren",
         "changeRole": "De toegang van {name} wijzigt. De gebruiker krijgt hierover een e-mail.",
         "changeOwnRole": "Je toegang wijzigt. Je krijgt hierover een e-mail.",
-        "deactivate": "{name} kan hierna niet meer inloggen.",
+        "deactivate": "{name} verliest binnen enkele minuten de toegang tot {organisation} en krijgt hierover een e-mail. Alleen beheerders en tekenbevoegden zien de reden; de e-mail vermeldt die niet.",
         "revokeInvitation": "De uitnodigingslink voor {name} werkt hierna niet meer.",
-        "reactivate": "{name} kan hierna weer inloggen."
+        "reactivate": "{name} krijgt weer toegang tot {organisation}, met de huidige rollen, en krijgt hierover een e-mail.",
+        "roles": "Rollen",
+        "roleMissing": "Kies minstens één rol"
       },
       "notice": {
         "changeRole": "Rollen van {name} gewijzigd",
@@ -3040,6 +3145,7 @@
   "filters": {
     "activeCount": "{count} actief",
     "clearAll": "Alles wissen",
+    "clearSearch": "Zoekopdracht wissen",
     "removeChip": "Filter {name} verwijderen",
     "chip": {
       "kpiName": "Kaart",
@@ -3072,5 +3178,105 @@
       "participantPlaceholder": "Zoek participant",
       "noMatch": "Niets gevonden"
     }
+  },
+  "assessment": {
+    "card": {
+      "title": "Beoordelingen",
+      "start": "Opnieuw beoordelen",
+      "startOpen": "Er loopt al een beoordeling. Klik om die te openen.",
+      "startFailed": "Opnieuw beoordelen lukte niet.",
+      "columns": {
+        "date": "Datum",
+        "by": "Door",
+        "outcome": "Uitkomst",
+        "changes": "Wijzigingen"
+      },
+      "changes": "Geen | {n} wijziging | {n} wijzigingen",
+      "view": "Bekijken",
+      "incomplete": "Besloten met onvolledige controles: {sources}"
+    },
+    "outcome": {
+      "Admitted": "Toegelaten",
+      "NoAction": "Geen actie nodig",
+      "Suspended": "Geschorst",
+      "Reactivated": "Geheractiveerd",
+      "Terminated": "Beëindigd"
+    },
+    "state": {
+      "Running": "Bezig",
+      "Interrupted": "Onderbroken",
+      "Open": "Open",
+      "InfoRequested": "Informatie opgevraagd",
+      "InfoAnswered": "Antwoord ontvangen"
+    },
+    "head": {
+      "started": "Herbeoordeling gestart {date}",
+      "title": "Herbeoordeling: {name}"
+    },
+    "baseline": {
+      "Admission": "Vergeleken met de toelating van {date}",
+      "Reassessment": "Vergeleken met de beoordeling van {date}"
+    },
+    "changed": "Gewijzigd",
+    "was": "Was: {value}",
+    "source": "{source}, {date}",
+    "override": "Overschreven door {by} · “{reason}”",
+    "progress": {
+      "resume": "Hervatten"
+    },
+    "decision": {
+      "noAction": "Geen actie nodig",
+      "requestInfo": "Informatie opvragen bij participant",
+      "reactivate": "Heractiveren",
+      "suspend": "Schorsen"
+    },
+    "modal": {
+      "noAction": {
+        "title": "Geen actie nodig",
+        "text": "De beoordeling van {name} wordt afgerond. Status en toegang blijven gelijk.",
+        "confirm": "Afronden",
+        "noteLabel": "Reden",
+        "textSuspended": "De beoordeling van {name} wordt afgerond. De participant blijft geschorst."
+      },
+      "requestInfo": {
+        "title": "Informatie opvragen bij participant",
+        "text": "{name} ziet deze tekst op de startpagina en krijgt een e-mail.",
+        "confirm": "Versturen",
+        "noteLabel": "Wat heeft u nodig?",
+        "to": "Aan: {name}",
+        "needsDocument": "De participant moet een document meesturen"
+      },
+      "newData": "De nieuwe registergegevens komen op de pagina van de participant."
+    },
+    "banner": {
+      "infoRequested": "Informatie opgevraagd bij participant",
+      "line": "Door {actor} op {date} · “{text}”",
+      "infoAnswered": "Participant heeft geantwoord",
+      "incomplete": "Besloten met onvolledige controles: geen antwoord van {sources}."
+    },
+    "toast": {
+      "closed": "Beoordeling van {name} afgerond",
+      "infoRequested": "Vraag verstuurd aan {name}"
+    },
+    "title": "Herbeoordeling",
+    "breadcrumb": "Herbeoordeling {date}",
+    "summary": {
+      "running": "Controles worden uitgevoerd",
+      "runningLine": "{sources} worden opnieuw bevraagd.",
+      "interrupted": "Controles onderbroken",
+      "interruptedLine": "Niet alle bronnen zijn bevraagd. Hervat om de rest op te halen.",
+      "fails": "Voldoet niet",
+      "sourceFailed": "Niet alle bronnen gaven antwoord",
+      "noChanges": "Geen wijzigingen",
+      "changes": "{n} wijziging | {n} wijzigingen",
+      "changesLine": "Zie {fields}.",
+      "failedLine": "Voldoet niet: {fields}.",
+      "expiredLine": "Verlopen: {fields}.",
+      "missingLine": "Ontbreekt: {fields}."
+    },
+    "message": {
+      "by": "{actor}, {date}"
+    },
+    "new": "Nieuw"
   }
 }

@@ -371,9 +371,12 @@ function resetFilters() {
   openMenu.value = null
 }
 
+const searchField = ref<InstanceType<typeof SearchField> | null>(null)
+
 function clearAll() {
   resetFilters()
   if (dashboardWork.value) clearDashboardWork()
+  searchField.value?.focus()
 }
 
 watch(
@@ -787,6 +790,7 @@ async function confirmBulkDelete() {
       <!-- The filter bar: search, then one button per filter. Each button counts its active options. -->
       <div class="flex flex-wrap items-center gap-2" data-testid="filter-bar">
         <SearchField
+          ref="searchField"
           v-model="filters.search"
           class="w-64"
           :placeholder="t('requests.filter.searchPlaceholder')"

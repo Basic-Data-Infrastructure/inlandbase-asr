@@ -3,8 +3,12 @@ export interface ActivityCardItem {
   label: string
   reason?: string
   date: string
+  /** The date with its time, on hover. */
+  dateTitle?: string
   actor?: string | null
   dot: string
+  /** The label is a button that opens the event's details: the card emits `open` with the event's index. */
+  opens?: boolean
 }
 
 defineProps<{
@@ -12,6 +16,8 @@ defineProps<{
   items: readonly ActivityCardItem[]
   emptyLabel: string
 }>()
+
+defineEmits<{ open: [index: number] }>()
 </script>
 
 <template>
@@ -40,7 +46,17 @@ defineProps<{
           ></span>
         </span>
         <div>
-          <div class="text-meta">{{ event.label }}</div>
+          <button
+            v-if="event.opens"
+            type="button"
+            data-testid="activity-event-open"
+            aria-haspopup="dialog"
+            class="block cursor-pointer text-left text-meta text-accent hover:underline"
+            @click="$emit('open', index)"
+          >
+            {{ event.label }}
+          </button>
+          <div v-else class="text-meta">{{ event.label }}</div>
           <div
             v-if="event.reason"
             data-testid="activity-event-reason"
@@ -49,7 +65,7 @@ defineProps<{
             {{ event.reason }}
           </div>
           <div class="font-mono text-hint text-ink-muted">
-            {{ event.date }}
+            <span :title="event.dateTitle">{{ event.date }}</span>
             <span v-if="event.actor" data-testid="activity-event-actor" class="whitespace-nowrap">
               · {{ event.actor }}
             </span>
@@ -59,6 +75,8 @@ defineProps<{
       <p v-if="items.length === 0" data-testid="activity-empty" class="text-meta text-ink-secondary">
         {{ emptyLabel }}
       </p>
+      <!-- Under the list: the "Show all" toggle of a card that starts short. -->
+      <slot name="footer" />
     </div>
   </section>
 </template>

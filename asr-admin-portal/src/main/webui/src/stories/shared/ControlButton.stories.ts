@@ -67,3 +67,15 @@ export const WithIcons: Story = {
     </div>`,
   }),
 }
+
+/** Something it started is still running: a spinner in the icon's place. Busy alone still takes the click. */
+export const Busy: Story = {
+  render: () => ({
+    components: { ControlButton },
+    template: `<div class="flex flex-wrap items-center gap-3">
+      <ControlButton size="md" busy>Opnieuw beoordelen</ControlButton>
+      <ControlButton size="md" icon="undo" busy>Hervatten</ControlButton>
+      <ControlButton variant="primary" size="md" busy disabled>Bezig…</ControlButton>
+    </div>`,
+  }),
+}

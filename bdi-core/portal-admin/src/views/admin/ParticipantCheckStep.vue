@@ -4,12 +4,13 @@ import { I18nT, useI18n } from 'vue-i18n'
 
 import type { EarlierTermination } from '@/data'
 import { formatDate } from '@/lib/format'
+import ReviewNoticeCard from './ReviewNoticeCard.vue'
 
 /**
  * The card above the review's steps: is the applicant already a participant? The register answers it; the card never
  * blocks. A taken number only warns, in orange, because a request may still go ahead, say when the old registration is
  * wrong. A number an admin-terminated participant held before warns the same way, and names and links that
- * participant. The administrator answers nothing here. Marked with a sign rather than a number, so the steps keep theirs.
+ * participant. The administrator answers nothing here.
  */
 const props = defineProps<{
   /** The number already belongs to an active participant. */
@@ -34,27 +35,14 @@ const pill = computed(() =>
 </script>
 
 <template>
-  <article
+  <ReviewNoticeCard
     data-testid="review-participant-check"
-    :data-tone="warns ? 'toReview' : 'good'"
-    class="overflow-hidden rounded-card bg-canvas pb-5"
+    :tone="warns ? 'toReview' : 'good'"
+    :title="t('details.review.participantStep.title')"
+    :pill="pill"
+    pill-testid="review-participant-check-status"
   >
-    <header class="flex items-center gap-3 px-5 pt-5 pb-1">
-      <span
-        class="mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-note font-bold"
-        :class="warns ? 'border-status-review text-status-review' : 'border-status-approved bg-status-approved text-white'"
-        aria-hidden="true"
-        >{{ warns ? '!' : '✓' }}</span
-      >
-      <h3 class="min-w-0 flex-1 text-body-lg font-bold text-ink">{{ t('details.review.participantStep.title') }}</h3>
-      <span
-        data-testid="review-participant-check-status"
-        class="shrink-0 rounded-pill border border-current px-2.5 py-0.5 text-hint font-semibold whitespace-nowrap"
-        :class="warns ? 'text-status-review' : 'text-status-approved'"
-        >{{ pill }}</span
-      >
-    </header>
-    <p v-if="earlier" data-testid="review-participant-check-earlier" class="pr-5 pl-15 text-label text-ink-muted">
+    <p v-if="earlier" data-testid="review-participant-check-earlier">
       <I18nT keypath="details.review.participantStep.terminatedBeforeDesc" scope="global">
         <template #name>
           <RouterLink
@@ -67,8 +55,8 @@ const pill = computed(() =>
         <template #date>{{ formatDate(earlier.terminatedAt, locale) }}</template>
       </I18nT>
     </p>
-    <p v-else class="pr-5 pl-15 text-label text-ink-muted">
+    <p v-else>
       {{ t(taken ? 'details.review.check.notYetParticipant.failedDesc' : 'details.review.check.notYetParticipant.desc') }}
     </p>
-  </article>
+  </ReviewNoticeCard>
 </template>

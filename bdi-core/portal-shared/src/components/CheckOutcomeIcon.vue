@@ -38,7 +38,8 @@ defineProps<{ outcome: CheckResult['outcome'] }>()
     aria-hidden="true"
   >
     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" class="stroke-status-review" stroke-width="3">
-      <path d="M12 5v9M12 18h.01" />
+      <path d="M12 5v9" stroke-linecap="round" />
+      <circle cx="12" cy="18" r="1.6" class="fill-status-review" stroke="none" />
     </svg>
   </span>
   <span

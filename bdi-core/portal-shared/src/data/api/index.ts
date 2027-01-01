@@ -4,15 +4,8 @@ import { isSessionGone } from '../../auth'
 import { parseRowAddress } from '../../lib/bulkImportOutcome'
 
 import type { paths } from '../api-types.gen'
-import {
-  ImportFileError,
-  ImportValidationError,
-  type FieldOption,
-  type ImportRowError,
-  type IntakeCountry,
-  type IntakeDescriptor,
-  type OnboardingDataSource,
-} from '..'
+import type { FieldOption, IntakeCountry, IntakeDescriptor, OnboardingDataSource } from '..'
+import { ImportFileError, ImportValidationError, type ImportRowError } from '../importErrors'
 import type {
   AdminOnboardingRequest,
   AdmissionSummary,
@@ -27,6 +20,7 @@ import type {
   OnboardingNote,
   OnboardingRequest,
   OnboardingSettings,
+  ParticipantAssessment,
   ParticipantActivity,
   ParticipantTermination,
   ParticipantProfile,
@@ -1068,6 +1062,39 @@ export function createApiOnboardingDataSource(
 
     refetchParticipantRegister(): Promise<void> {
       return Promise.reject(new Error('No participant register refetch endpoint yet: a backend ask'))
+    },
+
+    // No assessment endpoints yet (a backend ask): a participant shows its admission only, and nothing starts.
+    listParticipantAssessments(): Promise<ParticipantAssessment[]> {
+      return Promise.resolve([])
+    },
+
+    getParticipantAssessment(): Promise<undefined> {
+      return Promise.resolve(undefined)
+    },
+
+    startReassessment(): Promise<ParticipantAssessment> {
+      return Promise.reject(new Error('No reassessment endpoint yet: a backend ask'))
+    },
+
+    resumeReassessment(): Promise<void> {
+      return Promise.reject(new Error('No reassessment endpoint yet: a backend ask'))
+    },
+
+    requestAssessmentInformation(): Promise<void> {
+      return Promise.reject(new Error('No reassessment endpoint yet: a backend ask'))
+    },
+
+    getMyInformationRequest(): Promise<undefined> {
+      return Promise.resolve(undefined)
+    },
+
+    answerMyInformationRequest(): Promise<void> {
+      return Promise.reject(new Error('No reassessment endpoint yet: a backend ask'))
+    },
+
+    closeReassessment(): Promise<void> {
+      return Promise.reject(new Error('No reassessment endpoint yet: a backend ask'))
     },
 
     async getOnboardingSettings(): Promise<OnboardingSettings> {

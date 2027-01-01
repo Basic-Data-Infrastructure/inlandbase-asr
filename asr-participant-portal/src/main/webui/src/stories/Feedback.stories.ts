@@ -2,8 +2,12 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
 import Alert from '@/components/Alert.vue'
 import ChangesRequestedCallout from '@/components/ChangesRequestedCallout.vue'
+import InformationRequestNotice from '@/components/InformationRequestNotice.vue'
 import RefuseToSignModal from '@/components/RefuseToSignModal.vue'
 import SentBackNotice from '@/components/SentBackNotice.vue'
+import { seedMockInformationRequest } from '@/data/mock'
+import { PARTICIPANT_ID } from '@/data/mock/participantFixtures'
+import AppErrorView from '@/views/AppErrorView.vue'
 import type { RejectedItem } from '@/lib/rejectedItems'
 
 const meta = { title: 'Participant portal/Feedback' } satisfies Meta
@@ -37,6 +41,17 @@ export const ChangesRequested: Story = {
   }),
 }
 
+/** A question from the register administrator on the home page; "Answer" opens the modal, and once sent it is gone. */
+export const InformationRequest: Story = {
+  name: 'Information request (home page)',
+  loaders: [async () => seedMockInformationRequest()],
+  render: () => ({
+    components: { InformationRequestNotice },
+    setup: () => ({ PARTICIPANT_ID }),
+    template: `<div class="max-w-3xl"><InformationRequestNotice :participant-id="PARTICIPANT_ID" /></div>`,
+  }),
+}
+
 /** The wizard's sent-back notice: the modal opens on arrival; close it to see the bar, which opens it again. */
 export const SentBack: Story = {
   name: 'Sent back (wizard)',
@@ -56,5 +71,33 @@ export const RefuseToSign: Story = {
   render: () => ({
     components: { RefuseToSignModal },
     template: `<RefuseToSignModal :visible="true" requestor-name="Arda Yilmaz" />`,
+  }),
+}
+
+export const NoAccess: Story = {
+  name: 'No access',
+  render: () => ({
+    components: { AppErrorView },
+    template: `
+      <div class="grid grid-cols-2 gap-6">
+        <AppErrorView kind="no-access" brand="applicant.brand" participant="North Sea Logistics B.V." />
+        <AppErrorView kind="no-access" brand="applicant.brand" participant="North Sea Logistics B.V." show-logout />
+      </div>
+    `,
+  }),
+}
+
+/** The page behind an invitation link that no longer works: a signatory's in onboarding, and a colleague's. */
+export const DeadInvitationLinks: Story = {
+  name: 'Dead invitation links',
+  render: () => ({
+    components: { AppErrorView },
+    template: `
+      <div class="grid grid-cols-3 gap-6">
+        <AppErrorView kind="invitation-expired" brand="applicant.brand" />
+        <AppErrorView kind="invitation-ended" brand="applicant.brand" />
+        <AppErrorView kind="user-invitation-ended" brand="applicant.brand" />
+      </div>
+    `,
   }),
 }

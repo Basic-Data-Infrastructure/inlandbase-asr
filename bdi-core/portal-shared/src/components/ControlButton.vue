@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BusySpinner from './BusySpinner.vue'
 import ControlIcon, { type ControlIconName } from './ControlIcon.vue'
 
 /**
@@ -12,16 +13,19 @@ import ControlIcon, { type ControlIconName } from './ControlIcon.vue'
  * - `aria-disabled="true"` passed by the caller, without `disabled`: looks unavailable but still takes the click, for
  *   a control that explains on click why it cannot act yet.
  * - `selected`: the chosen answer of a pair (accept or reject); it is not dimmed when also disabled.
+ * - `busy`: what it started is still under way; a spinner takes the icon's place. It still takes the click (to open
+ *   what is running), so a caller that must not be clicked twice passes `disabled` as well.
  */
 const props = withDefaults(
   defineProps<{
     as?: 'button' | 'a'
     type?: 'button' | 'submit' | 'reset'
-    variant?: 'primary' | 'secondary' | 'accept' | 'reject' | 'approve' | 'danger' | 'destructive'
+    variant?: 'primary' | 'secondary' | 'accept' | 'reject' | 'approve' | 'caution' | 'danger' | 'destructive'
     size?: 'sm' | 'md' | 'lg'
     icon?: ControlIconName
     selected?: boolean
     disabled?: boolean
+    busy?: boolean
   }>(),
   { as: 'button', type: 'button', variant: 'secondary', size: 'sm' },
 )
@@ -39,6 +43,8 @@ const variants = {
     'border border-line-strong bg-white font-medium text-status-rejected not-aria-disabled:hover:border-status-rejected not-aria-disabled:hover:bg-status-rejected-soft',
   approve: 'bg-status-approved font-semibold text-white not-aria-disabled:hover:brightness-95',
   destructive: 'bg-status-rejected font-semibold text-white not-aria-disabled:hover:brightness-95',
+  /** Pauses something and can be undone (Suspend): yellow, as the caution item in a ⋮ menu. */
+  caution: 'border border-caution bg-white font-semibold text-caution not-aria-disabled:hover:bg-caution-soft',
   danger:
     'border border-status-rejected bg-white font-semibold text-status-rejected not-aria-disabled:hover:bg-status-rejected-soft',
 }
@@ -57,6 +63,7 @@ function swallowWhenDisabled(event: MouseEvent) {
     :type="as === 'button' ? type : undefined"
     :disabled="as === 'button' ? disabled : undefined"
     :aria-disabled="disabled || undefined"
+    :aria-busy="busy || undefined"
     :tabindex="as === 'a' && disabled ? -1 : undefined"
     class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control"
     :class="[
@@ -70,7 +77,8 @@ function swallowWhenDisabled(event: MouseEvent) {
     ]"
     @click="swallowWhenDisabled"
   >
-    <ControlIcon v-if="props.icon" :name="props.icon" />
+    <BusySpinner v-if="busy" data-testid="control-button-spinner" />
+    <ControlIcon v-else-if="props.icon" :name="props.icon" />
     <slot />
   </component>
 </template>

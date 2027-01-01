@@ -4,6 +4,7 @@ import type { OnboardingRequest, OnboardingStatus, ParticipantSummary } from '@/
 import {
   areMockSubmitsFailing,
   areMockSystemCreatesFailing,
+  areMockTermsChanged,
   hideMockSystems,
   IN_PROGRESS_REQUEST_ID,
   type InProgressStage,
@@ -14,13 +15,20 @@ import {
   leaveMockViewerAlone,
   makeMockSubmitsFail,
   makeMockSystemCreatesFail,
+  matchMockEherkenning,
   mockParticipantViewer,
+  reactivateMockParticipantUserEarlier,
+  setMockParticipantUserSignIn,
+  failMockUserActions,
+  mockUserActionsFail,
   mockCancelledBy,
   mockRevokedSignatories,
   mockSignatoryInvitation,
   mockOnboardingDataSource as mock,
+  publishMockTermsVersion,
   resetMockOnboardingData,
   seedMockCountryParticipant,
+  seedMockInformationRequest,
   seedMockInProgressRequest,
   sendBackMockTaggedRequest,
   setMockBlockedParticipants,
@@ -34,6 +42,7 @@ import {
 import { APPLICANT_TAGGED_REQUEST_BY_COUNTRY } from '@/data/mock/applicantTaggedRequests'
 import { COUNTRY_PARTICIPANTS, countryParticipantSummary, type CountryParticipant } from '@/data/mock/countryParticipantFixtures'
 import { PARTICIPANT_ID, PARTICIPANT_SUMMARIES_SINGLE } from '@/data/mock/participantFixtures'
+import type { MockViewer } from '@/data/mock/participantUserFixtures'
 import { IDENTITY_TYPE_ID } from '@/lib/documentTypes'
 import { seedMockVerificationDraft } from '@/views/applicant/wizard/verificationDraft'
 import type { InvitationStatus } from '@/lib/signatoryInvitation'
@@ -60,6 +69,8 @@ export interface ParticipantSnapshot {
   /** How many of them the caller's own account was deactivated for (MOCK DESIGN: see `setMockBlockedParticipants`). */
   readonly blockedOrganisationCount: number
   readonly systemCount: number
+  /** Whether the register administrator asked the participant for information it has not answered yet. */
+  readonly informationRequested: boolean
   readonly archivedSystemCount: number
   readonly addSystem?: 'form' | 'invalid' | 'failed'
   /** The status of the Onboarding Request a details page or the wizard shows; absent on other screens. */
@@ -80,6 +91,8 @@ export interface ParticipantSnapshot {
   readonly lookupCountry?: string
   /** Whether the mock fails every submit, for the wizard's "Error [submit failed]" state. */
   readonly submitsFail: boolean
+  /** Whether a newer terms version became current after the listed requests signed theirs. */
+  readonly termsChanged: boolean
   /** Who signs, when a wizard state opens with Step 2's upload path already answered (`?signer=`). */
   readonly signer?: string
   /** The wizard opens as the invited signatory (`?as=signatory`), not as the requestor. */
@@ -95,13 +108,25 @@ export interface ParticipantSnapshot {
   /** The last signatory would not sign, and nobody is invited now. */
   readonly signatoryRefused: boolean
   /** Who the signed-in person is on the Users page: its participant admin, or a user without that role. */
-  readonly viewer: 'admin' | 'user'
+  readonly viewer: MockViewer
   /** How many people the Users page lists, the signed-in person included. */
   readonly userCount: number
   /** Whether the Users page opens on its Invite user form (`?invite=1`). */
   readonly inviteOpen: boolean
+  /** Whether the Invite user form opens filled in with a deactivated user's address, to reactivate them (`?invite=deactivated`). */
+  readonly inviteDeactivated: boolean
   /** Whose details the Users page shows (`?user=<id>`), if anyone's. */
   readonly openUser: string | undefined
+  /** Whether the user whose details show was reactivated after a deactivation. */
+  readonly openUserReactivated: boolean
+  /** The row action the Users page opens its confirmation for (`?deactivate=<id>`, `?passwordReset=<id>`), if any. */
+  readonly userAction: 'deactivate' | 'reactivate' | 'passwordReset' | undefined
+  /** Whether support actions fail, for the password reset that does not go through. */
+  readonly userActionsFail: boolean
+  /** What the Users page shows about a colleague's sign-in: an open password reset, an external login, or deactivated by the association. */
+  readonly userSignIn: 'resetOpen' | 'external' | 'associationInactive' | undefined
+  /** How the deactivate confirmation opens in the mock (`&reason=typed`, `&reason=missing`); absent when empty. */
+  readonly reasonScenario: 'typed' | 'missing' | undefined
 }
 
 /** The eHerkenning outcomes a wizard state comes back with: "not-completed" and "could-not-match". */
@@ -365,6 +390,15 @@ function uploadedStep3States(country?: InProgressCountry) {
 
 const wizardPage = screenPage(routes, 'my-request-apply')
 
+/** The Dutch wizard's plain Step 1; a sent-back request also opens on Step 1, and has its own state. */
+const nlStep1 = (() => {
+  const state = wizardState('step-1', 'Step 1 · Default', 1, 'details')
+  return {
+    ...state,
+    holds: (snapshot: ParticipantSnapshot) => state.holds(snapshot) && snapshot.requestStatus !== 'SentBack',
+  } satisfies MockState<ParticipantSnapshot>
+})()
+
 /**
  * The invited signatory's wizard, one page per country: they land on Step 1 from the invitation, check the
  * organisation, verify themselves on Step 2 and sign and submit on Step 3. The requestor filled the request in first.
@@ -447,11 +481,18 @@ const overview: MockPage<ParticipantSnapshot> = {
   path: '/participant',
   states: [
     {
+      // No seed: the reset already leaves one organisation, and the suspended phase's suspension must survive.
       id: 'default',
       label: 'One organisation',
-      seed: () => setMockParticipantSummaries([...PARTICIPANT_SUMMARIES_SINGLE]),
-      holds: (snapshot) => snapshot.organisationCount <= 1,
+      holds: (snapshot) => snapshot.organisationCount <= 1 && !snapshot.informationRequested,
     },
+    ...(['NL', 'BE', 'DE'] as const).map((country) => ({
+      id: country === 'NL' ? 'information-requested' : `information-requested-${country.toLowerCase()}`,
+      label: `Information requested (reassessment) — ${{ NL: 'Netherlands', BE: 'Belgium', DE: 'Germany' }[country]}`,
+      seed: () => seedMockInformationRequest(country),
+      holds: (snapshot: ParticipantSnapshot) =>
+        snapshot.organisationCount <= 1 && snapshot.informationRequested && (snapshot.participantCountry ?? 'NL') === country,
+    })),
     {
       id: 'several',
       label: 'Several organisations',
@@ -483,7 +524,16 @@ const COUNTRY_LABEL: Record<'NL' | CountryParticipant, string> = { NL: 'Netherla
 const myOrganisationByCountry: MockPage<ParticipantSnapshot> = {
   ...myOrganisation,
   states: [
-    { id: 'default', label: 'Netherlands', holds: (snapshot) => snapshot.participantCountry === 'NL' },
+    { id: 'default', label: 'Netherlands', holds: (snapshot) => snapshot.participantCountry === 'NL' && snapshot.viewer === 'admin' },
+    ...([
+      ['signatory', 'Netherlands — signatory'],
+      ['user', 'Netherlands — IT responsible (read-only)'],
+    ] as const).map(([viewer, label]) => ({
+      id: viewer,
+      label,
+      seed: () => setMockParticipantViewer(viewer),
+      holds: (snapshot: ParticipantSnapshot) => snapshot.participantCountry === 'NL' && snapshot.viewer === viewer,
+    })),
     ...COUNTRY_PARTICIPANTS.map((country) => ({
       id: country.toLowerCase(),
       label: COUNTRY_LABEL[country],
@@ -526,9 +576,9 @@ const PUBLIC_REGISTER_BY_COUNTRY: readonly (readonly [country: string, label: st
 
 /**
  * The Users page as each role sees it: the participant admin sees every account state and can invite, a normal user
- * sees only the active users. The empty states leave the signed-in person alone in the organisation.
+ * sees everyone but the inactive users. The empty states leave the signed-in person alone in the organisation.
  */
-function usersState(id: string, label: string, viewer: 'admin' | 'user', alone: boolean): MockState<ParticipantSnapshot> {
+function usersState(id: string, label: string, viewer: MockViewer, alone: boolean): MockState<ParticipantSnapshot> {
   return {
     id,
     label,
@@ -536,18 +586,80 @@ function usersState(id: string, label: string, viewer: 'admin' | 'user', alone: 
       setMockParticipantViewer(viewer)
       if (alone) leaveMockViewerAlone()
     },
-    holds: (snapshot) => !snapshot.inviteOpen && !snapshot.openUser && snapshot.viewer === viewer && (snapshot.userCount <= 1) === alone,
+    holds: (snapshot) =>
+      !snapshot.inviteOpen && !snapshot.openUser && !snapshot.userAction && !snapshot.userSignIn && snapshot.viewer === viewer && (snapshot.userCount <= 1) === alone,
   }
 }
 
-/** One user's details on the Users page, as the participant admin opens them from a row. */
-function detailsState(id: string, label: string, userId: string): MockState<ParticipantSnapshot> {
+/**
+ * One user's details on the Users page, as the participant admin opens them from a row. `reactivated` first has the
+ * participant admin deactivate and reactivate them, so the details show who reactivated them and when.
+ */
+function detailsState(id: string, label: string, userId: string, reactivated = false): MockState<ParticipantSnapshot> {
   return {
     id,
     label,
     path: `/participant/users?user=${userId}`,
+    seed: () => {
+      setMockParticipantViewer('admin')
+      if (reactivated) reactivateMockParticipantUserEarlier(PARTICIPANT_ID, userId)
+    },
+    holds: (snapshot) => snapshot.openUser === userId && snapshot.viewer === 'admin' && snapshot.openUserReactivated === reactivated && !snapshot.userSignIn,
+  }
+}
+
+/** The active colleague the deactivate states pick, and the deactivated one the reactivate state picks. */
+const ACTIVE_COLLEAGUE = 'pu-joost'
+const INACTIVE_COLLEAGUE = 'pu-rob'
+
+/** A row action's confirmation on the Users page, opened from the ⋮ menu: deactivate (empty, filled, error) or reactivate. */
+function userActionState(
+  id: string,
+  label: string,
+  action: 'deactivate' | 'reactivate',
+  reason?: 'typed' | 'missing',
+): MockState<ParticipantSnapshot> {
+  const userId = action === 'deactivate' ? ACTIVE_COLLEAGUE : INACTIVE_COLLEAGUE
+  return {
+    id,
+    label,
+    path: `/participant/users?${action}=${userId}${reason ? `&reason=${reason}` : ''}`,
     seed: () => setMockParticipantViewer('admin'),
-    holds: (snapshot) => snapshot.openUser === userId && snapshot.viewer === 'admin',
+    holds: (snapshot) => snapshot.userAction === action && snapshot.reasonScenario === reason && snapshot.viewer === 'admin',
+  }
+}
+
+/** A colleague whose password reset is open, who signs in elsewhere, or whom the association deactivated, in the list or with their details open. */
+function userSignInState(id: string, label: string, signIn: NonNullable<ParticipantSnapshot['userSignIn']>, details = false): MockState<ParticipantSnapshot> {
+  return {
+    id,
+    label,
+    path: details ? `/participant/users?user=${ACTIVE_COLLEAGUE}` : undefined,
+    seed: () => {
+      setMockParticipantViewer('admin')
+      if (signIn === 'associationInactive') {
+        setMockParticipantUserSignIn(PARTICIPANT_ID, INACTIVE_COLLEAGUE, { deactivatedBy: null, deactivatedByAssociation: true, deactivationReason: null })
+        return
+      }
+      setMockParticipantUserSignIn(PARTICIPANT_ID, ACTIVE_COLLEAGUE, signIn === 'external'
+        ? { externalLogin: true }
+        : { passwordResetAt: new Date().toISOString() })
+    },
+    holds: (snapshot) => snapshot.userSignIn === signIn && !snapshot.userAction && !!snapshot.openUser === details,
+  }
+}
+
+/** The forced password reset's confirmation, and the same one after the identity provider did not answer. */
+function passwordResetState(id: string, label: string, fails: boolean): MockState<ParticipantSnapshot> {
+  return {
+    id,
+    label,
+    path: `/participant/users?passwordReset=${ACTIVE_COLLEAGUE}${fails ? '&failed=1' : ''}`,
+    seed: () => {
+      setMockParticipantViewer('admin')
+      if (fails) failMockUserActions()
+    },
+    holds: (snapshot) => snapshot.userAction === 'passwordReset' && snapshot.userActionsFail === fails,
   }
 }
 
@@ -557,6 +669,7 @@ const users: MockPage<ParticipantSnapshot> = {
   path: '/participant/users',
   states: [
     usersState('admin', 'Default (admin)', 'admin', false),
+    usersState('signatory', 'Signatory (admin rights)', 'signatory', false),
     usersState('user', 'Normal user', 'user', false),
     usersState('admin-empty', 'Empty (admin)', 'admin', true),
     usersState('user-empty', 'Empty (normal user)', 'user', true),
@@ -565,12 +678,70 @@ const users: MockPage<ParticipantSnapshot> = {
       label: 'Invite user (form)',
       path: '/participant/users?invite=1',
       seed: () => setMockParticipantViewer('admin'),
-      holds: (snapshot) => snapshot.inviteOpen && snapshot.viewer === 'admin',
+      holds: (snapshot) => snapshot.inviteOpen && !snapshot.inviteDeactivated && snapshot.viewer === 'admin',
     },
-    detailsState('details-active', 'User details (active)', 'pu-joost'),
-    detailsState('details-invited', 'User details (invited)', 'pu-sanne'),
-    detailsState('details-inactive', 'User details (inactive)', 'pu-rob'),
+    {
+      id: 'invite-deactivated',
+      label: 'Invite user (deactivated address)',
+      path: '/participant/users?invite=deactivated',
+      seed: () => setMockParticipantViewer('admin'),
+      holds: (snapshot) => snapshot.inviteDeactivated && snapshot.viewer === 'admin',
+    },
+    detailsState('details-active', 'User details (active)', ACTIVE_COLLEAGUE),
+    detailsState('details-invited', 'User details (invited)', 'pu-lotte'),
+    detailsState('details-expired', 'User details (invitation expired)', 'pu-sanne'),
+    detailsState('details-revoked', 'User details (invitation revoked)', 'pu-daan'),
+    detailsState('details-inactive', 'User details (inactive)', INACTIVE_COLLEAGUE),
+    detailsState('details-reactivated', 'User details (reactivated)', ACTIVE_COLLEAGUE, true),
     detailsState('details-own', 'User details (own account)', 'pu-arda'),
+    userActionState('deactivate', 'Deactivate user (empty)', 'deactivate'),
+    userActionState('deactivate-reason', 'Deactivate user (reason typed)', 'deactivate', 'typed'),
+    userActionState('deactivate-no-reason', 'Deactivate user (reason missing)', 'deactivate', 'missing'),
+    userActionState('reactivate', 'Reactivate user', 'reactivate'),
+    passwordResetState('password-reset', 'Force password reset', false),
+    passwordResetState('password-reset-fails', 'Force password reset (fails)', true),
+    userSignInState('password-reset-open', 'Password reset open', 'resetOpen'),
+    userSignInState('details-password-reset', 'User details (password reset open)', 'resetOpen', true),
+    userSignInState('external-login', 'External login', 'external'),
+    userSignInState('inactive-by-association', 'Inactive (by ASR admin)', 'associationInactive'),
+  ],
+}
+
+/** The German participant, where the signed-in person's own access was deactivated; their other two stay open. */
+const DEACTIVATED_PARTICIPANT = () => countryParticipantSummary('DE').participantId!
+
+/** What an invited colleague sees when their link expired, was revoked or was replaced. */
+const userInvitationEnded: MockPage<ParticipantSnapshot> = {
+  id: 'user-invitation-ended',
+  ...screenPage(routes, 'user-invitation-ended'),
+  path: '/user-invitation-ended',
+  states: [defaultState],
+}
+
+/** What a person whose access to a participant was deactivated sees for it: from the org switcher, or at sign-in. */
+const noAccess: MockPage<ParticipantSnapshot> = {
+  id: 'no-access',
+  ...screenPage(routes, 'no-access'),
+  path: '/no-access',
+  states: [
+    {
+      id: 'default',
+      label: 'From the switcher',
+      path: `/no-access/${DEACTIVATED_PARTICIPANT()}`,
+      seed: () => seedSeveralOrganisations([DEACTIVATED_PARTICIPANT()]),
+      holds: (snapshot) => snapshot.organisationCount > 1,
+    },
+    {
+      // Their only participant: sign-in opens the overview, and the org chip sends them on to No access for it.
+      id: 'only-participant',
+      label: 'Only participant (at sign-in)',
+      path: '/participant',
+      seed: () => {
+        setMockParticipantSummaries([...PARTICIPANT_SUMMARIES_SINGLE])
+        setMockBlockedParticipants([PARTICIPANT_ID])
+      },
+      holds: (snapshot) => snapshot.organisationCount === 1 && snapshot.blockedOrganisationCount === 1,
+    },
   ],
 }
 
@@ -662,6 +833,7 @@ export const participantScenarios: MockScenarios<ParticipantSnapshot> = {
       organisationCount: participants.length,
       blockedOrganisationCount: participants.filter((summary) => isAccessBlocked(summary.participantId)).length,
       systemCount: systems?.length ?? 0,
+      informationRequested: sole?.participantId ? !!(await mock.getMyInformationRequest(sole.participantId)) : false,
       archivedSystemCount: systems?.filter((system) => system.archived).length ?? 0,
       addSystem: addSystem === 'form' || addSystem === 'invalid' ||
         (addSystem === 'failed' && areMockSystemCreatesFailing()) ? addSystem : undefined,
@@ -681,10 +853,17 @@ export const participantScenarios: MockScenarios<ParticipantSnapshot> = {
       revokedSignatories: mockRevokedSignatories(requestId).length,
       signatoryRefused: mockSignatoryInvitation(requestId) === null && mockRevokedSignatories(requestId)[0]?.reason === 'refused',
       submitsFail: areMockSubmitsFailing(),
+      termsChanged: areMockTermsChanged(),
       viewer: mockParticipantViewer(),
       userCount: team?.users.length ?? 0,
-      inviteOpen: route.query?.invite === '1',
+      inviteOpen: route.query?.invite === '1' || route.query?.invite === 'deactivated',
+      inviteDeactivated: route.query?.invite === 'deactivated',
       openUser: typeof route.query?.user === 'string' ? route.query.user : undefined,
+      openUserReactivated: !!team?.users.find((user) => user.id === route.query?.user)?.reactivatedAt,
+      userAction: typeof route.query?.deactivate === 'string' ? 'deactivate' : typeof route.query?.reactivate === 'string' ? 'reactivate' : typeof route.query?.passwordReset === 'string' ? 'passwordReset' : undefined,
+      userActionsFail: mockUserActionsFail(),
+      userSignIn: team?.users.some((user) => user.externalLogin) ? 'external' : team?.users.some((user) => user.deactivatedByAssociation) ? 'associationInactive' : team?.users.some((user) => user.passwordResetAt) ? 'resetOpen' : undefined,
+      reasonScenario: route.query?.reason === 'typed' || route.query?.reason === 'missing' ? route.query.reason : undefined,
     }
   },
 
@@ -813,7 +992,7 @@ export const participantScenarios: MockScenarios<ParticipantSnapshot> = {
           holds: (snapshot) => snapshot.wizardCountry === 'NL' && !snapshot.asSignatory,
           path: `/my-requests/apply?requestId=${IN_PROGRESS_REQUEST_ID}`,
           states: [
-            wizardState('step-1', 'Step 1 · Default', 1, 'details'),
+            nlStep1,
             // The register lookup, on a request with only the intake filled in, so the found address fills it.
             ...lookupStates('KvK'),
             wizardState('step-2', 'Step 2 · Default', 2, 'details'),
@@ -823,6 +1002,23 @@ export const participantScenarios: MockScenarios<ParticipantSnapshot> = {
             wizardState('step-3', 'Step 3 · Default', 3, 'verified'),
             ...uploadedStep3States(),
             wizardState('step-3-submit-failed', 'Step 3 · Error [submit failed]', 3, 'verified', { submitsFail: true }),
+            // The sent-back request reopens on Step 1, with the message open.
+            {
+              id: 'sent-back-terms-changed',
+              label: 'Sent back · terms changed',
+              path: `/my-requests/apply?requestId=${APPLICANT_TAGGED_REQUEST_BY_COUNTRY.NL}`,
+              seed: () => {
+                onlyRequests(APPLICANT_TAGGED_REQUEST_BY_COUNTRY.NL)
+                sendBackMockTaggedRequest(
+                  APPLICANT_TAGGED_REQUEST_BY_COUNTRY.NL,
+                  'The terms have changed since you signed them. Please sign the new version.',
+                  false,
+                )
+                matchMockEherkenning(APPLICANT_TAGGED_REQUEST_BY_COUNTRY.NL)
+                publishMockTermsVersion('3.0.0')
+              },
+              holds: (snapshot) => snapshot.requestStatus === 'SentBack' && snapshot.termsChanged,
+            },
           ],
         },
         {
@@ -888,6 +1084,8 @@ export const participantScenarios: MockScenarios<ParticipantSnapshot> = {
         mySystems,
         systemDetails,
         users,
+        userInvitationEnded,
+        noAccess,
         ...errorPages,
       ],
     },

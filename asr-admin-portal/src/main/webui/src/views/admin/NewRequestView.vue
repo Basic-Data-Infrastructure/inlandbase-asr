@@ -83,7 +83,8 @@ const tabClass = (active: boolean) =>
         <div class="mb-3 flex items-center gap-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="stroke-accent" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4M12 8h.01" />
+            <path d="M12 16v-4" stroke-linecap="round" />
+            <circle cx="12" cy="8" r="1.25" class="fill-accent" stroke="none" />
           </svg>
           <span class="text-[13px] font-semibold text-accent">{{ t('newRequest.info.title') }}</span>
         </div>

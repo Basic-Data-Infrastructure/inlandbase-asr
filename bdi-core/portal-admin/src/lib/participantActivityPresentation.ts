@@ -14,8 +14,10 @@ const KIND_KEY: Record<string, string> = {
   'request-created': 'requestCreated',
   'system-created': 'systemCreated',
   'system-archived': 'systemArchived',
+  'termination-scheduled': 'terminationScheduled',
   terminated: 'terminated',
   'termination-cancelled': 'terminationCancelled',
+  'profile-changed': 'profileChanged',
 }
 
 export function activityLabelKey(kind: string | undefined): string {

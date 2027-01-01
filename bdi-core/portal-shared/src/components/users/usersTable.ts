@@ -1,6 +1,6 @@
 import type { SortValue } from '../../lib/listSort'
 
-export type UserChipStatus = 'Active' | 'Invited' | 'Inactive' | 'Removed'
+export type UserChipStatus = 'Active' | 'Invited' | 'Expired' | 'Revoked' | 'Inactive' | 'NoAccess'
 export type ColumnKey = 'user' | 'signals' | 'role' | 'status' | 'joined' | 'lastSignIn'
 
 export interface UsersTableRow {
@@ -11,7 +11,8 @@ export interface UsersTableRow {
   status?: UserChipStatus
   isSelf?: boolean
   deactivated?: string | null
-  expiredInvitation?: string | null
+  /** A forced password reset the user has not finished yet. */
+  resetPending?: boolean
   joined?: string
   lastSignIn?: string
 }

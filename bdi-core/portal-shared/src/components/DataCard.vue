@@ -1,7 +1,9 @@
 <script setup lang="ts" generic="Opens">
 import { onBeforeUnmount, ref, useSlots } from 'vue'
 
+import ChangedNote, { type ChangedNoteProps } from './ChangedNote.vue'
 import HoverTip from './HoverTip.vue'
+import StatusChip from './StatusChip.vue'
 import ToneMark from './ToneMark.vue'
 import TonePill from './TonePill.vue'
 import type { ReviewTone } from '../lib/reviewTone'
@@ -10,6 +12,8 @@ import type { ReviewTone } from '../lib/reviewTone'
  * One white card for a block of data in the review: label on the left, value on the right, lined up with every other
  * card's, so what the register returned and what the applicant entered compare line by line. A source can head it
  * (the register's extract with its logo, or eHerkenning), joined to the card below it.
+ *
+ * A row whose value changed since the assessment it is compared with shows it in orange, with what it was on hover.
  *
  * Rows come in as data; a row the administrator must notice carries a flag (a small flag behind its label, the reason
  * on hover), and a row that names a document opens it. A row with a status shows it as a pill at the card's right
@@ -38,6 +42,10 @@ export interface DataCardRow<T = unknown> {
   readonly fullValue?: string
   /** The value in bold: what the administrator must not miss (a company struck off the register). */
   readonly strong?: boolean
+  /** On hover of the value: what it was at the assessment it is compared with, and who overrode it earlier and why. */
+  readonly change?: ChangedNoteProps
+  /** A small pill behind the label ("New"). */
+  readonly tag?: string
 }
 
 const props = defineProps<{
@@ -67,7 +75,7 @@ const slots = useSlots()
 const hasBody = () => (props.rows?.length ?? 0) > 0 || !!props.heading || !!slots.default
 const hasAfter = () => !!slots.after
 
-/** On a phone a status is its mark only; a tap shows its word. The row whose word is showing, or null. */
+/** On a phone, or in a narrow card, a status is its mark only; a tap shows its word. The row whose word is showing, or null. */
 const tipOpen = ref<string | null>(null)
 
 /**
@@ -88,7 +96,7 @@ onBeforeUnmount(() => cutObserver?.disconnect())
 
 <template>
   <!-- One card language: the same line round it as every other card on a page (SectionCard, DetailsCard). -->
-  <div class="mt-2.5 rounded-card border border-line bg-white" :class="alignHeads ? 'row-span-2 grid grid-rows-subgrid gap-y-0' : 'flex flex-col'">
+  <div class="mt-2.5 rounded-card border border-line bg-white" :class="alignHeads ? 'row-span-2 grid grid-rows-subgrid gap-y-0' : '@container/data-card flex flex-col'">
     <!-- The source: its logo, name, when and outcome, joined to the data below it. -->
     <div
       v-if="$slots.head"
@@ -104,6 +112,7 @@ onBeforeUnmount(() => cutObserver?.disconnect())
       class="grid flex-1 content-start gap-x-3.5 gap-y-1.5 bg-white px-5 py-4 text-meta"
       :class="[
         props.compact ? 'grid-cols-(--field-grid-compact)' : 'grid-cols-(--field-grid-review)',
+        { '@max-data-card-label/data-card:grid-cols-(--field-grid-numbers)': rows?.some((row) => row.status) },
         'max-desktop:grid-cols-(--field-grid-phone) max-desktop:gap-x-3',
         hasAfter() ? ($slots.head ? '' : 'rounded-t-row') : $slots.head ? 'rounded-b-row' : 'rounded-row',
       ]"
@@ -114,6 +123,7 @@ onBeforeUnmount(() => cutObserver?.disconnect())
              the other values. -->
         <dt class="text-ink-muted">
           {{ row.label }}
+          <StatusChip v-if="row.tag" tone="active" :label="row.tag" class="ml-1.5" data-testid="data-card-tag" />
           <span
             v-if="row.flag"
             :data-testid="flagTestid"
@@ -134,7 +144,7 @@ onBeforeUnmount(() => cutObserver?.disconnect())
         </dt>
         <dd
           class="wrap-anywhere"
-          :class="[row.flag ? 'text-status-review' : 'text-ink', { 'flex items-center justify-between gap-x-3': row.status }]"
+          :class="[row.flag ? 'text-status-review' : 'text-ink', { 'flex flex-wrap items-center justify-between gap-x-3 gap-y-1 desktop:pb-1.5 max-desktop:flex-nowrap @max-data-card-pill/data-card:flex-nowrap @max-data-card-pill/data-card:pb-0!': row.status }]"
         >
           <button
             v-if="row.opens"
@@ -156,34 +166,36 @@ onBeforeUnmount(() => cutObserver?.disconnect())
                 row.status,
             }"
             :title="row.fullValue"
-            ><span :aria-hidden="row.fullValue ? 'true' : undefined">{{ row.value }}</span
+            ><ChangedNote v-if="row.change" v-bind="row.change">{{ row.value }}</ChangedNote
+            ><span v-else :aria-hidden="row.fullValue ? 'true' : undefined">{{ row.value }}</span
             ><span v-if="row.fullValue" class="sr-only">{{ row.fullValue }}</span></span
           ><span v-if="row.flag" class="sr-only"> — {{ row.flag }}</span>
-          <span v-if="row.status" class="flex shrink-0 items-center">
+          <!-- A value too long to stand beside its pill keeps its one line: the pill goes under it, at the right edge. -->
+          <span v-if="row.status" class="ml-auto flex shrink-0 items-center">
             <!-- The pill keeps the row as tall as a text row. With a tip, hovering or focusing it says where the value
                  came from and what is wrong with it. -->
             <span
               v-if="row.status.tip"
               tabindex="0"
               data-testid="data-card-status-tip"
-              class="group/tip relative -my-0.5 inline-flex rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent max-desktop:hidden!"
+              class="group/tip relative -my-0.5 inline-flex rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent max-desktop:hidden! @max-data-card-pill/data-card:hidden!"
             >
               <TonePill :tone="row.status.tone" :label="row.status.label" />
               <HoverTip>{{ row.status.tip }}</HoverTip>
             </span>
             <TonePill
               v-else
-              class="-my-0.5 max-desktop:hidden!"
+              class="-my-0.5 max-desktop:hidden! @max-data-card-pill/data-card:hidden!"
               :tone="row.status.tone"
               :label="row.status.label"
             />
           </span>
-          <!-- On a phone the pill gives way to its mark, at the same place; a tap (or hover, or focus) shows its word. -->
+          <!-- On a phone, or in a narrow card, the pill gives way to its mark, at the same place; a tap (or hover, or focus) shows its word. -->
           <button
             v-if="row.status"
             type="button"
             data-testid="data-card-status-mark"
-            class="group/tip relative -my-0.5 shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent desktop:hidden"
+            class="group/tip relative -my-0.5 shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent desktop:hidden @max-data-card-pill/data-card:block!"
             :aria-label="row.status.label"
             @click="tipOpen = tipOpen === row.label ? null : row.label"
             @blur="tipOpen = null"

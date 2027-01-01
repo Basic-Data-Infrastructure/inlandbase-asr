@@ -235,3 +235,42 @@ export const SignedTerms: Story = {
     `,
   }),
 }
+
+/** A reassessment: a changed value (orange), one that fails (red), one that got better (green), an override, a new check. */
+export const ReassessmentChanges: Story = {
+  name: 'Reassessment, changed values',
+  render: () => ({
+    components: { DataCard },
+    setup: () => ({
+      rows: [
+        { label: 'Statutaire naam', value: 'North Sea Logistics B.V.' },
+        { label: 'KvK-nummer', value: '54888085' },
+        {
+          label: 'Adres',
+          value: 'Havenweg 40, 3089 JB Rotterdam',
+          change: { previous: 'Havenweg 12 B, 3089 JB Rotterdam', source: 'KvK', date: '15 sep 2026' },
+        },
+        {
+          label: 'LEI',
+          value: '724500ABCD1234567833',
+          status: { tone: 'good', label: 'Geverifieerd' },
+          change: { previous: 'Ongeldig', source: 'GLEIF', date: '15 sep 2026', tone: 'improved', override: 'Overschreven door Anneke Boekeloo-van der Smit · “LEI wordt vernieuwd bij GLEIF; geen bezwaar voor toelating.”' },
+        },
+        {
+          label: 'EUID',
+          value: 'NLNHR.54888085',
+          status: { tone: 'rejected', label: 'Ongeldig' },
+          change: { previous: 'Geverifieerd', source: 'EUID', date: '15 sep 2026', tone: 'rejected' },
+        },
+        {
+          label: 'LEI (niet gewijzigd)',
+          value: '724500ABCD1234567833',
+          status: { tone: 'rejected', label: 'Ongeldig' },
+          change: { override: 'Overschreven door Anneke Boekeloo-van der Smit · “LEI wordt vernieuwd bij GLEIF; geen bezwaar voor toelating.”' },
+        },
+        { label: 'btw', value: 'NL001234567B01', tag: 'Nieuw', status: { tone: 'good', label: 'Geverifieerd' } },
+      ] satisfies DataCardRow[],
+    }),
+    template: `<div class="max-w-2xl"><DataCard :rows="rows" /></div>`,
+  }),
+}

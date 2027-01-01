@@ -11,53 +11,36 @@ import {
   type Scenario,
   type Selection,
 } from './scenario'
-import { VIEWS, VIEW_PARAM, currentView, findView, storeView, type ViewId } from './views'
+import { appVersions } from '../lib/appVersions'
 
 /**
- * The mock environment's toolbar: puts the portal below it into a named phase, page and state, at a device width.
- * Only the dev server in mock mode renders it; see `startMockToolbar`.
- *
- * `framed` (a device width): the toolbar owns the window and loads the portal into an iframe sized to the device.
- * Docked (desktop): the toolbar sits above the portal in the same window, so a browser's annotate mode can reach the
- * portal. Its picks are page loads, and the portal's full-height shells are given the window below the toolbar.
+ * The mock environment's toolbar: puts the portal below it into a named phase, page and state. Only the mock builds
+ * render it; see `startMockToolbar`. It sits above the portal in the same window, so a browser's annotate mode can
+ * reach the portal. Its picks are page loads, and the portal's full-height shells are given the window below it.
  */
 const props = defineProps<{
   scenarios: MockScenarios<S>
   portal: 'admin' | 'participant'
   /** Where the other portal's mock dev server runs. */
   otherPortalUrl: string
-  framed: boolean
 }>()
 
 /** On `<html>` while the docked toolbar shows; the stylesheet below gives the portal the window under it. */
 const DOCKED_CLASS = 'mock-toolbar-docked'
 
-const frame = ref<HTMLIFrameElement>()
 const selection = ref<Selection>({})
-const view = ref<ViewId>(currentView())
 const hidden = ref(false)
+/** The design feedback layer's state, as the portal window last reported it (feedback/index.ts). */
+const feedback = ref({ active: false, count: 0 })
+const FEEDBACK_SOURCE = 'asr-design-feedback'
 
 const phase = computed(() => props.scenarios.phases.find((candidate) => candidate.id === selection.value.phase))
 const page = computed(() => phase.value?.pages.find((candidate) => candidate.id === selection.value.page))
-const device = computed(() => findView(view.value).size)
 
 const PORTALS = [
   { id: 'admin', label: 'Admin' },
   { id: 'participant', label: 'Participant' },
 ] as const
-
-/** The portal's own URL: the toolbar's URL without the view parameter, which is the toolbar's alone. */
-function portalUrl(): string {
-  const url = new URL(window.location.href)
-  url.searchParams.delete(VIEW_PARAM)
-  return url.pathname + url.search + url.hash
-}
-
-function otherPortalHref(): string {
-  const url = new URL(props.otherPortalUrl)
-  url.searchParams.set(VIEW_PARAM, view.value)
-  return url.href
-}
 
 /**
  * A route path as a URL path: the portal's router works below Vite's base, which is '/' on the dev server and
@@ -67,15 +50,10 @@ function withBase(path: string): string {
   return import.meta.env.BASE_URL.replace(/\/$/, '') + path
 }
 
-/**
- * Seeds on the portal's next load: the frame's, or the whole page's when docked. Setting `src` reloads the frame even
- * when the path is the one it is on.
- */
+/** Seeds on the portal's next load. */
 function apply(scenario: Scenario) {
   writeScenario(scenario)
-  const path = withBase(pathOf(props.scenarios, scenario))
-  if (!props.framed) navigation.assign(path)
-  else if (frame.value) frame.value.src = path
+  navigation.assign(withBase(pathOf(props.scenarios, scenario)))
 }
 
 function pickPhase(phaseId: string) {
@@ -93,20 +71,8 @@ function pickState(event: Event) {
   apply({ phase: phaseId, page: pageId, state: (event.target as HTMLSelectElement).value })
 }
 
-/** Between two device widths the frame just resizes; between desktop and a device width the page reloads. */
-function pickView(viewId: ViewId) {
-  storeView(viewId)
-  if ((viewId !== 'desktop') === props.framed) {
-    view.value = viewId
-    return
-  }
-  const url = new URL(window.location.href)
-  url.searchParams.delete(VIEW_PARAM)
-  navigation.assign(url.href)
-}
-
 function syncDocked() {
-  document.documentElement.classList.toggle(DOCKED_CLASS, !props.framed && !hidden.value)
+  document.documentElement.classList.toggle(DOCKED_CLASS, !hidden.value)
 }
 
 function toggleHidden() {
@@ -114,15 +80,22 @@ function toggleHidden() {
   syncDocked()
 }
 
+function toggleFeedback() {
+  window.postMessage({ source: FEEDBACK_SOURCE, type: 'toggle' }, window.location.origin)
+}
+
 function onMessage(event: MessageEvent) {
+  if (event.origin === window.location.origin && event.data?.source === FEEDBACK_SOURCE && event.data.type === 'state') {
+    feedback.value = { active: !!event.data.active, count: Number(event.data.count) || 0 }
+    return
+  }
   if (!isPortalMessage<S>(event)) return
   if (event.data.type === 'toggle-toolbar') {
     toggleHidden()
     return
   }
+  // The address is the portal's own: its router keeps it.
   selection.value = deriveSelection(props.scenarios, event.data.routeName, event.data.snapshot)
-  // Docked, the address is the portal's own and its router keeps it; rewriting it would drop the router's history state.
-  if (props.framed) window.history.replaceState(null, '', withBase(event.data.path))
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -130,7 +103,6 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  if (frame.value) frame.value.src = portalUrl()
   syncDocked()
   window.addEventListener('message', onMessage)
   window.addEventListener('keydown', onKeydown)
@@ -141,29 +113,35 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
 })
 
-const label = 'font-mono text-mono-eyebrow uppercase tracking-mono text-sidebar-ink'
+const label = 'font-mono text-mono-eyebrow uppercase tracking-mono text-(--mock-ink)'
 const select =
-  'h-7.5 appearance-none rounded-control border border-sidebar-ink-faint bg-sidebar-raised pr-8 pl-3 text-meta ' +
-  'text-sidebar-ink-active ' +
-  'disabled:text-sidebar-ink-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+  'h-7.5 appearance-none rounded-control border border-(--mock-line) bg-(--mock-raised) pr-8 pl-3 text-meta ' +
+  'text-(--mock-ink-active) ' +
+  'disabled:text-(--mock-ink-dim) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 const chevron =
-  'pi pi-chevron-down pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-mono-chip text-sidebar-ink'
-const segment = 'flex overflow-hidden rounded-control border border-sidebar-ink-faint'
+  'pi pi-chevron-down pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-mono-chip text-(--mock-ink)'
+const segment = 'flex overflow-hidden rounded-control border border-(--mock-line)'
 const segmentButton =
-  'grid h-7.5 min-w-7.5 place-items-center px-2 text-meta text-sidebar-ink hover:text-sidebar-ink-active ' +
-  'aria-pressed:bg-sidebar-ink-active aria-pressed:text-sidebar ' +
+  'grid h-7.5 min-w-7.5 place-items-center px-2 text-meta text-(--mock-ink) hover:text-(--mock-ink-active) ' +
+  'aria-pressed:bg-(--mock-ink-active) aria-pressed:text-(--mock-bg) ' +
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent'
+const feedbackButton =
+  'flex h-7.5 shrink-0 items-center gap-2 rounded-control border border-(--mock-line) px-3 text-meta font-semibold ' +
+  'text-(--mock-ink) hover:text-(--mock-ink-active) aria-pressed:bg-(--mock-ink-active) aria-pressed:text-(--mock-bg) ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 </script>
 
 <template>
-  <div :class="framed ? 'flex h-dvh flex-col bg-sidebar-raised' : 'sticky top-0 z-30'">
+  <div class="mock-toolbar sticky top-0 z-30">
     <div
       v-show="!hidden"
       role="toolbar"
       aria-label="Mock controls"
       data-testid="mock-toolbar"
-      class="flex h-11 shrink-0 items-center gap-5 overflow-x-auto bg-sidebar px-3"
+      class="flex h-11 shrink-0 items-center gap-5 overflow-x-auto border-b border-(--mock-line) bg-(--mock-bg) px-3"
     >
+      <span class="shrink-0 rounded-control bg-(--mock-badge) px-1.5 font-mono text-mono-chip font-semibold uppercase tracking-mono text-(--mock-bg)">Mock</span>
+
       <div :class="segment" role="group" aria-label="Portal">
         <template v-for="candidate in PORTALS" :key="candidate.id">
           <button
@@ -174,7 +152,7 @@ const segmentButton =
           >
             {{ candidate.label }}
           </button>
-          <a v-else :href="otherPortalHref()" :class="segmentButton">{{ candidate.label }}</a>
+          <a v-else :href="otherPortalUrl" :class="segmentButton">{{ candidate.label }}</a>
         </template>
       </div>
 
@@ -237,50 +215,47 @@ const segmentButton =
 
       <div class="flex-1" />
 
-      <div :class="segment" role="group" aria-label="View">
-        <button
-          v-for="candidate in VIEWS"
-          :key="candidate.id"
-          type="button"
-          :class="segmentButton"
-          :title="candidate.label"
-          :aria-label="candidate.label"
-          :aria-pressed="candidate.id === view"
-          :data-testid="`mock-view-${candidate.id}`"
-          @click="pickView(candidate.id)"
-        >
-          <svg
-            class="size-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path v-for="d in candidate.icon" :key="d" :d="d" />
-          </svg>
-        </button>
+      <div class="flex shrink-0 gap-4 text-note text-(--mock-ink)" data-testid="mock-versions">
+        <span>Frontend {{ appVersions.frontend }}</span>
+        <span>Backend {{ appVersions.backend }}</span>
       </div>
+
+      <button
+        type="button"
+        :class="feedbackButton"
+        :aria-pressed="feedback.active"
+        data-testid="mock-feedback"
+        title="Pin comments on the screen and save them as one file"
+        @click="toggleFeedback"
+      >
+        <i class="pi pi-comment text-meta" aria-hidden="true" />
+        Feedback
+        <span v-if="feedback.count" class="font-mono tabular-nums">{{ feedback.count }}</span>
+      </button>
+
     </div>
 
-    <div v-if="framed" class="flex min-h-0 flex-1 justify-center" :class="device ? 'items-start overflow-auto py-10' : ''">
-      <iframe
-        ref="frame"
-        title="Portal"
-        data-testid="mock-portal-frame"
-        class="block shrink-0 border-0 bg-canvas"
-        :class="device ? 'rounded-card shadow-modal' : 'size-full'"
-        :style="device ? { width: `${device.width}px`, height: `min(${device.height}px, 100%)` } : undefined"
-      />
-    </div>
   </div>
 </template>
 
 <style>
 /*
+ * The toolbar's own palette: green, so it reads as a tool laid over the prototype, never as part of the portal's
+ * navy chrome. Mock only, so no design token: this colour must not appear in a product screen.
+ */
+.mock-toolbar {
+  --mock-bg: #0f3d2e;
+  --mock-raised: #165240;
+  --mock-line: #2f7a5f;
+  --mock-ink: #b5e3cf;
+  --mock-ink-dim: #5f9a82;
+  --mock-ink-active: #ffffff;
+  --mock-badge: #7ee2b0;
+}
+
+/*
  * Docked on desktop, the toolbar takes the top of the window, so the portal's full-height shells get the rest: what
- * the frame gave them. Mock only: this stylesheet ships with the toolbar, never with a portal's product bundle.
+ * a frame would give them. Mock only: this stylesheet ships with the toolbar, never with a portal's product bundle.
  */
 html.mock-toolbar-docked {
   --mock-toolbar-h: calc(var(--spacing) * 11); /* the bar's h-11 */

@@ -1,10 +1,8 @@
 import type { MockScenarios, PortalRoute, Scenario } from './scenario'
 
 /**
- * At a device width the toolbar runs in the top window and the portal in an iframe beneath it, so the portal's
- * breakpoints follow the width the toolbar picks. On desktop both share the top window, with no frame, so a browser's
- * annotate mode (which cannot reach into an iframe) can point at the portal. Either way they talk through
- * `postMessage` and `sessionStorage`; on desktop the portal posts to its own window.
+ * The toolbar and the portal share one window, with no frame, so a browser's annotate mode (which cannot reach into an
+ * iframe) can point at the portal. They talk through `postMessage` to that window and `sessionStorage`.
  */
 
 const SOURCE = 'asr-mock-toolbar'
@@ -18,8 +16,12 @@ export interface PortalRouter {
   readonly currentRoute: {
     readonly value: PortalRoute & { readonly fullPath: string; readonly name?: string | symbol | null }
   }
+  /** What a path opens, without going there. */
+  resolve(to: string): PortalRoute & { readonly name?: string | symbol | null }
   afterEach(guard: () => void): unknown
   isReady(): Promise<unknown>
+  /** Opens a pinned comment's page from the design feedback list. */
+  push(to: string): Promise<unknown>
 }
 
 /** What the portal tells the toolbar. */

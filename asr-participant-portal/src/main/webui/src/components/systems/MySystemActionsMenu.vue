@@ -39,7 +39,7 @@ const lockedHint = computed(() => {
     <MoreActionsItem
       v-if="!system.suspended"
       data-testid="my-system-menu-suspend"
-      :tone="lockedHint ? 'neutral' : 'destructive'"
+      :tone="lockedHint ? 'neutral' : 'caution'"
       :disabled="!!lockedHint"
       :hint="lockedHint"
       @select="emit('action', 'suspend')"

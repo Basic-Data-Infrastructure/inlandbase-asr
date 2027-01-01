@@ -1,5 +1,6 @@
 import type { System, SystemKind, SystemListItem } from '@/data'
 import { ANY_TIME, inPeriod, periodOn, type DatePeriod } from '@/lib/datePeriod'
+import { foldText } from '@/lib/searchText'
 
 /**
  * The systems list's search, filters and KPI cards: the request list's filter bar, with only the filters that matter
@@ -71,12 +72,12 @@ export function systemOwner(system: SystemListItem): SystemOwner {
  * Returns whether a system's name, system ID or participant name contains the search. A blank search matches every
  * system.
  *
- * @implNote case-insensitive, with surrounding spaces ignored. The system ID is the client ID a participant configures.
+ * @implNote case, accents and surrounding spaces are ignored. The system ID is the client ID a participant configures.
  */
 export function matchesSystemSearch(system: SystemListItem, search: string): boolean {
-  const needle = search.trim().toLowerCase()
+  const needle = foldText(search.trim())
   if (!needle) return true
-  return [system.name, system.clientId, system.participantName].some((value) => !!value && value.toLowerCase().includes(needle))
+  return [system.name, system.clientId, system.participantName].some((value) => !!value && foldText(value).includes(needle))
 }
 
 /**

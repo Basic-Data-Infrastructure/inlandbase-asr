@@ -2,16 +2,25 @@
 import { nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-type ErrorKind = 'error' | 'not-found' | 'invitation-ended' | 'invitation-expired'
+import AppVersions from '../components/AppVersions.vue'
+
+type ErrorKind = 'error' | 'not-found' | 'invitation-ended' | 'invitation-expired' | 'user-invitation-ended' | 'no-access'
 
 /**
  * The screen a visitor gets instead of a blank page: a navigation that could
  * not complete, a path that matches no route, or an invitation link that no longer works. A withdrawn link grants
  * nothing (only the inviter decides who signs); an expired one lets the invited person ask for a new link to the same
- * address. Both portals share it,
+ * address. A colleague's invitation to a participant gets `user-invitation-ended` for every dead link (expired, revoked
+ * or replaced by a newer one): only the participant admin sends a new one. A person whose access to a participant was deactivated gets `no-access`, naming the `participant` when it
+ * is known, never why: the reason is for its participant admins. Both portals share it,
  * so the portal it names is the message key its route hands in as `brand`.
  */
-const { kind, brand } = defineProps<{ kind: ErrorKind; brand: string }>()
+const { kind, brand, participant, showLogout } = defineProps<{
+  kind: ErrorKind
+  brand: string
+  participant?: string
+  showLogout?: boolean
+}>()
 
 /** Keeps the route's vocabulary independent of the message bundle's. */
 const COPY: Record<ErrorKind, string> = {
@@ -19,7 +28,13 @@ const COPY: Record<ErrorKind, string> = {
   'not-found': 'appError.notFound',
   'invitation-ended': 'appError.invitationEnded',
   'invitation-expired': 'appError.invitationExpired',
+  'user-invitation-ended': 'appError.userInvitationEnded',
+  'no-access': 'appError.noAccess',
 }
+
+/** The no-access copy names the participant when the page knows it. */
+const named = (part: 'title' | 'message') =>
+  kind === 'no-access' && !participant ? `${COPY[kind]}.${part}NoName` : `${COPY[kind]}.${part}`
 
 const { t } = useI18n()
 
@@ -44,7 +59,7 @@ async function sendNewLink() {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-canvas p-12">
+  <div class="relative flex min-h-screen items-center justify-center bg-canvas p-12">
     <div
       data-testid="app-error-card"
       :data-kind="kind"
@@ -54,8 +69,8 @@ async function sendNewLink() {
         <div class="h-[20px] w-[20px] rotate-45 rounded-[3px] bg-accent" aria-hidden="true"></div>
         <span class="text-[15px] font-semibold text-ink">{{ t(brand) }}</span>
       </div>
-      <h1 class="mb-1 text-detail-title font-bold tracking-[-0.02em] text-ink">
-        {{ t(`${COPY[kind]}.title`) }}
+      <h1 class="mb-1 text-balance text-detail-title font-bold tracking-[-0.02em] text-ink">
+        {{ t(named('title'), { participant }) }}
       </h1>
       <p
         ref="message"
@@ -64,7 +79,7 @@ async function sendNewLink() {
         tabindex="-1"
         aria-live="polite"
       >
-        {{ t(linkSent ? 'appError.invitationExpired.sent' : `${COPY[kind]}.message`) }}
+        {{ t(linkSent ? 'appError.invitationExpired.sent' : named('message'), { participant }) }}
       </p>
       <button
         v-if="kind === 'invitation-expired' && !linkSent"
@@ -94,12 +109,15 @@ async function sendNewLink() {
       </a>
       <a
         v-else
-        href="/"
-        data-testid="app-error-home"
+        :href="showLogout ? '/logout' : '/'"
+        :data-testid="showLogout ? 'app-error-logout' : 'app-error-home'"
         class="inline-flex h-[46px] w-full items-center justify-center rounded-[9px] bg-accent text-body font-semibold text-white"
       >
-        {{ t('appError.home') }}
+        {{ t(showLogout ? 'nav.logOut' : 'appError.home') }}
       </a>
     </div>
+    <footer class="absolute inset-x-0 bottom-0 px-4 pb-4">
+      <AppVersions class="justify-center" />
+    </footer>
   </div>
 </template>

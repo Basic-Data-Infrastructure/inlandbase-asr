@@ -63,6 +63,8 @@ const props = defineProps<{
   openable?: boolean
   /** A note per tag id, shown as the tag's tooltip (the administrator's note on "Other"). */
   notes?: Readonly<Record<string, string | undefined>>
+  /** On a document card: in a narrow one a read-only tag is only its coloured icon, its name in the tooltip. */
+  iconWhenNarrow?: boolean
   ariaLabel?: string
   testid?: string
 }>()
@@ -83,7 +85,7 @@ const shown = () => (props.readonly ? props.options.filter((option) => isPicked(
 
 <template>
   <ul role="group" :aria-label="ariaLabel" :data-testid="testid" class="flex min-w-0 flex-wrap gap-1.5">
-    <li v-for="option in shown()" :key="option.id" class="max-w-full min-w-0" :class="noteOf(option.id) ? 'group/tip relative' : ''">
+    <li v-for="option in shown()" :key="option.id" class="max-w-full min-w-0" :class="noteOf(option.id) || iconWhenNarrow ? 'group/tip relative' : ''">
       <button
         v-if="readonly && openable"
         type="button"
@@ -99,10 +101,10 @@ const shown = () => (props.readonly ? props.options.filter((option) => isPicked(
         v-else-if="readonly"
         :tabindex="noteOf(option.id) ? 0 : undefined"
         class="inline-flex h-7 max-w-full items-center gap-1.5 rounded-pill border px-2.5 text-label font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        :class="TAG_TONE_CLASS[option.tone]"
+        :class="[TAG_TONE_CLASS[option.tone], iconWhenNarrow && option.icon ? '@max-[33rem]/doc:w-7 @max-[33rem]/doc:justify-center @max-[33rem]/doc:px-0' : '']"
       >
         <LucideIcon v-if="option.icon" :name="option.icon" />
-        <span class="min-w-0 truncate">{{ option.label }}</span><span v-if="noteOf(option.id)" class="sr-only">: {{ noteOf(option.id) }}</span>
+        <span class="min-w-0 truncate" :class="iconWhenNarrow && option.icon ? '@max-[33rem]/doc:sr-only' : ''">{{ option.label }}</span><span v-if="noteOf(option.id)" class="sr-only">: {{ noteOf(option.id) }}</span>
       </span>
       <button
         v-else
@@ -136,7 +138,8 @@ const shown = () => (props.readonly ? props.options.filter((option) => isPicked(
         <LucideIcon v-else-if="option.icon" :name="option.icon" />
         {{ option.label }}<span v-if="noteOf(option.id)" class="sr-only">: {{ noteOf(option.id) }}</span>
       </button>
-      <HoverTip v-if="noteOf(option.id)" aria-hidden="true" wrap show="group-hover/tip:block group-has-focus-visible/tip:block">{{ noteOf(option.id) }}</HoverTip>
+      <HoverTip v-if="noteOf(option.id)" aria-hidden="true" wrap show="group-hover/tip:block group-has-focus-visible/tip:block"><span v-if="iconWhenNarrow" class="hidden @max-[33rem]/doc:inline">{{ option.label }}: </span>{{ noteOf(option.id) }}</HoverTip>
+      <HoverTip v-else-if="iconWhenNarrow" aria-hidden="true" show="@max-[33rem]/doc:group-hover/tip:block">{{ option.label }}</HoverTip>
     </li>
   </ul>
 </template>

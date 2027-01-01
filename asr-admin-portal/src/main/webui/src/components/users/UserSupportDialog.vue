@@ -53,7 +53,6 @@ const ACTION: Record<
 > = {
   passwordReset: {
     run: (user) => onboardingDataSource.forceUserPasswordReset(user.id),
-    keeps: 'usersList.dialog.keeps',
     toast: (user) => t('usersList.toast.passwordReset', { email: user.email }),
   },
   credentialsReset: {
@@ -176,7 +175,7 @@ async function confirm() {
           })
         }}
       </p>
-      <p class="mt-4 text-meta text-ink-muted">{{ t('usersList.dialog.notice', { email: props.user.email }) }}</p>
+      <p v-if="props.action !== 'passwordReset'" class="mt-4 text-meta text-ink-muted">{{ t('usersList.dialog.notice', { email: props.user.email }) }}</p>
 
       <p
         v-if="failed"

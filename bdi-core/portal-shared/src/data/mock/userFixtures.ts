@@ -19,6 +19,8 @@ const INACTIVE = ['Bram Willems', 'Paul Weber', 'Rob Smit']
  * both signals at once.
  */
 const RESET_PENDING = ['Thijs de Boer', 'Elise Maes']
+/** Signs in through an external identity provider, so has no password to reset here. */
+const EXTERNAL_LOGIN = ['Jonas Becker']
 
 const DAY_MS = 86_400_000
 const HOUR_MS = 3_600_000
@@ -92,6 +94,7 @@ export function buildUsers(participants: readonly ParticipantListItem[], now: nu
         invitedAt: status === 'INVITED' ? new Date(now - (1 + (seed % 9)) * DAY_MS).toISOString() : null,
         credentials: status === 'INVITED' ? [] : [...CREDENTIAL_SETS[seed % CREDENTIAL_SETS.length]!],
         passwordResetPending: RESET_PENDING.includes(name),
+        externalLogin: EXTERNAL_LOGIN.includes(name),
       })
     })
   }

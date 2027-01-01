@@ -173,6 +173,19 @@ export interface ParticipantListAsks {
   primaryIdentifier?: string | null
   /** The full names of the users linked to the participant, for the Users column and the search. */
   userNames?: readonly string[] | null
+  /** When the participant was last assessed (decided); absent until a reassessment, when the admission counts. */
+  lastAssessedAt?: string | null
+  /**
+   * The participant's reassessment not decided yet: a new one cannot start until it is. Absent for a terminated
+   * participant, whose assessments are history only.
+   */
+  openAssessment?: {
+    id: string
+    state: Exclude<AssessmentState, 'Finished'>
+    startedAt: string
+    /** The participant answered the admin's question: it waits for the admin again. */
+    answered?: boolean
+  } | null
 }
 
 /**
@@ -220,6 +233,16 @@ export type ParticipantActivity = components['schemas']['ParticipantActivityResp
 export interface ParticipantActivityAsks {
   /** The system a `system-*` event is about. */
   systemName?: string | null
+  /** The day a `termination-scheduled` event's termination takes effect. */
+  effectiveAt?: string | null
+  /** What a `profile-changed` event changed: each field with its value before and after. */
+  changes?: readonly ProfileFieldChange[] | null
+}
+/** One field a participant admin changed on the organisation page; `null` is an empty value. */
+export interface ProfileFieldChange {
+  field: 'tradingName' | 'address' | 'website'
+  from: string | null
+  to: string | null
 }
 export type ParticipantActivityItem = ParticipantActivity & ParticipantActivityAsks
 
@@ -280,6 +303,98 @@ export interface ParticipantTermination {
 /** The status a participant shows: its own, or Terminated once a termination takes effect. */
 export type ParticipantShownStatus = ParticipantStatus | 'Terminated'
 
+/** Whether an assessment is the admission (the onboarding request's review) or a reassessment an admin started later. */
+export type AssessmentKind = 'Admission' | 'Reassessment'
+
+/**
+ * Where a reassessment stands. `Running`: its checks are being run. `Interrupted`: they stopped before the last one
+ * and can be resumed. `Open`: every check ran, the admin has not decided. `InfoRequested`: the admin asked the
+ * participant for information. `Finished`: decided, read only.
+ */
+export type AssessmentState = 'Running' | 'Interrupted' | 'Open' | 'InfoRequested' | 'Finished'
+
+/** What an assessment ended in: the admission, or the admin's one decision on a reassessment. */
+export type AssessmentOutcome = 'Admitted' | 'NoAction' | 'Suspended' | 'Reactivated' | 'Terminated'
+
+/**
+ * One difference between a reassessment and its baseline: a fact a check rests on (`field`, e.g. `address` or `lei`),
+ * or the check's own outcome (no `field`), or a document that expired or is missing (`evidence`). The baseline keeps its
+ * value; this only says what it was. A check that no longer applies is in here too, so the page can leave it out.
+ */
+export interface AssessmentChange {
+  checkId: string
+  /** The fact that changed: a register-extract field or an identifier key. Absent when the check's outcome changed. */
+  field?: string | null
+  /** The fact's value in the baseline, as shown then. */
+  before?: string | null
+  /** The check's outcome in the baseline, when that changed. */
+  beforeOutcome?: CheckResult['outcome'] | null
+  /**
+   * The check's outcome in this reassessment, null when it no longer applies: a list of assessments counts its changes
+   * with it, as it does not read each evaluation.
+   */
+  afterOutcome?: CheckResult['outcome'] | null
+  /** Where the baseline's value came from (KvK, GLEIF), and when it was fetched. */
+  source: string
+  fetchedAt: string
+  /** The baseline did not have this check: it was added to the country's checks since. */
+  added?: boolean
+  /** A required document that expired since the baseline, or is not there. `type` as on {@link Evidence}. */
+  evidence?: { type: string; state: 'Expired' | 'Missing' } | null
+}
+
+/** An admin's override that still stands on a check, whether or not the check changed since. */
+export interface AssessmentOverride {
+  checkId: string
+  by: string
+  at: string
+  reason: string
+}
+
+/** The admin's request for information on a reassessment, and the participant's answer once it came. */
+export interface AssessmentInfoRequest {
+  message: string
+  sentAt: string
+  sentBy: string
+  /** The answer needs a document; without it, a text answers the question. */
+  needsDocument?: boolean
+  /** `evidenceId`: the document sent with the answer, on the reassessment's own review record. */
+  answer?: { text: string; at: string; by: string; evidenceId?: string | null } | null
+}
+
+/**
+ * Backend ask: one assessment of a participant. The admission is the first; a reassessment compares the participant's
+ * current data and fresh check results with the last decided assessment, its baseline, and never changes it.
+ */
+export interface ParticipantAssessment {
+  id: string
+  participantId: string
+  kind: AssessmentKind
+  state: AssessmentState
+  startedAt: string
+  startedBy: string
+  decidedAt?: string | null
+  decidedBy?: string | null
+  outcome?: AssessmentOutcome | null
+  /** The reason the admin gave with the outcome. */
+  outcomeReason?: string | null
+  /**
+   * The review the review screen reads: the onboarding request for the admission, the reassessment's own record
+   * (the participant's data with the fresh check results) for a reassessment.
+   */
+  reviewId: string
+  /** What it is compared with: the last decided assessment; absent on the admission. */
+  baseline?: { kind: AssessmentKind; decidedAt: string } | null
+  changes: AssessmentChange[]
+  /** The overrides of earlier assessments on the checks this one ran. */
+  overrides?: AssessmentOverride[]
+  /** The sources that had not answered when it was decided, by name (GLEIF); absent when every check ran. */
+  incompleteSources?: string[]
+  /** How many of its checks ran. */
+  progress: { done: number; total: number }
+  infoRequest?: AssessmentInfoRequest | null
+}
+
 export type System = components['schemas']['SystemResp']
 
 /**
@@ -319,9 +434,24 @@ export type SystemDetails = components['schemas']['SystemDetailsResp']
 export const USER_ROLES = ['PARTICIPANT_ADMIN', 'IT_RESPONSIBLE', 'SIGNATORY'] as const
 export type UserRole = (typeof USER_ROLES)[number]
 
+/**
+ * Whether these roles give a participant admin's rights: the participant admin, and the signatory, who has the same
+ * rights. Only the participant admin role counts for the last-admin rule.
+ */
+export function hasParticipantAdminRights(roles: readonly UserRole[]): boolean {
+  return roles.includes('PARTICIPANT_ADMIN') || roles.includes('SIGNATORY')
+}
+
 /** An account's state: signs in, invited but never signed in, or switched off. */
-export const USER_STATUSES = ['ACTIVE', 'INVITED', 'INACTIVE'] as const
+export const USER_STATUSES = ['ACTIVE', 'INVITED', 'EXPIRED', 'INACTIVE'] as const
 export type UserStatus = (typeof USER_STATUSES)[number]
+
+/**
+ * A row's state on the participant's own users page: an account's state, or an invitation that was revoked before it was
+ * accepted. The admin portal's users list has no revoked invitations.
+ */
+export const PARTICIPANT_USER_STATUSES = ['ACTIVE', 'INVITED', 'EXPIRED', 'REVOKED', 'INACTIVE'] as const
+export type ParticipantUserStatus = (typeof PARTICIPANT_USER_STATUSES)[number]
 
 /** The sign-in methods besides the password that an admin can reset: authenticator app, passkeys, recovery codes. */
 export const USER_CREDENTIALS = ['AUTHENTICATOR', 'PASSKEY', 'RECOVERY_CODES'] as const
@@ -349,6 +479,8 @@ export interface UserListItem {
   credentials: UserCredential[]
   /** A forced password reset is waiting for the user to finish it. */
   passwordResetPending: boolean
+  /** Signs in through an external identity provider, which manages the password. */
+  externalLogin?: boolean
   /** Who sent the invitation, while the user is invited. */
   invitedByName?: string | null
   /** When the invitation link stops working, while the user is invited. */
@@ -366,41 +498,70 @@ export interface ParticipantUserEvent {
 
 /**
  * One person with access to the caller's own organisation, for the participant users page. A backend ask, like
- * {@link UserListItem}: no endpoint sends it yet. An open invitation is a row too, with the invited name and role; an
- * accepted one is simply the user.
+ * {@link UserListItem}: no endpoint sends it yet. An invitation is a row too, with the invited name and role: open,
+ * expired or revoked. An accepted one is simply the user.
  */
 export interface ParticipantUser {
   id: string
   /** The name the user gave, or the name the invitation carried until they accept. */
   fullName: string
   email: string
-  status: UserStatus
+  status: ParticipantUserStatus
   roles: UserRole[]
   /** When the user accepted the invitation; null while invited. */
   joinedAt: string | null
   /** When the invitation went out, if they joined by invitation. */
   invitedAt: string | null
-  /** When an admin switched the account off, and the short reason they typed; set while inactive. */
+  /**
+   * When a participant admin switched the user's access to this participant off, and the reason they typed; set while
+   * inactive. Only the last change shows: a reactivation clears them.
+   */
   deactivatedAt: string | null
   deactivationReason: string | null
+  /** Who deactivated the user, while inactive. */
+  deactivatedBy?: string | null
+  /**
+   * The association deactivated the user, not a participant admin: they cannot be reactivated or get a password reset
+   * here. The association's reason is never sent: `deactivationReason` is null then.
+   */
+  deactivatedByAssociation?: boolean
+  /** When and by whom the user was last reactivated, while active again; a later deactivation clears them. */
+  reactivatedAt?: string | null
+  reactivatedBy?: string | null
+  /** The reason the participant admin typed with that reactivation, if any: it is optional. */
+  reactivationReason?: string | null
   invitedBy?: string
-  /** When the outstanding invitation link expires, if known. */
+  /**
+   * When a password reset was forced, while the user has not set a new password yet; null once they have. Not by whom:
+   * that can be someone at another organisation, which a participant admin must not learn.
+   */
+  passwordResetAt?: string | null
+  /** Signs in through an external identity provider, which manages the password. */
+  externalLogin?: boolean
+  /** When the invitation link stops working, or stopped, while the user has not accepted. */
   invitationExpiresAt?: string
+  /** When and by whom the invitation was revoked, while revoked; inviting the person again clears them. */
+  revokedAt?: string | null
+  revokedBy?: string | null
 }
+
+/** The longest reason a participant admin can type when they deactivate or reactivate a user. */
+export const DEACTIVATION_REASON_MAX_LENGTH = 200
 
 /** What a participant admin can do from the Users page or their account menu. */
 export type ParticipantUserChange =
   | { kind: 'changeRole'; roles: readonly UserRole[] }
-  | { kind: 'deactivate' }
-  | { kind: 'reactivate' }
+  | { kind: 'deactivate'; reason: string }
+  | { kind: 'reactivate'; reason?: string }
   | { kind: 'resendInvitation'; invite: ParticipantInvite }
   | { kind: 'revokeInvitation' }
+  | { kind: 'passwordReset' }
 
 /**
  * The users of one organisation as the caller may see them, and which of them is the caller. The server leaves out
  * inactive users and invitations for a caller who is not a participant admin.
  */
-/** What a participant admin fills in to invite someone: their name, email address and at least one role. */
+/** What a participant admin fills in to invite someone: their name, email address and one role. */
 export interface ParticipantInvite {
   fullName: string
   email: string

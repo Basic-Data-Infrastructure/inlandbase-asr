@@ -1,5 +1,6 @@
 import type { ParticipantListItem, ParticipantShownStatus, System } from '@/data'
 import { ANY_TIME, inPeriod, periodOn, type DatePeriod } from '@/lib/datePeriod'
+import { foldText, matchesRegisterNumber } from '@/lib/searchText'
 
 /**
  * The participants list's search, filters and KPI cards. Every participant in the register shows here: an approved
@@ -19,7 +20,7 @@ export const PARTICIPANT_STATUSES: readonly ParticipantShownStatus[] = ['Active'
  *
  * @apiNote A participant has no flag of its own yet; a Flagged signal waits for one in the API.
  */
-export const PARTICIPANT_SIGNALS = ['new', 'noSystems'] as const
+export const PARTICIPANT_SIGNALS = ['openAssessment', 'new', 'noSystems'] as const
 /** A mark a row's Signals cell can show. */
 export type ParticipantSignal = (typeof PARTICIPANT_SIGNALS)[number]
 
@@ -108,14 +109,15 @@ export function participantFactsOf(
  * Returns whether a participant matches the search; a blank search matches everyone.
  *
  * @implNote It looks for part of the legal name, participant ID, primary identifier or a linked user's name. The
- * primary identifier is the KvK number for a Dutch participant. Case and surrounding spaces are ignored, and a
- * participant matches once, however many of its users do.
+ * primary identifier is the KvK number for a Dutch participant. Case, accents and surrounding spaces are ignored, and so
+ * are dots and spaces in the primary identifier. A participant matches once, however many of its users do.
  */
 export function matchesParticipantSearch(participant: ParticipantListItem, search: string): boolean {
-  const needle = search.trim().toLowerCase()
+  const needle = foldText(search.trim())
   if (!needle) return true
   const haystack = [participant.legalName, participant.participantId, participant.primaryIdentifier, ...(participant.userNames ?? [])]
-  return haystack.some((value) => !!value && value.toLowerCase().includes(needle))
+  if (haystack.some((value) => !!value && foldText(value).includes(needle))) return true
+  return !!participant.primaryIdentifier && matchesRegisterNumber(participant.primaryIdentifier, search)
 }
 
 /** Returns whether a participant passes every filter except `skip`; a menu's counts ignore that menu's own filter. */
@@ -137,6 +139,7 @@ export function passesParticipantFilters(
 
 /** Returns whether a participant shows a signal; No system yet is unknown while the systems are not read. */
 export function participantSignalMatches(facts: ParticipantFacts, signal: ParticipantSignal): boolean {
+  if (signal === 'openAssessment') return !!facts.participant.openAssessment
   return signal === 'new' ? facts.isNew : facts.systemCount === 0
 }
 

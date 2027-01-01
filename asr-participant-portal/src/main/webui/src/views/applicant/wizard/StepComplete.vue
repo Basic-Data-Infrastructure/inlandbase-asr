@@ -43,6 +43,8 @@ const props = defineProps<{
   resubmitting?: boolean
   /** The review rejected the terms & conditions signature, so it must be given again. */
   termsRejected?: boolean
+  /** A newer terms version became current after the applicant signed, so it must be signed again. */
+  termsChanged?: boolean
   /** The terms & conditions version the request's stored acceptance signed, if it has one. */
   signedTermsVersion?: string
   /** The viewer is the invited signatory: the requestor's own details are not in their summary. */
@@ -426,14 +428,14 @@ onBeforeUnmount(closeTerms)
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-panel-title font-semibold text-ink">{{ t('applicant.apply.complete.termsTitle') }}</h2>
           <TonePill
-            v-if="!termsAccepted && termsRejected && termsRequired"
+            v-if="!termsAccepted && (termsRejected || termsChanged) && termsRequired"
             tone="toReview"
             :label="t('applicant.apply.complete.signAgain')"
             data-testid="terms-sign-again"
           />
         </div>
         <template v-if="!termsAccepted">
-          <p class="mt-1 text-body-sm text-ink-secondary">{{ t('applicant.apply.complete.termsNotAccepted') }}</p>
+          <p class="mt-1 text-body-sm text-ink-secondary">{{ t(termsChanged ? 'applicant.apply.complete.termsChanged' : 'applicant.apply.complete.termsNotAccepted') }}</p>
         </template>
       </div>
       <ControlButton
@@ -538,7 +540,7 @@ onBeforeUnmount(closeTerms)
       <div
         class="relative flex h-full max-h-[860px] w-full max-w-modal-document flex-col rounded-modal bg-white shadow-modal"
       >
-        <div class="flex items-center justify-between gap-4 border-b border-line px-[26px] py-[18px]">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line px-[26px] py-[18px]">
           <div>
             <h2 class="text-modal-title font-bold tracking-[-0.01em] text-ink">
               {{ t('applicant.apply.complete.termsModalTitle') }}
@@ -548,14 +550,16 @@ onBeforeUnmount(closeTerms)
             </p>
           </div>
           <div class="flex items-center gap-3">
-            <a
+            <ControlButton
+              as="a"
               :href="termsUrl"
               :download="TERMS_FILENAME"
               data-testid="terms-download"
-              class="h-[36px] rounded-[9px] border border-line-strong px-[16px] text-[13px] font-medium leading-[34px] text-ink"
+              variant="secondary"
+              size="md"
             >
               {{ t('applicant.apply.complete.downloadTerms') }}
-            </a>
+            </ControlButton>
             <ControlButton
               data-testid="terms-modal-close"
               variant="secondary"

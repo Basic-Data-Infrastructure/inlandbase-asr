@@ -23,7 +23,7 @@ const { t } = useI18n()
 
 <template>
   <div class="mb-3 mt-3 flex min-h-8 flex-wrap items-center gap-2" data-testid="active-filters">
-    <span class="mr-1 shrink-0 whitespace-nowrap text-meta text-ink-secondary" data-testid="result-count">{{
+    <span class="mr-1 shrink-0 whitespace-nowrap text-meta text-ink-secondary" role="status" data-testid="result-count">{{
       props.resultText
     }}</span>
     <FilterChip

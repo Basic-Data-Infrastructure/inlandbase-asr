@@ -23,13 +23,16 @@ const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFi
  * Mirrors the `@/*` paths entry in tsconfig.app.json.
  */
 function portalSharedOverlay(): Plugin {
+  // Resolve linked source before Vite sees a node_modules path. Otherwise Vite adds a dependency
+  // version and browsers cache editable modules as immutable across edits and full reloads.
+  const roots = [APP_SRC, realDirectory(PORTAL_SRC), realDirectory(SHARED_SRC)]
   return {
     name: 'portal-source-overlay',
     enforce: 'pre',
     resolveId(source, importer, options) {
       if (!source.startsWith('@/')) return null
       const rest = source.slice(2)
-      const root = [APP_SRC, PORTAL_SRC, SHARED_SRC].find((base) =>
+      const root = roots.find((base) =>
         CANDIDATE_SUFFIXES.some((suffix) => isFile(join(base, rest) + suffix)),
       )
       return root ? this.resolve(join(root, rest), importer, { ...options, skipSelf: true }) : null

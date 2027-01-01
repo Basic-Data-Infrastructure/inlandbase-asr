@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { OnboardingStatus } from '../data'
 import { toneFor, type StatusTone } from '../lib/requestQueue'
 
-type ChipStatus = OnboardingStatus | 'Active' | 'Archived' | 'Suspended' | 'Terminated' | 'Invited' | 'Inactive' | 'Removed'
+type ChipStatus = OnboardingStatus | 'Active' | 'Archived' | 'Suspended' | 'Terminated' | 'Invited' | 'Expired' | 'Revoked' | 'Inactive' | 'NoAccess'
 
 /**
  * The one status chip for the canonical statuses (DESIGN-FEEDBACK #2).
@@ -40,13 +40,14 @@ const TONE_CLASSES: Record<StatusTone, string> = {
 /**
  * Terminated is a closed record, grey like the other closed statuses.
  * Active/Archived/Suspended are presentation-only (the System has archived / suspended flags, no state), so they aren't
- * in STATUS_META. Invited/Inactive are a user account's states: invited waits on the user, inactive cannot sign in. Removed is an account a
- * participant's termination deleted.
+ * in STATUS_META. Invited/Inactive are a user account's states: invited waits on the user, inactive cannot sign in.
+ * Expired/Revoked are an invitation's, in the tones the request page gives them. NoAccess is a person on a
+ * terminated participant: its own accounts are deleted, a shared account only loses this participant.
  */
 const toneOf = (status: ChipStatus): StatusTone => {
   if (status === 'Active') return 'positive'
-  if (status === 'Archived' || status === 'Inactive' || status === 'Terminated' || status === 'Removed') return 'neutral'
-  if (status === 'Suspended') return 'warning'
+  if (status === 'Archived' || status === 'Inactive' || status === 'Revoked' || status === 'Terminated' || status === 'NoAccess') return 'neutral'
+  if (status === 'Suspended' || status === 'Expired') return 'warning'
   if (status === 'Invited') return 'info'
   return toneFor(status)
 }

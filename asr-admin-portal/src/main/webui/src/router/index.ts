@@ -9,6 +9,7 @@ import SettingsView from '@/views/admin/SettingsView.vue'
 import UsersView from '@/views/admin/UsersView.vue'
 import ParticipantsListView from '@/views/admin/ParticipantsListView.vue'
 import ParticipantDetailView from '@/views/admin/ParticipantDetailView.vue'
+import ParticipantAssessmentView from '@/views/admin/ParticipantAssessmentView.vue'
 import SystemsListView from '@/views/admin/SystemsListView.vue'
 import AppErrorView from '@/views/AppErrorView.vue'
 import { APP_ERROR_PATH } from '@/router/paths'
@@ -34,6 +35,7 @@ export const routes: RouteRecordRaw[] = createAdminPortalRoutes(
     users: UsersView,
     participants: ParticipantsListView,
     participantDetail: ParticipantDetailView,
+    participantAssessment: ParticipantAssessmentView,
     systems: SystemsListView,
     error: AppErrorView,
   },

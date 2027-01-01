@@ -29,6 +29,12 @@ import {
   setMockAllParticipantSummaries,
   setMockRequestWaiting,
   type ReviewScenario,
+  ASSESSMENT_STORY,
+  mockAssessmentScenario,
+  seedMockAssessment,
+  seedMockOpenReassessments,
+  type AssessmentCountry,
+  type AssessmentScenario,
 } from '@/data/mock'
 import { APPLICANT_TAGGED_REQUEST_BY_COUNTRY } from '@/data/mock/applicantTaggedRequests'
 import { COUNTRY_PARTICIPANTS, countryParticipantSummary, type CountryParticipant } from '@/data/mock/countryParticipantFixtures'
@@ -67,12 +73,16 @@ export interface AdminSnapshot {
   readonly reviewScenario?: ReviewScenario
   /** The status of the participant a detail page shows; absent on every other page. */
   readonly participantStatus?: ParticipantStatus
+  /** The participant a detail page shows is terminated. */
+  readonly participantTerminated?: boolean
   /** The country of the participant a detail page shows; absent on every other page. */
   readonly participantCountry?: string
   /** Whether the route asks for the bulk upload tab of New request. */
   readonly bulkTab: boolean
   /** The state of the background import on screen; absent when there is none. */
   readonly importStatus?: BackgroundTask['state']
+  /** The reassessment state the toolbar seeded; absent when none. */
+  readonly assessmentScenario?: AssessmentScenario
 }
 
 type DecidedFixture = readonly [id: string, status: OnboardingStatus, label: string]
@@ -123,7 +133,50 @@ function participantDetailState(scenario: ParticipantDetailScenario, label: stri
     label,
     path: `/admin/participants/${PARTICIPANT_ID}`,
     seed: () => seedMockParticipantDetail(scenario),
-    holds: (snapshot) => snapshot.participantDetailScenario === scenario,
+    holds: (snapshot) => snapshot.participantDetailScenario === scenario && snapshot.assessmentScenario === undefined && !snapshot.participantTerminated,
+  }
+}
+
+const DESIGN_PARTICIPANT_PATH = `/admin/participants/${PARTICIPANT_ID}`
+
+const assessmentPathOf = (country: AssessmentCountry) =>
+  `/admin/participants/${ASSESSMENT_STORY[country].participantId}/assessments/${ASSESSMENT_STORY[country].assessmentId}`
+
+/** A participant's own page once its reassessment is decided: the document it sent is among its documents. */
+function reassessedState(country: AssessmentCountry): MockState<AdminSnapshot> {
+  return {
+    id: 'reassessed',
+    label: 'After reassessment',
+    path: `/admin/participants/${ASSESSMENT_STORY[country].participantId}`,
+    seed: () => {
+      seedMockAssessment('finished', country)
+    },
+    holds: (snapshot) => snapshot.assessmentScenario === 'finished',
+  }
+}
+
+/** One country's reassessment page: each country walks its own flow, in the order it happens. */
+function assessmentPage(country: AssessmentCountry, states: MockState<AdminSnapshot>[]): MockPage<AdminSnapshot> {
+  return {
+    id: country === 'NL' ? 'participant-assessment' : `participant-assessment-${country.toLowerCase()}`,
+    holds: (snapshot) => (snapshot.participantCountry ?? 'NL') === country,
+    ...participantAssessmentPage,
+    label: `${participantAssessmentPage.label} — ${{ NL: 'Netherlands', BE: 'Belgium', DE: 'Germany' }[country]}`,
+    path: assessmentPathOf(country),
+    states,
+  }
+}
+
+/** One reassessment of the design participant, as the toolbar seeds it: the data picks the state, never the screen. */
+function assessmentState(scenario: AssessmentScenario, label: string, country: AssessmentCountry = 'NL'): MockState<AdminSnapshot> {
+  return {
+    id: scenario,
+    label,
+    path: assessmentPathOf(country),
+    seed: () => {
+      seedMockAssessment(scenario, country)
+    },
+    holds: (snapshot) => snapshot.assessmentScenario === scenario,
   }
 }
 
@@ -254,6 +307,7 @@ function param(route: PortalRoute, name: string): string | undefined {
 
 const requestDetailsPage = screenPage(routes, 'admin-request-details')
 const participantDetailPage = screenPage(routes, 'admin-participant-detail')
+const participantAssessmentPage = screenPage(routes, 'admin-participant-assessment')
 
 const COUNTRY_LABEL: Record<CountryParticipant, string> = { BE: 'Belgium', DE: 'Germany' }
 
@@ -274,8 +328,9 @@ function countryParticipantPage(country: CountryParticipant): MockPage<AdminSnap
         seed: () => {
           seedMockCountryParticipant(country)
         },
-        holds: (snapshot) => snapshot.participantStatus === 'Active',
+        holds: (snapshot) => snapshot.participantStatus === 'Active' && snapshot.assessmentScenario === undefined,
       },
+      reassessedState(country),
     ],
   }
 }
@@ -314,9 +369,11 @@ export const adminScenarios: MockScenarios<AdminSnapshot> = {
       requestCountry: request?.intakeCountry ?? request?.countryCode ?? undefined,
       reviewScenario: requestId ? mockReviewScenarioOf(requestId) : undefined,
       participantStatus: participant?.status,
+      participantTerminated: participants.some((item) => item.participantId === participantId && item.status === 'Terminated'),
       participantCountry: participant?.legalEntity?.countryCode ?? undefined,
       bulkTab: route.query?.tab === 'bulk',
       importStatus: useImportTask().current.value?.task.state,
+      assessmentScenario: participantId ? mockAssessmentScenario() : undefined,
     }
   },
 
@@ -438,7 +495,10 @@ export const adminScenarios: MockScenarios<AdminSnapshot> = {
             {
               id: 'busy',
               label: 'Busy register',
-              seed: () => seedMockBusyRegister(),
+              seed: () => {
+                seedMockBusyRegister()
+                seedMockOpenReassessments()
+              },
               holds: (snapshot) => snapshot.participantCount >= BUSY_REGISTER_SIZE,
             },
             {
@@ -523,6 +583,39 @@ export const adminScenarios: MockScenarios<AdminSnapshot> = {
           path: `/admin/participants/${PARTICIPANT_ID}`,
           states: [
             participantDetailState('full', 'Active'),
+            participantDetailState('own-address', 'Active — address differs from the register'),
+            {
+              // A reassessment was interrupted: the Assessments card shows it to resume, and a new one cannot start.
+              id: 'assessment-open',
+              label: 'Assessment open',
+              path: DESIGN_PARTICIPANT_PATH,
+              seed: () => {
+                seedMockAssessment('running')
+              },
+              holds: (snapshot) => snapshot.participantDetailScenario === 'full' && snapshot.assessmentScenario === 'running',
+            },
+            reassessedState('NL'),
+            {
+              // Decided while GLEIF had not answered: the Assessments row says so.
+              id: 'reassessed-incomplete',
+              label: 'After reassessment — source unreachable',
+              path: DESIGN_PARTICIPANT_PATH,
+              seed: () => {
+                seedMockAssessment('finished-incomplete')
+              },
+              holds: (snapshot) => snapshot.assessmentScenario === 'finished-incomplete',
+            },
+            {
+              // It ends while a reassessment is open: the Assessments card stays, to read.
+              id: 'terminated',
+              label: 'Terminated',
+              path: DESIGN_PARTICIPANT_PATH,
+              seed: async () => {
+                seedMockParticipantDetail('full')
+                await mock.terminateParticipant(PARTICIPANT_ID, 'Bedrijf gestopt.', null)
+              },
+              holds: (snapshot) => snapshot.participantTerminated,
+            },
             participantDetailState('suspended', 'Suspended'),
             participantDetailState('no-users', 'No users'),
             participantDetailState('no-systems', 'No systems'),
@@ -547,6 +640,35 @@ export const adminScenarios: MockScenarios<AdminSnapshot> = {
           ],
         },
         ...COUNTRY_PARTICIPANTS.map(countryParticipantPage),
+        assessmentPage('NL', [
+          assessmentState('running', 'Running — interrupted'),
+          assessmentState('changes', 'Changes found'),
+          assessmentState('info-requested', 'Information requested'),
+          assessmentState('info-answered', 'Information answered'),
+          assessmentState('finished', 'Finished'),
+          assessmentState('no-changes', 'No changes'),
+          assessmentState('failed-check', 'Check fails, same values'),
+          assessmentState('still-fails', 'Check still fails since last review'),
+          assessmentState('new-check', 'New check, one dropped'),
+          assessmentState('incomplete', 'Source unreachable'),
+          assessmentState('finished-incomplete', 'Finished — source unreachable'),
+          assessmentState('suspended-changes', 'Suspended participant — deregistered'),
+        ]),
+        assessmentPage('BE', [
+          assessmentState('changes', 'Changes found', 'BE'),
+          assessmentState('info-requested', 'Information requested', 'BE'),
+          assessmentState('info-answered', 'Information answered', 'BE'),
+          assessmentState('finished', 'Finished', 'BE'),
+        ]),
+        // Germany queries no register: nothing is found by itself, the admin compares by hand.
+        assessmentPage('DE', [
+          assessmentState('no-changes', 'Checks done', 'DE'),
+          assessmentState('extract-expired', 'Extract expired', 'DE'),
+          assessmentState('extract-missing', 'Extract missing', 'DE'),
+          assessmentState('info-requested', 'Information requested', 'DE'),
+          assessmentState('info-answered', 'Information answered', 'DE'),
+          assessmentState('finished', 'Finished', 'DE'),
+        ]),
         {
           id: 'settings',
           ...screenPage(routes, 'admin-settings'),

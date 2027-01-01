@@ -7,7 +7,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
  * `show` classes, so this component knows nothing about any one list.
  *
  * It sits centred over its icon and floats above the page (fixed to the window), so a card or column that cuts off its
- * own overflow never cuts off the tooltip.
+ * own overflow never cuts off the tooltip. Inside a dialog it measures from the dialog instead, see `frameOrigin`.
  */
 const props = withDefaults(
   defineProps<{
@@ -36,20 +36,44 @@ const spot = ref<{ left: number; top: number } | null>(null)
 const EDGE = 8
 
 /**
+ * Where `fixed` really measures from. Normally the window, but an ancestor with a transform, filter or containment
+ * (a PrimeVue dialog keeps a transform after its open animation) takes the window's place, and a tooltip placed in
+ * window coordinates would land offset by that ancestor's own position.
+ */
+function frameOrigin(): { left: number; top: number } {
+  for (let el = tip.value?.parentElement ?? null; el; el = el.parentElement) {
+    const css = getComputedStyle(el)
+    const frames =
+      css.transform !== 'none' ||
+      css.perspective !== 'none' ||
+      css.filter !== 'none' ||
+      css.backdropFilter !== 'none' ||
+      /paint|layout|strict|content/.test(css.contain) ||
+      /transform|perspective|filter/.test(css.willChange)
+    if (frames) {
+      const box = el.getBoundingClientRect()
+      return { left: box.left + el.clientLeft - el.scrollLeft, top: box.top + el.clientTop - el.scrollTop }
+    }
+  }
+  return { left: 0, top: 0 }
+}
+
+/**
  * Centred over the icon, measured from the window: it floats above every card, so no card's edge cuts it off. Near
  * the window's edge (an icon at the side of a phone screen) it shifts inwards so it stays whole on screen.
  */
 function place() {
   const box = host?.getBoundingClientRect()
   if (!box) return
+  const origin = frameOrigin()
   if (props.side === 'left') {
-    spot.value = { left: box.left - GAP, top: box.top + box.height / 2 }
+    spot.value = { left: box.left - GAP - origin.left, top: box.top + box.height / 2 - origin.top }
     return
   }
   const half = (tip.value?.offsetWidth ?? 0) / 2
   const centre = box.left + box.width / 2
   const left = half ? Math.min(Math.max(centre, EDGE + half), window.innerWidth - EDGE - half) : centre
-  spot.value = { left, top: box.top - GAP }
+  spot.value = { left: left - origin.left, top: box.top - GAP - origin.top }
 }
 
 /**

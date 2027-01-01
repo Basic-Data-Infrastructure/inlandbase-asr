@@ -82,14 +82,28 @@
       },
       "tokens": {
         "title": "Tokens exchanged",
-        "context": "Today"
+        "context": "Today",
+        "periods": {
+          "today": "Today",
+          "week": "7 days",
+          "month": "30 days"
+        },
+        "periodContext": {
+          "today": "Today",
+          "week": "Last 7 days",
+          "month": "Last 30 days"
+        },
+        "periodLabel": "Period"
       },
       "users": {
         "title": "Active users",
         "context": "Unique users today",
         "link": "Activity"
       }
-    }
+    },
+    "reassessments": "Open reassessments",
+    "reassessmentStarted": "Started",
+    "reassessmentsAll": "All open reassessments"
   },
   "requests": {
     "title": "Onboarding requests",
@@ -317,9 +331,11 @@
     "Archived": "Archived",
     "Suspended": "Suspended",
     "Invited": "Invited",
+    "Expired": "Expired",
+    "Revoked": "Revoked",
     "Inactive": "Inactive",
     "Terminated": "Terminated",
-    "Removed": "Removed"
+    "NoAccess": "No access"
   },
   "statusGuide": {
     "title": "Status guide",
@@ -530,7 +546,14 @@
         "identifierRejected": "Identifier rejected",
         "documentViewed": "Document read: {fileName} ({count}x)",
         "unknown": "Activity recorded",
-        "decisionReopened": "Decision reopened"
+        "decisionReopened": "Decision reopened",
+        "reassessmentStarted": "Reassessment started",
+        "reassessmentInterrupted": "Reassessment interrupted",
+        "reassessmentResumed": "Reassessment resumed",
+        "sourceUnreachable": "Source unreachable",
+        "informationRequested": "Information requested",
+        "informationReceived": "Answer received",
+        "reassessmentRefetched": "Data fetched again"
       },
       "reminderType": {
         "activate-account": "Account activation"
@@ -940,8 +963,8 @@
         "title": "Activity"
       },
       "notes": {
-        "title": "Notes",
-        "subtitle": "internal, administrators only"
+        "title": "Internal notes",
+        "subtitle": "only visible to administrators"
       },
       "blocker": {
         "identifierMissing": "No registration number was given.",
@@ -1155,6 +1178,10 @@
       "identifier": "identifier"
     }
   },
+  "appVersions": {
+    "frontend": "Frontend",
+    "backend": "Backend"
+  },
   "appError": {
     "error": {
       "title": "Something went wrong",
@@ -1175,6 +1202,16 @@
       "message": "Ask for a new link. We send it to the same email address.",
       "newLink": "Send me a new link",
       "sent": "A new link has been sent. Check your inbox."
+    },
+    "userInvitationEnded": {
+      "title": "This invitation link no longer works",
+      "message": "Contact the person who invited you."
+    },
+    "noAccess": {
+      "title": "You no longer have access to {participant}",
+      "message": "Contact a participant admin of {participant} if you need access again.",
+      "titleNoName": "You no longer have access to this participant",
+      "messageNoName": "Contact a participant admin of this participant if you need access again."
     }
   },
   "forbidden": {
@@ -1200,7 +1237,8 @@
       "status": "Status",
       "users": "Users",
       "systems": "Systems",
-      "registered": "Registered"
+      "registered": "Registered",
+      "assessed": "Last assessed"
     },
     "viewProfile": "View profile",
     "emptyTitle": "No participants yet",
@@ -1220,7 +1258,8 @@
       "growthBar": "{month}: {count}",
       "new": "New in 30 days",
       "suspended": "Suspended",
-      "noSystems": "No system yet"
+      "noSystems": "No system yet",
+      "openAssessment": "Open reassessment"
     },
     "newTooltip": "Admitted in the last 30 days",
     "loading": "Loading participants…",
@@ -1313,12 +1352,15 @@
     "status": {
       "ACTIVE": "Active",
       "INVITED": "Invited",
+      "EXPIRED": "Expired",
+      "REVOKED": "Revoked",
       "INACTIVE": "Inactive"
     },
     "resultCount": "{count} user | {count} users",
     "kpi": {
       "active": "Active users",
       "invitedCount": "{count} invited",
+      "expiredCount": "{count} expired",
       "inactiveCount": "{count} inactive",
       "invited": "Invitation open",
       "resetPending": "Password reset open",
@@ -1350,6 +1392,8 @@
       "notForInvited": "Invitation not accepted yet",
       "notForInactive": "Account is inactive",
       "noCredentials": "Nothing set up to reset",
+      "externalLogin": "External account: password can't be changed here",
+      "ownAccount": "Your own account",
       "resendInvitation": "Resend invitation",
       "resendInvitationHint": "New link; the old one stops working",
       "revokeAccess": "Revoke access",
@@ -1359,7 +1403,7 @@
     "dialog": {
       "passwordReset": {
         "title": "Force a password reset?",
-        "text": "{name} gets an email with a link to set a new password. All their sessions end, and they cannot sign in until they set it. Once they have, an email confirms it.",
+        "text": "{name} is signed out everywhere and gets an email to set a new password. After that, they can sign in again with the new password.",
         "confirm": "Force reset"
       },
       "credentialsReset": {
@@ -1368,9 +1412,9 @@
         "legend": "Remove",
         "confirm": "Reset"
       },
-      "keeps": "Roles and participants stay the same.",
       "keepsPassword": "Password, roles and participants stay the same.",
       "severalParticipants": "This is one account at {count} participants: {names}.",
+      "wholeAccount": "This applies to the whole account, at every organisation {name} has access to.",
       "notice": "We email {email} about this and record it in the audit log.",
       "cancel": "Cancel",
       "failed": "This did not go through. Nothing changed for {name}. Try again in a moment.",
@@ -1445,6 +1489,8 @@
       "empty": "No activity recorded yet.",
       "by": "By {actor}",
       "motivation": "Motivation: {motivation}",
+      "takesEffect": "Takes effect on {date}",
+      "change": "{field}: {from} → {to}",
       "kind": {
         "suspended": "Participant suspended",
         "reactivated": "Participant reactivated",
@@ -1457,8 +1503,10 @@
         "requestCreated": "Request created",
         "systemCreated": "System registered",
         "systemArchived": "System archived",
+        "terminationScheduled": "Termination scheduled",
         "terminated": "Participation terminated",
-        "terminationCancelled": "Termination cancelled"
+        "terminationCancelled": "Termination cancelled",
+        "profileChanged": "Company details changed"
       },
       "title": "Activity",
       "about": "{label}: {name}"
@@ -1526,6 +1574,7 @@
       "loadFailed": "The users could not be loaded."
     },
     "activeSince": "Active since {date}",
+    "terminatedOn": "Terminated on {date}",
     "actionFailed": "This did not go through. Nothing changed. Try again in a moment.",
     "people": {
       "title": "People",
@@ -1547,7 +1596,7 @@
     },
     "company": {
       "title": "Company details",
-      "tradeName": "Trade name",
+      "tradeName": "Trading name",
       "kind": "Kind"
     },
     "registration": {
@@ -1760,7 +1809,7 @@
           "contactHint": "This is the person who starts the request."
         },
         "contactEmail": "Contact email",
-        "contactNote": "We only use these details to contact the representative if there are questions about the registration.",
+        "contactNote": "We only use these details to contact you if there are questions about the registration.",
         "required": "(required)",
         "requiredError": "This field is required.",
         "lookup": {
@@ -1789,7 +1838,8 @@
           "placeholder": "Search by postcode and house number, or street",
           "empty": "No addresses found",
           "results": "{0} addresses found",
-          "notFound": "Address not found. Fill it in below."
+          "notFound": "Address not found. Fill it in below.",
+          "notPicked": "No address chosen. Pick one from the list or fill it in below."
         }
       },
       "verification": {
@@ -1992,6 +2042,7 @@
         "termsAccepted": "You signed version {version}.",
         "termsAcceptedNoVersion": "You signed the terms.",
         "termsNotAccepted": "Read and sign the terms to submit the application.",
+        "termsChanged": "The terms have changed, sign again.",
         "termsRequired": "Accept the consortium terms to enable submission.",
         "termsModalTitle": "Terms & conditions",
         "termsModalVersion": "Version {version}",
@@ -2092,6 +2143,29 @@
         "revoked": {
           "replaced": "Replaced on {date}",
           "refused": "Refused on {date}"
+        }
+      },
+      "activity": {
+        "title": "Activity",
+        "tradeRegister": {
+          "found": "We found your details in the {register} register",
+          "differentName": "The {register} register has a different name from the one you entered",
+          "differentAddress": "The {register} register has a different address from the one you entered",
+          "differentNameAndAddress": "The {register} register has a different name and address from the ones you entered",
+          "struckOff": "According to the {register} register, your organisation is no longer registered",
+          "struckOffSince": "Since {date}",
+          "notFound": "We could not find your number in the {register} register",
+          "failed": "We could not get your details from the {register} register",
+          "details": "Details from the {register} register"
+        },
+        "VIES": {
+          "found": "Your VAT number is valid according to VIES, the European VAT register",
+          "notFound": "Your VAT number is not valid according to VIES, the European VAT register",
+          "failed": "We could not check your VAT number with VIES, the European VAT register"
+        },
+        "GLEIF": {
+          "found": "We found your LEI at GLEIF, the international register of company numbers",
+          "failed": "We could not get your LEI from GLEIF, the international register of company numbers"
         }
       },
       "viewApplication": "View your application",
@@ -2280,6 +2354,17 @@
           "body": "Registered systems that connect to the register.",
           "cta": "View systems"
         }
+      },
+      "informationRequest": {
+        "answer": "Answer",
+        "modalTitle": "Answer the question",
+        "label": "Your answer",
+        "document": "Add a document",
+        "send": "Send",
+        "cancel": "Cancel",
+        "missing": "Enter an answer.",
+        "sent": "Answer sent",
+        "failed": "Sending did not work. Try again."
       }
     },
     "profile": {
@@ -2432,10 +2517,9 @@
       },
       "terminateModal": {
         "title": "Terminate {name}?",
-        "body": "Termination is final. Its users lose access and its systems are switched off. The users get an email with the reason and the date.",
+        "body": "Termination is final. Its users lose access immediately and its systems are switched off. Its users, contacts and people with an open invitation get an email with the reason and the date.",
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Why is this participant being terminated?",
-        "dateLabel": "Date",
         "typeLabel": "Type {name} to confirm",
         "confirm": "Terminate participation",
         "confirming": "Terminating...",
@@ -2443,7 +2527,8 @@
       },
       "cancelTerminationModal": {
         "title": "Cancel the termination of {name}?",
-        "body": "{name} stays suspended.",
+        "body": "{name} stays suspended. Its users get an email that the termination is cancelled.",
+        "bodyActive": "{name} stays active. Its users get an email that the termination is cancelled.",
         "confirm": "Cancel termination",
         "confirming": "Cancelling...",
         "cancel": "Keep termination"
@@ -2557,7 +2642,7 @@
     },
     "orgChip": {
       "ariaLabel": "Active organisation",
-      "blocked": "Your account at this organisation is blocked."
+      "deactivatedTip": "Your access to this organisation was deactivated."
     },
     "suspendedBanner": {
       "title": "Your participation is suspended",
@@ -2565,7 +2650,7 @@
     },
     "users": {
       "title": "Users",
-      "lead": "People with access to {organisation}",
+      "lead": "Users and invitations of {organisation}",
       "you": "You",
       "columns": {
         "user": "Name",
@@ -2575,8 +2660,7 @@
         "signals": "Signals"
       },
       "emptyTitle": "No other users yet",
-      "emptyAdmin": "Invited colleagues appear here.",
-      "empty": "Colleagues appear here once they have access.",
+      "empty": "Invited colleagues appear here.",
       "unavailableTitle": "Users not available",
       "unavailable": "The users of this participant cannot be shown yet.",
       "actions": {
@@ -2584,27 +2668,39 @@
         "changeOwnRole": "Change my roles",
         "changeRoleHint": "Participant admin, IT responsible or Signatory",
         "deactivate": "Deactivate",
-        "deactivateHint": "User can no longer sign in",
+        "deactivateHint": "Loses access to this participant",
         "resendInvitation": "Resend invitation",
-        "resendInvitationHint": "Edit the name, email and roles",
+        "resendInvitationHint": "Edit the name, email and role",
         "revokeInvitation": "Revoke invitation",
         "revokeInvitationHint": "The invitation link stops working",
+        "inviteAgain": "Invite again",
+        "inviteAgainHint": "Edit the name, email and role",
         "reactivate": "Reactivate",
-        "reactivateHint": "User can sign in again",
+        "reactivateHint": "Gets access again, with their current roles",
+        "byAssociation": "Deactivated by the association",
         "lastAdmin": "Last active participant admin",
-        "self": "Your own account"
+        "self": "Your own account",
+        "suspended": "Not available while your organisation is suspended"
       },
       "deactivated": "Deactivated {date}",
       "deactivatedWithReason": "Deactivated {date}: {reason}",
-      "invitationExpired": "Invitation expired on {date}",
+      "deactivateReason": {
+        "label": "Reason",
+        "placeholder": "For example: left the company",
+        "missing": "Enter a reason"
+      },
       "inviteButton": "Invite user",
       "invite": {
         "title": "Invite user",
         "description": "An invitation email goes to this address.",
+        "resendDescription": "A new invitation email goes to this address. The old link then stops working.",
+        "again": "This person is already invited, send again?",
+        "reactivate": "This person is deactivated, reactivate?",
+        "sendAgain": "Send again",
         "fullName": "Full name",
         "email": "Email address",
         "emailPlaceholder": "name{'@'}company.com",
-        "role": "Roles",
+        "role": "Role",
         "roleHint": {
           "PARTICIPANT_ADMIN": "Manages the participant’s details, users and roles",
           "IT_RESPONSIBLE": "Registers and manages the participant’s systems",
@@ -2619,7 +2715,7 @@
           "emailInvalid": "Enter a valid email address",
           "alreadyUser": "Already a user of {organisation}",
           "alreadyInvited": "Already invited",
-          "roleMissing": "Choose at least one role",
+          "roleMissing": "Choose a role",
           "failed": "The invitation was not sent. Try again."
         }
       },
@@ -2634,7 +2730,11 @@
         "invitedBy": "Invited by",
         "invitedOn": "Invited on",
         "acceptedOn": "Accepted on",
+        "deactivatedBy": "Deactivated by",
         "deactivatedOn": "Deactivated on",
+        "deactivationReason": "Reason",
+        "reactivatedBy": "Reactivated by",
+        "reactivatedOn": "Reactivated on",
         "history": "Activity",
         "noActivity": "No activity yet.",
         "events": {
@@ -2643,21 +2743,26 @@
           "INVITED": "Invited",
           "INVITED_ROLE": "Invited as {role}",
           "ACCEPTED": "Invitation accepted",
+          "EXPIRED": "Invitation expired",
+          "REVOKED": "Invitation revoked",
           "ROLE_CHANGED": "Role changed",
           "ROLE_CHANGED_ROLE": "Role changed to {role}",
           "ROLE_CHANGED_FROM": "Role changed from {previous} to {role}",
           "INVITATION_RESENT": "Invitation sent again",
           "DEACTIVATED": "Deactivated",
-          "REACTIVATED": "Reactivated"
+          "REACTIVATED": "Reactivated",
+          "PASSWORD_RESET": "Password reset forced"
         }
       },
       "confirm": {
         "cancel": "Cancel",
         "changeRole": "{name}’s access changes. They get an email about it.",
         "changeOwnRole": "Your access changes. You get an email about it.",
-        "deactivate": "{name} will no longer be able to sign in.",
+        "deactivate": "{name} loses access to {organisation} within a few minutes and gets an email about it. Only participant admins and signatories see the reason; the email does not include it.",
         "revokeInvitation": "The invitation link for {name} will stop working.",
-        "reactivate": "{name} will be able to sign in again."
+        "reactivate": "{name} gets access to {organisation} again, with their current roles, and gets an email about it.",
+        "roles": "Roles",
+        "roleMissing": "Choose at least one role"
       },
       "notice": {
         "changeRole": "Roles of {name} changed",
@@ -3040,6 +3145,7 @@
   "filters": {
     "activeCount": "{count} active",
     "clearAll": "Clear all",
+    "clearSearch": "Clear search",
     "removeChip": "Remove filter {name}",
     "chip": {
       "kpiName": "Card",
@@ -3072,5 +3178,105 @@
       "participantPlaceholder": "Search participant",
       "noMatch": "Nothing found"
     }
+  },
+  "assessment": {
+    "card": {
+      "title": "Assessments",
+      "start": "Reassess",
+      "startOpen": "A reassessment is already running. Click to open it.",
+      "startFailed": "Could not start the reassessment.",
+      "columns": {
+        "date": "Date",
+        "by": "By",
+        "outcome": "Outcome",
+        "changes": "Changes"
+      },
+      "changes": "None | {n} change | {n} changes",
+      "view": "View",
+      "incomplete": "Decided with incomplete checks: {sources}"
+    },
+    "outcome": {
+      "Admitted": "Admitted",
+      "NoAction": "No action needed",
+      "Suspended": "Suspended",
+      "Reactivated": "Reactivated",
+      "Terminated": "Terminated"
+    },
+    "state": {
+      "Running": "Running",
+      "Interrupted": "Interrupted",
+      "Open": "Open",
+      "InfoRequested": "Information requested",
+      "InfoAnswered": "Answer received"
+    },
+    "head": {
+      "started": "Reassessment started {date}",
+      "title": "Reassessment: {name}"
+    },
+    "baseline": {
+      "Admission": "Compared with the admission of {date}",
+      "Reassessment": "Compared with the assessment of {date}"
+    },
+    "changed": "Changed",
+    "was": "Was: {value}",
+    "source": "{source}, {date}",
+    "override": "Overridden by {by} · “{reason}”",
+    "progress": {
+      "resume": "Resume"
+    },
+    "decision": {
+      "noAction": "No action needed",
+      "requestInfo": "Request information from participant",
+      "reactivate": "Reactivate",
+      "suspend": "Suspend"
+    },
+    "modal": {
+      "noAction": {
+        "title": "No action needed",
+        "text": "The assessment of {name} is closed. Status and access stay the same.",
+        "confirm": "Close",
+        "noteLabel": "Reason",
+        "textSuspended": "The assessment of {name} is closed. The participant stays suspended."
+      },
+      "requestInfo": {
+        "title": "Request information from participant",
+        "text": "{name} sees this text on their home page and gets an email.",
+        "confirm": "Send",
+        "noteLabel": "What do you need?",
+        "to": "To: {name}",
+        "needsDocument": "The participant must send a document"
+      },
+      "newData": "The new register data goes to the participant’s page."
+    },
+    "banner": {
+      "infoRequested": "Information requested from participant",
+      "line": "By {actor} on {date} · “{text}”",
+      "infoAnswered": "Participant answered",
+      "incomplete": "Decided with incomplete checks: no answer from {sources}."
+    },
+    "toast": {
+      "closed": "Assessment of {name} closed",
+      "infoRequested": "Question sent to {name}"
+    },
+    "title": "Reassessment",
+    "breadcrumb": "Reassessment {date}",
+    "summary": {
+      "running": "Running checks",
+      "runningLine": "{sources} are queried again.",
+      "interrupted": "Checks interrupted",
+      "interruptedLine": "Not every source was queried. Resume to fetch the rest.",
+      "fails": "Does not pass",
+      "sourceFailed": "Not every source answered",
+      "noChanges": "No changes",
+      "changes": "{n} change | {n} changes",
+      "changesLine": "See {fields}.",
+      "failedLine": "Does not pass: {fields}.",
+      "expiredLine": "Expired: {fields}.",
+      "missingLine": "Missing: {fields}."
+    },
+    "message": {
+      "by": "{actor}, {date}"
+    },
+    "new": "New"
   }
 }

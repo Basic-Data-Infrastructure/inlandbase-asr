@@ -158,6 +158,12 @@
   --color-flag-de-gold: #ffce00;
   --color-flag-black: #000000;
 
+  /* A pause that can be undone (Suspend in a menu): the hue of the German
+     gold (#ffce00), darkened to the readability of the Geschorst chip (4.1:1 on white, 3.8:1 on its soft while
+     hovered; the chip is 4.2:1). */
+  --color-caution: #9a7a00;
+  --color-caution-soft: #fff8d6;
+
   /* Geometry and type contract from the design export (COMP-786/787). Named
      radii, size-valued type scale, mono scale and leading/tracking — the
      counterpart the design has always had but src/ did not, so 36 of 39 .vue
@@ -267,6 +273,13 @@
   --container-system-detail: 56rem;
   /* At this main-pane width, a three-fifths card has about 39rem left for the task table after gutters and padding. */
   --container-dashboard-split: 76rem;
+  /* `@max-data-card-pill/data-card:`: below this a data card's status is its icon only, its word on hover, so a long
+     number (an LEI) keeps one line beside it. Below the second width that card's label column narrows as well. */
+  --container-data-card-pill: 30.5rem;
+  --container-data-card-label: 25.5rem;
+  /* `@participant-split:`: participant details puts its documents beside the rest from this width; narrower, neither
+     column has room to give and the splitter could not move, so they stack. */
+  --container-participant-split: 76rem;
   /* The task table can keep all six columns readable down to this width. */
   --container-dashboard-table: 38rem;
   /* Keep the register figures together while three cards have room for their labels and links. */
@@ -290,10 +303,12 @@
   /* A label column beside its value, as `grid-cols-(--field-grid-…)`: the request review's rows (company details and
      the register's data in the steps), and the fields of one piece of evidence. Both are the same role at two widths
      today; they stay apart until a design decision unifies them. */
-  --field-grid-review: 170px 1fr;
+  --field-grid-review: 9.5rem minmax(0, 1fr);
   --field-grid-evidence: 180px 1fr;
   /* The same label column in a narrow card: a participant's details and people, side by side on one page. */
   --field-grid-compact: 6.75rem minmax(0, 1fr);
+  /* A narrow card of numbers with a status (EUID, LEI, VAT): short labels, so the number keeps one line. */
+  --field-grid-numbers: 6rem minmax(0, 1fr);
   /* Below the desktop breakpoint: the label column only as wide as its longest label (up to 8rem), so the values get the room. */
   --field-grid-phone: fit-content(8rem) minmax(0, 1fr);
   /* Where a cut-off line starts to fade (as `mask-r-from-(--fade-tail)`): only its last 1.25rem, so a line that fits stays whole. */
@@ -332,16 +347,18 @@
 
   /* The participants list's columns: organisation, signals, location (flag and city), status, users, systems, registered,
      row menu (suspend or reactivate). Same table style as the request list; no checkbox, since the list has no bulk actions. */
-  --participant-list-cols: minmax(0, 2.2fr) 68px minmax(0, 1.4fr) minmax(0, 0.9fr) 5.5rem 5.5rem minmax(8.5rem, 0.9fr) 40px;
+  --participant-list-cols: minmax(0, 2.2fr) 76px minmax(0, 1.4fr) minmax(0, 0.9fr) 5.5rem 5.5rem minmax(8.5rem, 0.9fr) minmax(8.5rem, 0.9fr) 40px;
   /* Narrow, the location is only its flag (the city on hover), as the request list's country column, so the
      organisation keeps its name. */
-  --participant-list-cols-narrow: minmax(0, 1fr) 4.5rem 4rem 6.5rem 5.5rem 5.5rem 7.5rem 40px;
+  --participant-list-cols-narrow: minmax(0, 1fr) 4.5rem 4rem 6.5rem 5.5rem 5.5rem 7.5rem 7.5rem 40px;
 
   /* Participant details: people, systems, company, registration and activity left, documents right, a splitter between.
      The page sets the left share inline as the admin drags; this is its default. */
-  --participant-detail-columns: minmax(47rem, 66%) 1.5rem minmax(22rem, 1fr);
+  --participant-detail-columns: minmax(47rem, 63%) 1.5rem minmax(24rem, 1fr);
   /* A participant's systems on its detail page: system, type, status, valid from, last activity, ⋮. */
-  --participant-system-cols: minmax(9rem, 1.6fr) minmax(7.5rem, 1fr) 6.75rem 6rem minmax(6.5rem, 0.9fr) 2rem;
+  --participant-system-cols: minmax(8.5rem, 1.6fr) minmax(9.5rem, 1fr) 6.75rem 6rem minmax(6.5rem, 0.9fr) 2rem;
+  /* A participant's assessments: date, by whom, outcome, changes and the link that opens it. */
+  --participant-assessment-cols: minmax(7rem, 0.8fr) minmax(8rem, 1.4fr) minmax(9rem, 1.2fr) minmax(6.5rem, 0.8fr);
   /* My systems: identity, status, validity dates and the ⋮ menu. Narrow, hide the dates. */
   --my-system-cols: minmax(0, 1fr) 6rem 6.5rem 6.5rem 2rem;
   --my-system-cols-narrow: minmax(0, 1fr) 5.5rem var(--control-h-lg);
@@ -364,13 +381,14 @@
   /* The participant portal's users page, for a participant admin: user (name and email), signals (the admin users
      page's marks), role, status, joined, and the ⋮ menu. Joined fits "Uitgenodigd 14 nov 2026". Same table style as the admin users page. */
   --org-user-cols: minmax(0, 1.6fr) 4rem minmax(0, 1.3fr) 8rem 11rem 2.5rem;
-  /* The same page for every other role: no status column and no menu, as they see only active users and act on none. */
+  /* The same page for every other role: no signals (they never see inactive users) and no menu, as they act on nobody. */
+  --org-user-cols-member: minmax(0, 1.6fr) minmax(0, 1.3fr) 8rem 11rem;
   /* A participant's people on its admin detail page: person (name and email), roles, status, last sign-in, ⋮. */
   --participant-people-cols: minmax(0, 1.6fr) minmax(0, 1.3fr) 8rem minmax(0, 1fr) 2rem;
-  --org-user-cols-member: minmax(0, 1.6fr) minmax(0, 1.4fr) 11rem;
 
   /* Compact tables on the admin dashboard and the register activity drill-down. */
   --dashboard-task-cols: minmax(0, 1fr) 5.25rem 2.25rem 7.5rem 5.5rem 4.5rem;
+  --dashboard-reassessment-cols: minmax(0, 1fr) 5rem 11rem 8rem;
   --dashboard-reminder-cols: minmax(0, 1fr) 5.5rem;
   --dashboard-activity-cols: 2rem minmax(0, 1fr) 5rem;
   --register-activity-cols: 4rem minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
