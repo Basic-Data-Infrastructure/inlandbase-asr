@@ -1507,7 +1507,7 @@
     "/v1/onboarding/ctn-be/{requestId}": {
       "put": {
         "summary": "Edit an onboarding request (requestor, CTN BE)",
-        "description": "Requestor edit of CTN's Belgian onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side and duplicate-guarded against other open\nrequests — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
+        "description": "Requestor edit of CTN's Belgian onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side, and allowed when another open request\nholds it — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
         "tags": [
           "CTN Onboarding (BE)"
         ],
@@ -1550,7 +1550,7 @@
             "description": "No onboarding request with that id."
           },
           "409": {
-            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, an edited identifier already held by a participant, or an edited identifier that collides with another open request."
+            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, or an edited identifier already held by a participant."
           }
         },
         "security": [
@@ -1605,7 +1605,7 @@
     "/v1/onboarding/ctn-de/{requestId}": {
       "put": {
         "summary": "Edit an onboarding request (requestor, CTN DE)",
-        "description": "Requestor edit of CTN's German onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side and duplicate-guarded against other open\nrequests — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
+        "description": "Requestor edit of CTN's German onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side, and allowed when another open request\nholds it — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
         "tags": [
           "CTN Onboarding (DE)"
         ],
@@ -1648,7 +1648,7 @@
             "description": "No onboarding request with that id."
           },
           "409": {
-            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, an edited identifier already held by a participant, or an edited identifier that collides with another open request."
+            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, or an edited identifier already held by a participant."
           }
         },
         "security": [
@@ -1703,7 +1703,7 @@
     "/v1/onboarding/ctn-nl/{requestId}": {
       "put": {
         "summary": "Edit an onboarding request (requestor, CTN NL)",
-        "description": "Requestor edit of CTN's Dutch onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side and duplicate-guarded against other open\nrequests — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
+        "description": "Requestor edit of CTN's Dutch onboarding request: updates the editable subset of the caller's own request. The\nbusiness register identifier (in the national format) is changeable while the request\nis Created or InProgress — re-minted server-side, and allowed when another open request\nholds it — and frozen once submitted; the remaining fields stay editable while Created,\nInProgress or SentBack. This is a data update: status is not touched.",
         "tags": [
           "CTN Onboarding (NL)"
         ],
@@ -1746,7 +1746,7 @@
             "description": "No onboarding request with that id."
           },
           "409": {
-            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, an edited identifier already held by a participant, or an edited identifier that collides with another open request."
+            "description": "Identifier change on a request past Created/InProgress, request not in an editable state, or an edited identifier already held by a participant."
           }
         },
         "security": [

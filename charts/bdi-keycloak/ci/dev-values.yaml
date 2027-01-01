@@ -3,7 +3,7 @@ namespace: keycloak-dev
 domainLabel: dev.preview
 keyVaultPrefix: devenv
 image:
-  tag: 26.8.2-1.0.0-SNAPSHOT-dev
+  tag: 26.8.3-1.0.0-SNAPSHOT-dev
 database:
   name: keycloak_dev
 certificate:

@@ -1,0 +1,72 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- if eq .Values.exposure "gateway" }}
+{{- fail "networkPolicy.enabled is not supported with exposure gateway: the policy admits the ingress-nginx controllers, so it would shut the Gateway out" }}
+{{- end }}
+{{- $asr := required "networkPolicy.asrNamespace is required when networkPolicy.enabled is true: the namespace of this environment's ASR backend and portals" .Values.networkPolicy.asrNamespace }}
+# Who may connect to Keycloak. HTTP (8080) only from:
+#   - the ingress controllers in ingressNamespaces (public and internal), the only path from
+#     outside the cluster; the portals reach Keycloak through the public one, by the public host;
+#   - this environment's ASR backend, which calls the admin API in-cluster, and both portal BFFs;
+#   - the chart's own smoke Job and keycloak-master-users Job, which call Keycloak on its Service.
+# Keycloak's cache cluster (JGroups, 7800, and its failure detection, 57800) only from the
+# processes that join it: Keycloak's own pods, and the two that start a Keycloak runtime next to
+# the running server, the keycloak-master-users Job (kc.sh bootstrap-admin) and the release
+# tooling's throwaway admin pod (label keycloak-admin-mint). The chart sets no cache options, so
+# Keycloak runs its default, the clustered ispn cache on the jdbc-ping stack: a joiner finds the
+# server in the database and then connects to it on these ports; refused, its join stalls until it
+# times out.
+# The management port (9000) gets no rule, so no pod reaches it. The kubelet's probes come from
+# the node, which the CNI admits whatever the policy says.
+# `kubernetes.io/metadata.name` is the label Kubernetes puts on every namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: keycloak
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "bdi-keycloak.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: keycloak
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        {{- range .Values.networkPolicy.ingressNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+              app.kubernetes.io/component: controller
+        {{- end }}
+        {{- range list "ctn-asr-api" "asr-frontend" "asr-admin-portal" }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $asr }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ . }}
+        {{- end }}
+        {{- range list "keycloak-smoke" "keycloak-master-users" }}
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ . }}
+        {{- end }}
+      ports:
+        - protocol: TCP
+          port: 8080
+    - from:
+        {{- range list "keycloak" "keycloak-master-users" "keycloak-admin-mint" }}
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ . }}
+        {{- end }}
+      ports:
+        - protocol: TCP
+          port: 7800
+        - protocol: TCP
+          port: 57800
+{{- end }}

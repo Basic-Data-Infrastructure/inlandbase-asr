@@ -3,7 +3,9 @@
 # render-deployable-doc.sh — Render Deployable Components & SBOM Catalog to PDF
 # ==============================================================================
 # Compiles the Markdown source at inlandbase/docs/arc42/07-deployment/asr-deployable-components-and-sbom.md
-# into dist/bdi-asr-deployable-components-and-sbom.pdf using Marp CLI.
+# into dist/bdi-asr-deployable-components-and-sbom.pdf using Marp CLI. The catalog is Inlandbase's document and
+# lives in inlandbase-infra: it is read from the inlandbase-infra checkout next to the repository this script
+# sits in, or wherever INLANDBASE_INFRA_DIR points, unless --input names it. --sync rewrites the file it reads.
 #
 # Before rendering, checks the SBOM checksums in dist/sbom/manifest.json (needs jq). On a draft, mismatches,
 # a missing artifact or manifest, and an absent jq only log a warning and rendering proceeds. On a clean
@@ -17,11 +19,15 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+# The checkout whose version and dist/sbom this render attests: the one this script sits in, unless
+# SBOM_REPO_ROOT names another (see generate-sbom.sh).
+REPO_ROOT="$(cd "${SBOM_REPO_ROOT:-${SCRIPT_DIR}/..}" && pwd)"
 # shellcheck source=scripts/sbom-version.sh
 source "${SCRIPT_DIR}/sbom-version.sh"
 
-SOURCE_MD="${REPO_ROOT}/inlandbase/docs/arc42/07-deployment/asr-deployable-components-and-sbom.md"
+CATALOG_PATH="inlandbase/docs/arc42/07-deployment/asr-deployable-components-and-sbom.md"
+# Next to this script's own repository, not next to the checkout SBOM_REPO_ROOT describes, which may be anywhere.
+SOURCE_MD="${INLANDBASE_INFRA_DIR:-$(cd "${SCRIPT_DIR}/../.." && pwd)/inlandbase-infra}/${CATALOG_PATH}"
 OUTPUT_FILE="${REPO_ROOT}/dist/bdi-asr-deployable-components-and-sbom.pdf"
 FORMAT="pdf"
 SKIP_VERIFY=false
@@ -51,7 +57,8 @@ Usage: $(basename "$0") [OPTIONS]
 Renders the deployable components and SBOM catalog document to PDF or HTML.
 
 Options:
-  -i, --input <FILE>    Markdown source file (default: inlandbase/docs/arc42/07-deployment/asr-deployable-components-and-sbom.md)
+  -i, --input <FILE>    Markdown source file (default: ${CATALOG_PATH} in the inlandbase-infra
+                        checkout at \${INLANDBASE_INFRA_DIR}, else next to this script's repository)
   -o, --output <FILE>   Output path for compiled document (default: dist/bdi-asr-deployable-components-and-sbom.pdf)
       --pdf             Compile to PDF format (default)
       --html            Compile to standalone HTML format
@@ -115,6 +122,8 @@ done
 
 if [[ ! -f "${SOURCE_MD}" ]]; then
     log_error "Source markdown file not found: ${SOURCE_MD}"
+    log_error "The catalog lives in inlandbase-infra (${CATALOG_PATH}): check it out next to this repository,"
+    log_error "set INLANDBASE_INFRA_DIR to its checkout, or name the file with --input."
     exit 1
 fi
 

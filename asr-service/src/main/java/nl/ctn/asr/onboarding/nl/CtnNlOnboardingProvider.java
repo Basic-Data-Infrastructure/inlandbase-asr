@@ -120,7 +120,7 @@ public class CtnNlOnboardingProvider extends CtnCountryOnboardingProvider {
     /// Edits the caller's own CTN NL onboarding request. A supplied KvK number is re-minted and applied while the
     /// request is Created or InProgress.
     ///
-    /// @apiNote The ownership, editable-state and duplicate guards run core-side behind [OnboardingEditor].
+    /// @apiNote The ownership and editable-state guards run core-side behind [OnboardingEditor].
     /// @return 204 No Content
     @PUT
     @Path("{requestId}")

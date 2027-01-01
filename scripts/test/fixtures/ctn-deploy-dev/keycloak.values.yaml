@@ -1,0 +1,4 @@
+# Fixture for scripts/test/sbom-version.bats: the shape of ctn-deploy/envs/dev/keycloak.values.yaml,
+# which the split moved to inlandbase-infra. The digest is invented.
+image:
+  digest: sha256:1111111111111111111111111111111111111111111111111111111111111111

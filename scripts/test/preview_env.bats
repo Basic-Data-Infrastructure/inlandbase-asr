@@ -48,8 +48,8 @@ kubectl_namespaces() {
   [[ "$output" == *"-f asr-service/pom.xml clean package"*"-Dquarkus.container-image.tag=1.0.0-SNAPSHOT -D"* ]]
   [[ "$output" == *"-f asr-participant-portal/pom.xml clean package"*"-Dquarkus.container-image.tag=1.0.0-SNAPSHOT -D"* ]]
   [[ "$output" == *"-f asr-admin-portal/pom.xml clean package"*"-Dquarkus.container-image.tag=1.0.0-SNAPSHOT -D"* ]]
-  [[ "$output" == *"image tag   1.0.0-SNAPSHOT (Keycloak bdi/keycloak:26.8.2-1.0.0-SNAPSHOT)"* ]]
-  [[ "$output" == *"--image bdi/keycloak:26.8.2-1.0.0-SNAPSHOT keycloak/docker"* ]]
+  [[ "$output" == *"image tag   1.0.0-SNAPSHOT (Keycloak bdi/keycloak:26.8.3-1.0.0-SNAPSHOT)"* ]]
+  [[ "$output" == *"--image bdi/keycloak:26.8.3-1.0.0-SNAPSHOT keycloak/docker"* ]]
   # ACR's dependency scanner rejects FROM --platform: it builds from the stripped copy.
   [[ "$output" == *"--file keycloak/docker/Dockerfile.acr "* ]]
   # The schema is migrated by the backend image's initContainer; no separate migrations image.
@@ -68,7 +68,7 @@ kubectl_namespaces() {
   [[ "$output" == *"namespaces  asr-tst keycloak-tst mailpit-tst"* ]]
   [[ "$output" == *"https://asr.tst.preview.inlandbase.com https://id.tst.preview.inlandbase.com https://mail.tst.preview.inlandbase.com"* ]]
   [[ "$output" == *"databases   asr_tst keycloak_tst"* ]]
-  [[ "$output" == *"image tag   1.0.0-SNAPSHOT (Keycloak bdi/keycloak:26.8.2-1.0.0-SNAPSHOT)"* ]]
+  [[ "$output" == *"image tag   1.0.0-SNAPSHOT (Keycloak bdi/keycloak:26.8.3-1.0.0-SNAPSHOT)"* ]]
   [[ "$output" != *"1.0.0-SNAPSHOT-"* ]]
   [[ "$output" != *"//asr.preview.inlandbase.com"* ]]
   [[ "$output" != *"//id.preview.inlandbase.com"* ]]
@@ -107,18 +107,18 @@ kubectl_namespaces() {
     [ "$status" -eq 2 ]
     run "$REPO_ROOT/release.sh" --env "$e" reset --dry-run --db-only
     [ "$status" -eq 0 ]
-    [[ "$output" == *"image tag   1.0.0-SNAPSHOT (Keycloak bdi/keycloak:26.8.2-1.0.0-SNAPSHOT)"* ]]
+    [[ "$output" == *"image tag   1.0.0-SNAPSHOT (Keycloak bdi/keycloak:26.8.3-1.0.0-SNAPSHOT)"* ]]
   done
   for e in dev; do
     : >"$STUB_LOG"
     run "$REPO_ROOT/release.sh" --env "$e" deploy --no-version --dry-run --keycloak
     [ "$status" -eq 0 ]
     [[ "$output" == *"Environment $e"* ]]
-    [[ "$output" == *"image tag   1.0.0-SNAPSHOT (Keycloak bdi/keycloak:26.8.2-1.0.0-SNAPSHOT)"* ]]
+    [[ "$output" == *"image tag   1.0.0-SNAPSHOT (Keycloak bdi/keycloak:26.8.3-1.0.0-SNAPSHOT)"* ]]
     [[ "$output" == *"-f asr-service/pom.xml clean package"*"-Dquarkus.container-image.tag=1.0.0-SNAPSHOT -D"* ]]
     [[ "$output" == *"-f asr-participant-portal/pom.xml clean package"*"-Dquarkus.container-image.tag=1.0.0-SNAPSHOT -D"* ]]
     [[ "$output" == *"-f asr-admin-portal/pom.xml clean package"*"-Dquarkus.container-image.tag=1.0.0-SNAPSHOT -D"* ]]
-    [[ "$output" == *"--image bdi/keycloak:26.8.2-1.0.0-SNAPSHOT keycloak/docker"* ]]
+    [[ "$output" == *"--image bdi/keycloak:26.8.3-1.0.0-SNAPSHOT keycloak/docker"* ]]
     [[ "$output" != *"1.0.0-SNAPSHOT-"* ]]
   done
 }

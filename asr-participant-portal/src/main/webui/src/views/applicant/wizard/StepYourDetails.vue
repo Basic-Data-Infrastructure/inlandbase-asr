@@ -643,7 +643,7 @@ function onIdFieldInput(field: IdFieldConfig): void {
         </FormField>
 
         <!-- The register identifier, one field: the country's national-format
-             input(s) until submit, re-minted and duplicate-guarded server-side
+             input(s) until submit, re-minted server-side
              (D3/COMP-287); read-only from submit onward. -->
         <!-- With several parts (Germany), each part is a field of its own in the form's grid: the register number
              sits next to the name, the type and court on the row below (see gridIdFields). -->

@@ -107,8 +107,7 @@ public class CtnBeOnboardingProvider extends CtnCountryOnboardingProvider {
     }
 
     /// Edits the caller's own CTN BE onboarding request. The enterprise number, when supplied, is re-minted and applied
-    /// while Created or InProgress only; ownership, editable-state and duplicate guards live core-side behind
-    /// [OnboardingEditor].
+    /// while Created or InProgress only; ownership and editable-state guards live core-side behind [OnboardingEditor].
     ///
     /// @param requestId the onboarding request's UUID
     /// @param request   validated BE edit payload

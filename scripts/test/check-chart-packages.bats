@@ -30,7 +30,7 @@ EOF
   P="$BATS_TEST_TMPDIR/packages"
   mkdir -p "$P"
   package bdi-asr 'imageTag: ""\nimages:\n  api: ""\n'
-  package bdi-keycloak 'image:\n  repository: ghcr.io/bdinetwork/bdi-keycloak\n  tag: 26.8.2-1.3.0\n'
+  package bdi-keycloak 'image:\n  repository: ghcr.io/bdinetwork/bdi-keycloak\n  tag: 26.8.3-1.3.0\n'
   export STUB_HELM_EXIT=1 STUB_HELM_STDERR='Error: images.api is empty: set it'
 }
 
@@ -55,7 +55,7 @@ check() { # args...
 }
 
 @test "a SNAPSHOT in any file of a package is a finding naming the chart, file and line" {
-  package bdi-keycloak 'image:\n  tag: 26.8.2-1.0.0-SNAPSHOT\n'
+  package bdi-keycloak 'image:\n  tag: 26.8.3-1.0.0-SNAPSHOT\n'
   check --needs-images bdi-asr "$P"
   [ "$status" -eq 1 ]
   [[ "$output" == *"bdi-keycloak: values.yaml:2:"*"SNAPSHOT"* ]]

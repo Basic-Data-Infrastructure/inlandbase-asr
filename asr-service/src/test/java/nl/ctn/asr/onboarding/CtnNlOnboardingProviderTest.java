@@ -445,18 +445,21 @@ class CtnNlOnboardingProviderTest {
                 .statusCode(401);
     }
 
-    /// Duplicate-guard on edit: re-minting a Draft request's identifier to one already held by another OPEN request is
-    /// refused (409, DuplicateOnboardingRequestException mapping).
+    /// Duplicate open requests are allowed on edit as at intake: re-minting a Created request's identifier to one
+    /// another open request holds answers 204 and stores the new identifier.
     @Test
     @Tag("requires-database")
     @TestSecurity(user = "owner-nl4", roles = Roles.REQUESTOR)
-    void edit_identifierCollidingWithOtherOpenRequest_returns409() {
+    void edit_identifierHeldByOtherOpenRequest_returns204() {
         seed("72745673", Status.NeedsReview, UUID.randomUUID());
         var requestId = seed("72845678", Status.Created, syntheticSub("owner-nl4"));
 
         var body = editPayload();
         body.put("kvkNumber", "72745673");
-        given().contentType(ContentType.JSON).body(body).when().put(PATH + "/" + requestId).then().statusCode(409);
+        given().contentType(ContentType.JSON).body(body).when().put(PATH + "/" + requestId).then().statusCode(204);
+
+        assertThat(reload(requestId).legalEntityIdentifiersViaJoin()).singleElement()
+                .extracting(identifier -> identifier.identifierUri.value()).isEqualTo("72745673");
     }
 
     /// The edit DTO carries the same cap: a legalName over 127 characters is rejected on PUT too.

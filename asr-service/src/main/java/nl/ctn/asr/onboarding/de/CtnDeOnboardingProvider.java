@@ -182,8 +182,8 @@ public class CtnDeOnboardingProvider extends CtnCountryOnboardingProvider {
     }
 
     /// Edits the caller's own CTN DE onboarding request. A supplied register court, type and number group is re-minted
-    /// into the EUID and applied while the request is Created or InProgress; the ownership, editable-state and duplicate
-    /// guards run core-side behind [OnboardingEditor].
+    /// into the EUID and applied while the request is Created or InProgress; the ownership and editable-state guards run
+    /// core-side behind [OnboardingEditor].
     ///
     /// @return 204 No Content
     @PUT

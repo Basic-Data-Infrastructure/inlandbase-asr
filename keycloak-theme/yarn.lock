@@ -171,10 +171,10 @@
     "@babel/helper-string-parser" "^7.29.14"
     "@babel/helper-validator-identifier" "^7.29.7"
 
-"@basic-data-infrastructure/core-ui@1.0.4-rc.2":
-  version "1.0.4-rc.2"
-  resolved "https://npm.pkg.github.com/download/@basic-data-infrastructure/core-ui/1.0.4-rc.2/314d8b020c9f0d9f11a03f26b203df0994705958#314d8b020c9f0d9f11a03f26b203df0994705958"
-  integrity sha512-VUS9mfDq5uILwBcJ5LIg0s77PLMvN2lpHDjSAckT/OOPjiYpqrA4OKHovdGiShjzSMhboIDYSrwmamQjY32JTQ==
+"@basic-data-infrastructure/core-ui@1.0.5-rc.1":
+  version "1.0.5-rc.1"
+  resolved "https://npm.pkg.github.com/download/@basic-data-infrastructure/core-ui/1.0.5-rc.1/9b0cf1186120d8d894f8f4dd199f9dd184f0ee0b#9b0cf1186120d8d894f8f4dd199f9dd184f0ee0b"
+  integrity sha512-aXSQNtxkfcsxN65xPNr8AXOyBWRqtVNv5Ay45EXw5DHftuBHinBJGwXbI/+IdUmhJhLAdf/kGvNe11L8/csc7Q==
 
 "@csstools/color-helpers@^5.1.0":
   version "5.1.0"

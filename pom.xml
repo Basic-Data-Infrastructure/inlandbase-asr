@@ -71,7 +71,7 @@
     <!-- The ONE Keycloak version: passed to the image build as KC_VERSION. The DevServices pins
          (quarkus.keycloak.devservices.image-name) repeat it as a literal; KeycloakVersionPinTest
          fails when they drift. Image is tagged bdi/keycloak:${keycloak.version}-${revision}. -->
-    <keycloak.version>26.8.2</keycloak.version>
+    <keycloak.version>26.8.3</keycloak.version>
     <exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
   </properties>
 

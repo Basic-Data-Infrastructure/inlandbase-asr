@@ -5,6 +5,7 @@ e0eaddebd677c08aa092b2da2264d86ac4fc34eed112b9fac2945b3f00c1e9b1  k8s/v1.31.0-st
 3e3008f66a5f68cee3984485ac1892dbedc7f072b3a87064116bab294874e99e  k8s/v1.31.0-standalone-strict/deployment-apps-v1.json
 4e0f63ad84c2bf22565e489d1f4b885ddaa9f6bf7cff1ddd562553760afe4d79  k8s/v1.31.0-standalone-strict/ingress-networking-v1.json
 a3b49bb1f77a0f93b159e828cf01c411a41a249323592ca0a7789f11b725b341  k8s/v1.31.0-standalone-strict/job-batch-v1.json
+68f66caa6cb28841e7ab6b2b1cf5ac56085d50730a3813e538dd9204529b5b04  k8s/v1.31.0-standalone-strict/networkpolicy-networking-v1.json
 dfe8fb03b1642f985b57b12edd1727b6867c13ed4b6761ef81bdd51b1d236711  k8s/v1.31.0-standalone-strict/role-rbac-v1.json
 87ab620d0adddcd2803b92357fce2854af752326df8c5408a7588aae98b3031d  k8s/v1.31.0-standalone-strict/rolebinding-rbac-v1.json
 f489d6102675238b913898caf6fef6f472403950fc9e5895ef718f3c4f1c4351  k8s/v1.31.0-standalone-strict/service-v1.json

@@ -6,6 +6,11 @@
 # Usage:
 #   KEYCLOAK_URL=https://id.preview.inlandbase.com KC_ADMIN_TOKEN=<master admin access token> \
 #     scripts/keycloak/remove-external-claims-scope.sh [--check | --apply]
+#   KEYCLOAK_URL is Keycloak's admin address, the one the admin API and the master-realm token
+#   both use: the environment's public host (https://id.<env domain>) while it still serves the
+#   admin console, its internal host (https://<adminConsole.internalHost> from the environment's
+#   bdi-keycloak values), reachable only over the VPN, once adminConsole.onPublicHost is false
+#   there. Take KC_ADMIN_TOKEN from the same address.
 #
 #   --check   (default) write nothing; report whether the scope is PRESENT or absent. Exit 3 while
 #             the scope is present, exit 0 once it is absent.
@@ -30,7 +35,7 @@ case "${1:-}" in
   --apply) apply=true ;;
   *) echo "usage: $0 [--check | --apply]" >&2; exit 2 ;;
 esac
-: "${KEYCLOAK_URL:?set KEYCLOAK_URL to the Keycloak base URL, e.g. https://id.preview.inlandbase.com}"
+: "${KEYCLOAK_URL:?set KEYCLOAK_URL to Keycloak's admin address: the public host, e.g. https://id.preview.inlandbase.com, or over the VPN the internal host once the environment's adminConsole.onPublicHost is false}"
 : "${KC_ADMIN_TOKEN:?set KC_ADMIN_TOKEN to a master-realm admin access token}"
 base="${KEYCLOAK_URL%/}"
 

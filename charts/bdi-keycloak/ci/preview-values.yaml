@@ -3,6 +3,6 @@ namespace: keycloak
 domainLabel: preview
 keyVaultPrefix: dev
 image:
-  tag: 26.8.2-1.0.0-SNAPSHOT
+  tag: 26.8.3-1.0.0-SNAPSHOT
 database:
   name: keycloak

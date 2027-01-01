@@ -49,6 +49,32 @@
 #   - an extraEnv entry that reuses a name the chart sets (KC_DB_URL; KC_LOG_LEVEL while logLevel is
 #     set) fails the render, naming the variable and the keycloak container;
 #   - no environment-specific name (adminRealmUsers, anneke) is in templates/ or values.yaml;
+#   - the admin route's host, class and source range, the trusted proxies and the ASR namespace
+#     default to empty, and templates/ and values.yaml hold no IP address or CIDR but the
+#     refusing Ingress's 0.0.0.0/0, so an environment's internal names arrive only as its values;
+#   - with every admin-route, NetworkPolicy and trusted-proxy switch off (every ci and deployed
+#     values file), none of their objects, variables or pod labels renders;
+#   - adminConsole.onPublicHost false: on the public host, /admin and /realms/master, their
+#     `;`-suffixed forms included, reach an Ingress that refuses every address, while the realms'
+#     login, token, JWKS, account and resource paths still reach the keycloak Ingress, as ingress-
+#     nginx's longest-match routing picks them (route);
+#   - adminConsole.internalIngress true: an Ingress on the internal class and private host serves
+#     the admin console's paths to the VPN pool only, KC_HOSTNAME_ADMIN names that host and
+#     KC_HOSTNAME is unchanged; without internalHost, internalClassName or internalSourceRange the
+#     render fails, naming it; the master-users Job sets the master realm's frontendUrl to that
+#     host, so the admin console's sign-in (form action, redirects, tokens) stays on it, and
+#     without the internal route the Job does not touch frontendUrl;
+#   - proxyTrustedAddresses renders KC_PROXY_TRUSTED_ADDRESSES;
+#   - adminConsole.onPublicHost false without internalIngress fails the render;
+#   - networkPolicy.enabled, for every environment: Keycloak's port 8080 admits exactly the ingress
+#     controllers of ingressNamespaces, the ASR backend and both portal BFFs (each found as a
+#     Deployment in bdi-asr's render of that environment) and the chart's smoke and master-users
+#     Jobs; its cache-cluster ports 7800 and 57800 exactly Keycloak, the master-users Job and
+#     release.sh's admin pod, each carrying the label the policy selects; no pod reaches port 9000;
+#     without asrNamespace the render fails, naming it;
+#   - adminConsole.onPublicHost false and networkPolicy.enabled each fail the render with exposure
+#     gateway, which neither supports yet;
+#   - every switch on passes the pull-policy, securityContext and read-only-write checks;
 #   - Chart.yaml's version equals the unit part of values.yaml's image.tag (<upstream>-<unit>),
 #     and satisfies charts/bdi-asr/Chart.yaml's requires.keycloak range, compared by a semver_cmp
 #     that orders a table of versions as SemVer 2.0.0 does (check_semver_cmp).
@@ -446,6 +472,280 @@ LISTENER
   transport_case refused 000
 fi
 
+# --- The admin console's route, the NetworkPolicy and the trusted proxies -----------------------
+# The hosts, ranges and namespaces below are placeholders (example.invalid, the documentation
+# address ranges); an environment's real ones live in its deployed values, not in this chart.
+# Every switch off (the values of every environment today): none of their objects or variables.
+ADMIN_OBJECTS='select((.kind == "Ingress" and (.metadata.name == "keycloak-admin-refused" or .metadata.name == "keycloak-internal")) or .kind == "NetworkPolicy") | .kind + "/" + .metadata.name'
+ADMIN_ENV='select(.kind == "Deployment" or .kind == "Job") | .spec.template.spec.containers[] | .env[] | select(.name == "KC_HOSTNAME_ADMIN" or .name == "KC_PROXY_TRUSTED_ADDRESSES") | .name'
+ADMIN_LABEL='select(.kind == "Job" and .metadata.name == "keycloak-master-users") | .spec.template.metadata.labels // {} | keys | .[]'
+for file in "$WORK"/{preview,dev,tst,acc}-operator.yaml "$WORK"/deployed-*-operator.yaml; do
+  [[ -f "$file" ]] || continue
+  label="$(basename "$file" -operator.yaml)"
+  found="$(tool yq eval -N "$ADMIN_OBJECTS" "$file" | sed '/^$/d' | tr '\n' ' ')$(tool yq eval -N "$ADMIN_ENV" "$file" | sed '/^$/d' | tr '\n' ' ')$(tool yq eval -N "$ADMIN_LABEL" "$file" | sed '/^$/d' | tr '\n' ' ')"
+  if [[ -z "$found" ]]; then
+    pass "$label: every admin-route, NetworkPolicy and trusted-proxy switch is off; none of their objects, variables or labels"
+  else
+    fail "$label: renders $found with every switch off"
+  fi
+done
+
+# route <render> <class> <host> <path>: the Ingress ingress-nginx sends the request to, as
+# <name> <denied|served>, or "none". It picks the longest matching path over all Ingresses of the
+# class and host: a Prefix path matches itself and itself plus a slash, an ImplementationSpecific
+# path (no regex in this chart) matches as a plain string prefix, an Exact path only itself. An
+# Ingress carrying a denylist of 0.0.0.0/0 answers 403: denied.
+ROUTES='select(.kind == "Ingress") | .metadata.name as $n
+  | ((.metadata.annotations // {})["nginx.ingress.kubernetes.io/denylist-source-range"] // "") as $deny
+  | .spec.ingressClassName as $class | .spec.rules[] | .host as $host | .http.paths[]
+  | $class + " " + $host + " " + $n + " " + .pathType + " " + .path + " " + (($deny | test("(^|,)0\.0\.0\.0/0(,|$)")) | tostring)'
+route() {
+  local file="$1" class="$2" host="$3" path="$4" c h n type p deny best="none" len=-1 match
+  while read -r c h n type p deny; do
+    [[ "$c" == "$class" && "$h" == "$host" ]] || continue
+    match=false
+    case "$type" in
+      Exact) [[ "$path" == "$p" ]] && match=true ;;
+      Prefix) [[ "$p" == / || "$path" == "$p" || "$path" == "${p%/}/"* ]] && match=true ;;
+      ImplementationSpecific) [[ "$path" == "$p"* ]] && match=true ;;
+    esac
+    if $match && ((${#p} > len)); then
+      len=${#p}
+      if [[ "$deny" == true ]]; then best="$n denied"; else best="$n served"; fi
+    fi
+  done < <(tool yq eval -N "$ROUTES" "$file")
+  echo "$best"
+}
+# expect_route <label> <render> <class> <host> <want> <path>...
+expect_route() {
+  local label="$1" file="$2" class="$3" host="$4" want="$5" path got
+  shift 5
+  for path in "$@"; do
+    got="$(route "$file" "$class" "$host" "$path")"
+    if [[ "$got" == "$want" ]]; then
+      pass "$label: $class $host$path -> $got"
+    else
+      fail "$label: $class $host$path -> $got, want $want"
+    fi
+  done
+}
+PUBLIC=id.dev.preview.inlandbase.com
+INTERNAL=keycloak-admin.internal.example.invalid
+INTERNAL_CLASS=internal-class
+VPN_RANGE=192.0.2.0/24
+ADMIN_PATHS=(/admin /admin/ /admin/master/console/ /admin/realms/asr-participant/users /admin\;x/realms
+  /realms/master /realms/master/ /realms/master/protocol/openid-connect/token
+  /realms/master/.well-known/openid-configuration /realms/master\;x/protocol/openid-connect/token)
+REALM_PATHS=(/realms/asr-participant/.well-known/openid-configuration /realms/asr-participant/protocol/openid-connect/auth
+  /realms/asr-participant/protocol/openid-connect/token /realms/asr-participant/protocol/openid-connect/certs
+  /realms/asr-participant/account/ /realms/asr-admin/.well-known/openid-configuration
+  /realms/asr-admin/protocol/openid-connect/token /realms/eherkenning-sim/.well-known/openid-configuration
+  /resources/abc12/login/bdi/css/login.css /)
+
+# Today's render: the public host serves the admin console and the master realm.
+expect_route "dev (onPublicHost default)" "$WORK/dev.yaml" nginx "$PUBLIC" "keycloak served" "${ADMIN_PATHS[@]}"
+
+# The public admin path off, with the internal route on (the render refuses the one without the
+# other, below): the public host refuses both paths and keeps serving everything else; an Ingress
+# on the internal class and private host serves the admin console, the master realm and the
+# resources it loads, to the VPN client pool only.
+cat >"$WORK/internal-on.yaml" <<VALUES
+adminConsole:
+  onPublicHost: false
+  internalIngress: true
+  internalHost: $INTERNAL
+  internalClassName: $INTERNAL_CLASS
+  internalSourceRange: $VPN_RANGE
+VALUES
+EXTRA_VALUES="$WORK/internal-on.yaml" render dev >"$WORK/internal-on-render.yaml"
+expect_route "dev, onPublicHost false" "$WORK/internal-on-render.yaml" nginx "$PUBLIC" "keycloak-admin-refused denied" "${ADMIN_PATHS[@]}"
+expect_route "dev, onPublicHost false" "$WORK/internal-on-render.yaml" nginx "$PUBLIC" "keycloak served" "${REALM_PATHS[@]}"
+# The refusing Ingress sits on the same TLS entry as the public one, so the host's certificate
+# does not change for these paths.
+tls_of() { tool yq eval-all -o=json -I=0 "[select(.kind == \"Ingress\" and .metadata.name == \"$1\")] | .[0].spec.tls" "$2"; }
+if [[ "$(tls_of keycloak-admin-refused "$WORK/internal-on-render.yaml")" == "$(tls_of keycloak "$WORK/internal-on-render.yaml")" ]]; then
+  pass "dev, onPublicHost false: the refusing Ingress carries the public Ingress's tls entry"
+else
+  fail "dev, onPublicHost false: the refusing Ingress's tls differs from the public Ingress's"
+fi
+expect_route "dev, internal route on" "$WORK/internal-on-render.yaml" "$INTERNAL_CLASS" "$INTERNAL" "keycloak-internal served" \
+  "${ADMIN_PATHS[@]}" /resources/abc12/admin/keycloak.v2/ /realms/asr-participant/.well-known/openid-configuration
+expect_route "dev, internal route on" "$WORK/internal-on-render.yaml" nginx "$INTERNAL" none /admin/ /realms/master/
+expect_route "dev, internal route on" "$WORK/internal-on-render.yaml" "$INTERNAL_CLASS" "$PUBLIC" none /admin/ /realms/asr-participant/
+got="$(tool yq eval-all -o=json -I=0 '[select(.kind == "Ingress" and .metadata.name == "keycloak-internal")] | .[0] | [.metadata.annotations["nginx.ingress.kubernetes.io/allowlist-source-range"], .spec.tls]' "$WORK/internal-on-render.yaml")"
+if [[ "$got" == "[\"$VPN_RANGE\",[{\"hosts\":[\"$INTERNAL\"]}]]" ]]; then
+  pass "dev, internal route on: keycloak-internal admits only $VPN_RANGE and has a tls entry for its host on the controller's default certificate"
+else
+  fail "dev, internal route on: keycloak-internal allowlist and tls are '$got'"
+fi
+# The public admin path off without the internal route would leave no host serving the admin
+# console and the master realm: the render fails, saying so.
+printf 'adminConsole:\n  onPublicHost: false\n' >"$WORK/admin-off.yaml"
+if EXTRA_VALUES="$WORK/admin-off.yaml" render dev >/dev/null 2>"$WORK/err"; then
+  fail "onPublicHost false without internalIngress rendered instead of failing"
+elif grep -q "adminConsole.onPublicHost false needs adminConsole.internalIngress true" "$WORK/err"; then
+  pass "onPublicHost false without internalIngress fails the render: no host would serve the admin console"
+else
+  fail "onPublicHost false without internalIngress failed without saying why: $(cat "$WORK/err")"
+fi
+# Switched on without a host, a class or a source range, the render fails naming the value.
+for missing in internalHost internalClassName internalSourceRange; do
+  grep -v "^  $missing:" "$WORK/internal-on.yaml" >"$WORK/internal-missing.yaml"
+  if EXTRA_VALUES="$WORK/internal-missing.yaml" render dev >/dev/null 2>"$WORK/err"; then
+    fail "internal route on without adminConsole.$missing rendered instead of failing"
+  elif grep -q "adminConsole.$missing is required" "$WORK/err"; then
+    pass "internal route on without adminConsole.$missing fails the render, naming adminConsole.$missing"
+  else
+    fail "internal route on without adminConsole.$missing failed without naming it: $(cat "$WORK/err")"
+  fi
+done
+
+# The admin console's own links use the private host; the tokens' issuer stays the public host.
+kc_env_of() { # $1 render, $2 variable -> its value in the keycloak container
+  tool yq eval -N "select(.kind == \"Deployment\") | .spec.template.spec.containers[] | select(.name == \"keycloak\") | .env[] | select(.name == \"$2\") | .value" "$1"
+}
+admin_host="$(kc_env_of "$WORK/internal-on-render.yaml" KC_HOSTNAME_ADMIN)"
+public_host="$(kc_env_of "$WORK/internal-on-render.yaml" KC_HOSTNAME)"
+if [[ "$admin_host" == "https://$INTERNAL" && "$public_host" == "https://$PUBLIC" && "$public_host" == "$(kc_env_of "$WORK/dev.yaml" KC_HOSTNAME)" ]]; then
+  pass "dev, internal route on: KC_HOSTNAME_ADMIN is https://$INTERNAL, KC_HOSTNAME stays https://$PUBLIC"
+else
+  fail "dev, internal route on: KC_HOSTNAME_ADMIN '$admin_host', KC_HOSTNAME '$public_host'"
+fi
+
+# KC_HOSTNAME_ADMIN moves only the console's own URLs: the master realm's login page still posts
+# to, and redirects through, KC_HOSTNAME, which refuses /realms/master once onPublicHost is false
+# (measured on Keycloak 26.8.2). The master realm's frontendUrl moves them: the master-users Job
+# sets it to the internal host when the internal route is on, and leaves it alone otherwise.
+job_args() { tool yq eval -N 'select(.kind == "Job" and .metadata.name == "keycloak-master-users") | .spec.template.spec.containers[0].args[0]' "$1"; }
+cat "$WORK/internal-on.yaml" "$RUN_FILE" >"$WORK/internal-on-run.yaml"
+EXTRA_VALUES="$WORK/internal-on-run.yaml" render dev >"$WORK/internal-on-operator.yaml"
+if grep -qF "kcadm update realms/master -s attributes.frontendUrl=https://$INTERNAL" <(job_args "$WORK/internal-on-operator.yaml"); then
+  pass "dev, internal route on: the master-users Job sets the master realm's frontendUrl to https://$INTERNAL"
+else
+  fail "dev, internal route on: the master-users Job does not set the master realm's frontendUrl to https://$INTERNAL"
+fi
+if grep -q frontendUrl <(job_args "$WORK/dev-operator.yaml"); then
+  fail "dev, internal route off: the master-users Job touches frontendUrl"
+else
+  pass "dev, internal route off: the master-users Job leaves the master realm's frontendUrl alone"
+fi
+
+# The trusted proxies: the value as KC_PROXY_TRUSTED_ADDRESSES; without it, no variable (above).
+printf 'proxyTrustedAddresses: "198.51.100.0/24,203.0.113.10"\n' >"$WORK/trusted.yaml"
+EXTRA_VALUES="$WORK/trusted.yaml" render dev >"$WORK/trusted-render.yaml"
+got="$(kc_env_of "$WORK/trusted-render.yaml" KC_PROXY_TRUSTED_ADDRESSES)"
+if [[ "$got" == "198.51.100.0/24,203.0.113.10" && "$(kc_env_of "$WORK/trusted-render.yaml" KC_PROXY_HEADERS)" == xforwarded ]]; then
+  pass "proxyTrustedAddresses renders KC_PROXY_TRUSTED_ADDRESSES '$got' next to KC_PROXY_HEADERS"
+else
+  fail "proxyTrustedAddresses: KC_PROXY_TRUSTED_ADDRESSES is '$got'"
+fi
+
+# The NetworkPolicy: HTTP from exactly the decided peers and the chart's own two Jobs; the cache
+# cluster's ports from exactly the Keycloak processes that join it; the management port from no
+# pod. Every peer is checked against the render that creates it. One line per peer and rule:
+# <ports> <namespace or (own)> <pod labels>.
+POLICY_PEERS='select(.kind == "NetworkPolicy" and .metadata.name == "keycloak") | .spec.ingress[]
+  | (.ports | map(.protocol + "/" + (.port | tostring)) | join(",")) as $ports | .from[]
+  | $ports + " " + ((.namespaceSelector.matchLabels["kubernetes.io/metadata.name"]) // "(own)") + " " + (.podSelector.matchLabels | to_entries | map(.key + "=" + .value) | join(","))'
+for env in dev tst acc preview; do
+  asr_ns="$(tool yq eval -N '.namespace' "$CHART_DIR/../bdi-asr/ci/$env-values.yaml")"
+  kc_ns="$(tool yq eval -N '.namespace' "$CHART_DIR/ci/$env-values.yaml")"
+  printf 'networkPolicy:\n  enabled: true\n  asrNamespace: %s\n  ingressNamespaces: [ingress-nginx, ingress-internal]\nsmoke:\n  enabled: true\n' "$asr_ns" >"$WORK/policy-$env.yaml"
+  cat "$WORK/policy-$env.yaml" "$RUN_FILE" >"$WORK/policy-$env-run.yaml"
+  EXTRA_VALUES="$WORK/policy-$env-run.yaml" render "$env" >"$WORK/policy-$env-render.yaml"
+  http=TCP/8080 cluster=TCP/7800,TCP/57800
+  want="$(printf '%s\n' \
+    "$http ingress-nginx app.kubernetes.io/name=ingress-nginx,app.kubernetes.io/component=controller" \
+    "$http ingress-internal app.kubernetes.io/name=ingress-nginx,app.kubernetes.io/component=controller" \
+    "$http $asr_ns app.kubernetes.io/name=ctn-asr-api" "$http $asr_ns app.kubernetes.io/name=asr-frontend" \
+    "$http $asr_ns app.kubernetes.io/name=asr-admin-portal" \
+    "$http (own) app.kubernetes.io/name=keycloak-smoke" "$http (own) app.kubernetes.io/name=keycloak-master-users" \
+    "$cluster (own) app.kubernetes.io/name=keycloak" "$cluster (own) app.kubernetes.io/name=keycloak-master-users" \
+    "$cluster (own) app.kubernetes.io/name=keycloak-admin-mint" | sort)"
+  got="$(tool yq eval -N "$POLICY_PEERS" "$WORK/policy-$env-render.yaml" | sed '/^$/d' | sort)"
+  if [[ "$got" == "$want" ]]; then
+    pass "$env, NetworkPolicy on: 8080 admits exactly the ingress controllers, $asr_ns's backend and both BFFs, and the chart's two Jobs; 7800 and 57800 exactly Keycloak, the master-users Job and release.sh's admin pod"
+  else
+    fail "$env, NetworkPolicy on: admitted peers differ: $(diff <(echo "$want") <(echo "$got") | tr '\n' ' ')"
+  fi
+  got="$(tool yq eval-all -o=json -I=0 '[select(.kind == "NetworkPolicy")] | .[0] | [.metadata.namespace, .spec.policyTypes, .spec.podSelector, [.spec.ingress[].ports[].port]]' "$WORK/policy-$env-render.yaml")"
+  if [[ "$got" == "[\"$kc_ns\",[\"Ingress\"],{\"matchLabels\":{\"app.kubernetes.io/name\":\"keycloak\"}},[8080,7800,57800]]" ]]; then
+    pass "$env, NetworkPolicy on: in $kc_ns it selects the keycloak pods and admits TCP 8080, 7800 and 57800 only, so no pod reaches the management port 9000"
+  else
+    fail "$env, NetworkPolicy on: namespace, policyTypes, podSelector and ports are $got"
+  fi
+  # The ASR peers: each a Deployment of bdi-asr's render for this environment, in the namespace
+  # the policy names, whose pods carry the label the policy selects.
+  tool helm template asr "$CHART_DIR/../bdi-asr" -f "$CHART_DIR/../bdi-asr/ci/$env-values.yaml" >"$WORK/asr-$env.yaml"
+  for name in ctn-asr-api asr-frontend asr-admin-portal; do
+    where="$(tool yq eval -N "select(.kind == \"Deployment\" and .metadata.namespace == \"$asr_ns\" and .spec.template.metadata.labels[\"app.kubernetes.io/name\"] == \"$name\") | .kind + \"/\" + .metadata.name" "$WORK/asr-$env.yaml")"
+    if [[ -n "$where" ]]; then
+      pass "$env, NetworkPolicy peer $asr_ns/$name: bdi-asr's ci/$env-values.yaml render has $where in $asr_ns with that pod label"
+    else
+      fail "$env, NetworkPolicy peer $asr_ns/$name: no Deployment of bdi-asr's render in $asr_ns has that pod label"
+    fi
+  done
+  # The chart's own Jobs: the pods carry the label the policy admits (preview renders no
+  # master-users Job).
+  for job in keycloak-smoke keycloak-master-users; do
+    file="$WORK/policy-$env-render.yaml"
+    kind="$(tool yq eval -N "select(.kind == \"Job\" and .metadata.name == \"$job\") | .kind" "$file")"
+    if [[ -z "$kind" ]]; then
+      echo "N/A   $env, NetworkPolicy peer $job: no such Job in this render"
+      continue
+    fi
+    got="$(tool yq eval -N "select(.kind == \"Job\" and .metadata.name == \"$job\") | .metadata.namespace + \" \" + .spec.template.metadata.labels[\"app.kubernetes.io/name\"]" "$file")"
+    if [[ "$got" == "$kc_ns $job" ]]; then
+      pass "$env, NetworkPolicy peer $job: the Job's pods in $kc_ns carry app.kubernetes.io/name=$job"
+    else
+      fail "$env, NetworkPolicy peer $job: the Job's pods carry '$got', want '$kc_ns $job'"
+    fi
+  done
+done
+# The chart's default controller namespace is the upstream ingress-nginx one; an environment adds
+# its internal controller's namespace in its own values.
+printf 'networkPolicy:\n  enabled: true\n  asrNamespace: asr-ns\n' >"$WORK/policy-default.yaml"
+EXTRA_VALUES="$WORK/policy-default.yaml" render dev >"$WORK/policy-default-render.yaml"
+got="$(tool yq eval -N "$POLICY_PEERS" "$WORK/policy-default-render.yaml" | grep 'component=controller' | sort | tr '\n' ' ')"
+if [[ "$got" == "TCP/8080 ingress-nginx app.kubernetes.io/name=ingress-nginx,app.kubernetes.io/component=controller " ]]; then
+  pass "NetworkPolicy on with the default ingressNamespaces: 8080 admits the controller in ingress-nginx only"
+else
+  fail "NetworkPolicy on with the default ingressNamespaces: the controller peers are '$got'"
+fi
+printf 'networkPolicy:\n  enabled: true\n' >"$WORK/policy-no-namespace.yaml"
+if EXTRA_VALUES="$WORK/policy-no-namespace.yaml" render dev >/dev/null 2>"$WORK/err"; then
+  fail "NetworkPolicy on without networkPolicy.asrNamespace rendered instead of failing"
+elif grep -q 'networkPolicy.asrNamespace is required' "$WORK/err"; then
+  pass "NetworkPolicy on without networkPolicy.asrNamespace fails the render, naming it"
+else
+  fail "NetworkPolicy on without networkPolicy.asrNamespace failed without naming it: $(cat "$WORK/err")"
+fi
+
+# With exposure gateway the public routes are HTTPRoutes and no ingress-nginx controller carries
+# the traffic: the refusing Ingress would refuse nothing, and the policy would shut the Gateway
+# out. Both fail the render instead of rendering something that only looks safe.
+printf 'exposure: gateway\ncertificate:\n  enabled: false\n' >"$WORK/gateway.yaml"
+cat "$WORK/gateway.yaml" "$WORK/internal-on.yaml" >"$WORK/gateway-admin-off.yaml"
+cat "$WORK/gateway.yaml" "$WORK/policy-default.yaml" >"$WORK/gateway-policy.yaml"
+for case in "gateway-admin-off:adminConsole.onPublicHost false is not supported with exposure gateway" \
+  "gateway-policy:networkPolicy.enabled is not supported with exposure gateway"; do
+  file="${case%%:*}" want="${case#*:}"
+  if EXTRA_VALUES="$WORK/$file.yaml" render dev >/dev/null 2>"$WORK/err"; then
+    fail "$file: rendered instead of failing"
+  elif grep -qF "$want" "$WORK/err"; then
+    pass "$file: fails the render: $want"
+  else
+    fail "$file: failed without saying '$want': $(cat "$WORK/err")"
+  fi
+done
+
+# Everything on at once still passes the per-container checks every render gets.
+cat "$WORK/internal-on.yaml" "$WORK/trusted.yaml" "$WORK/policy-dev.yaml" "$RUN_FILE" >"$WORK/all-on.yaml"
+EXTRA_VALUES="$WORK/all-on.yaml" render dev >"$WORK/all-on-render.yaml"
+check_pull_policy "dev, every switch on" "$WORK/all-on-render.yaml"
+check_security_context "dev, every switch on" "$WORK/all-on-render.yaml"
+check_readonly_writes "dev, every switch on" "$WORK/all-on-render.yaml"
+
 check_root_container keycloak
 
 # The Argo CD Applications, rendered the way Argo CD renders them (charts/render-argo-app.sh, which
@@ -668,6 +968,21 @@ if [[ -z "$(grep -rniE "$env_specific" "$CHART_DIR/templates" "$CHART_DIR/values
   pass "no environment-specific name in templates/ or values.yaml"
 else
   fail "an environment-specific name is in templates/ or values.yaml"
+fi
+# Nor an environment's internal host, controller, address range or namespace: their values
+# default to empty, and no address but the refusing Ingress's 0.0.0.0/0 (and ::/0) is written
+# into templates/ or values.yaml.
+got="$(tool yq eval -o=json -I=0 '[.adminConsole.internalHost, .adminConsole.internalClassName, .adminConsole.internalSourceRange, .proxyTrustedAddresses, .networkPolicy.asrNamespace]' "$CHART_DIR/values.yaml")"
+if [[ "$got" == '["","","","",""]' ]]; then
+  pass "internalHost, internalClassName, internalSourceRange, proxyTrustedAddresses and asrNamespace default to empty"
+else
+  fail "the admin route, trusted-proxy and NetworkPolicy defaults are $got, want all empty"
+fi
+addresses="$(grep -rnoE '[0-9]{1,3}(\.[0-9]{1,3}){3}(/[0-9]{1,2})?' "$CHART_DIR/templates" "$CHART_DIR/values.yaml" | grep -v ':0\.0\.0\.0/0$' || true)"
+if [[ -z "$addresses" ]]; then
+  pass "templates/ and values.yaml hold no IP address or CIDR but 0.0.0.0/0"
+else
+  fail "templates/ or values.yaml hold an address: $(tr '\n' ' ' <<<"$addresses")"
 fi
 
 # The chart version is the keycloak unit's version (TDR-INLANDBASE-0087), which the image tag carries after

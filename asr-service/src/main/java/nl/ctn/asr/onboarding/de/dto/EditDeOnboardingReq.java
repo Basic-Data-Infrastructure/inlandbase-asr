@@ -45,9 +45,9 @@ import nl.ctn.asr.onboarding.validation.ResolvableRegisterCourt;
 
 /// Requestor edit payload for the CTN Germany wizard, the edit-side mirror of [CreateDeOnboardingReq]. It carries the
 /// editable fields plus the German register court, type and number that together form the EUID. The three arrive as a
-/// group when the applicant changes the identifier, which the server accepts while the request is in `Draft`, re-mints
-/// and duplicate-guards; leaving all three out leaves the stored identifier as it is. A group with a part blank or
-/// missing is refused, because the identifier is mandatory: an edit can change it but never empty it.
+/// group when the applicant changes the identifier, which the server accepts while the request is in `Draft`, and
+/// re-mints; leaving all three out leaves the stored identifier as it is. A group with a part blank or missing is
+/// refused, because the identifier is mandatory: an edit can change it but never empty it.
 public record EditDeOnboardingReq(
 
         @NotBlank(message = LEGAL_NAME_NOT_BLANK) @Size(max = LEGAL_NAME_MAX_LENGTH, message = LEGAL_NAME_SIZE) String legalName,
