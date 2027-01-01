@@ -45,7 +45,7 @@ export const SystemDetails: DialogStory = {
         : args.state === 'Suspended'
           ? { ...base, id: '00000000-0000-4000-8000-000000000c01', name: 'Logiflow', status: 'SUSPENDED', archived: false, suspended: true }
           : { ...base, id: '00000000-0000-4000-8000-000000000c01', name: 'Logiflow', status: 'ACTIVE', archived: false, suspended: false }
-      return { open, system }
+      return { args, open, system }
     },
     template: `<button class="rounded-control border border-line-strong px-4 py-2" @click="open = true">Open dialog</button>
       <SystemDetailsModal v-if="open" :key="args.state" :system="system()" @close="open = false" />`,
