@@ -8,8 +8,11 @@ import { useDismissable } from '@/composables/useDismissable'
 import type { RequestsEntry, SidebarEntry } from '@/composables/useNavEntries'
 import { initials } from '@/lib/format'
 import AccountMenu from '@/components/AccountMenu.vue'
+import MoreActionsItem from '@/components/MoreActionsItem.vue'
 import NavEntryIcon from '@/components/NavEntryIcon.vue'
 import OrgChip from '@/components/OrgChip.vue'
+import { hasParticipantAdminRights, onboardingDataSource } from '@/data'
+import { useParticipantsStore } from '@/stores/participants'
 
 /**
  * The signed-in topbar every caller gets: the brand, then on the right the
@@ -38,6 +41,7 @@ const props = defineProps<{ requests: RequestsEntry; menuEntries: readonly Sideb
 const { t } = useI18n()
 const route = useRoute()
 const auth = useAuthStore()
+const participants = useParticipantsStore()
 
 const userName = computed(() => auth.user?.name ?? '')
 const userEmail = computed(() => auth.user?.email ?? undefined)
@@ -47,7 +51,30 @@ const userInitials = computed(() => initials(userName.value))
 const accountMenuOpen = ref(false)
 /** The trigger and popover wrapper, so a click on either reads as "inside" to the composable below. */
 const accountMenuRef = ref<HTMLElement | null>(null)
+const accountTrigger = ref<HTMLButtonElement | null>(null)
 useDismissable(accountMenuOpen, () => (accountMenuOpen.value = false), { panelRef: accountMenuRef })
+
+const participantId = computed(() => {
+  const id = route.params.participantId
+  return typeof id === 'string' && id ? id : participants.soleParticipantId
+})
+const canChangeOwnRole = ref(false)
+watch([accountMenuOpen, participantId], async ([open, id], _, onCleanup) => {
+  canChangeOwnRole.value = false
+  if (!open || !id) return
+  let current = true
+  onCleanup(() => { current = false })
+  const listed = await onboardingDataSource.listMyParticipantUsers(id).catch(() => undefined)
+  if (!current) return
+  canChangeOwnRole.value = listed?.users.some((user) =>
+    user.id === listed.viewerId && user.status === 'ACTIVE' && hasParticipantAdminRights(user.roles),
+  ) ?? false
+})
+
+function closeAccountMenu() {
+  accountMenuOpen.value = false
+  accountTrigger.value?.focus()
+}
 // A navigation the popover did not trigger itself still closes it, rather than
 // leaving it open over the new screen.
 watch(
@@ -186,6 +213,7 @@ const requestsLabel = computed(() =>
       <div ref="accountMenuRef" class="relative shrink-0">
         <!-- A button, not a link: it navigates nowhere on its own. -->
         <button
+          ref="accountTrigger"
           type="button"
           data-testid="nav-account-trigger"
           aria-haspopup="menu"
@@ -209,7 +237,19 @@ const requestsLabel = computed(() =>
           :email="userEmail"
           class="absolute right-0 top-full z-20 mt-2"
           @click.stop
-        />
+        >
+          <template #actions>
+            <MoreActionsItem
+              v-if="canChangeOwnRole"
+              :to="{ name: 'participant-users', params: { participantId }, query: { changeOwnRole: '1' } }"
+              class="w-full px-1! py-2! focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              data-testid="account-menu-change-role"
+              @select="closeAccountMenu"
+            >
+              {{ t('participant.users.actions.changeOwnRole') }}
+            </MoreActionsItem>
+          </template>
+        </AccountMenu>
       </div>
     </div>
   </header>

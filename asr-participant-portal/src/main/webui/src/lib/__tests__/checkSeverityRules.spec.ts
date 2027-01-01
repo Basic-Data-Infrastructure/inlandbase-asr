@@ -16,16 +16,17 @@ import {
   unoverridableApprovalBlocks,
   visibleDecisionChecks,
 } from "@/lib/checkSeverityRules";
+import * as wire from "@/data/mock/wire";
 
 function check(partial: Partial<CheckResult>): CheckResult {
-  return {
+  return wire.checkResult({
     checkId: "some.check",
     outcome: "FAILED",
     submitObs: "ADVISORY",
     acceptObs: "BLOCKS_TECHNICAL",
     defaultMessage: "Some check failed",
     ...partial,
-  };
+  });
 }
 
 /**

@@ -12,6 +12,7 @@ import { resetMockOnboardingData, seedMockHolderDeclinedRequest } from '@/data/m
 import { formatDate } from '@/lib/format'
 import { expectContentColumn } from '@/__tests__/responsiveContract'
 import { useMyRequestsStore } from '@/stores/myRequests'
+import * as wire from '@/data/mock/wire'
 
 const UNREACHABLE_DETAIL = 'The backend is unreachable'
 const TIMEOUT_DETAIL = 'The backend did not answer in time'
@@ -257,27 +258,30 @@ describe('MyRequestDetailsView — SentBack', () => {
   })
 
   it('shows no flagged documents or Replace action in NeedsReview even with a rejected extract when details are expanded', async () => {
-    const getMyOnboardingRequest = vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue({
+    const getMyOnboardingRequest = vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: IDS.NeedsReviewA,
       status: 'NeedsReview',
       legalName: 'Acme Logistics B.V.',
       intakeCountry: 'NL',
       identifiers: [
-        {
+        wire.identifier({
+          identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
           id: 'aaaa1111-0000-0000-0000-000000000001',
           label: 'KvK 68750110',
           validationStatus: 'Rejected',
           evidences: [
-            {
+            wire.evidence({
+              createdAt: '2026-07-01T09:00:00Z',
               id: 'eeee1111-0000-0000-0000-000000000001',
               type: 'RegisterExtract',
               validationStatus: 'Rejected',
               source: 'Automatic',
-            },
+            }),
           ],
-        },
+        }),
       ],
-    })
+    }))
 
     const wrapper = await mountAt(IDS.NeedsReviewA)
     await wrapper.get('[data-testid="submitted-details-summary"]').trigger('click')
@@ -320,37 +324,41 @@ describe('MyRequestDetailsView — SentBack', () => {
   // The applicant's documents list names no one, even when a row carries its
   // creator.
   it('names no person in the documents list, neither a colleague who uploaded nor the admin who added one', async () => {
-    const getMyOnboardingRequest = vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue({
+    const getMyOnboardingRequest = vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: IDS.NeedsReviewA,
       status: 'NeedsReview',
       legalName: 'Acme Logistics B.V.',
       intakeCountry: 'NL',
       identifiers: [
-        {
+        wire.identifier({
+          identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
           id: 'aaaa1111-0000-0000-0000-000000000001',
           label: 'KvK 68750110',
           validationStatus: 'Pending',
           evidences: [
-            {
+            wire.evidence({
+              createdAt: '2026-07-01T09:00:00Z',
               id: 'eeee1111-0000-0000-0000-000000000001',
               type: 'Mandate',
               validationStatus: 'Pending',
               source: 'ByParticipant',
               details: { documentId: 'dddd1111-0000-0000-0000-000000000001', fileName: 'mandate.pdf' },
               createdBy: { id: '3f2b9c1e-7a4d-4e8b-9c0f-1d2e3f4a5b6c', name: 'Arda Yilmaz', resolution: 'Known' },
-            },
-            {
+            }),
+            wire.evidence({
+              createdAt: '2026-07-01T09:00:00Z',
               id: 'eeee1111-0000-0000-0000-000000000002',
               type: 'Mandate',
               validationStatus: 'Approved',
               source: 'ByAdmin',
               details: { documentId: 'dddd1111-0000-0000-0000-000000000002', fileName: 'mandate-checked.pdf' },
               createdBy: { id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', name: 'Jane Admin', resolution: 'Known' },
-            },
+            }),
           ],
-        },
+        }),
       ],
-    })
+    }))
 
     const wrapper = await mountAt(IDS.NeedsReviewA)
     await wrapper.get('[data-testid="submitted-details-summary"]').trigger('click')
@@ -371,35 +379,39 @@ describe('MyRequestDetailsView — SentBack', () => {
     vi.spyOn(onboardingDataSource, 'downloadDocument').mockResolvedValue(
       new Blob(['%PDF-mock'], { type: 'application/pdf' }),
     )
-    const getMyOnboardingRequest = vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue({
+    const getMyOnboardingRequest = vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(wire.onboardingRequest({
+      createdAt: '2026-07-01T09:00:00Z',
       id: IDS.NeedsReviewA,
       status: 'NeedsReview',
       legalName: 'Acme Logistics B.V.',
       intakeCountry: 'NL',
       identifiers: [
-        {
+        wire.identifier({
+          identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
           id: 'aaaa1111-0000-0000-0000-000000000001',
           label: 'KvK 68750110',
           validationStatus: 'Pending',
           evidences: [
-            {
+            wire.evidence({
+              createdAt: '2026-07-01T09:00:00Z',
               id: 'eeee1111-0000-0000-0000-000000000001',
               type: 'Mandate',
               validationStatus: 'Pending',
               source: 'ByParticipant',
               details: { documentId: 'dddd1111-0000-0000-0000-000000000001', fileName: 'mandate.pdf' },
-            },
-            {
+            }),
+            wire.evidence({
+              createdAt: '2026-07-01T09:00:00Z',
               id: 'eeee1111-0000-0000-0000-000000000002',
               type: 'Mandate',
               validationStatus: 'Pending',
               source: 'ByParticipant',
               details: { fileName: 'no-stored-file.pdf' },
-            },
+            }),
           ],
-        },
+        }),
       ],
-    })
+    }))
 
     const wrapper = await mountAt(IDS.NeedsReviewA)
     await wrapper.get('[data-testid="submitted-details-summary"]').trigger('click')
@@ -563,7 +575,8 @@ describe('MyRequestDetailsView — per-status cards (2026-09-21 drop)', () => {
   const IN_PROGRESS_ID = 'abababab-0000-4000-8000-0000000000aa'
 
   function inProgress() {
-    vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue({
+    vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(wire.onboardingRequest({
+      createdAt: '2026-07-02T00:00:00.000Z',
       id: IN_PROGRESS_ID,
       status: 'InProgress',
       legalName: 'Unfinished B.V.',
@@ -571,7 +584,7 @@ describe('MyRequestDetailsView — per-status cards (2026-09-21 drop)', () => {
       applicantEmail: 'test@example.com',
       intakeCountry: 'NL',
       updatedAt: '2026-07-02T00:00:00.000Z',
-    })
+    }))
   }
 
   it('gives an In-progress request the drop title, a Continue action and collapsed submitted details', async () => {
@@ -679,7 +692,7 @@ describe('MyRequestDetailsView — drop alignment', () => {
   const IN_PROGRESS_ID = 'abababab-0000-4000-8000-0000000000bb'
 
   function inProgress() {
-    vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue({
+    vi.spyOn(onboardingDataSource, 'getMyOnboardingRequest').mockResolvedValue(wire.onboardingRequest({
       id: IN_PROGRESS_ID,
       status: 'InProgress',
       legalName: 'Unfinished B.V.',
@@ -688,7 +701,7 @@ describe('MyRequestDetailsView — drop alignment', () => {
       intakeCountry: 'NL',
       createdAt: '2026-07-01T00:00:00.000Z',
       updatedAt: '2026-07-02T00:00:00.000Z',
-    })
+    }))
   }
 
   it('replaces the back link with a breadcrumb: My applications, then the organisation name', async () => {

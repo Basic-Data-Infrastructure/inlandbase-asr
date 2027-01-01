@@ -6,6 +6,7 @@ import { onboardingDataSource } from '@/data'
 import type { ParticipantSummary } from '@/data'
 import { resetMockOnboardingData, setMockParticipantSummaries } from '@/data/mock'
 import { PARTICIPANT_ID, PARTICIPANT_SUMMARIES_MULTI, SECOND_PARTICIPANT_ID } from '@/data/mock/participantFixtures'
+import * as wire from '@/data/mock/wire'
 
 describe('participants store — isSuspended', () => {
   afterEach(() => resetMockOnboardingData())
@@ -114,7 +115,7 @@ describe('participants store — the single-participant bypass (D3)', () => {
   // The caller's single participation, as the row itself: the chip and the
   // Overview read this instead of each re-deriving "exactly one summary".
   describe('soleSummary', () => {
-    const summary = (participantId: string): ParticipantSummary => ({ participantId, legalName: `Org ${participantId}`, status: 'Active' as const })
+    const summary = (participantId: string): ParticipantSummary => (wire.participantSummary({ createdAt: '2026-01-04T09:00:00Z', participantId, legalName: `Org ${participantId}`, status: 'Active' as const }))
 
     it.each<[string, ParticipantSummary[], ParticipantSummary | undefined]>([
       ['no summaries', [], undefined],

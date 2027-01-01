@@ -1,0 +1,35 @@
+{
+  "name": "@basic-data-infrastructure/core-ui",
+  "version": "1.0.0-SNAPSHOT",
+  "description": "Shared BDI portal components, composables, API clients, and design tokens",
+  "type": "module",
+  "files": [
+    "src",
+    "openapi/openapi.json",
+    "scripts/generate-api-types.mjs",
+    "README.md"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "generate:api": "node scripts/generate-api-types.mjs",
+    "prepack": "npm run generate:api"
+  },
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
+  "peerDependencies": {
+    "@primeuix/themes": "^2.0.3",
+    "openapi-fetch": "^0.17.0",
+    "pinia": "^3.0.1",
+    "primevue": "^4.2.5",
+    "vue": "^3.5.13",
+    "vue-i18n": "^11.4.6",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}

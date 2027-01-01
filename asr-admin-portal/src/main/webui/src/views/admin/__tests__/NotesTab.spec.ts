@@ -40,6 +40,88 @@ describe('NotesTab', () => {
     i18n.global.locale.value = 'en-GB'
   })
 
+  it('says why the notes could not be read when the list is refused, instead of letting the failure escape', async () => {
+    const escaped: unknown[] = []
+    const onUnhandled = (reason: unknown) => escaped.push(reason)
+    process.on('unhandledRejection', onUnhandled)
+    try {
+      vi.spyOn(onboardingDataSource, 'listNotes').mockRejectedValueOnce(
+        new ApiError(502, UNREACHABLE_DETAIL, 'upstream-unreachable'),
+      )
+      i18n.global.locale.value = 'nl-NL'
+      const wrapper = await mountNotes()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+
+      const shown = wrapper.get('[data-testid="note-error"]').text()
+      expect(shown).toBe(UNREACHABLE_NL)
+      expect(shown).not.toContain(UNREACHABLE_DETAIL)
+      // Nothing was read, so the list does not claim there are no notes.
+      expect(wrapper.find('[data-testid="notes-empty"]').exists()).toBe(false)
+      expect(escaped).toEqual([])
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+    }
+  })
+
+  it('reads the notes again on the next reload after a refused list, and drops the error', async () => {
+    await onboardingDataSource.addNote(REQUEST_ID, 'A note.')
+    vi.spyOn(onboardingDataSource, 'listNotes').mockRejectedValueOnce(new UpstreamTimeoutError(TIMEOUT_DETAIL))
+    const wrapper = await mountNotes()
+    expect(wrapper.get('[data-testid="note-error"]').text()).toBe(TIMEOUT_EN)
+
+    await wrapper.setProps({ version: 1 })
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="note-error"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="note-row"]')).toHaveLength(1)
+  })
+
+  it('never claims there are no notes, nor shows the old list as current, when a reload after a good read is refused', async () => {
+    const empty = await mountNotes()
+    expect(empty.find('[data-testid="notes-empty"]').exists()).toBe(true)
+    vi.spyOn(onboardingDataSource, 'listNotes').mockRejectedValueOnce(new UpstreamTimeoutError(TIMEOUT_DETAIL))
+    await empty.setProps({ version: 1 })
+    await flushPromises()
+
+    expect(empty.get('[data-testid="note-error"]').text()).toBe(TIMEOUT_EN)
+    expect(empty.find('[data-testid="notes-empty"]').exists()).toBe(false)
+
+    vi.restoreAllMocks()
+    await onboardingDataSource.addNote(REQUEST_ID, 'A note.')
+    const listed = await mountNotes()
+    expect(listed.findAll('[data-testid="note-row"]')).toHaveLength(1)
+    vi.spyOn(onboardingDataSource, 'listNotes').mockRejectedValueOnce(new UpstreamTimeoutError(TIMEOUT_DETAIL))
+    await listed.setProps({ version: 1 })
+    await flushPromises()
+
+    expect(listed.get('[data-testid="note-error"]').text()).toBe(TIMEOUT_EN)
+    expect(listed.findAll('[data-testid="note-row"]')).toHaveLength(0)
+  })
+
+  it('hides the required marker while a refused read is said, as it does for a refused add', async () => {
+    vi.spyOn(onboardingDataSource, 'listNotes').mockRejectedValueOnce(new UpstreamTimeoutError(TIMEOUT_DETAIL))
+    const wrapper = await mountNotes()
+
+    expect(wrapper.find('[data-testid="note-error"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="required-note-text"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="note-text"]').attributes('aria-describedby')).toBeUndefined()
+  })
+
+  it("says a refused read in a document's own notes too", async () => {
+    vi.spyOn(onboardingDataSource, 'listNotes').mockRejectedValueOnce(
+      new ApiError(502, UNREACHABLE_DETAIL, 'upstream-unreachable'),
+    )
+    i18n.global.locale.value = 'nl-NL'
+    const wrapper = mount(NotesTab, {
+      props: { requestId: REQUEST_ID, documentId: 'eeee2222-0000-0000-0000-000000000002', dense: true },
+      global: { plugins: [pinia, i18n] },
+    })
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="note-error"]').text()).toBe(UNREACHABLE_NL)
+    expect(wrapper.findAll('[data-testid="note-row"]')).toHaveLength(0)
+  })
+
   it('shows a rejected add from an unreachable backend in Dutch, not the backend\'s detail', async () => {
     vi.spyOn(onboardingDataSource, 'addNote').mockRejectedValueOnce(
       new ApiError(502, UNREACHABLE_DETAIL, 'upstream-unreachable'),
@@ -102,7 +184,7 @@ describe('NotesTab', () => {
         text: 'Named.',
         createdAt: NAMED_AT,
       },
-      { id: 'n2', authorSub: SUB, text: 'Unnamed.', createdAt: UNNAMED_AT },
+      { id: 'n2', authorSub: SUB, authorName: null, authorResolution: 'Known', text: 'Unnamed.', createdAt: UNNAMED_AT },
     ])
     const wrapper = await mountNotes()
 
@@ -124,7 +206,7 @@ describe('NotesTab', () => {
     const AT = '2026-08-26T14:30:00Z'
     i18n.global.locale.value = locale
     vi.spyOn(onboardingDataSource, 'listNotes').mockResolvedValueOnce([
-      { id: 'n1', authorSub: SUB, authorResolution: resolution, text: 'Unnamed.', createdAt: AT },
+      { id: 'n1', authorSub: SUB, authorName: null, authorResolution: resolution, text: 'Unnamed.', createdAt: AT },
     ])
     const wrapper = await mountNotes()
 
@@ -188,7 +270,14 @@ describe('NotesTab', () => {
     await flushPromises()
 
     expect(addSpy).toHaveBeenCalledTimes(1)
-    release({ id: 'note-1', text: 'A note.', createdAt: '2026-08-27T10:00:00Z' })
+    release({
+      id: 'note-1',
+      authorSub: '00000000-0000-4000-8000-000000000002',
+      authorName: 'Admin User',
+      authorResolution: 'Known',
+      text: 'A note.',
+      createdAt: '2026-08-27T10:00:00Z',
+    })
     await flushPromises()
   })
 
@@ -259,5 +348,37 @@ describe('NotesTab', () => {
     expect(approveSpy).not.toHaveBeenCalled()
     expect(rejectSpy).not.toHaveBeenCalled()
     expect(sendBackSpy).not.toHaveBeenCalled()
+  })
+
+  it('keeps the notes of two documents of one type apart, and names a note\'s document in the request list', async () => {
+    const firstMandate = 'eeee1111-0000-0000-0000-00000000000a'
+    const secondMandate = 'eeee1111-0000-0000-0000-00000000000b'
+    const onFirst = mount(NotesTab, {
+      props: { requestId: REQUEST_ID, documentId: firstMandate },
+      global: { plugins: [pinia, i18n] },
+    })
+    await flushPromises()
+    await onFirst.find('[data-testid="note-text"]').setValue('Signature matches.')
+    await onFirst.find('form').trigger('submit')
+    await flushPromises()
+
+    const onSecond = mount(NotesTab, {
+      props: { requestId: REQUEST_ID, documentId: secondMandate },
+      global: { plugins: [pinia, i18n] },
+    })
+    await flushPromises()
+    expect(onSecond.text()).not.toContain('Signature matches.')
+
+    const onRequest = mount(NotesTab, {
+      props: {
+        requestId: REQUEST_ID,
+        documentLabel: (id: string) => (id === firstMandate ? 'Mandate' : undefined),
+      },
+      global: { plugins: [pinia, i18n] },
+    })
+    await flushPromises()
+    const row = onRequest.findAll('[data-testid="note-row"]').find((note) => note.text().includes('Signature matches.'))!
+    expect(row.get('[data-testid="note-document-tag"]').text()).toBe('Mandate')
+    expect(row.text()).not.toContain(firstMandate)
   })
 })

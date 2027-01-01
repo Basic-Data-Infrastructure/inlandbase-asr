@@ -78,8 +78,12 @@ function radiusRows(tokens: Token[], resolve: Resolve): string {
 const TAILWIND_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12]
 
 function spacingRows(tokens: Token[], resolve: Resolve): string {
+  // The bars take the brand colour from tokens.css, so they follow a client's brand block like everything else.
+  const accentToken = tokens.find((t) => t.name === 'color-accent')
+  if (!accentToken) throw new Error('design-sync: tokens.css declares no --color-accent')
+  const accent = escape(resolve(accentToken))
   const bar = (name: string, value: string) =>
-    `<div style="${ROW}">${label(name, value)}<span style="height: 12px; background: #2f3ee0; opacity: 0.7; width: ${escape(value)}"></span></div>`
+    `<div style="${ROW}">${label(name, value)}<span style="height: 12px; background: ${accent}; opacity: 0.7; width: ${escape(value)}"></span></div>`
   const layout = tokens.filter((t) => /^(control-h|card-|panel-|row-|screen-|sidebar-|aside-)/.test(t.name))
   return [
     `<h2 style="${LABEL}; text-transform: uppercase; margin: 0 0 4px">Layout tokens (tokens.css)</h2>`,

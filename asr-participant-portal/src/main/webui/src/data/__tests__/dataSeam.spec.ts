@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { onboardingDataSource } from '@/data'
 import { mockCtnOnboarding } from '@/data/ctnOnboarding'
 import { ConflictError, ValidationError } from '@/data/api'
-import type { OnboardingStatus } from '@/data'
+import type { EnrichmentRun, OnboardingStatus } from '@/data'
 import {
   resetMockOnboardingData,
+  seedMockAwaitingHolderRequests,
+  setMockEnrichmentRun,
   setMockParticipantSummaries,
 } from '@/data/mock'
 import {
@@ -52,7 +54,8 @@ describe('onboarding data seam (mock implementation)', () => {
 
     const found = await onboardingDataSource.getOnboardingRequest(first.id!)
 
-    expect(found).toEqual(first)
+    // The list drops each evidence's details, so compare the request itself.
+    expect(found).toMatchObject({ id: first.id, status: first.status, legalName: first.legalName, rollup: first.rollup })
   })
 
   it('returns undefined for an unknown request id', async () => {
@@ -81,38 +84,47 @@ describe('onboarding data seam (mock implementation)', () => {
 describe('onboarding data seam — admin identifier verify/reject', () => {
   afterEach(() => resetMockOnboardingData())
 
-  it('verifying an identifier writes Verified, and a re-read of the evaluation reports identifier.verified SATISFIED', async () => {
-    const request = (await onboardingDataSource.listOnboardingRequests()).find(
-      (candidate) => (candidate.identifiers?.length ?? 0) > 0,
-    )!
-    const identifierId = request.identifiers![0].id!
+  // The NL fixture's LEI, still Pending: its verdict is what identifier.lei.verified reads.
+  const NL_REQUEST_ID = '11111111-1111-1111-1111-111111111111'
+  const LEI_IDENTIFIER_ID = 'aaaa1111-0000-0000-0000-000000000002'
+  const leiVerifiedOutcome = async () =>
+    (await onboardingDataSource.getEvaluation(NL_REQUEST_ID))!.checks!.find(
+      (check) => check.checkId === 'identifier.lei.verified',
+    )!.outcome
 
-    await onboardingDataSource.verifyIdentifier(request.id!, identifierId, 'Number matches the register')
+  it('verifying an identifier writes Verified, and a re-read of the evaluation reports its scheme check SATISFIED', async () => {
+    expect(await leiVerifiedOutcome()).toBe('PENDING')
 
-    const reread = await onboardingDataSource.getOnboardingRequest(request.id!)
-    expect(reread!.identifiers!.find((i) => i.id === identifierId)!.validationStatus).toBe(
+    await onboardingDataSource.verifyIdentifier(NL_REQUEST_ID, LEI_IDENTIFIER_ID, 'Number matches the register')
+
+    const reread = await onboardingDataSource.getOnboardingRequest(NL_REQUEST_ID)
+    expect(reread!.identifiers!.find((i) => i.id === LEI_IDENTIFIER_ID)!.validationStatus).toBe(
       'Verified',
     )
-    const evaluation = await onboardingDataSource.getEvaluation(request.id!)
-    const identifierCheck = evaluation!.checks!.find((check) => check.checkId === 'identifier.verified')!
-    expect(identifierCheck.outcome).toBe('SATISFIED')
+    expect(await leiVerifiedOutcome()).toBe('SATISFIED')
   })
 
-  it('rejecting an identifier writes Rejected, and a re-read of the evaluation reports identifier.verified FAILED', async () => {
-    const request = (await onboardingDataSource.listOnboardingRequests()).find(
-      (candidate) => (candidate.identifiers?.length ?? 0) > 0,
-    )!
-    const identifierId = request.identifiers![0].id!
+  it('rejecting an identifier writes Rejected, and a re-read of the evaluation reports its scheme check FAILED', async () => {
+    expect(await leiVerifiedOutcome()).toBe('PENDING')
 
-    await onboardingDataSource.rejectIdentifier(request.id!, identifierId, 'Number is not the applicant')
+    await onboardingDataSource.rejectIdentifier(NL_REQUEST_ID, LEI_IDENTIFIER_ID, 'Number is not the applicant')
 
-    const reread = await onboardingDataSource.getOnboardingRequest(request.id!)
-    expect(reread!.identifiers!.find((i) => i.id === identifierId)!.validationStatus).toBe(
+    const reread = await onboardingDataSource.getOnboardingRequest(NL_REQUEST_ID)
+    expect(reread!.identifiers!.find((i) => i.id === LEI_IDENTIFIER_ID)!.validationStatus).toBe(
       'Rejected',
     )
-    const evaluation = await onboardingDataSource.getEvaluation(request.id!)
-    const identifierCheck = evaluation!.checks!.find((check) => check.checkId === 'identifier.verified')!
-    expect(identifierCheck.outcome).toBe('FAILED')
+    expect(await leiVerifiedOutcome()).toBe('FAILED')
+  })
+
+  it('reads each per-scheme verified check off the identifiers under its own scheme only', async () => {
+    // The BE fixture carries one Rejected KBO number and no EUID, as IdentifierSchemeVerifiedCheck reads them. Belgium
+    // composes no `identifier.kbo.verified` (the valid-registered-company judgement covers the KBO number), so the
+    // Rejected KBO number reaches no per-scheme check, and the EUID check reads only its own, absent, scheme.
+    const evaluation = await onboardingDataSource.getEvaluation('33333333-3333-3333-3333-333333333333')
+    const outcomeOf = (checkId: string) => evaluation!.checks!.find((check) => check.checkId === checkId)?.outcome
+
+    expect(outcomeOf('identifier.kbo.verified')).toBeUndefined()
+    expect(outcomeOf('identifier.euid.verified')).toBe('NOT_APPLICABLE')
   })
 
   it('refuses an identifier verdict with a blank reason and records a given one on the Activity event', async () => {
@@ -199,8 +211,8 @@ describe('onboarding data seam — admin identifier verify/reject', () => {
       const [entry] = await onboardingDataSource.listActivity(requestId)
       expect(entry.kind).toBe('decision-rejected')
       expect(entry.verdictReason).toBe('Agrees with the register')
-      expect(entry.overrideReason).toBeUndefined()
-      expect(entry.overriddenCheckIds).toBeUndefined()
+      expect(entry.overrideReason).toBeNull()
+      expect(entry.overriddenCheckIds).toBeNull()
     })
   })
 
@@ -233,7 +245,8 @@ describe('onboarding data seam — admin judgement on a check the register canno
   afterEach(() => resetMockOnboardingData())
 
   it('records a judgement, and a re-read of the evaluation moves the check off AWAITING_JUDGEMENT', async () => {
-    const request = (await onboardingDataSource.listOnboardingRequests())[0]!
+    // Germany judges signing authority alone; NL composes it from the signing paths.
+    const request = (await onboardingDataSource.listOnboardingRequests()).find((row) => row.intakeCountry === 'DE')!
     const checkOf = async () =>
       (await onboardingDataSource.getEvaluation(request.id!))!.checks!.find(
         (check) => check.checkId === 'terms.signatory-authorized',
@@ -302,7 +315,7 @@ describe('onboarding data seam — admin judgement on a check the register canno
 // fixtures.ts happens to put first, defeating the drift catcher without
 // either test failing.
 const NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID = '11111111-1111-1111-1111-111111111111'
-const APPROVED_NL_ID = '44444444-4444-4444-4444-444444444444'
+const APPROVED_BE_ID = '88888888-8888-8888-8888-888888888888'
 
 describe('onboarding data seam — the stub\'s per-decision suggestedRollup', () => {
   afterEach(() => resetMockOnboardingData())
@@ -321,15 +334,14 @@ describe('onboarding data seam — the stub\'s per-decision suggestedRollup', ()
     // the evidence-less one.
     expect(await rollupsOf(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID)).toEqual({
       'valid-registered-company': 'WAITING',
-      'contact-person-identity': undefined,
+      'contact-person-identity': null,
       'terms-and-conditions-accepted': 'ATTENTION',
     })
   })
 
-  it('greens the decisions whose evidence is all satisfied, and leaves the two advisory judgements ATTENTION', async () => {
-    expect(await rollupsOf(APPROVED_NL_ID)).toEqual({
+  it('greens the decisions whose evidence is all satisfied, and leaves the signatory judgement ATTENTION', async () => {
+    expect(await rollupsOf(APPROVED_BE_ID)).toEqual({
       'valid-registered-company': 'GREEN',
-      'contact-person-identity': undefined,
       'terms-and-conditions-accepted': 'ATTENTION',
     })
   })
@@ -339,11 +351,12 @@ describe('onboarding data seam — the stub\'s per-decision suggestedRollup', ()
       candidate.identifiers?.some((i) => i.validationStatus === 'Pending'),
     )!
 
-    // The register-standing decision's evidence also carries the sanctions
-    // screening, which is PENDING until an enrichNow settles it — enrich
-    // first so the identifier check is the one pending check left in play.
+    // The register checks read the request's Pending register extract, so they
+    // stay PENDING until an enrichNow's lookup answers — enrich first so the LEI
+    // check is the one pending check left in play.
     await onboardingDataSource.enrichNow(request.id!)
-    await onboardingDataSource.verifyIdentifier(request.id!, request.identifiers![0]!.id!, 'Number matches')
+    const lei = request.identifiers!.find((i) => i.identifierUri?.scheme?.value === 'urn:iso6523:0199')!
+    await onboardingDataSource.verifyIdentifier(request.id!, lei.id!, 'Number matches')
 
     const evaluation = await onboardingDataSource.getEvaluation(request.id!)
     const byId = Object.fromEntries(
@@ -416,7 +429,7 @@ describe('onboarding data seam — the decision groups getEvaluation publishes',
     expect(evidenceless).toBeTruthy()
     expect(evidenceless.defaultLabel).toBeTruthy()
     expect(evidenceless.checks).toEqual([])
-    expect(evidenceless.suggestedRollup).toBeUndefined()
+    expect(evidenceless.suggestedRollup).toBeNull()
   })
 })
 
@@ -443,6 +456,291 @@ describe('onboarding data seam — enrichNow / getLatestEnrichmentRun', () => {
 
   it('rejects enriching an unknown request', () => {
     expect(() => onboardingDataSource.enrichNow('00000000-0000-0000-0000-000000000000')).toThrow()
+  })
+})
+
+describe('onboarding data seam — check outcomes follow the service\'s rules', () => {
+  afterEach(() => resetMockOnboardingData())
+
+  const STUCK_ID = '12121212-1212-4121-8121-121212121212'
+  const SENT_BACK_BE_ID = '33333333-3333-3333-3333-333333333333'
+
+  async function checksOf(requestId: string) {
+    const evaluation = await onboardingDataSource.getEvaluation(requestId)
+    return Object.fromEntries((evaluation?.checks ?? []).map((check) => [check.checkId, check]))
+  }
+
+  it('shows the stuck request\'s register checks waiting on a step nobody configured, and the rest not applicable', async () => {
+    const checks = await checksOf(STUCK_ID)
+
+    for (const checkId of ['register.entry-present', 'register.name-match', 'register.active']) {
+      expect([checkId, checks[checkId]?.outcome, checks[checkId]?.awaitingStep]).toEqual([
+        checkId,
+        'PENDING',
+        'not-configured',
+      ])
+    }
+    // No EUID, LEI or VAT identifier on it, so the service has nothing to judge.
+    for (const checkId of ['identifier.euid.verified', 'identifier.lei.verified', 'identifier.vat-valid']) {
+      expect([checkId, checks[checkId]?.outcome, checks[checkId]?.awaitingStep]).toEqual([
+        checkId,
+        'NOT_APPLICABLE',
+        null,
+      ])
+    }
+  })
+
+  it('leaves the stuck request\'s register checks pending after an enrichNow, since no lookup is configured', async () => {
+    await onboardingDataSource.enrichNow(STUCK_ID)
+
+    expect((await checksOf(STUCK_ID))['register.entry-present']?.outcome).toBe('PENDING')
+  })
+
+  it('reads the register entry as pending while no register extract is recorded', async () => {
+    expect((await checksOf(SENT_BACK_BE_ID))['register.entry-present']?.outcome).toBe('PENDING')
+  })
+
+  it('moves the register checks from pending to satisfied once an enrichNow answers the lookup', async () => {
+    const before = await checksOf(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID)
+    expect(before['register.entry-present']?.outcome).toBe('PENDING')
+
+    await onboardingDataSource.enrichNow(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID)
+
+    const after = await checksOf(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID)
+    expect(after['register.entry-present']?.outcome).toBe('SATISFIED')
+    expect(after['register.name-match']?.outcome).toBe('SATISFIED')
+  })
+
+  it('reads an approved uploaded register extract as the register entry present', async () => {
+    const request = await onboardingDataSource.getMyOnboardingRequest(SENT_BACK_BE_ID)
+    const kbo = request!.identifiers!.find((i) => i.identifierUri?.scheme?.value === 'urn:iso6523:0208')!
+    const uploaded = await onboardingDataSource.uploadEvidenceDocument(
+      SENT_BACK_BE_ID,
+      kbo.id!,
+      new File(['pdf-bytes'], 'extract.pdf'),
+      'register-extract',
+    )
+
+    await onboardingDataSource.approveEvidence(SENT_BACK_BE_ID, uploaded.id!, 'Extract matches')
+
+    const checks = await checksOf(SENT_BACK_BE_ID)
+    expect(checks['register.entry-present']?.outcome).toBe('SATISFIED')
+    // name-match and active read only an automatic extract.
+    expect(checks['register.name-match']?.outcome).toBe('PENDING')
+  })
+
+  it('reads an uploaded extract recorded after the lookup over the lookup\'s answer', async () => {
+    await onboardingDataSource.enrichNow(SENT_BACK_BE_ID)
+    expect((await checksOf(SENT_BACK_BE_ID))['register.entry-present']?.outcome).toBe('SATISFIED')
+    const request = await onboardingDataSource.getMyOnboardingRequest(SENT_BACK_BE_ID)
+    const kbo = request!.identifiers!.find((i) => i.identifierUri?.scheme?.value === 'urn:iso6523:0208')!
+    const uploaded = await onboardingDataSource.uploadEvidenceDocument(
+      SENT_BACK_BE_ID,
+      kbo.id!,
+      new File(['pdf-bytes'], 'extract.pdf'),
+      'register-extract',
+    )
+    expect((await checksOf(SENT_BACK_BE_ID))['register.entry-present']?.outcome).toBe('PENDING')
+
+    await onboardingDataSource.rejectEvidence(SENT_BACK_BE_ID, uploaded.id!, 'Not this company')
+
+    expect((await checksOf(SENT_BACK_BE_ID))['register.entry-present']?.outcome).toBe('FAILED')
+  })
+
+  it('reads the VAT check as not applicable on every seeded request, none of which carries a VAT number', async () => {
+    for (const row of await onboardingDataSource.listOnboardingRequests()) {
+      await onboardingDataSource.enrichNow(row.id!)
+      const vat = (await checksOf(row.id!))['identifier.vat-valid']
+      if (vat) expect(vat.outcome, row.legalName ?? undefined).toBe('NOT_APPLICABLE')
+    }
+  })
+})
+
+describe('onboarding data seam — what each check reads and who may restate it', () => {
+  afterEach(() => resetMockOnboardingData())
+
+  const SUBMITTED_NL_ID = '11111111-1111-1111-1111-111111111111'
+  const NEEDS_REVIEW_DE_ID = '22222222-2222-2222-2222-222222222222'
+  const ADMITTED_OWN_KVK_ID = 'f1f1f1f1-f1f1-4f1f-8f1f-f1f1f1f1f1f1'
+
+  async function checksOf(requestId: string) {
+    const evaluation = await onboardingDataSource.getEvaluation(requestId)
+    return Object.fromEntries((evaluation?.checks ?? []).map((check) => [check.checkId, check]))
+  }
+
+  it('lets the admin restate exactly the checks the service marks restatable', async () => {
+    const nl = await checksOf(SUBMITTED_NL_ID)
+    const de = await checksOf(NEEDS_REVIEW_DE_ID)
+    const restatable = (checks: Record<string, { restatableByAdmin?: boolean }>) =>
+      Object.entries(checks)
+        .filter(([, check]) => check.restatableByAdmin)
+        .map(([checkId]) => checkId)
+        .sort()
+
+    expect(restatable(nl)).toEqual([
+      'identifier.euid.verified',
+      'identifier.lei.verified',
+      'identifier.vat-valid',
+      'register.active',
+      'register.entry-present',
+      'register.name-match',
+      'terms.signatory-authorized',
+      'terms.signatory-authorized.mandate',
+      'terms.signature-accepted',
+      'terms.signed',
+    ])
+    expect(de['identifier.euid.verified']?.restatableByAdmin).toBe(true)
+    for (const checkId of [
+      'identifier.present',
+      'identifier.available',
+      'identifier.alias-scheme',
+      'verification.on-file',
+      'terms.signatory-authorized.eherkenning',
+    ]) {
+      expect([checkId, checkId in nl, nl[checkId]?.restatableByAdmin]).toEqual([checkId, true, false])
+    }
+  })
+
+  it('declares the evidence each check read, so the evidence modal can show it', async () => {
+    const nl = await checksOf(SUBMITTED_NL_ID)
+    const de = await checksOf(NEEDS_REVIEW_DE_ID)
+
+    expect(nl['register.entry-present']).toMatchObject({
+      evidence: [{ evidenceId: 'eeee1111-0000-0000-0000-000000000001', attestationType: 'present' }],
+    })
+    expect(nl['verification.on-file']).toMatchObject({
+      outcome: 'SATISFIED',
+      evidence: [{ evidenceId: 'eeee1111-0000-0000-0000-0000000000e1', attestationType: 'signatory' }],
+    })
+    expect(de['identifier.euid.verified']).toMatchObject({
+      outcome: 'SATISFIED',
+      evidence: [{ evidenceId: 'eeee2222-0000-0000-0000-000000000005', support: 'Supported' }],
+    })
+  })
+
+  it('reads a request with nothing filled in yet the way the service does', async () => {
+    const [draft] = seedMockAwaitingHolderRequests(1)
+    const checks = await checksOf(draft!.id!)
+
+    expect(checks['identifier.present']?.outcome).toBe('SATISFIED')
+    expect(checks['identifier.alias-scheme']?.outcome).toBe('SATISFIED')
+    expect(checks['address.line1-present']?.outcome).toBe('MISSING')
+    expect(checks['verification.on-file']?.outcome).toBe('MISSING')
+    expect(checks['register.no-blocked-writes']?.outcome).toBe('PENDING')
+  })
+
+  it('settles NL signing authority from an eHerkenning step-up that shows the signatory represents the company', async () => {
+    const nl = await checksOf(SUBMITTED_NL_ID)
+
+    expect(nl['terms.signatory-authorized.eherkenning']).toMatchObject({
+      outcome: 'SATISFIED',
+      evidence: [{ evidenceId: 'eeee1111-0000-0000-0000-0000000000e1', attestationType: 'signatory' }],
+    })
+    expect(nl['terms.signatory-authorized.mandate']?.outcome).toBe('NOT_APPLICABLE')
+    expect(nl['terms.signatory-authorized']?.outcome).toBe('SATISFIED')
+  })
+
+  it('reads the signature checks from the signature itself, not the request\'s status', async () => {
+    const nl = await checksOf(SUBMITTED_NL_ID)
+    expect([nl['terms.signed']?.outcome, nl['terms.signature-accepted']?.outcome]).toEqual([
+      'SATISFIED',
+      'AWAITING_JUDGEMENT',
+    ])
+
+    const signature = (await onboardingDataSource.getOnboardingRequest(SUBMITTED_NL_ID))!.termsAndConditionsSigned!
+      .evidences![0]!
+    await onboardingDataSource.rejectEvidence(SUBMITTED_NL_ID, signature.id!, 'Signed by someone else.')
+
+    const after = await checksOf(SUBMITTED_NL_ID)
+    expect([after['terms.signed']?.outcome, after['terms.signature-accepted']?.outcome]).toEqual(['MISSING', 'MISSING'])
+  })
+
+  it('does not count the request\'s own participant as another holder of its identifier', async () => {
+    expect((await checksOf(ADMITTED_OWN_KVK_ID))['identifier.available']?.outcome).toBe('SATISFIED')
+  })
+
+  it('fails no-blocked-writes once the latest run blocked a write, and passes it after a clean run', async () => {
+    await onboardingDataSource.enrichNow(SUBMITTED_NL_ID)
+    expect((await checksOf(SUBMITTED_NL_ID))['register.no-blocked-writes']?.outcome).toBe('SATISFIED')
+
+    setMockEnrichmentRun(SUBMITTED_NL_ID, {
+      id: 'blocked-run',
+      failureReason: null,
+      ranAt: '2026-07-02T00:00:00.000Z',
+      trigger: 'MANUAL',
+      status: 'SUCCEEDED',
+      blockedWrites: [{} as NonNullable<EnrichmentRun['blockedWrites']>[number]],
+      enricherOutcomes: [],
+    })
+    expect((await checksOf(SUBMITTED_NL_ID))['register.no-blocked-writes']?.outcome).toBe('FAILED')
+  })
+})
+
+describe('onboarding data seam — approve follows the service\'s order of refusals', () => {
+  afterEach(() => resetMockOnboardingData())
+
+  const STUCK_ID = '12121212-1212-4121-8121-121212121212'
+  const DE_ID = '22222222-2222-2222-2222-222222222222'
+
+  it('refuses an approve of a request outside review before looking at the reason', async () => {
+    await expect(onboardingDataSource.approve(APPROVED_BE_ID, '')).rejects.toThrow(/Illegal transition/)
+  })
+
+  it('approves without a reason once no unanswered decision would be approved against its advice', async () => {
+    // The signatory judgement leaves the terms decision ATTENTION; answering it
+    // first leaves nothing for the approve to fill against its advice.
+    await onboardingDataSource.verifyDecision(DE_ID, 'terms-and-conditions-accepted', 'Signatory checked')
+
+    await expect(onboardingDataSource.approve(DE_ID, '')).resolves.toBeTruthy()
+  })
+
+  it('refuses an override that names a check which is not failing, as a 400', async () => {
+    await expect(
+      onboardingDataSource.approve(DE_ID, 'ok', [{ checkId: 'identifier.present', reason: 'ok' }]),
+    ).rejects.toBeInstanceOf(ValidationError)
+    await expect(
+      onboardingDataSource.approve(DE_ID, 'ok', [{ checkId: 'no.such-check', reason: 'ok' }]),
+    ).rejects.toBeInstanceOf(ValidationError)
+  })
+
+  it('refuses to promote an acceptance decision the admin answered No, as a 409', async () => {
+    const evaluation = await onboardingDataSource.getEvaluation(STUCK_ID)
+    const overrides = (evaluation?.checks ?? [])
+      .filter((check) => check.overridableAtApproval && check.outcome !== 'SATISFIED' && check.outcome !== 'NOT_APPLICABLE')
+      .map((check) => ({ checkId: check.checkId!, reason: 'Checked by hand' }))
+
+    const refusal = onboardingDataSource.approve(STUCK_ID, 'Checked by hand', overrides)
+
+    await expect(refusal).rejects.toBeInstanceOf(ConflictError)
+    await expect(refusal).rejects.toThrow(/Acceptance decision valid-registered-company/)
+  })
+
+  it('promotes only the primary identifier, so a Rejected LEI does not refuse the approve', async () => {
+    const request = (await onboardingDataSource.listOnboardingRequests()).find(
+      (row) => row.id === NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID,
+    )!
+    const lei = request.identifiers!.find((i) => i.identifierUri?.scheme?.value === 'urn:iso6523:0199')!
+    await onboardingDataSource.rejectIdentifier(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID, lei.id!, 'Wrong LEI')
+    const evaluation = await onboardingDataSource.getEvaluation(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID)
+    const overrides = (evaluation?.checks ?? [])
+      .filter((check) => check.overridableAtApproval && check.outcome !== 'SATISFIED' && check.outcome !== 'NOT_APPLICABLE' && check.acceptObs !== 'ADVISORY')
+      .map((check) => ({ checkId: check.checkId!, reason: 'Checked by hand' }))
+
+    await expect(
+      onboardingDataSource.approve(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID, 'Checked by hand', overrides),
+    ).resolves.toBeTruthy()
+  })
+
+  it('needs a reason to approve an unanswered decision against its advice, as a 400', async () => {
+    const evaluation = await onboardingDataSource.getEvaluation(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID)
+    const overrides = (evaluation?.checks ?? [])
+      .filter((check) => check.overridableAtApproval && check.outcome !== 'SATISFIED' && check.outcome !== 'NOT_APPLICABLE')
+      .map((check) => ({ checkId: check.checkId!, reason: 'Checked by hand' }))
+
+    const refusal = onboardingDataSource.approve(NEEDS_REVIEW_WITH_PENDING_IDENTIFIER_ID, ' ', overrides)
+
+    await expect(refusal).rejects.toBeInstanceOf(ValidationError)
+    await expect(refusal).rejects.toThrow(/against their advice/)
   })
 })
 

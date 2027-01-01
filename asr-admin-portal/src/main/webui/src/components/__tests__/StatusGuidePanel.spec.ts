@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config'
 import StatusGuidePanel from '@basic-data-infrastructure/admin-portal/components/StatusGuidePanel.vue'
 import { i18n } from '@/i18n'
 import { STATUS_GUIDE_KEYS } from '@/lib/requestQueue'
+import { isListStatus } from '@/lib/requestFilters'
 
 let currentWrapper: VueWrapper | null = null
 
@@ -76,7 +77,7 @@ describe('StatusGuidePanel', () => {
     mountPanel(true)
     await settle()
     expect(Object.keys(DROP_DESCRIPTIONS).sort()).toEqual([...STATUS_GUIDE_KEYS].sort())
-    for (const key of STATUS_GUIDE_KEYS) {
+    for (const key of STATUS_GUIDE_KEYS.filter(isListStatus)) {
       const description = document.querySelector<HTMLElement>(`[data-testid="status-guide-description-${key}"]`)
       expect(description?.textContent?.trim(), key).toBe(DROP_DESCRIPTIONS[key])
     }
@@ -101,7 +102,7 @@ describe('StatusGuidePanel', () => {
     mountPanel(true)
     await settle()
     // Driven by the single status source of truth, not a literal list here.
-    for (const key of STATUS_GUIDE_KEYS) {
+    for (const key of STATUS_GUIDE_KEYS.filter(isListStatus)) {
       expect(entry(key)).not.toBeNull()
     }
   })
@@ -109,15 +110,19 @@ describe('StatusGuidePanel', () => {
   it('explains the New marker', async () => {
     mountPanel(true)
     await settle()
-    expect(document.querySelector('[data-testid="status-guide-marker-entry-New"]')).not.toBeNull()
+    expect(document.querySelector('[data-testid="status-guide-marker-entry-new"]')).not.toBeNull()
   })
 
-  it('describes WAITING as the milestone-2 signatory wait, not a catch-all', async () => {
+  it('explains responsibility without check-outcome categories or future statuses', async () => {
     mountPanel(true)
     await settle()
-    const text = entry('WAITING')!.textContent!.toLowerCase()
-    expect(text).toContain('signator')
-    expect(text).toContain('milestone 2')
+    expect(entry('WAITING')).toBeNull()
+    expect(entry('Approved')).toBeNull()
+    const admin = document.querySelector('[data-testid="status-guide-owner-entry-admin"]')
+    const applicant = document.querySelector('[data-testid="status-guide-owner-entry-applicant"]')
+    expect(admin?.textContent).toContain('you assess the full request')
+    expect(applicant?.textContent).toContain('even when it is overdue')
+    expect(document.querySelector('[data-testid^="status-guide-waiting-entry-"]')).toBeNull()
   })
 
   // COMP-788: the title carries the named `text-modal-title` token, not the

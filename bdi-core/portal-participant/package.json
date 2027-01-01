@@ -1,0 +1,31 @@
+{
+  "name": "@basic-data-infrastructure/participant-portal",
+  "version": "1.0.0-SNAPSHOT",
+  "description": "Reusable BDI participant portal UI and route composition",
+  "type": "module",
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./routes": "./src/routes.ts",
+    "./participantBypass": "./src/participantBypass.ts",
+    "./authGuard": "./src/authGuard.ts",
+    "./views/*": "./src/views/*",
+    "./components/*": "./src/components/*",
+    "./stores/*": "./src/stores/*",
+    "./composables/*": "./src/composables/*",
+    "./auth/*": "./src/auth/*",
+    "./lib/*": "./src/lib/*",
+    "./publicIntake": "./src/publicIntake.ts"
+  },
+  "peerDependencies": {
+    "@basic-data-infrastructure/core-ui": "1.0.0-SNAPSHOT",
+    "pinia": "^3.0.1",
+    "vue": "^3.5.13",
+    "vue-i18n": "^11.4.6",
+    "primevue": "^4.2.5",
+    "vue-router": "^4.6.4"
+  }
+}

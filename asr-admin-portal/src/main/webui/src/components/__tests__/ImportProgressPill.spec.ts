@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 
 import ImportProgressPill from '@basic-data-infrastructure/admin-portal/components/ImportProgressPill.vue'
-import ImportStateIcon from '@basic-data-infrastructure/admin-portal/components/ImportStateIcon.vue'
+import ImportStateIcon from '@basic-data-infrastructure/core-ui/components/ImportStateIcon.vue'
 import { i18n } from '@/i18n'
 import { onboardingDataSource, type BackgroundTask, type TaskOutcome } from '@/data'
 import { POLL_INTERVAL_MS, SUCCEEDED_DISMISS_MS, useImportTask } from '@/composables/useImportTask'
@@ -23,7 +23,9 @@ function task(state: BackgroundTask['state'], overrides: Partial<BackgroundTask>
     label: 'members-october.xlsx',
     total: 120,
     startedAt: '2026-10-26T10:00:00Z',
+    finishedAt: state === 'RUNNING' || state === 'FAILED_UNKNOWN' ? null : '2026-10-26T10:05:00Z',
     state,
+    outcome: null,
     ...overrides,
   }
 }
@@ -324,7 +326,7 @@ describe('ImportProgressPill', () => {
             key: 'bulkImport.rowsRejected',
             errors: [
               { field: 'row[4].identifiers', key: 'unknown.key', column: 'KVK', params: {} },
-              { field: 'row[7].legalName', key: 'onboarding.validation.legalName.notBlank', params: {} },
+              { field: 'row[7].legalName', key: 'onboarding.validation.legalName.notBlank', column: null, params: {} },
             ],
           },
         }),

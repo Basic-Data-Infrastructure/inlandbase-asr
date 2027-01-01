@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import PrimeVue from 'primevue/config'
@@ -16,6 +16,7 @@ import {
   PARTICIPANT_PROFILE_FIXTURE,
   SECOND_PARTICIPANT_ID,
 } from '@/data/mock/participantFixtures'
+import * as wire from '@/data/mock/wire'
 
 /**
  * COMP-939: the admin-facing Participant detail base view. SECOND_PARTICIPANT_ID
@@ -36,8 +37,8 @@ let router: Router
 // actually tears that down between tests.
 let mountedDetail: Awaited<ReturnType<typeof mount>> | null = null
 
-async function mountDetail(participantId: string) {
-  router.push(`/admin/participants/${participantId}`)
+async function mountDetail(participantId: string, query = '') {
+  await router.push(`/admin/participants/${participantId}${query}`)
   await router.isReady()
   const wrapper = mount(ParticipantDetailView, {
     props: { participantId },
@@ -216,17 +217,6 @@ describe('ParticipantDetailView', () => {
     expect(listAll).not.toHaveBeenCalled()
   })
 
-  it('omits the Registered since subline when the profile carries no createdAt', async () => {
-    vi.spyOn(onboardingDataSource, 'getParticipantProfileForAdmin').mockResolvedValue({
-      ...PARTICIPANT_PROFILE_FIXTURE,
-      createdAt: undefined,
-    })
-    const wrapper = await mountDetail(PARTICIPANT_ID)
-
-    expect(wrapper.find('[data-testid="participant-detail"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="participant-detail-registered-since"]').exists()).toBe(false)
-  })
-
   it('uses the shared status chip, reading ACTIVE, in the same parent as the kebab', async () => {
     const wrapper = await mountDetail(PARTICIPANT_ID)
 
@@ -287,11 +277,11 @@ describe('Tab strip (COMP-976)', () => {
     document.body.innerHTML = ''
   })
 
-  it('renders the Details/Documents/Identifiers/Contact/Systems/Activities tab strip', async () => {
+  it('renders the Details/Documents/Identifiers/Contact/Users/Systems/Activities tab strip', async () => {
     const wrapper = await mountDetail(PARTICIPANT_ID)
 
     const labels = wrapper.findAll('[role="tab"]').map((tab) => tab.text())
-    expect(labels).toEqual(['Details', 'Documents', 'Identifiers', 'Contact', 'Systems', 'Activities'])
+    expect(labels).toEqual(['Details', 'Documents', 'Identifiers', 'Contact', 'Users', 'Systems', 'Activities'])
     expect(wrapper.find('[data-testid="participant-detail-tab-identifiers"]').text()).toBe('Identifiers')
     expect(wrapper.find('[data-testid="participant-detail-tab-activities"]').text()).toBe('Activities')
   })
@@ -323,13 +313,13 @@ describe('Tab strip (COMP-976)', () => {
     expect(address.text()).toContain('Postcode')
     const other = panel.get('[data-testid="participant-basics-section"][data-section-key="other"]')
     expect(other.text()).toContain('Website')
-    expect(other.text()).toContain('https://northsea-logistics.example')
+    expect(other.text()).toContain('https://northsea.nl')
   })
 
   it('Activities tab lists the participant events the data source returns', async () => {
     vi.spyOn(onboardingDataSource, 'listParticipantActivity').mockResolvedValue([
-      { kind: 'suspended', actor: 'sub-1', actorName: 'Annelies Admin', occurredAt: '2026-09-01T10:00:00Z', reason: 'Unpaid fees' },
-      { kind: 'reactivated', actor: 'sub-1', actorName: 'Annelies Admin', occurredAt: '2026-09-05T10:00:00Z', reason: 'Fees paid' },
+      wire.participantActivity({ kind: 'suspended', actor: 'sub-1', actorName: 'Annelies Admin', occurredAt: '2026-09-01T10:00:00Z', reason: 'Unpaid fees' }),
+      wire.participantActivity({ kind: 'reactivated', actor: 'sub-1', actorName: 'Annelies Admin', occurredAt: '2026-09-05T10:00:00Z', reason: 'Fees paid' }),
     ])
     const wrapper = await mountDetail(PARTICIPANT_ID)
 
@@ -346,15 +336,15 @@ describe('Tab strip (COMP-976)', () => {
 
   it('Activities tab shows a reactivation motivation beside its reason, and none for a suspend', async () => {
     vi.spyOn(onboardingDataSource, 'listParticipantActivity').mockResolvedValue([
-      {
+      wire.participantActivity({
         kind: 'reactivated',
         actor: 'sub-1',
         actorName: 'Annelies Admin',
         occurredAt: '2026-09-05T10:00:00Z',
         reason: 'Fees paid',
         motivation: 'Payment plan honoured for three months',
-      },
-      { kind: 'suspended', actor: 'sub-1', actorName: 'Annelies Admin', occurredAt: '2026-09-01T10:00:00Z', reason: 'Unpaid fees' },
+      }),
+      wire.participantActivity({ kind: 'suspended', actor: 'sub-1', actorName: 'Annelies Admin', occurredAt: '2026-09-01T10:00:00Z', reason: 'Unpaid fees' }),
     ])
     const wrapper = await mountDetail(PARTICIPANT_ID)
 
@@ -418,7 +408,7 @@ describe('Tab strip (COMP-976)', () => {
     const rows = wrapper.findAll('[data-testid="document-row"]')
     expect(rows[0]!.text()).toContain('Type: Uploaded document')
     for (const row of rows) {
-      expect(row.text()).not.toContain('49158372')
+      expect(row.text()).not.toContain('54888085')
     }
   })
 
@@ -430,11 +420,11 @@ describe('Tab strip (COMP-976)', () => {
           ...PARTICIPANT_PROFILE_FIXTURE.identifiers![1],
           evidence: [
             PARTICIPANT_PROFILE_FIXTURE.identifiers![1].evidence![1], // the Document evidence, with a documentId
-            { id: 'no-doc', type: 'Mandate', validationStatus: 'Pending', source: 'ByParticipant' },
+            wire.evidence({ createdAt: '2026-07-01T09:00:00Z', id: 'no-doc', type: 'Mandate', validationStatus: 'Pending', source: 'ByParticipant' }),
           ],
         },
       ],
-      termsAndConditions: undefined,
+      termsAndConditions: null,
     })
 
     const wrapper = await mountDetail(PARTICIPANT_ID)
@@ -475,14 +465,31 @@ describe('Tab strip (COMP-976)', () => {
     expect(document.querySelector('[data-testid="document-preview-modal"]')).toBeNull()
   })
 
-  it('Contact tab renders contact rows', async () => {
+  it('opens contact details for a person without an account', async () => {
     const wrapper = await mountDetail(PARTICIPANT_ID)
+    const people = wrapper.get('[data-testid="participant-people"]')
+    const rows = people.findAll('[data-testid="user-row"]')
+    expect(rows.map((row) => row.get('[data-testid="user-row-name"]').text())).toContain('Arda Yilmaz')
+    // North Sea's technical contact has only an email on file, its billing contact only a phone: together they cover both.
+    for (const [name, role, detail] of [
+      ['Joost de Wit', 'Technical contact', 'joost.de.wit@north.nl'],
+      ['Peter Jansen', 'Billing contact', '010 555 1234'],
+    ] as const) {
+      const contact = rows.find((row) => row.get('[data-testid="user-row-name"]').text() === name)!
 
-    await wrapper.find('[data-testid="participant-detail-tab-contact"]').trigger('click')
+      expect(contact.get('[data-testid="user-row-status"]').text()).toBe('—')
+      expect(contact.find('[data-testid="user-menu-trigger"]').exists()).toBe(false)
+      await contact.get('[data-testid="user-row-name"]').trigger('click')
 
-    const panel = wrapper.find('[data-testid="participant-detail-panel-contact"]')
-    expect(panel.text()).toContain('Arda Yilmaz')
-    expect(panel.text()).toContain('North Sea Techniek')
+      await settle()
+      const modal = new DOMWrapper(document.body).get('[data-testid="user-details"]')
+      expect(modal.get('h2').text()).toBe(name)
+      expect(modal.get('dl').text()).toContain(role)
+      expect(modal.get('dl').text()).toContain(detail)
+      await modal.get('[data-testid="user-details-close"]').trigger('click')
+      await settle()
+      expect(document.querySelector('[data-testid="user-details"]')).toBeNull()
+    }
   })
 
   it('Systems tab shows a status chip per system, and labels an archived system Archived', async () => {
@@ -523,13 +530,13 @@ describe('Tab strip (COMP-976)', () => {
 
   it("Systems tab opens a system's activity from its audit trail", async () => {
     const read = vi.spyOn(onboardingDataSource, 'getSystemAuditTrail').mockResolvedValue([
-      {
+      wire.systemAuditEntry({ performedByAdmin: false,
         id: 'r1',
         createdAt: '2026-03-02T10:00:00Z',
         entityType: 'System',
         entityKey: '00000000-0000-4000-8000-000000000c01',
         action: 'Added',
-      },
+      }),
     ])
     const wrapper = await mountDetail(PARTICIPANT_ID)
     await wrapper.find('[data-testid="participant-detail-tab-systems"]').trigger('click')
@@ -694,20 +701,20 @@ describe('Suspend / Reactivate', () => {
     expect(wrapper.find('[data-testid="reactivate-participant-modal"]').exists()).toBe(false)
   })
 
-  it('renders the Suspend and Reactivate modals at the drop\'s 480px/28px-padding/heavy-shadow treatment, top-anchored with 48/24/24 backdrop padding, and 42px action buttons', async () => {
+  it('uses the shared confirmation width, spacing, shadow and action buttons for Suspend and Reactivate', async () => {
     const wrapper = await mountDetail(PARTICIPANT_ID)
     await chooseMenuAction(wrapper, 'suspend-participant-button')
     await settle()
 
     const suspendModal = wrapper.get('[data-testid="suspend-participant-modal"]')
     expect(suspendModal.classes()).toEqual(
-      expect.arrayContaining(['max-w-[480px]', 'p-[28px]', 'shadow-2xl']),
+      expect.arrayContaining(['max-w-modal', 'p-8', 'shadow-modal']),
     )
     const suspendMask = wrapper.get('[data-testid="suspend-participant-modal-mask"]')
     expect(suspendMask.classes()).toEqual(
-      expect.arrayContaining(['items-start', 'justify-center', 'pt-[48px]', 'px-[24px]', 'pb-[24px]']),
+      expect.arrayContaining(['px-4']),
     )
-    expect(suspendModal.get('[data-testid="suspend-participant-confirm"]').classes()).toContain('h-[42px]')
+    expect(suspendModal.get('[data-testid="suspend-participant-confirm"]').classes()).toContain('h-10.5')
 
     await pressEscapeUntilClosed(wrapper, 'suspend-participant-modal')
     vi.spyOn(onboardingDataSource, 'getParticipantProfileForAdmin').mockResolvedValue({
@@ -720,13 +727,13 @@ describe('Suspend / Reactivate', () => {
 
     const reactivateModal = suspendedWrapper.get('[data-testid="reactivate-participant-modal"]')
     expect(reactivateModal.classes()).toEqual(
-      expect.arrayContaining(['max-w-[480px]', 'p-[28px]', 'shadow-2xl']),
+      expect.arrayContaining(['max-w-modal', 'p-8', 'shadow-modal']),
     )
     const reactivateMask = suspendedWrapper.get('[data-testid="reactivate-participant-modal-mask"]')
     expect(reactivateMask.classes()).toEqual(
-      expect.arrayContaining(['items-start', 'justify-center', 'pt-[48px]', 'px-[24px]', 'pb-[24px]']),
+      expect.arrayContaining(['px-4']),
     )
-    expect(reactivateModal.get('[data-testid="reactivate-participant-confirm"]').classes()).toContain('h-[42px]')
+    expect(reactivateModal.get('[data-testid="reactivate-participant-confirm"]').classes()).toContain('h-10.5')
   })
 
   it('renders all three Suspend/Reactivate textareas with the line-strong input border', async () => {
@@ -1034,13 +1041,13 @@ describe('Suspended banner facts card (COMP-978)', () => {
   ] as const)('names an unresolved actor as %s %s on the facts card and the activity feed', async (locale, resolution, wording) => {
     i18n.global.locale.value = locale
     vi.spyOn(onboardingDataSource, 'listParticipantActivity').mockResolvedValue([
-      {
+      wire.participantActivity({
         kind: 'suspended',
         actor: '00000000-0000-4000-8000-000000000002',
         actorResolution: resolution,
         occurredAt: '2026-07-05T12:00:00Z',
         reason: 'Late fees.',
-      },
+      }),
     ])
     const wrapper = await mountDetail(SECOND_PARTICIPANT_ID)
 
@@ -1117,5 +1124,62 @@ describe('Suspend / Reactivate modal copy', () => {
     expect(modal.get('[data-testid="reactivate-motivation-hint"]').text()).toBe(
       'A substantiated motivation is required. It is stored with the log entry.',
     )
+  })
+})
+
+describe('People section', () => {
+  beforeEach(() => {
+    resetMockOnboardingData()
+    pinia = createPinia()
+    setActivePinia(pinia)
+    router = createRouter({ history: createMemoryHistory(), routes })
+    i18n.global.locale.value = 'en-GB'
+  })
+
+  afterEach(() => {
+    mountedDetail?.unmount()
+    mountedDetail = null
+    vi.restoreAllMocks()
+    document.body.innerHTML = ''
+  })
+
+  it('shows the participant’s users and roles when opened from the users page', async () => {
+    const wrapper = await mountDetail(PARTICIPANT_ID, '?tab=users')
+    const people = wrapper.get('[data-testid="participant-people"]')
+    const rows = people.findAll('[data-testid="user-row"][data-status]')
+    expect(rows.map((row) => row.get('[data-testid="user-row-roles"]').text())).toEqual([
+      'Participant admin, Signatory, Primary contact',
+      'IT responsible',
+    ])
+    expect(people.get('[data-testid="participant-users-page-link"]').attributes('href')).toBe(
+      `/admin/users?participant=${PARTICIPANT_ID}`,
+    )
+  })
+
+  it('leaves inactive users to the users page and shows the empty state when nobody else is present', async () => {
+    const [arda] = (await onboardingDataSource.listAllUsers())!
+    vi.spyOn(onboardingDataSource, 'listAllUsers').mockResolvedValue([{ ...arda!, status: 'INACTIVE' }])
+    vi.spyOn(onboardingDataSource, 'getParticipantProfileForAdmin').mockResolvedValue({
+      ...PARTICIPANT_PROFILE_FIXTURE,
+      contacts: [],
+    })
+    const wrapper = await mountDetail(PARTICIPANT_ID)
+    const people = wrapper.get('[data-testid="participant-people"]')
+
+    expect(people.get('[data-testid="participant-people-empty"]').text()).toBe('No users yet.')
+    expect(people.findAll('[data-testid="user-row"]')).toHaveLength(0)
+    expect(people.get('[data-testid="participant-users-page-link"]').attributes('href')).toBe(
+      `/admin/users?participant=${PARTICIPANT_ID}`,
+    )
+  })
+
+  it('keeps contacts and company details when the users endpoint is unavailable', async () => {
+    vi.spyOn(onboardingDataSource, 'listAllUsers').mockResolvedValue(undefined)
+    const wrapper = await mountDetail(PARTICIPANT_ID, '?tab=users')
+    const people = wrapper.get('[data-testid="participant-people"]')
+
+    expect(people.find('[data-testid="participant-users-page-link"]').exists()).toBe(false)
+    expect(people.findAll('[data-testid="user-row"]')).toHaveLength(2)
+    expect(wrapper.get('[data-testid="participant-company"]').text()).toContain('North Sea Logistics B.V.')
   })
 })

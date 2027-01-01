@@ -2,16 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import type { AttestationRead, CheckResult, Evidence } from "@/data";
 import { failedCheckReason, resolveCheckEvidence, resolveDecisionEvidence } from "@/lib/checkEvidence";
+import * as wire from "@/data/mock/wire";
 
 function check(partial: Partial<CheckResult>): CheckResult {
-  return {
+  return wire.checkResult({
     checkId: "some.check",
     outcome: "SATISFIED",
     submitObs: "ADVISORY",
     acceptObs: "ADVISORY",
     defaultMessage: "Some check",
     ...partial,
-  };
+  });
 }
 
 /** One attestation a check read, naming its evidence row by `evidenceId`. */
@@ -26,12 +27,14 @@ function read(evidenceId: string, evidenceType: string): AttestationRead {
 }
 
 function evidence(partial: Partial<Evidence>): Evidence {
-  return {
+  return wire.evidence({
     id: "ev-1",
     type: "eherkenning.stepup",
     validationStatus: "Approved",
+    source: "Automatic",
+    createdAt: "2026-07-01T09:00:00Z",
     ...partial,
-  };
+  });
 }
 
 describe("resolveCheckEvidence", () => {

@@ -1,11 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { onMounted } from 'vue'
 
+import ControlIcon from '@/components/ControlIcon.vue'
 import EmptyStateCard from '@/components/EmptyStateCard.vue'
 import ImportStateIcon from '@/components/ImportStateIcon.vue'
-import RequestMarkers from '@/components/RequestMarkers.vue'
-import Toast from '@/components/Toast.vue'
-import { useToasts } from '@/composables/useToasts'
 import type { ImportTaskState } from '@/lib/importTaskState'
 import DecisionPanel from '@/views/admin/DecisionPanel.vue'
 
@@ -19,9 +16,12 @@ type Story = StoryObj<typeof meta>
 export const EmptyCard: Story = {
   name: 'Empty state card',
   render: () => ({
-    components: { EmptyStateCard },
+    components: { EmptyStateCard, ControlIcon },
     template: `
       <div class="flex max-w-xl flex-col gap-6">
+        <EmptyStateCard compact heading="Nothing is waiting for you" body="There are no open tasks.">
+          <template #icon><ControlIcon name="check" size="md" /></template>
+        </EmptyStateCard>
         <EmptyStateCard heading="No requests" body="New onboarding requests will appear here." />
         <EmptyStateCard heading="Could not load the requests" body="Check your connection and try again." retry-label="Try again" />
       </div>`,
@@ -40,34 +40,6 @@ export const ImportStates: Story = {
           <span class="font-mono text-meta text-ink-secondary">{{ state }}</span>
         </div>
       </div>`,
-  }),
-}
-
-export const Markers: Story = {
-  name: 'Request markers',
-  render: () => ({
-    components: { RequestMarkers },
-    template: `
-      <div class="flex flex-col gap-3">
-        <RequestMarkers :overdue="false" is-new />
-        <RequestMarkers overdue />
-        <RequestMarkers :overdue="false" flagged-reason="Check the KvK extract" />
-        <RequestMarkers overdue is-new flagged-reason="Check the KvK extract" />
-      </div>`,
-  }),
-}
-
-export const Toasts: Story = {
-  render: () => ({
-    components: { AppToast: Toast },
-    setup: () => {
-      const { push } = useToasts()
-      onMounted(() => {
-        push('Request approved')
-        push('Could not save the note', 'error')
-      })
-    },
-    template: `<AppToast />`,
   }),
 }
 

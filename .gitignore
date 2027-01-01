@@ -58,6 +58,6 @@ docs/gen/
 keycloak/docker/Dockerfile.acr
 /dist/
 
-# Local BDI checkouts, for a build against BDI Core source (README)
-/bdi-core
+# Local BDI checkouts, for a build against BDI Core source (README). This design-preview branch vendors
+# BDI Core's portal packages under bdi-core/ instead, so that folder is tracked here.
 /bdi-marketplace

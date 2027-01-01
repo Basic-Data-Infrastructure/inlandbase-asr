@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
-import type { OnboardingRequest } from '@/data'
+import type { AdminOnboardingRequest } from '@/data'
+import * as wire from '@/data/mock/wire'
 import { applyQueueSearch } from '@basic-data-infrastructure/admin-portal/lib/queueSearch.ts'
 
-const request = (overrides: Partial<OnboardingRequest> = {}): OnboardingRequest => ({
-  id: '11111111-2222-3333-4444-555555555555',
-  status: 'Created',
-  legalName: 'Acme Logistics',
-  applicantName: 'Jamie Doe',
-  ...overrides,
-})
+const request = (overrides: Partial<AdminOnboardingRequest> = {}): AdminOnboardingRequest =>
+  wire.adminOnboardingRequest({
+    id: '11111111-2222-3333-4444-555555555555',
+    status: 'Created',
+    createdAt: '2026-07-01T09:00:00Z',
+    legalName: 'Acme Logistics',
+    applicantName: 'Jamie Doe',
+    ...overrides,
+  })
 
 describe('applyQueueSearch', () => {
   it('keeps every row for blank search text', () => {

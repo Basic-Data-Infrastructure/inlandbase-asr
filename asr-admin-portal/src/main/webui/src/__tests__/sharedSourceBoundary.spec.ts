@@ -57,7 +57,8 @@ describe('portal-shared boundary', () => {
         .filter((specifier) => specifier.startsWith('@/') || specifier.startsWith('.'))
         .filter((specifier) => {
           if (specifier.startsWith('@/')) return true
-          const target = resolve(dirname(path), specifier)
+          // A Vite query (`./tokens.css?raw`) names the same file; resolve the path without it.
+          const target = resolve(dirname(path), specifier.replace(/\?.*$/, ''))
           return !target.startsWith(SHARED_SRC) || !resolvesUnder(target)
         })
         .map((specifier) => `${relative(SHARED_SRC, path)} -> ${specifier}`),

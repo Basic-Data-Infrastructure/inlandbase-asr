@@ -2,7 +2,6 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import Select from 'primevue/select'
 
 import {
   INTAKE_COUNTRIES,
@@ -16,7 +15,6 @@ import {
 import { ctnOnboarding, type OnboardingIntake, type SingleRequestResult } from '@/data/ctnOnboarding'
 import { regionName } from '@/lib/format'
 import { DE_REGISTER_TYPES } from '@/lib/registrationCountries'
-import { FIELD_SELECT_PT } from '@/lib/fieldSelect'
 import { errorMessage } from '@/lib/errorTranslations'
 import { rowErrorText } from '@/lib/importRowErrorText'
 import { useOnboardingRequestsStore } from '@/stores/onboardingRequests'
@@ -28,8 +26,7 @@ import {
   type FieldProblem,
   type RequiredFieldSpec,
 } from '@/lib/requiredFieldValidation'
-import RequiredMarker from '@/components/RequiredMarker.vue'
-import { requiredMarkerId } from '@/components/requiredMarker'
+import FieldSelect from '@/components/FieldSelect.vue'
 import ValidationSummary from '@/components/ValidationSummary.vue'
 
 /**
@@ -188,11 +185,6 @@ function fieldError(name: string): string | undefined {
   return requiredError(name) ?? serverFieldErrors[name]
 }
 
-/** Required-but-empty fields still carrying only the quiet marker. */
-function showsRequiredMarker(name: string): boolean {
-  return localProblems.value.some((problem) => problem.name === name && problem.kind === 'missing')
-}
-
 /** The form element, so a failed press can send focus to the first problem inside it. */
 const formEl = ref<HTMLFormElement | null>(null)
 
@@ -324,6 +316,9 @@ async function submit() {
 }
 
 const fieldLabel = 'flex flex-col gap-[6px] text-[12.5px] font-medium text-ink'
+/** The country dropdown's options, each country under its name in the current language. */
+const countryOptions = computed(() => INTAKE_COUNTRIES.map((country) => ({ value: country, label: regionName(country, locale.value) })))
+
 const fieldInput =
   'h-[42px] rounded-control border border-line-strong bg-white px-[13px] text-[14px] font-normal'
 </script>
@@ -333,14 +328,12 @@ const fieldInput =
     <label :class="fieldLabel">
       <span class="flex items-center gap-2">
         {{ t('newRequest.fields.legalName') }}
-        <RequiredMarker v-if="showsRequiredMarker('legalName')" field="legalName" />
       </span>
       <input
         v-model="form.legalName"
         data-testid="field-legalName"
         :class="fieldInput"
         :maxlength="LEGAL_NAME_MAX_LENGTH"
-        :aria-describedby="showsRequiredMarker('legalName') ? requiredMarkerId('legalName') : undefined"
         :placeholder="t('newRequest.fields.legalNamePlaceholder')"
       />
       <span
@@ -359,22 +352,18 @@ const fieldInput =
     <div class="grid grid-cols-2 gap-[14px]">
       <label :class="fieldLabel">
         {{ t('newRequest.fields.country') }}
-        <select
+        <FieldSelect
           v-model="form.country"
-          data-testid="field-country"
-          :class="fieldInput"
-          class="bg-white"
-        >
-          <option v-for="country in INTAKE_COUNTRIES" :key="country" :value="country">
-            {{ regionName(country, locale) }}
-          </option>
-        </select>
+          :options="countryOptions"
+          :label="t('newRequest.fields.country')"
+          testid="field-country"
+          :control-class="fieldInput"
+        />
       </label>
 
       <label v-if="form.country === 'NL'" :class="fieldLabel">
         <span class="flex items-center gap-2">
           {{ t('newRequest.fields.kvkNumber') }}
-          <RequiredMarker v-if="showsRequiredMarker('kvkNumber')" field="kvkNumber" />
         </span>
         <input
           v-model="form.kvkNumber"
@@ -393,7 +382,6 @@ const fieldInput =
       <label v-else-if="form.country === 'BE'" :class="fieldLabel">
         <span class="flex items-center gap-2">
           {{ t('newRequest.fields.enterpriseNumber') }}
-          <RequiredMarker v-if="showsRequiredMarker('enterpriseNumber')" field="enterpriseNumber" />
         </span>
         <input
           v-model="form.enterpriseNumber"
@@ -412,22 +400,15 @@ const fieldInput =
       <label v-else :class="fieldLabel">
         <span class="flex items-center gap-2">
           {{ t('newRequest.fields.registerCourt') }}
-          <RequiredMarker v-if="showsRequiredMarker('registerCourt')" field="registerCourt" />
         </span>
-        <!-- Closed choice over the descriptor's court list; the test id sits on the inner
-             combobox (pt.label), the element that takes focus. -->
-        <Select
+        <!-- Closed choice over the descriptor's court list: long, so it gets a search box. -->
+        <FieldSelect
           v-model="form.registerCourt"
-          :options="[...courtOptions]"
-          option-label="label"
-          option-value="value"
-          filter
+          :options="courtOptions"
           :placeholder="t('newRequest.fields.registerCourtPlaceholder')"
-          :pt="{
-            root: { class: fieldInput },
-            label: { class: FIELD_SELECT_PT.label, 'data-testid': 'field-registerCourt' },
-            dropdown: { class: FIELD_SELECT_PT.dropdown },
-          }"
+          :label="t('newRequest.fields.registerCourt')"
+          testid="field-registerCourt"
+          :control-class="fieldInput"
         />
         <span
           v-if="courtOptionsError"
@@ -451,12 +432,15 @@ const fieldInput =
       <label :class="fieldLabel">
         <span class="flex items-center gap-2">
           {{ t('newRequest.fields.registerType') }}
-          <RequiredMarker v-if="showsRequiredMarker('registerType')" field="registerType" />
         </span>
-        <select v-model="form.registerType" data-testid="field-registerType" :class="fieldInput">
-          <option value="" disabled>{{ t('newRequest.fields.registerTypePlaceholder') }}</option>
-          <option v-for="type in DE_REGISTER_TYPES" :key="type" :value="type">{{ type }}</option>
-        </select>
+        <FieldSelect
+          v-model="form.registerType"
+          :options="DE_REGISTER_TYPES"
+          :placeholder="t('newRequest.fields.registerTypePlaceholder')"
+          :label="t('newRequest.fields.registerType')"
+          testid="field-registerType"
+          :control-class="fieldInput"
+        />
         <span
           v-if="fieldError('registerType')"
           data-testid="error-registerType"
@@ -468,7 +452,6 @@ const fieldInput =
       <label :class="fieldLabel">
         <span class="flex items-center gap-2">
           {{ t('newRequest.fields.registerNumber') }}
-          <RequiredMarker v-if="showsRequiredMarker('registerNumber')" field="registerNumber" />
         </span>
         <input
           v-model="form.registerNumber"
@@ -489,7 +472,6 @@ const fieldInput =
     <label :class="fieldLabel">
       <span class="flex items-center gap-2">
         {{ t('newRequest.fields.applicantName') }}
-        <RequiredMarker v-if="showsRequiredMarker('applicantName')" field="applicantName" />
       </span>
       <input
         v-model="form.applicantName"
@@ -509,7 +491,6 @@ const fieldInput =
     <label :class="fieldLabel">
       <span class="flex items-center gap-2">
         {{ t('newRequest.fields.applicantEmail') }}
-        <RequiredMarker v-if="showsRequiredMarker('applicantEmail')" field="applicantEmail" />
       </span>
       <input
         v-model="form.applicantEmail"

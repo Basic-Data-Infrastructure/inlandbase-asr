@@ -3,9 +3,9 @@ import { defineComponent, h, type PropType } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import MoreActionsItem from '@basic-data-infrastructure/admin-portal/components/MoreActionsItem.vue'
-import MoreActionsMenu from '@basic-data-infrastructure/admin-portal/components/MoreActionsMenu.vue'
-import type { MoreActionsVariant } from '@basic-data-infrastructure/admin-portal/components/moreActionsMenu.ts'
+import MoreActionsItem from '@basic-data-infrastructure/core-ui/components/MoreActionsItem.vue'
+import MoreActionsMenu from '@basic-data-infrastructure/core-ui/components/MoreActionsMenu.vue'
+import type { MoreActionsVariant } from '@basic-data-infrastructure/core-ui/components/moreActionsMenu.ts'
 
 type Variant = MoreActionsVariant
 
@@ -373,7 +373,7 @@ describe('MoreActionsMenu', () => {
       header: {
         root: 'relative shrink-0',
         trigger:
-          'flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border border-line-strong bg-white text-[15px] font-bold text-ink-secondary',
+          'flex h-9 w-9 cursor-pointer items-center justify-center rounded-control border border-line-strong bg-white text-body-lg font-bold text-ink-secondary hover:bg-canvas',
         panel:
           'absolute right-0 top-[42px] z-10 flex w-[240px] flex-col rounded-row border border-line bg-white p-[6px] shadow-lg',
         neutral:
@@ -384,20 +384,30 @@ describe('MoreActionsMenu', () => {
       'document-row': {
         root: 'relative shrink-0',
         trigger:
-          'flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-icon border border-line text-[13px] font-bold text-ink-secondary',
+          'flex h-8 w-8 cursor-pointer items-center justify-center rounded-icon border border-line text-meta font-bold text-ink-secondary hover:bg-canvas',
         panel:
           'absolute right-0 top-[32px] z-10 flex w-[190px] flex-col rounded-row border border-line bg-white p-[6px] shadow-lg',
         neutral: 'cursor-pointer rounded-icon px-3 py-[7px] text-left text-[13px] font-medium text-ink hover:bg-canvas',
         destructive:
           'cursor-pointer rounded-icon px-3 py-[7px] text-left text-[13px] font-semibold text-status-rejected hover:bg-status-rejected-soft',
       },
-      // No positioned wrapper: the panel is placed against the queue row, as it always was.
+      // Placed against its own cell, below the trigger, like every table row's menu.
       'queue-row': {
-        root: '',
+        root: 'relative',
         trigger:
-          'flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-ink-secondary hover:bg-canvas',
-        panel: 'absolute right-5 top-[52px] z-10 w-[180px] rounded-row border border-line bg-white p-1.5 shadow-lg',
+          'flex h-8 w-8 cursor-pointer items-center justify-center rounded-icon text-ink-secondary hover:bg-line hover:text-ink aria-expanded:bg-line aria-expanded:text-ink',
+        panel: 'absolute right-0 top-full z-10 mt-1 w-[180px] rounded-row border border-line bg-white p-1.5 shadow-menu',
         neutral: 'block w-full cursor-pointer rounded-icon px-3 py-2 text-left text-[13px] text-ink hover:bg-canvas',
+        destructive:
+          'block w-full cursor-pointer rounded-icon px-3 py-2 text-left text-[13px] font-semibold text-status-rejected hover:bg-status-rejected-soft',
+      },
+      // The queue row's trigger, with a positioned wrapper and a panel wide enough for an item's hint.
+      'user-row': {
+        root: 'relative',
+        trigger:
+          'flex h-8 w-8 cursor-pointer items-center justify-center rounded-icon text-ink-secondary hover:bg-line hover:text-ink aria-expanded:bg-line aria-expanded:text-ink',
+        panel: 'absolute right-0 top-full z-10 mt-1 w-72 rounded-row border border-line bg-white p-1.5 shadow-menu',
+        neutral: 'block w-full cursor-pointer rounded-icon px-3 py-2 text-left text-[13px] font-medium text-ink hover:bg-canvas',
         destructive:
           'block w-full cursor-pointer rounded-icon px-3 py-2 text-left text-[13px] font-semibold text-status-rejected hover:bg-status-rejected-soft',
       },

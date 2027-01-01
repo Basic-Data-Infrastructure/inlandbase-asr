@@ -54,7 +54,7 @@ describe('locale catalog key parity', () => {
 })
 
 /**
- * COMP-727: CONVENTIONS.md "Status vocabulary" keeps the review-queue TAB and
+ * bdi-core/portal-shared/design/DESIGN.md § Tabs keeps the review-queue TAB and
  * the `ARCHIVED` STATUS apart — "Archive" is the tab, "Archived" is the status.
  * Key parity above compares key sets only, so it cannot see a locale whose two
  * labels collapse into one word (de-DE read "Archiviert" for both).

@@ -10,14 +10,15 @@ import StatusChip from '@/components/StatusChip.vue'
 import { expectLayoutTiers, expectWideSet, STOCK_PREFIX } from '@/__tests__/responsiveContract'
 import { declaredThemeValue, hoverUtilityCss } from '@/__tests__/tailwindCss'
 import { i18n } from '@/i18n'
-import { ApiError, onboardingDataSource } from '@/data'
+import { ApiError, onboardingDataSource, type SystemDetails } from '@/data'
 import { resetMockOnboardingData } from '@/data/mock'
 import { systemAuditPayload } from '@/lib/systemAuditPresentation'
 import { useAuthStore } from '@/stores/auth'
 import { PARTICIPANT_ID } from '@/data/mock/participantFixtures'
 import { useParticipantsStore } from '@/stores/participants'
+import * as wire from '@/data/mock/wire'
 
-const SYSTEM_ID = '00000000-0000-4000-8000-000000000c01'
+const SYSTEM_ID = '00000000-0000-4000-8000-000000000c11'
 
 /**
  * Lets one `hoverUtilityCss` call reject, so the cleanup path of `hoverPaint`
@@ -38,19 +39,20 @@ vi.mock('@/__tests__/tailwindCss', async (importOriginal) => {
 })
 
 /** The system the drop-era tests open: `over` replaces any field, e.g. `{ suspended: true }`. */
-const detail = (over: Record<string, unknown> = {}) => ({
-  id: SYSTEM_ID,
-  participantId: 'any',
-  name: 'Drop System',
-  keycloakClientId: 'drop-id',
-  clientId: 'drop-id',
-  clientSecret: 'drop-secret',
-  createdAt: '2025-01-01T12:00:00Z',
-  ...over,
-})
+const detail = (over: Partial<SystemDetails> = {}) =>
+  wire.systemDetails({
+    id: SYSTEM_ID,
+    participantId: 'any',
+    name: 'Drop System',
+    keycloakClientId: 'drop-id',
+    clientId: 'drop-id',
+    clientSecret: 'drop-secret',
+    createdAt: '2025-01-01T12:00:00Z',
+    ...over,
+  })
 
 /** Serves {@link detail} as the system under test. */
-const stub = (over: Record<string, unknown> = {}) =>
+const stub = (over: Partial<SystemDetails> = {}) =>
   vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(detail(over))
 
 async function mountView(systemId: string, router: Router) {
@@ -90,8 +92,8 @@ describe('SystemDetailView', () => {
   it('renders system details and credentials', async () => {
     const wrapper = await mountView(SYSTEM_ID, router)
 
-    expect(wrapper.text()).toContain('Logiflow')
-    expect(wrapper.text()).toContain('system-00000000-0000-4000-8000-000000000c01')
+    expect(wrapper.text()).toContain('TMS link')
+    expect(wrapper.text()).toContain('system-00000000-0000-4000-8000-000000000c11')
     // The client secret is masked by default (COMP-982) — see the dedicated
     // "client secret masking" describe block below for that assertion.
     // Present in the DOM but collapsed by default (COMP-981) — see the
@@ -149,7 +151,7 @@ describe('SystemDetailView', () => {
   /**
    * COMP-982: the client secret used to render in plaintext unconditionally.
    * Masked-by-default with a reveal/hide toggle matches every other secret
-   * display in this codebase (design/error-states.md's masking convention)
+   * display in this codebase
    * and stops it leaking over a shoulder or a screen share by default.
    */
   describe('client secret masking (COMP-982)', () => {
@@ -271,12 +273,15 @@ describe('SystemDetailView', () => {
   })
 
   it('allows updating the system name', async () => {
-    const updateSpy = vi.spyOn(onboardingDataSource, 'updateMySystem').mockResolvedValue({
+    const updateSpy = vi.spyOn(onboardingDataSource, 'updateMySystem').mockResolvedValue(wire.system({
+      status: 'ACTIVE',
+      relationshipType: 'OWN',
+      validFrom: '2026-07-30T09:00:00Z',
       id: SYSTEM_ID,
       participantId: 'any',
       name: 'New Name',
       keycloakClientId: 'any',
-    })
+    }))
 
     const wrapper = await mountView(SYSTEM_ID, router)
     await wrapper.findAll('button').find(b => b.text() === 'Edit')?.trigger('click')
@@ -346,13 +351,16 @@ describe('SystemDetailView', () => {
 
   // COMP-986: the Edit action also carries the optional note field through to updateMySystem.
   it('allows updating the system note alongside the name', async () => {
-    const updateSpy = vi.spyOn(onboardingDataSource, 'updateMySystem').mockResolvedValue({
+    const updateSpy = vi.spyOn(onboardingDataSource, 'updateMySystem').mockResolvedValue(wire.system({
+      status: 'ACTIVE',
+      relationshipType: 'OWN',
+      validFrom: '2026-07-30T09:00:00Z',
       id: SYSTEM_ID,
       participantId: 'any',
-      name: 'Logiflow',
+      name: 'TMS link',
       keycloakClientId: 'any',
       note: 'Updated reference',
-    })
+    }))
 
     const wrapper = await mountView(SYSTEM_ID, router)
     await wrapper.findAll('button').find((b) => b.text() === 'Edit')?.trigger('click')
@@ -361,7 +369,7 @@ describe('SystemDetailView', () => {
     await wrapper.findAll('button').find((b) => b.text() === 'Save')?.trigger('click')
     await flushPromises()
 
-    expect(updateSpy).toHaveBeenCalledWith(SYSTEM_ID, 'Logiflow', 'Updated reference')
+    expect(updateSpy).toHaveBeenCalledWith(SYSTEM_ID, 'TMS link', 'Updated reference')
     expect(wrapper.find('[data-testid="system-note-value"]').text()).toBe('Updated reference')
   })
 
@@ -448,14 +456,15 @@ describe('SystemDetailView', () => {
 
     describe('a suspension the association imposed', () => {
       function stubSuspendedByAssociation() {
-        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue({
+        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(wire.systemDetails({
+          createdAt: '2026-07-30T09:00:00Z',
           id: SYSTEM_ID,
           participantId: 'any',
           name: 'Association Suspended System',
           keycloakClientId: 'suspended-id',
           suspended: true,
           suspendedByAssociation: true,
-        })
+        }))
       }
 
       it.each([
@@ -473,14 +482,15 @@ describe('SystemDetailView', () => {
       })
 
       it('leaves Unsuspend enabled, with no tooltip, for a suspension the member may lift', async () => {
-        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue({
+        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(wire.systemDetails({
+          createdAt: '2026-07-30T09:00:00Z',
           id: SYSTEM_ID,
           participantId: 'any',
           name: 'Own Suspension',
           keycloakClientId: 'suspended-id',
           suspended: true,
           suspendedByAssociation: false,
-        })
+        }))
         const wrapper = await mountView(SYSTEM_ID, router)
 
         const button = wrapper.get('[data-testid="suspend-system-action-button"]')
@@ -491,13 +501,14 @@ describe('SystemDetailView', () => {
 
     describe('unsuspend asks for a reason too', () => {
       function stubSuspended() {
-        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue({
+        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(wire.systemDetails({
+          createdAt: '2026-07-30T09:00:00Z',
           id: SYSTEM_ID,
           participantId: 'any',
           name: 'Suspended System',
           keycloakClientId: 'suspended-id',
           suspended: true,
-        })
+        }))
       }
 
       it('Unsuspend opens the reason modal, and confirming passes the trimmed reason', async () => {
@@ -731,13 +742,14 @@ describe('SystemDetailView', () => {
     })
 
     it('paints the unsuspend button on hover', async () => {
-      vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue({
+      vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(wire.systemDetails({
+        createdAt: '2026-07-30T09:00:00Z',
         id: SYSTEM_ID,
         participantId: 'any',
         name: 'Suspended System',
         keycloakClientId: 'suspended-id',
         suspended: true,
-      })
+      }))
 
       const wrapper = await mountView(SYSTEM_ID, router)
       const button = wrapper.findAll('button').find((b) => b.text() === 'Unsuspend system')
@@ -876,7 +888,7 @@ describe('SystemDetailView', () => {
   ])(
     'carries the status chip testid and reads $label (e2e contract)',
     async ({ archived, suspended, label }) => {
-      vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue({
+      vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(wire.systemDetails({
         id: SYSTEM_ID,
         participantId: 'any',
         name: 'Chip System',
@@ -886,7 +898,7 @@ describe('SystemDetailView', () => {
         clientSecret: 'secret',
         archived,
         suspended
-      })
+      }))
       const wrapper = await mountView(SYSTEM_ID, router)
       expect(wrapper.get('[data-testid="system-detail-status"]').text()).toContain(label)
       wrapper.unmount()
@@ -894,7 +906,7 @@ describe('SystemDetailView', () => {
   )
 
   it('renders archived state correctly', async () => {
-    const archivedSystem = {
+    const archivedSystem = wire.systemDetails({
       id: SYSTEM_ID,
       participantId: 'any',
       name: 'Archived System',
@@ -902,8 +914,8 @@ describe('SystemDetailView', () => {
       archived: true,
       createdAt: '2025-01-01T12:00:00Z',
       clientId: 'archived-id',
-      clientSecret: 'should-not-be-shown'
-    }
+      clientSecret: 'should-not-be-shown',
+    })
     vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(archivedSystem)
 
     const wrapper = await mountView(SYSTEM_ID, router)
@@ -1004,13 +1016,16 @@ describe('SystemDetailView', () => {
       expect(subline).not.toContain('—')
     })
 
-    it('lays the General information rows out on a 190px label column, with a bordered Edit button', async () => {
+    it('stacks the General information rows on mobile and puts them on a 190px label column from desktop up, with a bordered Edit button', async () => {
       stub()
       const wrapper = await mountView(SYSTEM_ID, router)
 
       const rows = wrapper.get('[data-testid="system-general"]').findAll('dl > div')
       expect(rows.length).toBeGreaterThanOrEqual(3)
-      for (const row of rows) expect(row.classes()).toContain('grid-cols-[190px_minmax(0,1fr)]')
+      for (const row of rows) {
+        expect(row.classes()).toContain('grid-cols-1')
+        expect(row.classes()).toContain('desktop:grid-cols-[190px_minmax(0,1fr)]')
+      }
       const edit = wrapper.get('[data-testid="system-general-header"] [data-testid="edit-system-name-button"]')
       for (const cls of ['border', 'border-line', 'rounded-[9px]']) expect(edit.classes()).toContain(cls)
     })
@@ -1238,12 +1253,14 @@ describe('SystemDetailView', () => {
 
     it('names an edit by the field it changed, so a note-only edit never reads as a name change', async () => {
       vi.spyOn(onboardingDataSource, 'getSystemAuditTrail').mockResolvedValue([
-        {
+        wire.systemAuditEntry({
           id: '33333333-3333-4333-8333-333333333333',
+          entityKey: SYSTEM_ID,
+          performedByAdmin: false,
           action: 'Modified',
           createdAt: '2025-02-02T12:00:00Z',
           payload: systemAuditPayload({ note: { from: null, to: 'PO-42' } }),
-        },
+        }),
       ])
       const wrapper = await mountView(SYSTEM_ID, router)
 
@@ -1269,10 +1286,10 @@ describe('SystemDetailView', () => {
       ] as never)
       const wrapper = await mountView(SYSTEM_ID, router)
 
-      const actors = wrapper.findAll('[data-testid="system-audit-actor"]')
+      const actors = wrapper.findAll('[data-testid="activity-event-actor"]')
       expect(actors).toHaveLength(1)
-      expect(actors[0]!.text()).toBe('by admin')
-      expect(actors[0]!.element.closest('[data-testid="system-audit-entry"]')?.textContent).toContain('System suspended')
+      expect(actors[0]!.text()).toBe('· by admin')
+      expect(actors[0]!.element.closest('[data-testid="activity-event"]')?.textContent).toContain('System suspended')
     })
 
     it('shows the credentials notice for a suspended system', async () => {
@@ -1304,9 +1321,10 @@ describe('SystemDetailView', () => {
   })
 
   /**
-   * The detail body is one column on mobile and tablet, and a main column with
-   * a side column at wide. Classes are written mobile-first, so an unprefixed
-   * class is the Mobile layout.
+   * The detail body is one column until its own box is `--container-system-detail`
+   * wide, then a main column with a side column. That split answers to the box,
+   * not the viewport, so the side column never gets too thin next to the sidebar.
+   * Classes are written mobile-first, so an unprefixed class is the Mobile layout.
    */
   describe('responsive layout', () => {
     it('pads 20px on mobile, 28px from tablet, and keeps its desktop 40px by 32px at wide', async () => {
@@ -1319,20 +1337,22 @@ describe('SystemDetailView', () => {
       })
     })
 
-    it('stacks the detail body in one column below wide and splits it in three at wide', async () => {
+    it('stacks the detail body in one column and splits it in three once the body is system-detail wide', async () => {
       const wrapper = await mountView(SYSTEM_ID, router)
 
-      expectLayoutTiers(wrapper.get('[data-testid="system-detail-grid"]').classes(), {
-        mobile: ['grid', 'grid-cols-1', 'gap-6'],
-        wide: ['grid-cols-3'],
-      })
+      expect(wrapper.get('[data-testid="system-detail"]').classes()).toContain('@container/detail')
+      expect(wrapper.get('[data-testid="system-detail-grid"]').classes()).toEqual(
+        expect.arrayContaining(['grid', 'grid-cols-1', 'gap-6', '@system-detail/detail:grid-cols-3']),
+      )
     })
 
-    it('spans the main column over two thirds at wide, and the side column takes the third', async () => {
+    it('spans the main column over two thirds once split, and the side column takes the third', async () => {
       const wrapper = await mountView(SYSTEM_ID, router)
 
       const main = wrapper.get('[data-testid="system-detail-main"]')
-      expectLayoutTiers(main.classes(), { mobile: ['flex', 'flex-col', 'gap-6'], wide: ['col-span-2'] })
+      expect(main.classes()).toEqual(
+        expect.arrayContaining(['flex', 'flex-col', 'gap-6', '@system-detail/detail:col-span-2']),
+      )
       expect(main.classes()).not.toContain('col-span-2')
       const side = wrapper.get('[data-testid="system-detail-side"]')
       expectLayoutTiers(side.classes(), { mobile: ['flex', 'flex-col', 'gap-6'] })
@@ -1341,20 +1361,9 @@ describe('SystemDetailView', () => {
     it('paints exactly the former desktop class set on every moved container at wide', async () => {
       const wrapper = await mountView(SYSTEM_ID, router)
 
-      expectWideSet(wrapper.get('[data-testid="system-detail"]').classes(), ['px-10', 'py-8'], {
+      expectWideSet(wrapper.get('[data-testid="system-detail"]').classes(), ['@container/detail', 'px-10', 'py-8'], {
         shadowed: ['px-5', 'py-5', 'px-7', 'py-7'],
       })
-      expectWideSet(
-        wrapper.get('[data-testid="system-detail-grid"]').classes(),
-        ['grid', 'grid-cols-3', 'gap-6'],
-        { shadowed: ['grid-cols-1'] },
-      )
-      expectWideSet(wrapper.get('[data-testid="system-detail-main"]').classes(), [
-        'col-span-2',
-        'flex',
-        'flex-col',
-        'gap-6',
-      ])
       expectWideSet(wrapper.get('[data-testid="system-detail-side"]').classes(), ['flex', 'flex-col', 'gap-6'])
     })
 
@@ -1413,11 +1422,12 @@ describe('SystemDetailView', () => {
     it('hides edit, and disables suspend and archive with a tooltip, when participant is suspended', async () => {
       const participantsStore = useParticipantsStore()
       participantsStore.summaries = [
-        {
+        wire.participantSummary({
+          createdAt: '2026-01-04T09:00:00Z',
           participantId: PARTICIPANT_ID,
           legalName: 'Suspended Org',
           status: 'Suspended',
-        },
+        }),
       ]
       participantsStore.status = 'ready'
 
@@ -1435,11 +1445,11 @@ describe('SystemDetailView', () => {
     })
 
     describe('the client secret withheld by the server for an active participant', () => {
-      function activeParticipantWithheldSecret(extra: Record<string, unknown> = {}) {
+      function activeParticipantWithheldSecret(extra: Partial<SystemDetails> = {}) {
         const participantsStore = useParticipantsStore()
-        participantsStore.summaries = [{ participantId: PARTICIPANT_ID, legalName: 'Active Org', status: 'Active' }]
+        participantsStore.summaries = [wire.participantSummary({ createdAt: '2026-01-04T09:00:00Z', participantId: PARTICIPANT_ID, legalName: 'Active Org', status: 'Active' })]
         participantsStore.status = 'ready'
-        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue({
+        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(wire.systemDetails({
           id: SYSTEM_ID,
           participantId: PARTICIPANT_ID,
           name: 'Held System',
@@ -1447,9 +1457,10 @@ describe('SystemDetailView', () => {
           clientId: 'held-id',
           suspended: false,
           suspendedByAssociation: false,
-          clientSecret: undefined,
+          clientSecret: null,
+          createdAt: '2025-01-01T12:00:00Z',
           ...extra,
-        })
+        }))
       }
 
       it('shows the withheld state without masked dots or a Reveal toggle, and no masked value in curl', async () => {
@@ -1502,9 +1513,10 @@ describe('SystemDetailView', () => {
     describe('the client secret withheld while the organisation is suspended', () => {
       function suspendedOrganisationWithheldSecret() {
         const participantsStore = useParticipantsStore()
-        participantsStore.summaries = [{ participantId: PARTICIPANT_ID, legalName: 'Suspended Org', status: 'Suspended' }]
+        participantsStore.summaries = [wire.participantSummary({ createdAt: '2026-01-04T09:00:00Z', participantId: PARTICIPANT_ID, legalName: 'Suspended Org', status: 'Suspended' })]
         participantsStore.status = 'ready'
-        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue({
+        vi.spyOn(onboardingDataSource, 'getMySystemDetails').mockResolvedValue(wire.systemDetails({
+          createdAt: '2026-07-30T09:00:00Z',
           id: SYSTEM_ID,
           participantId: PARTICIPANT_ID,
           name: 'Held System',
@@ -1512,7 +1524,7 @@ describe('SystemDetailView', () => {
           clientId: 'held-id',
           suspended: true,
           suspendedByAssociation: false,
-        })
+        }))
       }
 
       it.each([

@@ -17,10 +17,11 @@ import ParticipantSystemsView from '@basic-data-infrastructure/participant-porta
 import ServiceUnavailable from '@/components/ServiceUnavailable.vue'
 import { expectLayoutTiers, expectWideSet, STOCK_PREFIX } from '@/__tests__/responsiveContract'
 import { i18n } from '@/i18n'
-import { onboardingDataSource } from '@/data'
+import { onboardingDataSource, type System } from '@/data'
 import { resetMockOnboardingData } from '@/data/mock'
 import { PARTICIPANT_ID } from '@/data/mock/participantFixtures'
 import { useParticipantsStore } from '@/stores/participants'
+import * as wire from '@/data/mock/wire'
 
 /**
  * COMP-956: "My systems" promoted off ParticipantProfileView's tab set onto
@@ -65,10 +66,10 @@ describe('ParticipantSystemsView', () => {
   // COMP-481: stubs listMySystems directly — the seam this view now reads
   // from — rather than getParticipantProfile; the view no longer touches
   // linkedSystems.m2mClients for its own list at all.
-  it('lists m2m systems with links to details', async () => {
+  it('opens the selected system details from the row', async () => {
     vi.spyOn(onboardingDataSource, 'listMySystems').mockResolvedValue([
-      { id: 'sys-1', name: 'System 1', clientId: 'system-sys-1', keycloakClientId: 'client-1', participantId: PARTICIPANT_ID, archived: false },
-      { id: 'sys-2', name: 'System 2', clientId: 'system-sys-2', keycloakClientId: 'client-2', participantId: PARTICIPANT_ID, archived: false },
+      wire.system({ status: 'ACTIVE', relationshipType: 'OWN', validFrom: '2026-07-30T09:00:00Z', id: 'sys-1', name: 'System 1', clientId: 'system-sys-1', keycloakClientId: 'client-1', participantId: PARTICIPANT_ID, archived: false }),
+      wire.system({ status: 'ACTIVE', relationshipType: 'OWN', validFrom: '2026-07-30T09:00:00Z', id: 'sys-2', name: 'System 2', clientId: 'system-sys-2', keycloakClientId: 'client-2', participantId: PARTICIPANT_ID, archived: false }),
     ])
 
     const wrapper = await mountSystems(PARTICIPANT_ID)
@@ -77,7 +78,9 @@ describe('ParticipantSystemsView', () => {
     expect(rows).toHaveLength(2)
     expect(rows[0].text()).toContain('System 1')
     expect(rows[0].text()).toContain('system-sys-1')
-    expect(rows[0].findComponent(RouterLinkStub).props('to')).toEqual({
+    push.mockClear()
+    await rows[0].get('[data-testid="system-row-name"]').trigger('click')
+    expect(push).toHaveBeenCalledWith({
       name: 'system-detail',
       params: { systemId: 'sys-1' },
     })
@@ -117,13 +120,16 @@ describe('ParticipantSystemsView', () => {
   })
 
   it('navigates to the system details page after successful creation', async () => {
-    vi.spyOn(onboardingDataSource, 'createMySystem').mockResolvedValue({
+    vi.spyOn(onboardingDataSource, 'createMySystem').mockResolvedValue(wire.system({
+      status: 'ACTIVE',
+      relationshipType: 'OWN',
+      validFrom: '2026-07-30T09:00:00Z',
       id: 'sys-123',
       name: 'A new system',
       participantId: PARTICIPANT_ID,
       keycloakClientId: 'client-123',
       archived: false,
-    })
+    }))
     const wrapper = await openAddSystemModal()
 
     await wrapper.find('[data-testid="field-add-system-name"]').setValue('A new system')
@@ -139,13 +145,16 @@ describe('ParticipantSystemsView', () => {
   // COMP-986: the optional note field submits alongside the name, and an
   // untouched (blank) note is sent as undefined rather than an empty string.
   it('includes the note in the create call when filled in, and omits it when left blank', async () => {
-    const createSpy = vi.spyOn(onboardingDataSource, 'createMySystem').mockResolvedValue({
+    const createSpy = vi.spyOn(onboardingDataSource, 'createMySystem').mockResolvedValue(wire.system({
+      status: 'ACTIVE',
+      relationshipType: 'OWN',
+      validFrom: '2026-07-30T09:00:00Z',
       id: 'sys-123',
       name: 'A new system',
       participantId: PARTICIPANT_ID,
       keycloakClientId: 'client-123',
       archived: false,
-    })
+    }))
     const wrapper = await openAddSystemModal()
 
     await wrapper.find('[data-testid="field-add-system-name"]').setValue('A new system')
@@ -192,7 +201,21 @@ describe('ParticipantSystemsView', () => {
     let release: () => void = () => {}
     const createSpy = vi
       .spyOn(onboardingDataSource, 'createMySystem')
-      .mockReturnValue(new Promise((resolve) => (release = () => resolve({ id: 'sys-9', name: 'A system' }))))
+      .mockReturnValue(
+        new Promise((resolve) =>
+          (release = () =>
+            resolve(
+              wire.system({
+                id: 'sys-9',
+                participantId: PARTICIPANT_ID,
+                name: 'A system',
+                status: 'ACTIVE',
+                relationshipType: 'OWN',
+                validFrom: '2026-07-30T09:00:00Z',
+              }),
+            )),
+        ),
+      )
     const wrapper = await openAddSystemModal()
 
     await wrapper.find('[data-testid="field-add-system-name"]').setValue('A system')
@@ -205,33 +228,22 @@ describe('ParticipantSystemsView', () => {
     await flushPromises()
   })
 
-  it('marks the empty system-name field as required, and drops the marker once a name is typed', async () => {
+  it('leaves the required system name unmarked', async () => {
     const wrapper = await openAddSystemModal()
 
-    expect(wrapper.find('[data-testid="required-add-system-name"]').exists()).toBe(true)
-
-    await wrapper.find('[data-testid="field-add-system-name"]').setValue('A system')
-    expect(wrapper.find('[data-testid="required-add-system-name"]').exists()).toBe(false)
+    expect(wrapper.get('label').text()).toBe('System name')
   })
 
-  // COMP-826 — the marker explained the inert Create press on screen only.
-  it('exposes the system-name field as required and describes it by the marker', async () => {
+  it('exposes the system-name field as required without native validation', async () => {
     const wrapper = await openAddSystemModal()
+    const input = wrapper.get('[data-testid="field-add-system-name"]')
 
-    const input = () => wrapper.find('[data-testid="field-add-system-name"]')
-    expect(input().attributes('aria-required')).toBe('true')
-    // A native `required` would raise the browser bubble COMP-793 removed.
-    expect(input().attributes('required')).toBeUndefined()
-
-    const describedBy = input().attributes('aria-describedby')
-    expect(describedBy).toBe('required-add-system-name')
-    expect(wrapper.find(`#${describedBy}`).exists()).toBe(true)
-
-    await input().setValue('A system')
-    expect(input().attributes('aria-describedby')).toBeUndefined()
+    expect(input.attributes('aria-required')).toBe('true')
+    expect(input.attributes('required')).toBeUndefined()
+    expect(input.attributes('aria-describedby')).toBeUndefined()
   })
 
-  it('drives the marker and the create no-op from the same blank predicate, whitespace included', async () => {
+  it('shows an inline error and makes no create call for a whitespace-only name', async () => {
     const createSpy = vi.spyOn(onboardingDataSource, 'createMySystem')
     const wrapper = await openAddSystemModal()
 
@@ -239,10 +251,7 @@ describe('ParticipantSystemsView', () => {
     await wrapper.find('[data-testid="add-system-modal"] form').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="required-add-system-name"]').exists()).toBe(true)
-    expect(
-      wrapper.find('[data-testid="field-add-system-name"]').attributes('aria-describedby'),
-    ).toContain('required-add-system-name')
+    expect(wrapper.get('[data-testid="add-system-name-error"]').text()).toBe('This field is required.')
     expect(createSpy).not.toHaveBeenCalled()
   })
 
@@ -280,11 +289,12 @@ describe('ParticipantSystemsView', () => {
   it('hides the add-system button, rather than disabling it, when participant is suspended (TDR-CORE-0063)', async () => {
     const participantsStore = useParticipantsStore()
     participantsStore.summaries = [
-      {
+      wire.participantSummary({
+        createdAt: '2026-01-04T09:00:00Z',
         participantId: PARTICIPANT_ID,
         legalName: 'Suspended Org',
         status: 'Suspended',
-      },
+      }),
     ]
     participantsStore.status = 'ready'
 
@@ -312,15 +322,18 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
     i18n.global.locale.value = 'en-GB'
   })
 
-  const system = (over: Record<string, unknown> = {}) => ({
-    id: 'sys-1',
-    name: 'System 1',
-    clientId: 'system-sys-1',
-    keycloakClientId: 'client-1',
-    participantId: PARTICIPANT_ID,
-    archived: false,
-    ...over,
-  })
+  const system = (over: Partial<System> = {}) =>
+    wire.system({
+      id: 'sys-1',
+      name: 'System 1',
+      clientId: 'system-sys-1',
+      keycloakClientId: 'client-1',
+      participantId: PARTICIPANT_ID,
+      status: over.archived ? 'ARCHIVED' : 'ACTIVE',
+      relationshipType: 'OWN',
+      validFrom: '2026-07-30T09:00:00Z',
+      ...over,
+    })
 
   async function openModal() {
     const wrapper = await mountSystems(PARTICIPANT_ID)
@@ -328,7 +341,7 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
     return wrapper
   }
 
-  it('pressing create with an empty name shows an inline error on the name field, summary, and focuses the field', async () => {
+  it('pressing create with an empty name shows an inline error on the name field and focuses the field', async () => {
     const createSpy = vi.spyOn(onboardingDataSource, 'createMySystem')
     const wrapper = mount(ParticipantSystemsView, {
       props: { participantId: PARTICIPANT_ID },
@@ -352,15 +365,11 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
     expect(input.classes()).toContain('aria-invalid:border-status-rejected')
     expect(input.attributes('aria-describedby')).toContain(error.attributes('id'))
 
-    const summary = wrapper.get('[data-testid="validation-summary"]')
-    expect(summary.text()).toContain('System name — This field is required.')
-    expect(wrapper.find('[data-testid="summary-add-system-name"]').exists()).toBe(true)
-
     expect(document.activeElement).toBe(input.element)
     expect(createSpy).not.toHaveBeenCalled()
   })
 
-  it('pressing create with whitespace-only name shows the same validation error and summary and focuses the field', async () => {
+  it('pressing create with whitespace-only name shows the same validation error and focuses the field', async () => {
     const createSpy = vi.spyOn(onboardingDataSource, 'createMySystem')
     const wrapper = mount(ParticipantSystemsView, {
       props: { participantId: PARTICIPANT_ID },
@@ -378,40 +387,26 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="add-system-name-error"]').text()).toBe('This field is required.')
-    expect(wrapper.find('[data-testid="validation-summary"]').exists()).toBe(true)
     expect(document.activeElement).toBe(wrapper.get('[data-testid="field-add-system-name"]').element)
     expect(createSpy).not.toHaveBeenCalled()
   })
 
-  it('clicking the validation summary jump link focuses the system name field', async () => {
-    const wrapper = mount(ParticipantSystemsView, {
-      props: { participantId: PARTICIPANT_ID },
-      attachTo: document.body,
-      global: {
-        plugins: [i18n],
-        stubs: { RouterLink: RouterLinkStub },
-      },
-    })
-    await flushPromises()
-    await wrapper.find('[data-testid="add-system-button"]').trigger('click')
-
-    await wrapper.find('[data-testid="add-system-modal"] form').trigger('submit')
+  it('associates the field error with the name input and omits a summary for the short form', async () => {
+    const wrapper = await openModal()
+    await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    ;(document.activeElement as HTMLElement)?.blur()
-    expect(document.activeElement).not.toBe(wrapper.get('[data-testid="field-add-system-name"]').element)
-
-    await wrapper.find('[data-testid="jump-add-system-name"]').trigger('click')
-    expect(document.activeElement).toBe(wrapper.get('[data-testid="field-add-system-name"]').element)
+    const error = wrapper.get('[data-testid="add-system-name-error"]')
+    expect(wrapper.get('[data-testid="field-add-system-name"]').attributes('aria-describedby')).toBe(error.attributes('id'))
+    expect(wrapper.find('[data-testid="validation-summary"]').exists()).toBe(false)
   })
 
-  it('clears the inline name error and validation summary once a valid name is typed', async () => {
+  it('clears the inline name error once a valid name is typed', async () => {
     const wrapper = await openModal()
     await wrapper.find('[data-testid="add-system-modal"] form').trigger('submit')
     await flushPromises()
 
     expect(wrapper.find('[data-testid="add-system-name-error"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="validation-summary"]').exists()).toBe(true)
 
     await wrapper.find('[data-testid="field-add-system-name"]').setValue('A system')
     await flushPromises()
@@ -426,7 +421,6 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="add-system-name-error"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="validation-summary"]').exists()).toBe(true)
 
     // Dismiss via cancel button
     await wrapper.find('[data-testid="add-system-cancel"]').trigger('click')
@@ -444,7 +438,9 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
     await flushPromises()
     expect(wrapper.find('[data-testid="add-system-name-error"]').exists()).toBe(true)
 
-    await wrapper.find('[data-testid="add-system-modal"]').trigger('click')
+    const mask = wrapper.get('[data-testid="add-system-modal-mask"]')
+    await mask.trigger('mousedown')
+    await mask.trigger('mouseup')
     expect(wrapper.find('[data-testid="add-system-modal"]').exists()).toBe(false)
 
     await wrapper.find('[data-testid="add-system-button"]').trigger('click')
@@ -463,22 +459,19 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
     expect(wrapper.text()).toContain('Registered systems that interact with the Connected Trade Network.')
   })
 
-  it('renders one card per system with its note line, and dims an archived system', async () => {
+  it('renders systems in table rows, with archived systems after active systems', async () => {
     vi.spyOn(onboardingDataSource, 'listMySystems').mockResolvedValue([
-      system({ id: 'a', name: 'Live', note: 'Production TMS' }),
-      system({ id: 'b', name: 'Old', note: 'Retired WMS', archived: true }),
+      system({ id: 'b', name: 'Old', archived: true }),
+      system({ id: 'a', name: 'Live', clientId: 'system-00000000-0000-4000-8000-000000000c01' }),
     ])
     const wrapper = await mountSystems(PARTICIPANT_ID)
 
-    const rows = wrapper.findAll('[data-testid="participant-system-row"]')
+    const rows = wrapper.get('[role="table"]').findAll('[data-testid="participant-system-row"]')
     expect(rows).toHaveLength(2)
-    expect(rows[0].get('[data-testid="participant-system-note"]').text()).toBe('Production TMS')
-    expect(rows[1].get('[data-testid="participant-system-note"]').text()).toBe('Retired WMS')
-    expect(rows[0].classes()).not.toContain('opacity-60')
-    expect(rows[1].classes()).toContain('opacity-60')
-    expect(wrapper.get('[data-testid="participant-systems-footer-note"]').text()).toBe(
-      'Archived systems stay in this list for the record. Their credentials no longer work.',
-    )
+    expect(rows[0].get('[data-testid="system-row-name"]').text()).toBe('Live')
+    expect(rows[0].get('[data-testid="system-row-client-id"]').text()).toBe('system-0000…000c01')
+    expect(rows[1].get('[data-testid="participant-system-status"]').text()).toBe('Archived')
+    expect(rows[1].get('[data-testid="system-row-name"]').classes()).toContain('text-ink-secondary')
   })
 
   it('labels an active system ACTIVE (rendered uppercase) in en-GB', async () => {
@@ -541,7 +534,7 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
 
     const button = wrapper.get('[data-testid="add-system-button"]')
     expect(button.find('svg').exists()).toBe(false)
-    expect(button.classes()).toContain('rounded-[9px]')
+    expect(button.classes()).toContain('rounded-control')
     expect(button.classes()).not.toContain('rounded-full')
   })
 
@@ -563,17 +556,17 @@ describe('ParticipantSystemsView 2026-09-21 drop', () => {
 
     const classes = wrapper.get('[data-testid="add-system-cancel"]').classes()
     expect(classes).toContain('border')
-    expect(classes).toContain('rounded-[9px]')
+    expect(classes).toContain('rounded-control')
   })
 
   it('puts the optional marker in its own right-aligned element on the Note label', async () => {
     const wrapper = await openModal()
 
-    const label = wrapper.get('label[for="system-note"]')
-    expect(label.classes()).toContain('flex')
-    expect(label.classes()).toContain('justify-between')
-    expect(wrapper.get('[data-testid="add-system-note-optional"]').text()).toBe('(optional)')
-    expect(wrapper.get('[data-testid="add-system-note-label"]').text()).toBe('Note / reference')
+    const label = wrapper.get('[data-testid="add-system-note-input"]').element.closest('label')!
+    const labelLine = label.firstElementChild!
+    expect(labelLine.classList.contains('justify-between')).toBe(true)
+    expect(labelLine.children[0].textContent).toBe('Note / reference')
+    expect(labelLine.children[1].textContent).toBe('(optional)')
   })
 
   it('reads "Noch keine Systeme registriert" as the de-DE empty-state heading', async () => {
@@ -609,36 +602,28 @@ describe('ParticipantSystemsView responsive layout', () => {
     })
   })
 
-  it('stacks each system row on mobile and sets it in a row from tablet', async () => {
+  it('keeps the system and status in columns at both table widths', async () => {
     vi.spyOn(onboardingDataSource, 'listMySystems').mockResolvedValue([
-      { id: 'sys-1', name: 'System 1', clientId: 'system-sys-1', keycloakClientId: 'client-1', participantId: PARTICIPANT_ID, archived: false },
+      wire.system({ status: 'ACTIVE', relationshipType: 'OWN', validFrom: '2026-07-30T09:00:00Z', id: 'sys-1', name: 'System 1', clientId: 'system-sys-1', keycloakClientId: 'client-1', participantId: PARTICIPANT_ID, archived: false }),
     ])
 
     const wrapper = await mountSystems(PARTICIPANT_ID)
 
     const row = wrapper.get('[data-testid="participant-system-row"]')
-    expectLayoutTiers(row.classes(), {
-      mobile: ['flex', 'flex-col', 'items-start', 'gap-3'],
-      tablet: ['flex-row', 'items-center', 'gap-4'],
-    })
-    expectWideSet(
-      row.classes(),
-      ['flex', 'items-center', 'gap-4', 'rounded-[13px]', 'border', 'border-line', 'bg-surface', 'px-5', 'py-4'],
-      { shadowed: ['flex-col', 'items-start', 'gap-3'], defaults: ['flex-row'] },
-    )
+    expect(row.classes()).toEqual(expect.arrayContaining(['grid', 'grid-cols-(--my-system-cols-narrow)', '@lg/list:grid-cols-(--my-system-cols)']))
+    expect(row.get('[data-testid="participant-system-status"]').text()).toBe('Active')
+    expect(row.get('[data-testid="participant-system-valid-from"]').classes()).toContain('@max-lg/list:hidden')
     expect(wrapper.html()).not.toMatch(STOCK_PREFIX)
   })
 
-  it('stretches the system text block below desktop so a long name truncates inside the card', async () => {
+  it('wraps a long system name within the identity cell in a narrow row', async () => {
     vi.spyOn(onboardingDataSource, 'listMySystems').mockResolvedValue([
-      { id: 'sys-1', name: 'System 1', clientId: 'system-sys-1', keycloakClientId: 'client-1', participantId: PARTICIPANT_ID, archived: false },
+      wire.system({ status: 'ACTIVE', relationshipType: 'OWN', validFrom: '2026-07-30T09:00:00Z', id: 'sys-1', name: 'System 1', clientId: 'system-sys-1', keycloakClientId: 'client-1', participantId: PARTICIPANT_ID, archived: false }),
     ])
 
     const wrapper = await mountSystems(PARTICIPANT_ID)
 
-    const classes = wrapper.get('[data-testid="participant-system-text"]').classes()
-    expect(classes).toContain('min-w-0')
-    expect(classes).toContain('self-stretch')
-    expect(classes).toContain('desktop:self-auto')
+    const identity = wrapper.get('[data-testid="system-row-name"]')
+    expect(identity.classes()).toContain('wrap-anywhere')
   })
 })

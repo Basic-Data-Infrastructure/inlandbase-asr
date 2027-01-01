@@ -15,6 +15,7 @@ import { expectLayoutTiers } from '@/__tests__/responsiveContract'
 import { buildNavEntries } from '@/composables/useNavEntries'
 import { resetMockOnboardingData } from '@/data/mock'
 import { useParticipantsStore } from '@/stores/participants'
+import * as wire from '@/data/mock/wire'
 import { installWizardDraftHygiene } from '@/auth/wizardDraftHygiene'
 import { allowWizardDraftWrites, readWizardDraft, writeWizardDraft } from '@/lib/wizardDraftStorage'
 
@@ -367,7 +368,7 @@ describe('AppTopbar', () => {
   describe('organisation chip', () => {
     function seed(status: 'Active' | 'Suspended') {
       useParticipantsStore(pinia).summaries = [
-        { participantId: 'p-1', legalName: 'Acme Logistics B.V.', status },
+        wire.participantSummary({ createdAt: '2026-01-04T09:00:00Z', participantId: 'p-1', legalName: 'Acme Logistics B.V.', status }),
       ]
     }
 

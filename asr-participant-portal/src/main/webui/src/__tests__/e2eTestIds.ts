@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
+import ts from 'typescript'
 
 /**
  * The two sides of the `data-testid` contract: the Playwright page objects that
@@ -70,8 +71,8 @@ export interface FrontendTestIdScan {
   readonly prefixes: readonly FrontendPrefix[]
   /**
    * The subset of {@link literals} admitted because a file computes its own
-   * testid, so its own literals had to be trusted wholesale. Reported so the
-   * spec can assert how far that concession reaches.
+   * testid from same-file expressions. Only their possible returned string
+   * values count; unrelated strings in the file never define an id.
    */
   readonly computedLiterals: ReadonlySet<string>
 }
@@ -80,29 +81,16 @@ const GET_BY_TEST_ID_QUOTED = /getByTestId\(\s*(['"])([^'"\n]+)\1\s*\)/g
 const GET_BY_TEST_ID_TEMPLATE = /getByTestId\(\s*`([^`\n]*)`\s*\)/g
 /** `locator('[data-testid="wizard-next"]')`, and its `^=` / `*=` / `$=` variants. */
 const ATTRIBUTE_SELECTOR = /\[\s*data-testid\s*([~^*$|]?=)\s*(['"])([^'"\n]*)\2\s*\]/g
-const DEFINED_LITERAL = /\bdata-testid="([^"${}\n]+)"/g
+const DEFINED_LITERAL = /(?<![:\w-])data-testid="([^"${}\n]+)"/g
 const DEFINED_TEMPLATE = /:data-testid="`([^`\n]*)`"/g
-/**
- * `:data-testid="shellTestId"` — an id this file computes from its own literals.
- *
- * @implNote deliberately a bare local identifier: a property access
- * (`entry.testId`, `props.testId`) renders an id that came from somewhere else.
- * Those are read at their source by {@link TESTID_PROPERTY} and
- * {@link TESTID_ATTRIBUTE}.
- */
-const COMPUTED_BINDING = /:data-testid="\s*[A-Za-z_$][A-Za-z0-9_$]*\s*"/
-/** `testId: 'nav-my-requests'` — an id this file hands to a component that renders it. */
+/** A DOM binding is resolved from its own expression, never all strings in its file. */
+const COMPUTED_BINDING = /:data-testid="([^"\n]+)"/g
+/** `testId: 'nav-my-requests'` — an id handed to a rendering component. */
 const TESTID_PROPERTY = /\btestId\s*[:=]\s*(['"])([^'"\n]+)\1/g
-/** `test-id="participant-status-chip"` — the same, written as a template prop. */
-const TESTID_ATTRIBUTE = /\btest-id="([^"\n]+)"|:test-id="'([^'\n]+)'"/g
-/**
- * `trigger-testid="participant-header-menu-toggle"` — the ids `MoreActionsMenu`
- * renders on its trigger and its panel.
- *
- * @implNote a bound `:trigger-testid="`…-${id}`"` is excluded by the lookbehind:
- * its value is a template, not an id.
- */
-const MENU_TESTID_ATTRIBUTE = /(?<![:\w-])(?:trigger|menu)-testid="([^"`$\n]+)"/g
+/** Explicit component props which forward an id to a DOM attribute. */
+const TESTID_ATTRIBUTE = /(?<![\w:-])(:?)(?:(?:value-|copy-)?test-id|testid|(?:trigger|menu|field|accept|reject|head|flag|open)-testid)="([^"\n]+)"/g
+/** A component's explicit per-control id map, such as ConfirmModal's note and confirm ids. */
+const TESTID_RECORD = /:test-ids="([^"]+)"/g
 /** `from '@/lib/queueSort'` — a module whose names the importing file can interpolate. */
 const IMPORT_SPECIFIER = /\bfrom\s+(['"])([^'"\n]+)\1/g
 /**
@@ -114,11 +102,6 @@ const REQUIRED_MARKER_TAG = /<RequiredMarker\b[^>]*\/?>/g
 const REQUIRED_MARKER_LITERAL_FIELD = /(?<!:)\bfield="([^"\n]+)"/
 /** `:field="ADD_SYSTEM_FIELD"` — resolved only when that name is a same-file `const` string literal. */
 const REQUIRED_MARKER_BOUND_FIELD = /:field="([^"\n]+)"/
-const QUOTED_LITERAL = /(['"])([^'"\n$]+)\1/g
-/** A kebab-case testid, the shape every id in this SPA has. */
-const TESTID_SHAPE = /^[a-z][a-z0-9]*(?:-[a-zA-Z0-9]+)+$/
-/** `import … from 'vue-router'` — a specifier that is testid-shaped but never a testid. */
-const IMPORT_STATEMENT = /^\s*import\b[^\n]*$/gm
 /** An identifier or quoted word — the vocabulary a {@link FrontendPrefix} suffix is checked against. */
 const WORD = /[A-Za-z_$][A-Za-z0-9_$]*/g
 
@@ -207,28 +190,27 @@ export function collectE2eTestIds(): E2eTestIdScan {
  *
  * @apiNote that looseness is deliberate: the alternative is to model the
  * interpolated value, which no reader of source text can do.
- * @implNote not every id reaches the DOM as an attribute, and three indirect
- * forms are read too, because ignoring them would report ids that the SPA does
+ * @implNote indirect forms are read too, because ignoring them would report ids that the SPA does
  * render:
- *  - a file that binds `:data-testid` to a local identifier (`AppShell`'s
- *    `shellTestId`) computes the id from literals in that same file, so that
- *    file's testid-shaped literals are admitted — reported as
- *    {@link FrontendTestIdScan.computedLiterals}, because the rule is a
- *    concession rather than evidence.
+ *  - local bindings resolve only string results of their own constant/computed expression.
+ *    Conditions and unrelated file strings are excluded.
  *  - a `testId: '…'` property, the id a file hands to a component that renders
  *    it (`useNavEntries`).
- *  - a `test-id="…"` prop written at the call site (`ParticipantStatusChip`).
- *  - a `trigger-testid="…"` or `menu-testid="…"` prop (`MoreActionsMenu`).
+ *  - explicit id props and per-control `:test-ids` maps written at call sites.
  */
 export function collectFrontendTestIds(): FrontendTestIdScan {
-  const literals = new Set<string>()
-  const computedLiterals = new Set<string>()
-  const prefixes: FrontendPrefix[] = []
-  const sources = new Map(
+  return frontendTestIdsFromSources(new Map(
     FRONTEND_ROOTS.flatMap((root) => sourceFilesUnder(root, SOURCE_EXTENSIONS)).map(
       (path) => [path, readFileSync(path, 'utf8')] as const,
     ),
-  )
+  ))
+}
+
+/** Scans supplied sources too, so parser rules can be proved without depending on today's checkout. */
+export function frontendTestIdsFromSources(sources: ReadonlyMap<string, string>): FrontendTestIdScan {
+  const literals = new Set<string>()
+  const computedLiterals = new Set<string>()
+  const prefixes: FrontendPrefix[] = []
   const neighbours = importNeighbours(sources)
   for (const [path, source] of sources) {
     for (const match of source.matchAll(DEFINED_LITERAL)) {
@@ -250,11 +232,17 @@ export function collectFrontendTestIds(): FrontendTestIdScan {
     for (const match of source.matchAll(TESTID_PROPERTY)) {
       literals.add(match[2])
     }
-    for (const match of source.matchAll(TESTID_ATTRIBUTE)) {
-      literals.add(match[1] ?? match[2])
+    const values = sourceValues(source)
+    for (const [, bound, value] of source.matchAll(TESTID_ATTRIBUTE)) {
+      for (const id of bound ? values.outputs(parseExpression(value)) : [value]) literals.add(id)
     }
-    for (const match of source.matchAll(MENU_TESTID_ATTRIBUTE)) {
-      literals.add(match[1])
+    for (const [, value] of source.matchAll(TESTID_RECORD)) {
+      const expression = parseExpression(value)
+      if (!expression || !ts.isObjectLiteralExpression(expression)) continue
+      for (const property of expression.properties) {
+        if (!ts.isPropertyAssignment(property)) continue
+        for (const id of values.outputs(property.initializer)) literals.add(id)
+      }
     }
     for (const tag of source.matchAll(REQUIRED_MARKER_TAG)) {
       const literalField = tag[0].match(REQUIRED_MARKER_LITERAL_FIELD)?.[1]
@@ -268,10 +256,11 @@ export function collectFrontendTestIds(): FrontendTestIdScan {
         literals.add(`required-${field}`)
       }
     }
-    if (COMPUTED_BINDING.test(source)) {
-      for (const id of testIdShapedLiteralsIn(source)) {
+    for (const [, binding] of source.matchAll(COMPUTED_BINDING)) {
+      const expression = parseExpression(binding)
+      for (const id of values.outputs(expression)) {
         literals.add(id)
-        computedLiterals.add(id)
+        if (expression && ts.isIdentifier(expression)) computedLiterals.add(id)
       }
     }
   }
@@ -330,22 +319,56 @@ function constLiteralValue(name: string, source: string): string | undefined {
   return source.match(new RegExp(`\\bconst\\s+${name}\\s*=\\s*(['"])([^'"\\n]+)\\1`))?.[2]
 }
 
+/** Parses one binding as an expression; unsupported expressions remain unresolved. */
+function parseExpression(value: string): ts.Expression | undefined {
+  const statement = ts.createSourceFile('binding.ts', `const value = (${value})`, ts.ScriptTarget.Latest).statements[0]
+  if (!statement || !ts.isVariableStatement(statement)) return undefined
+  const initializer = statement.declarationList.declarations[0]?.initializer
+  return initializer && ts.isParenthesizedExpression(initializer) ? initializer.expression : initializer
+}
+
 /**
- * The quoted literals of a file that computes its own testid, narrowed to the
- * ones that could be a testid.
- *
- * @implNote import specifiers are dropped and a kebab-case shape is required.
- * The unnarrowed version admitted 93 strings that were not testids, any of which
- * satisfied any lookup anywhere.
- *
- * Route names and css classes share the shape and still slip through;
- * the spec asserts the surviving set so that stays visible.
+ * Resolves literal results of local constants and computed/ref values. Conditions, calls to arbitrary functions,
+ * props and object navigation are not results: harvesting their strings could conceal a missing DOM id.
  */
-function testIdShapedLiteralsIn(source: string): readonly string[] {
-  const withoutImports = source.replace(IMPORT_STATEMENT, '')
-  return [...withoutImports.matchAll(QUOTED_LITERAL)]
-    .map((match) => match[2])
-    .filter((literal) => TESTID_SHAPE.test(literal))
+function sourceValues(source: string) {
+  const script = source.includes('<script')
+    ? [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((match) => match[1]).join('\n')
+    : source
+  const parsed = ts.createSourceFile('source.ts', script, ts.ScriptTarget.Latest)
+  const constants = new Map<string, ts.Expression>()
+  for (const statement of parsed.statements) {
+    if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Const)) continue
+    for (const declaration of statement.declarationList.declarations) {
+      if (ts.isIdentifier(declaration.name) && declaration.initializer) constants.set(declaration.name.text, declaration.initializer)
+    }
+  }
+  function outputs(expression: ts.Expression | undefined, seen = new Set<string>()): string[] {
+    if (!expression) return []
+    if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) return [expression.text]
+    if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression)) return outputs(expression.expression, seen)
+    if (ts.isIdentifier(expression)) {
+      if (seen.has(expression.text)) return []
+      return outputs(constants.get(expression.text), new Set([...seen, expression.text]))
+    }
+    if (ts.isConditionalExpression(expression)) return [...outputs(expression.whenTrue, seen), ...outputs(expression.whenFalse, seen)]
+    if (ts.isBinaryExpression(expression) && expression.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) return [...outputs(expression.left, seen), ...outputs(expression.right, seen)]
+    if (ts.isCallExpression(expression) && ts.isIdentifier(expression.expression) && ['computed', 'ref'].includes(expression.expression.text)) {
+      const argument = expression.arguments[0]
+      if (!argument) return []
+      if (!ts.isArrowFunction(argument)) return outputs(argument, seen)
+      if (!ts.isBlock(argument.body)) return outputs(argument.body, seen)
+      const results: string[] = []
+      const visit = (node: ts.Node) => {
+        if (ts.isReturnStatement(node)) results.push(...outputs(node.expression, seen))
+        else if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit)
+      }
+      ts.forEachChild(argument.body, visit)
+      return results
+    }
+    return []
+  }
+  return { outputs }
 }
 
 /**

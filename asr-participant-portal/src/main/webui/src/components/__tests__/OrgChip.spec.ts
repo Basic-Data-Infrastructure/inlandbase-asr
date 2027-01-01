@@ -7,6 +7,7 @@ import AccountMenu from '@/components/AccountMenu.vue'
 import { expectLayoutTiers } from '@/__tests__/responsiveContract'
 import { i18n } from '@/i18n'
 import { useParticipantsStore } from '@/stores/participants'
+import * as wire from '@/data/mock/wire'
 
 /**
  * A single-holding participant chip, mounted straight against the pinia
@@ -16,11 +17,12 @@ import { useParticipantsStore } from '@/stores/participants'
 function mountChip() {
   const participants = useParticipantsStore()
   participants.summaries = [
-    {
+    wire.participantSummary({
+      createdAt: '2026-01-04T09:00:00Z',
       participantId: 'p-1',
       legalName: 'Acme Logistics B.V.',
       status: 'Active',
-    },
+    }),
   ]
   return mount(OrgChip, {
     global: { plugins: [i18n] },

@@ -8,18 +8,22 @@ const meta = { title: 'Shared/Account and language' } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Account: Story = {
-  render: () => ({
-    components: { AccountMenu },
-    template: `<div class="w-72"><AccountMenu name="Anneke de Vries" email="anneke@example.org" /></div>`,
-  }),
+const VERSIONS: Record<string, { frontend: string; backend?: string }> = {
+  SemVer: { frontend: '1.1.0+482', backend: '1.1.0+517' },
+  'Commit hash': { frontend: '6d73e02ae', backend: '3bdcd3812' },
+  'Frontend only': { frontend: '1.1.0+482' },
 }
 
-export const AccountWithoutEmail: Story = {
-  name: 'Account, no email',
-  render: () => ({
+export const Account: StoryObj<{ email: string; versions: string }> = {
+  args: { email: 'With email', versions: 'SemVer' },
+  argTypes: {
+    email: { name: 'Email', options: ['With email', 'No email'], control: 'inline-radio' },
+    versions: { name: 'Versions', options: ['SemVer', 'Commit hash', 'Frontend only'], control: 'inline-radio' },
+  },
+  render: (args) => ({
     components: { AccountMenu },
-    template: `<div class="w-72"><AccountMenu name="Arda Yilmaz" /></div>`,
+    setup: () => ({ args, versions: VERSIONS }),
+    template: `<div class="w-72"><AccountMenu name="Anneke de Vries" :email="args.email === 'With email' ? 'anneke@example.org' : undefined" :versions="versions[args.versions]" /></div>`,
   }),
 }
 

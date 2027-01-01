@@ -212,6 +212,7 @@ export const REQUIRED_STEP1_FIELDS = [
   'postalCode',
   'city',
   'representativeName',
+  'representativePhone',
 ] as const
 
 export type RequiredStep1Field = (typeof REQUIRED_STEP1_FIELDS)[number]

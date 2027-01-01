@@ -12,21 +12,21 @@ import PrimeVue from 'primevue/config'
 
 import { routes } from '@/router'
 import { i18n } from '@/i18n'
-import { submitRegistration } from '@/data/publicIntake'
+import { registerApplicant } from '@/data/publicIntake'
 import { onboardingDataSource } from '@/data'
 import { reauthenticate } from '@/auth'
 import { fullPageNavigate } from '@/lib/navigation'
 import { LEGAL_NAME_MAX_LENGTH } from '@/lib/validationLimits'
 import { STOCK_PREFIX } from '@/__tests__/responsiveContract'
 
-vi.mock('@/data/publicIntake', () => ({ submitRegistration: vi.fn() }))
+vi.mock('@/data/publicIntake', () => ({ registerApplicant: vi.fn() }))
 vi.mock('@/auth', () => ({
   reauthenticate: vi.fn(),
   fetchCurrentUser: vi.fn().mockResolvedValue('unauthenticated'),
   updateLocale: vi.fn(),
 }))
 vi.mock('@/lib/navigation', () => ({ fullPageNavigate: vi.fn() }))
-const submitMock = vi.mocked(submitRegistration)
+const submitMock = vi.mocked(registerApplicant)
 const fullPageNavigateMock = vi.mocked(fullPageNavigate)
 
 let router: Router
@@ -333,7 +333,7 @@ describe('RegisterView (public registration form)', () => {
     expect(submitMock).not.toHaveBeenCalled()
   })
 
-  // COMP-790 / design/error-states.md §2 — the two-tier treatment. Submit is reachable at all
+  // bdi-core/portal-shared/design/DESIGN.md § Form validation — the two-tier treatment. Submit is reachable at all
   // times; the loud tier (field errors, summary, focus) appears only once a press has failed.
   describe('two-tier required-field validation', () => {
     it('marks required-but-empty fields subtly, and says nothing loud before a press', async () => {
@@ -651,7 +651,8 @@ describe('RegisterView (public registration form)', () => {
     await flushPromises()
 
     expect(submitMock).toHaveBeenCalledOnce()
-    const [endpoint, payload] = submitMock.mock.calls[0]
+    const [country, endpoint, payload] = submitMock.mock.calls[0]
+    expect(country).toBe('NL')
     expect(endpoint).toBe('/api/v1/onboarding/ctn-nl')
     expect(endpoint).not.toContain('/start')
     expect(payload).toMatchObject({
@@ -683,6 +684,20 @@ describe('RegisterView (public registration form)', () => {
     await flushPromises()
 
     expect(reauthenticate).toHaveBeenCalledWith('/my-requests/apply?requestId=req-1')
+    expect(fullPageNavigateMock).not.toHaveBeenCalled()
+  })
+
+  it('opens the new request in the wizard without leaving the portal when the applicant is already signed in', async () => {
+    submitMock.mockResolvedValue({ ok: true, id: 'req-1', alreadySignedIn: true })
+    const wrapper = await mountAt('/register/nl')
+    await fillNl(wrapper)
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('my-request-apply')
+    expect(router.currentRoute.value.query).toEqual({ requestId: 'req-1' })
+    expect(reauthenticate).not.toHaveBeenCalled()
     expect(fullPageNavigateMock).not.toHaveBeenCalled()
   })
 
@@ -772,7 +787,7 @@ describe('RegisterView (public registration form)', () => {
       const stubFetch = vi.fn().mockResolvedValue(
         new Response(JSON.stringify(body), { status: 409, headers: { 'Content-Type': 'application/problem+json' } }),
       )
-      submitMock.mockImplementation((endpoint, payload) => realSubmit(endpoint, payload, stubFetch as typeof fetch))
+      submitMock.mockImplementation((_country, endpoint, payload) => realSubmit(endpoint, payload, stubFetch as typeof fetch))
       const wrapper = await mountAt('/register/nl')
       await fillNl(wrapper)
 
@@ -1266,7 +1281,7 @@ describe('RegisterView (public registration form)', () => {
       await flushPromises()
 
       expect(submitMock).toHaveBeenCalled()
-      const [, payload] = submitMock.mock.calls[0]
+      const [, , payload] = submitMock.mock.calls[0]
       expect((payload as Record<string, unknown>).registerCourt).toBe('München')
     })
 

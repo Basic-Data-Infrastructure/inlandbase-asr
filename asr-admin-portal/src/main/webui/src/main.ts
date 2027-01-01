@@ -10,6 +10,7 @@ import '@/i18n/ctnMessages'
 import { router } from './router'
 import { AsrPreset } from '@/theme/asrPreset'
 import { dataSourceKind } from '@/data'
+import { followLocaleInPrimeVue } from '@/lib/primeVueLocale'
 
 const app = createApp(App)
 
@@ -45,6 +46,7 @@ app.use(PrimeVue, {
     },
   },
 })
+followLocaleInPrimeVue(app)
 
 // The mock toolbar exists on the dev server in mock mode, and in the hosted mock build (`vite build --mode mock`,
 // tools/design-preview) only. Its imports sit in a branch the production build drops whole, so neither the toolbar
@@ -57,10 +59,18 @@ if ((import.meta.env.DEV || import.meta.env.MODE === 'mock') && dataSourceKind(i
         router,
         scenarios: adminScenarios,
         portal: 'admin',
+        initialScenario: initialDashboardScenario(),
         // The dispatch route, so the participant portal opens on the space its mock data puts the user in.
         otherPortalUrl: import.meta.env.VITE_MOCK_PARTICIPANT_URL ?? 'http://localhost:5173/home',
       }),
   )
 } else {
   app.mount('#app')
+}
+
+/** Open a fresh mock dashboard on the same data as the toolbar's Many open option. */
+function initialDashboardScenario() {
+  const path = window.location.pathname.slice(import.meta.env.BASE_URL.length - 1).replace(/\/$/, '')
+  if (path === '/admin/activity') return { phase: 'administrator', page: 'activity', state: 'default' }
+  if (path === '' || path === '/admin') return { phase: 'administrator', page: 'dashboard', state: 'default' }
 }

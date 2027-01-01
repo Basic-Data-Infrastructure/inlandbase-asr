@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { OnboardingRequest } from '@/data'
+import type { AdminOnboardingRequest } from '@/data'
+import * as wire from '@/data/mock/wire'
 import {
   created,
   lastActivity,
@@ -13,16 +14,18 @@ import {
 import deDE from '@/i18n/locales/de-DE.json'
 import nlNL from '@/i18n/locales/nl-NL.json'
 
-const request = (overrides: Partial<OnboardingRequest> = {}): OnboardingRequest => ({
-  id: '11111111-0000-0000-0000-000000000000',
-  status: 'Created',
-  legalName: 'Acme',
-  intakeCountry: 'NL',
-  updatedAt: '2026-08-01T00:00:00Z',
-  ...overrides,
-})
+const request = (overrides: Partial<AdminOnboardingRequest> = {}): AdminOnboardingRequest =>
+  wire.adminOnboardingRequest({
+    id: '11111111-0000-0000-0000-000000000000',
+    status: 'Created',
+    legalName: 'Acme',
+    intakeCountry: 'NL',
+    createdAt: '2026-08-01T00:00:00Z',
+    updatedAt: '2026-08-01T00:00:00Z',
+    ...overrides,
+  })
 
-const namesOf = (rows: OnboardingRequest[]) => rows.map((r) => r.legalName)
+const namesOf = (rows: AdminOnboardingRequest[]) => rows.map((r) => r.legalName)
 
 const STATUS_LABEL: Record<string, Record<string, string>> = {
   'nl-NL': nlNL.status,
@@ -162,19 +165,19 @@ describe('queueSort', () => {
 
   it('sorts by last activity, falling back to submittedAt when updatedAt is absent', () => {
     const rows = [
-      request({ id: 'a', updatedAt: '2026-08-05T00:00:00Z', submittedAt: undefined }),
-      request({ id: 'b', updatedAt: undefined, submittedAt: '2026-08-01T00:00:00Z' }),
-      request({ id: 'c', updatedAt: '2026-08-03T00:00:00Z', submittedAt: undefined }),
+      request({ id: 'a', updatedAt: '2026-08-05T00:00:00Z', submittedAt: null }),
+      request({ id: 'b', updatedAt: null, submittedAt: '2026-08-01T00:00:00Z' }),
+      request({ id: 'c', updatedAt: '2026-08-03T00:00:00Z', submittedAt: null }),
     ]
     const asc: SortState = { key: 'lastActivity', direction: 'asc' }
     expect(sortRequests(rows, asc, NL_LABELS).map((r) => r.id)).toEqual(['b', 'c', 'a'])
   })
 
-  it('sorts by creation time, falling back to submittedAt when createdAt is absent', () => {
+  it('sorts by creation time, which every request has, whatever its submit time', () => {
     const rows = [
-      request({ id: 'a', createdAt: '2026-08-05T00:00:00Z', submittedAt: undefined }),
-      request({ id: 'b', createdAt: undefined, submittedAt: '2026-08-01T00:00:00Z' }),
-      request({ id: 'c', createdAt: '2026-08-03T00:00:00Z', submittedAt: undefined }),
+      request({ id: 'a', createdAt: '2026-08-05T00:00:00Z', submittedAt: null }),
+      request({ id: 'b', createdAt: '2026-08-01T00:00:00Z', submittedAt: '2026-08-09T00:00:00Z' }),
+      request({ id: 'c', createdAt: '2026-08-03T00:00:00Z', submittedAt: null }),
     ]
     const asc: SortState = { key: 'created', direction: 'asc' }
     expect(sortRequests(rows, asc, NL_LABELS).map((r) => r.id)).toEqual(['b', 'c', 'a'])
@@ -185,7 +188,7 @@ describe('queueSort', () => {
   it('always sorts a request missing the sorted field to the end, in either direction', () => {
     const rows = [
       request({ id: 'a', intakeCountry: 'NL' }),
-      request({ id: 'b', intakeCountry: undefined }),
+      request({ id: 'b', intakeCountry: null }),
       request({ id: 'c', intakeCountry: 'BE' }),
     ]
     const asc: SortState = { key: 'country', direction: 'asc' }
@@ -213,7 +216,7 @@ describe('queueSort', () => {
 
   it('resolves each row status label at most once (decorate-sort-undecorate), not per comparison', () => {
     const n = 12
-    const statuses: OnboardingRequest['status'][] = [
+    const statuses: AdminOnboardingRequest['status'][] = [
       'Created',
       'InProgress',
       'SentBack',
@@ -242,21 +245,21 @@ describe('queueSort', () => {
   })
 
   it('skips resolving the label for rows missing the sorted field, which still sort last in both directions', () => {
-    const statusLabel = vi.fn((status: string) => status)
-    const labels: QueueSortLabels = { ...NL_LABELS, statusLabel }
+    const countryLabel = vi.fn((code: string) => code)
+    const labels: QueueSortLabels = { ...NL_LABELS, countryLabel }
     const rows = [
-      request({ id: 'a', status: 'Created' }),
-      request({ id: 'b', status: undefined }),
-      request({ id: 'c', status: 'Approved' }),
+      request({ id: 'a', intakeCountry: 'NL' }),
+      request({ id: 'b', intakeCountry: null }),
+      request({ id: 'c', intakeCountry: 'BE' }),
     ]
-    const asc: SortState = { key: 'status', direction: 'asc' }
+    const asc: SortState = { key: 'country', direction: 'asc' }
     expect(sortRequests(rows, asc, labels).map((r) => r.id)).toEqual(['c', 'a', 'b'])
-    expect(statusLabel).not.toHaveBeenCalledWith(undefined)
+    expect(countryLabel).not.toHaveBeenCalledWith(null)
 
-    statusLabel.mockClear()
-    const desc: SortState = { key: 'status', direction: 'desc' }
+    countryLabel.mockClear()
+    const desc: SortState = { key: 'country', direction: 'desc' }
     expect(sortRequests(rows, desc, labels).map((r) => r.id)).toEqual(['a', 'c', 'b'])
-    expect(statusLabel).not.toHaveBeenCalledWith(undefined)
+    expect(countryLabel).not.toHaveBeenCalledWith(null)
   })
 
   describe('SORT_KEY_CONFIG exhaustiveness', () => {
@@ -283,9 +286,9 @@ describe('queueSort', () => {
 })
 
 describe('created / lastActivity accessors', () => {
-  it('fall back to submittedAt when the preferred timestamp is absent', () => {
-    const base = request({ createdAt: undefined, updatedAt: undefined, submittedAt: '2026-08-02T00:00:00Z' })
-    expect(created(base)).toBe('2026-08-02T00:00:00Z')
+  it('fall back to submittedAt for the last update when the request was never updated', () => {
+    const base = request({ createdAt: '2026-08-01T00:00:00Z', updatedAt: null, submittedAt: '2026-08-02T00:00:00Z' })
+    expect(created(base)).toBe('2026-08-01T00:00:00Z')
     expect(lastActivity(base)).toBe('2026-08-02T00:00:00Z')
   })
 

@@ -51,15 +51,18 @@ app.use(PrimeVue, {
 // tools/design-preview) only. Its imports sit in a branch the production build drops whole, so neither the toolbar
 // nor its scenarios reach the product bundle.
 if ((import.meta.env.DEV || import.meta.env.MODE === 'mock') && dataSourceKind(import.meta.env) === 'mock') {
-  void Promise.all([import('@/mockToolbar'), import('./mockScenarios')]).then(
-    ([{ startMockToolbar }, { participantScenarios }]) =>
+  void Promise.all([import('@/mockToolbar'), import('./mockScenarios'), import('@/data/mock')]).then(
+    ([{ startMockToolbar }, { participantScenarios }, { setMockAuditCaller }]) => {
+      // The participant reads the system audit trail as a requestor: the API names no actor there.
+      setMockAuditCaller('requestor')
       startMockToolbar({
         app,
         router,
         scenarios: participantScenarios,
         portal: 'participant',
         otherPortalUrl: import.meta.env.VITE_MOCK_ADMIN_URL ?? 'http://localhost:5174/',
-      }),
+      })
+    },
   )
 } else {
   app.mount('#app')

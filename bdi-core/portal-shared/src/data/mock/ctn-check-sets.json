@@ -1,0 +1,322 @@
+{
+  "NL": {
+    "approvalOverrideCeiling": "BLOCKS",
+    "attributeRequirements": [
+      {
+        "id": "valid-registered-company",
+        "defaultLabel": "Company registration is valid",
+        "checks": [
+          {
+            "checkId": "identifier.present",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.present",
+            "defaultMessage": "Business registration number is present"
+          },
+          {
+            "checkId": "address.line1-present",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.address.line1-present",
+            "defaultMessage": "Registered office address is present"
+          },
+          {
+            "checkId": "identifier.available",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.available",
+            "defaultMessage": "This company is not yet a participant"
+          },
+          {
+            "checkId": "identifier.alias-scheme",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.alias-scheme",
+            "defaultMessage": "Valid registration number for the intake country"
+          },
+          {
+            "checkId": "identifier.euid.verified",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.identifier.euid.verified",
+            "defaultMessage": "EUID is verified",
+            "scheme": "urn:bdi:legal-id:euid"
+          },
+          {
+            "checkId": "identifier.lei.verified",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.identifier.lei.verified",
+            "defaultMessage": "LEI is verified",
+            "scheme": "urn:iso6523:0199"
+          },
+          {
+            "checkId": "register.name-match",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.register.name-match",
+            "defaultMessage": "Company name matches the register"
+          },
+          {
+            "checkId": "register.entry-present",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.register.entry-present",
+            "defaultMessage": "Company entry is present in the business register"
+          },
+          {
+            "checkId": "register.active",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.register.active",
+            "defaultMessage": "Company is active in the business register"
+          },
+          {
+            "checkId": "register.no-blocked-writes",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.register.no-blocked-writes",
+            "defaultMessage": "No conflicts found during enrichment"
+          },
+          {
+            "checkId": "identifier.vat-valid",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.identifier.vat-valid",
+            "defaultMessage": "VAT number is valid"
+          },
+          {
+            "checkId": "verification.on-file",
+            "submitObs": "BLOCKS",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.verification-on-file",
+            "defaultMessage": "A matched eHerkenning verification or a mandate document is on file"
+          }
+        ]
+      },
+      {
+        "id": "contact-person-identity",
+        "defaultLabel": "Identity of the contact person",
+        "checks": []
+      },
+      {
+        "id": "terms-and-conditions-accepted",
+        "defaultLabel": "Terms & conditions signed",
+        "checks": [
+          {
+            "checkId": "terms.signed",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.terms.signed",
+            "defaultMessage": "Terms and conditions are signed"
+          },
+          {
+            "checkId": "terms.signature-accepted",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.terms.signature-accepted",
+            "defaultMessage": "Terms and conditions signature is accepted"
+          },
+          {
+            "checkId": "terms.signatory-authorized.eherkenning",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.terms.signatory-authorized-eherkenning",
+            "defaultMessage": "Signatory is authorised to represent the company through eHerkenning"
+          },
+          {
+            "checkId": "terms.signatory-authorized.mandate",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.terms.signatory-authorized-mandate",
+            "defaultMessage": "Signatory is authorised to represent the company through a mandate"
+          },
+          {
+            "checkId": "terms.signatory-authorized",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.terms.signatory-authorized",
+            "defaultMessage": "Signatory is authorised to represent the company"
+          }
+        ]
+      }
+    ]
+  },
+  "BE": {
+    "approvalOverrideCeiling": "BLOCKS",
+    "attributeRequirements": [
+      {
+        "id": "valid-registered-company",
+        "defaultLabel": "Company registration is valid",
+        "checks": [
+          {
+            "checkId": "identifier.present",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.present",
+            "defaultMessage": "Business registration number is present"
+          },
+          {
+            "checkId": "identifier.available",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.available",
+            "defaultMessage": "This company is not yet a participant"
+          },
+          {
+            "checkId": "identifier.alias-scheme",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.alias-scheme",
+            "defaultMessage": "Valid registration number for the intake country"
+          },
+          {
+            "checkId": "identifier.euid.verified",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.identifier.euid.verified",
+            "defaultMessage": "EUID is verified",
+            "scheme": "urn:bdi:legal-id:euid"
+          },
+          {
+            "checkId": "identifier.lei.verified",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.identifier.lei.verified",
+            "defaultMessage": "LEI is verified",
+            "scheme": "urn:iso6523:0199"
+          },
+          {
+            "checkId": "register.name-match",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.register.name-match",
+            "defaultMessage": "Company name matches the register"
+          },
+          {
+            "checkId": "register.entry-present",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.register.entry-present",
+            "defaultMessage": "Company entry is present in the business register"
+          },
+          {
+            "checkId": "register.active",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.register.active",
+            "defaultMessage": "Company is active in the business register"
+          },
+          {
+            "checkId": "register.no-blocked-writes",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.register.no-blocked-writes",
+            "defaultMessage": "No conflicts found during enrichment"
+          },
+          {
+            "checkId": "identifier.vat-valid",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.identifier.vat-valid",
+            "defaultMessage": "VAT number is valid"
+          }
+        ]
+      },
+      {
+        "id": "terms-and-conditions-accepted",
+        "defaultLabel": "Terms & conditions signed",
+        "checks": [
+          {
+            "checkId": "terms.signed",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.terms.signed",
+            "defaultMessage": "Terms and conditions are signed"
+          },
+          {
+            "checkId": "terms.signature-accepted",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.terms.signature-accepted",
+            "defaultMessage": "Terms and conditions signature is accepted"
+          },
+          {
+            "checkId": "terms.signatory-authorized",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.terms.signatory-authorized",
+            "defaultMessage": "Signatory is authorised to represent the company"
+          }
+        ]
+      }
+    ]
+  },
+  "DE": {
+    "approvalOverrideCeiling": "ADVISORY",
+    "attributeRequirements": [
+      {
+        "id": "valid-registered-company",
+        "defaultLabel": "Company registration is valid",
+        "checks": [
+          {
+            "checkId": "identifier.present",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.present",
+            "defaultMessage": "Business registration number is present"
+          },
+          {
+            "checkId": "identifier.available",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.available",
+            "defaultMessage": "This company is not yet a participant"
+          },
+          {
+            "checkId": "identifier.alias-scheme",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS_TECHNICAL",
+            "messageKey": "onboarding.evaluation.identifier.alias-scheme",
+            "defaultMessage": "Valid registration number for the intake country"
+          },
+          {
+            "checkId": "identifier.euid.verified",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.identifier.euid.verified",
+            "defaultMessage": "EUID is verified",
+            "scheme": "urn:bdi:legal-id:euid"
+          }
+        ]
+      },
+      {
+        "id": "terms-and-conditions-accepted",
+        "defaultLabel": "Terms & conditions signed",
+        "checks": [
+          {
+            "checkId": "terms.signed",
+            "submitObs": "BLOCKS",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.terms.signed",
+            "defaultMessage": "Terms and conditions are signed"
+          },
+          {
+            "checkId": "terms.signature-accepted",
+            "submitObs": "ADVISORY",
+            "acceptObs": "BLOCKS",
+            "messageKey": "onboarding.evaluation.terms.signature-accepted",
+            "defaultMessage": "Terms and conditions signature is accepted"
+          },
+          {
+            "checkId": "terms.signatory-authorized",
+            "submitObs": "ADVISORY",
+            "acceptObs": "ADVISORY",
+            "messageKey": "onboarding.evaluation.terms.signatory-authorized",
+            "defaultMessage": "Signatory is authorised to represent the company"
+          }
+        ]
+      }
+    ]
+  }
+}

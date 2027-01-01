@@ -4,6 +4,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import RegisterExtractUpload from '../RegisterExtractUpload.vue'
 import { i18n } from '@/i18n'
 import type { Evidence } from '@/data'
+import * as wire from '@/data/mock/wire'
 
 /**
  * The register-extract upload card: it accepts only a PDF, emits the chosen
@@ -28,7 +29,7 @@ async function pick(wrapper: VueWrapper, file: File) {
 }
 
 const PDF = new File(['pdf'], 'uittreksel.pdf', { type: 'application/pdf' })
-const extract: Evidence = { id: 'ev-1', type: 'RegisterExtractDocument', details: { fileName: 'uittreksel.pdf' } }
+const extract: Evidence = wire.evidence({ validationStatus: 'Pending', source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'ev-1', type: 'RegisterExtractDocument', details: { fileName: 'uittreksel.pdf' } })
 
 describe('RegisterExtractUpload', () => {
   afterEach(() => {

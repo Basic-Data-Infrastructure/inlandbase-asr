@@ -14,10 +14,10 @@ const KEY = 'systemAudit.actions'
 
 describe('systemAuditActionKey', () => {
   it('names a lifecycle action by the action alone', () => {
-    expect(systemAuditActionKey({ action: 'Added' })).toBe(`${KEY}.added`)
-    expect(systemAuditActionKey({ action: 'Deleted' })).toBe(`${KEY}.deleted`)
-    expect(systemAuditActionKey({ action: 'Suspended' })).toBe(`${KEY}.suspended`)
-    expect(systemAuditActionKey({ action: 'Unsuspended' })).toBe(`${KEY}.unsuspended`)
+    expect(systemAuditActionKey({ action: 'Added', payload: null })).toBe(`${KEY}.added`)
+    expect(systemAuditActionKey({ action: 'Deleted', payload: null })).toBe(`${KEY}.deleted`)
+    expect(systemAuditActionKey({ action: 'Suspended', payload: null })).toBe(`${KEY}.suspended`)
+    expect(systemAuditActionKey({ action: 'Unsuspended', payload: null })).toBe(`${KEY}.unsuspended`)
   })
 
   it('names an edit by the fields its payload says changed', () => {
@@ -61,8 +61,7 @@ describe('systemAuditActionKey', () => {
   })
 
   it('has no key for an action it does not know', () => {
-    expect(systemAuditActionKey({ action: 'Viewed' })).toBeUndefined()
-    expect(systemAuditActionKey({})).toBeUndefined()
+    expect(systemAuditActionKey({ action: 'Viewed', payload: null })).toBeUndefined()
   })
 })
 
@@ -71,7 +70,7 @@ describe('auditReason', () => {
     expect(auditReason({ payload: systemAuditPayload({ reason: 'Planned maintenance' }) })).toBe('Planned maintenance')
     expect(auditReason({ payload: systemAuditPayload({ reason: '  ' }) })).toBeUndefined()
     expect(auditReason({ payload: systemAuditPayload({ note: { from: null, to: 'x' } }) })).toBeUndefined()
-    expect(auditReason({})).toBeUndefined()
+    expect(auditReason({ payload: null })).toBeUndefined()
   })
 })
 
@@ -79,6 +78,6 @@ describe('systemAuditActionLabel', () => {
   it('reads a generic label in the reader\'s language for an action it has no key for, never the raw action', () => {
     const t = (key: string) => i18n.global.t(key, {}, { locale: 'nl-NL' })
 
-    expect(systemAuditActionLabel({ action: 'SomethingNew' as SystemAuditEntry['action'] }, t)).toBe('Systeemgebeurtenis')
+    expect(systemAuditActionLabel({ action: 'SomethingNew' as SystemAuditEntry['action'], payload: null }, t)).toBe('Systeemgebeurtenis')
   })
 })

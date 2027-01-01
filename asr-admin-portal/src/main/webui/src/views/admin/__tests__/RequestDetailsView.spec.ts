@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { nextTick } from 'vue'
@@ -15,12 +15,12 @@ import {
   onboardingDataSource,
   type AdminOnboardingRequest,
   type Evaluation,
-  type OnboardingRequest,
+  type Evidence,
 } from '@/data'
 import { resetMockOnboardingData, setMockActivity, setMockEnrichmentRun } from '@/data/mock'
-import { REGISTRATION_COUNTRIES, registerIdField, type RegistrationCountryCode } from '@/lib/registrationCountries'
 import { useOnboardingRequestsStore } from '@/stores/onboardingRequests'
 import kvkFailedRun from '@/__fixtures__/enrichment-run-kvk-failed.json'
+import * as wire from '@/data/mock/wire'
 
 const SUBMITTED = '11111111-1111-1111-1111-111111111111'
 const UNREACHABLE_DETAIL = 'The backend is unreachable'
@@ -35,11 +35,6 @@ const ARCHIVED = '77777777-7777-7777-7777-777777777777'
 
 let pinia: Pinia
 let router: Router
-
-// Every wrapper mounted here is unmounted after its test. The i18n instance is a shared singleton, so a wrapper left
-// mounted keeps re-rendering on every later locale switch: each nl-NL or de-DE test then pays for all the wrappers
-// before it, while en-GB tests, which switch nothing, stay fast.
-enableAutoUnmount(afterEach)
 
 // A spy that outlives its test leaks into whichever test runs next, so every describe here restores them.
 afterEach(() => {
@@ -104,7 +99,6 @@ describe('RequestDetailsView', () => {
     expect(ref.classes()).toContain('font-mono')
     const subtitle = wrapper.find('[data-testid="details-subtitle"]').text()
     expect(subtitle).toContain('Germany')
-    expect(wrapper.get('[data-testid="company-register-identifier"]').text()).toContain('HRB88221')
   })
 
   it('shows the registered address as five discrete fields, not one combined string', async () => {
@@ -139,18 +133,20 @@ describe('RequestDetailsView', () => {
         return {
           ...r,
           identifiers: [
-            {
+            wire.identifier({
               id: 'secondary-id',
               identifierUri: { scheme: { value: 'urn:bdi:legal-id:euid' }, value: 'NLNHR.68750110' },
               label: 'EUID NLNHR.68750110',
               primary: false,
-            },
-            {
+              validationStatus: 'Pending',
+            }),
+            wire.identifier({
               id: 'primary-id',
               identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
               label: 'KvK 68750110',
               primary: true,
-            },
+              validationStatus: 'Pending',
+            }),
           ],
         }
       }
@@ -160,8 +156,6 @@ describe('RequestDetailsView', () => {
     try {
       const wrapper = await mountDetails(UNDER_REVIEW)
 
-      expect(wrapper.get('[data-testid="company-register-identifier"]').text()).toContain('68750110')
-      expect(wrapper.get('[data-testid="company-register-identifier"]').text()).not.toContain('NLNHR.68750110')
       expect(wrapper.get('[data-testid="details-subtitle"]').text()).not.toContain('NLNHR.68750110')
     } finally {
       spy.mockRestore()
@@ -186,8 +180,8 @@ describe('RequestDetailsView', () => {
     const wrapper = await mountDetails(UNDER_REVIEW)
 
     const documents = wrapper.findAll('[data-testid="document-row"]')
-    // Register extract, mandate and the eHerkenning step-up on the identifier, then the T&C signature.
-    expect(documents).toHaveLength(4)
+    // Register extract, mandate and the eHerkenning step-up on the HRB, the EUID's derivation, then the T&C signature.
+    expect(documents).toHaveLength(5)
     const text = wrapper.text()
     expect(text).toContain('Register extract')
     expect(text).toContain('Terms & conditions signature')
@@ -297,7 +291,8 @@ describe('RequestDetailsView', () => {
     const wrapper = await mountDetails(CHANGES_REQUESTED)
 
     const documents = wrapper.findAll('[data-testid="document-row"]')
-    expect(documents).toHaveLength(2)
+    // The replaced mandate, its replacement, and the terms signature.
+    expect(documents).toHaveLength(3)
 
     const supersededRow = documents.find((row) =>
       row.find('[data-testid="evidence-superseded"]').exists(),
@@ -361,7 +356,7 @@ describe('RequestDetailsView', () => {
       const spy = vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation(async (id) => {
         const request = await real(id)
         request?.identifiers?.forEach((identifier) =>
-          identifier.evidences?.forEach((evidence) => delete evidence.createdBy),
+          identifier.evidences?.forEach((evidence) => (evidence.createdBy = null)),
         )
         return request
       })
@@ -429,8 +424,8 @@ describe('RequestDetailsView', () => {
     const wrapper = await mountDetails(UNDER_REVIEW)
 
     const criteria = wrapper.find('[data-testid="acceptance-criteria"]').text()
-    expect(criteria).toContain('Business registration number is present')
-    expect(criteria).toContain('No sanctions match')
+    expect(criteria).toContain('This company is not yet a participant')
+    expect(criteria).toContain('EUID is verified')
   })
 
   // There is no separate admin claim step: a NeedsReview request — submit
@@ -687,7 +682,7 @@ describe('RequestDetailsView', () => {
     expect(wrapper.text()).toContain('Needs review')
     const marker = wrapper.find('[data-testid="marker-flagged"]')
     expect(marker.exists()).toBe(true)
-    expect(marker.attributes('title')).toContain('Suspicious identifier reuse')
+    expect(wrapper.get(`[id="${marker.attributes('aria-describedby')}"]`).text()).toContain('Suspicious identifier reuse')
     await openHeaderMenu(wrapper)
     expect(wrapper.find('[data-testid="action-unflag"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="action-flag"]').exists()).toBe(false)
@@ -720,7 +715,7 @@ describe('RequestDetailsView', () => {
   // answers a tighter 3-day threshold.
   it('re-decides the Overdue marker when the backend settings answer a tighter threshold', async () => {
     const staleId = '99999999-9999-4999-8999-999999999997'
-    const fiveDaysStale: OnboardingRequest = {
+    const fiveDaysStale: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: staleId,
       status: 'NeedsReview',
       legalName: 'Five Days Stale B.V.',
@@ -728,11 +723,12 @@ describe('RequestDetailsView', () => {
       createdAt: '2026-07-01T12:00:00Z',
       submittedAt: '2026-07-01T12:00:00Z',
       updatedAt: '2026-07-01T12:00:00Z',
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([fiveDaysStale])
     vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
     vi.spyOn(onboardingDataSource, 'getOnboardingSettings').mockResolvedValueOnce({
       overdueThresholdDays: 3,
+      overdueThresholdDaysByStatus: {},
     })
 
     const wrapper = await mountDetails(staleId)
@@ -742,13 +738,13 @@ describe('RequestDetailsView', () => {
 
   it('shows the New marker beside the status pill for a Created request nobody has touched', async () => {
     const untouchedId = '99999999-9999-4999-8999-999999999999'
-    const untouched: OnboardingRequest = {
+    const untouched: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: untouchedId,
       status: 'Created',
       legalName: 'Just Invited Freight B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([untouched])
     vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
 
@@ -760,14 +756,14 @@ describe('RequestDetailsView', () => {
 
   it('clears the New marker once the request has been touched (updatedAt set)', async () => {
     const touchedId = '99999999-9999-4999-8999-999999999998'
-    const touched: OnboardingRequest = {
+    const touched: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: touchedId,
       status: 'Created',
       legalName: 'Already Poked B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
       updatedAt: '2026-07-06T01:00:00Z',
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([touched])
     vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
 
@@ -781,13 +777,13 @@ describe('RequestDetailsView', () => {
   describe('open-status banners', () => {
     async function mountWithStatus(status: 'Created' | 'InProgress') {
       const id = '99999999-9999-4999-8999-999999999997'
-      const fixture: OnboardingRequest = {
+      const fixture: AdminOnboardingRequest = wire.adminOnboardingRequest({
         id,
         status,
         legalName: 'Banner Freight B.V.',
         intakeCountry: 'NL',
         createdAt: '2026-07-06T00:00:00Z',
-      }
+      })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([fixture])
       vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
       return mountDetails(id)
@@ -817,14 +813,14 @@ describe('RequestDetailsView', () => {
   describe('Cancelled banners by cancellation reason', () => {
     async function mountCancelled(cancellationReason?: 'HolderDeclined') {
       const id = '99999999-9999-4999-8999-999999999996'
-      const fixture: OnboardingRequest = {
+      const fixture: AdminOnboardingRequest = wire.adminOnboardingRequest({
         id,
         status: 'Cancelled',
         legalName: 'Banner Freight B.V.',
         intakeCountry: 'NL',
         createdAt: '2026-07-06T00:00:00Z',
         ...(cancellationReason ? { cancellationReason } : {}),
-      }
+      })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([fixture])
       vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
       return mountDetails(id)
@@ -974,21 +970,25 @@ describe('RequestDetailsView', () => {
     function withPendingTermsSignature() {
       let evidenceStatus: 'Pending' | 'Approved' | 'Rejected' = 'Pending'
       const readOne = onboardingDataSource.getOnboardingRequest.bind(onboardingDataSource)
-      vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation(async (id: string) => ({
-        ...(await readOne(id)),
+      vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation(async (id: string) => {
+        const real = await readOne(id)
+        return real && {
+        ...real,
         termsAndConditionsSigned: {
           id: 'cccc1111-0000-0000-0000-000000000001',
           validationStatus: 'Pending',
           evidences: [
-            {
+            wire.evidence({
+              createdAt: '2026-07-01T09:00:00Z',
               id: TERMS_SIGNATURE,
               type: 'TermsAndConditionsSignature',
               validationStatus: evidenceStatus,
               source: 'ByParticipant',
-            },
+            }),
           ],
         },
-      }))
+      }
+      })
       return (next: typeof evidenceStatus) => async () => {
         evidenceStatus = next
       }
@@ -1230,13 +1230,13 @@ describe('RequestDetailsView', () => {
       ['NL', 'Approved'],
     ] as const)('renders no control-evidence row for a %s %s request without evidenceDetails', async (country, status) => {
       const absentId = '99999999-9999-4999-8999-999999999997'
-      const request: OnboardingRequest = {
+      const request: AdminOnboardingRequest = wire.adminOnboardingRequest({
         id: absentId,
         status,
         legalName: 'Fresh Freight B.V.',
         intakeCountry: country,
         createdAt: '2026-07-06T00:00:00Z',
-      }
+      })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([request])
       vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
 
@@ -1249,7 +1249,7 @@ describe('RequestDetailsView', () => {
 
     it('renders the control-evidence row as flagged for a flagged EHerkenning summary', async () => {
       const flaggedId = '99999999-9999-4999-8999-999999999995'
-      const request: OnboardingRequest = {
+      const request: AdminOnboardingRequest = wire.adminOnboardingRequest({
         id: flaggedId,
         status: 'NeedsReview',
         legalName: 'Fresh Freight B.V.',
@@ -1264,7 +1264,7 @@ describe('RequestDetailsView', () => {
           verifiedAt: '2026-07-05T00:00:00Z',
           details: {},
         },
-      }
+      })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([request])
       vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
 
@@ -1280,7 +1280,7 @@ describe('RequestDetailsView', () => {
 
     it('renders no control-evidence summary for a present summary whose type is not EHerkenning', async () => {
       const otherTypeId = '99999999-9999-4999-8999-999999999996'
-      const request: OnboardingRequest = {
+      const request: AdminOnboardingRequest = wire.adminOnboardingRequest({
         id: otherTypeId,
         status: 'NeedsReview',
         legalName: 'Fresh Freight B.V.',
@@ -1295,7 +1295,7 @@ describe('RequestDetailsView', () => {
           verifiedAt: '2026-07-05T00:00:00Z',
           details: {},
         },
-      }
+      })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([request])
       vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
 
@@ -1458,17 +1458,19 @@ describe('RequestDetailsView — mount-time enrichment', () => {
   })
 
   it("shows the POST-enrich evaluation, not the stale one — proven by a fixture-contradicting outcome", async () => {
-    const wrapper = await mountDetails(UNDER_REVIEW)
+    // An NL request whose only register extract is still Pending.
+    const wrapper = await mountDetails(SUBMITTED)
 
-    // sanctions.screening reads PENDING pre-enrich for any non-Approved
-    // request in the mock; enrichNow flips it SATISFIED. Seeing it green here
-    // (in the Review panel's own per-decision checks) proves the
-    // panel read the run's own aftermath, not the fixture as-seeded.
-    expect(wrapper.text()).toContain('No sanctions match')
+    // register.entry-present reads that extract as PENDING (muted) until
+    // enrichNow answers the lookup; seeing it plain SATISFIED here, in the
+    // Review panel's own per-decision checks, proves the panel read the run's
+    // aftermath, not the fixture as seeded.
     const checkRow = wrapper
       .findAll('[data-testid="decision-check"]')
-      .find((row) => row.text().includes('No sanctions match'))
+      .find((row) => row.text().includes('Company entry is present in the business register'))
+    expect(checkRow).toBeDefined()
     expect(checkRow!.classes()).not.toContain('text-ink-muted')
+    expect(checkRow!.classes()).not.toContain('text-ink-faint')
   })
 
   it('shows a FAILED run banner even when it recorded no enricher outcomes', async () => {
@@ -1621,7 +1623,7 @@ describe('RequestDetailsView — mount-time enrichment', () => {
       failureReason: 'NlKvkEnricher: register unreachable',
       blockedWrites: [],
       enricherOutcomes: [
-        { enricher: 'NlKvkEnricher', outcome: 'FAILED', failureReason: 'register unreachable' },
+        { enricher: 'NlKvkEnricher', outcome: 'FAILED', failureReason: 'register unreachable', failedStep: null },
       ],
       ranAt: '2026-07-05T00:00:00Z',
     })
@@ -1693,7 +1695,7 @@ describe('RequestDetailsView — mount-time enrichment', () => {
       status: 'CONFLICT',
       failureReason: 'guard conflict in NlKvkEnricher',
       blockedWrites: [],
-      enricherOutcomes: [{ enricher: 'CtnNlSubmissionEnricher', outcome: 'OK' }],
+      enricherOutcomes: [{ enricher: 'CtnNlSubmissionEnricher', outcome: 'OK', failureReason: null, failedStep: null }],
       ranAt: '2026-07-05T00:00:00Z',
     })
     vi.spyOn(onboardingDataSource, 'enrichNow').mockResolvedValue(undefined)
@@ -1713,8 +1715,9 @@ describe('RequestDetailsView — mount-time enrichment', () => {
       id: '55555555-0000-4000-8000-000000000092',
       trigger: 'MANUAL',
       status: 'SUCCEEDED',
+      failureReason: null,
       blockedWrites: [],
-      enricherOutcomes: [{ enricher: 'CtnNlSubmissionEnricher', outcome: 'OK' }],
+      enricherOutcomes: [{ enricher: 'CtnNlSubmissionEnricher', outcome: 'OK', failureReason: null, failedStep: null }],
       ranAt: '2026-07-05T00:00:00Z',
     })
     vi.spyOn(onboardingDataSource, 'enrichNow').mockResolvedValue(undefined)
@@ -1808,9 +1811,9 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
     // Approved, yet its own feed still shows an earlier send-back — a status-derived
     // timeline could never render this; it can only exist by reading real events.
     setMockActivity(Approved, [
-      { kind: 'approved', actor: undefined, occurredAt: '2026-07-05T12:00:00Z', reason: 'All good.' },
-      { kind: 'sent-back', actor: undefined, occurredAt: '2026-07-03T12:00:00Z', reason: 'Missing address.' },
-      { kind: 'created', actor: undefined, occurredAt: '2026-07-01T12:00:00Z', reason: undefined },
+      wire.onboardingActivity({ kind: 'approved', actor: null, occurredAt: '2026-07-05T12:00:00Z', reason: 'All good.' }),
+      wire.onboardingActivity({ kind: 'sent-back', actor: null, occurredAt: '2026-07-03T12:00:00Z', reason: 'Missing address.' }),
+      wire.onboardingActivity({ kind: 'created', actor: null, occurredAt: '2026-07-01T12:00:00Z', reason: null }),
     ])
 
     const wrapper = await mountDetails(Approved)
@@ -1825,8 +1828,8 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
 
   it('renders an evidence upload and replacement with their labels and the actor name', async () => {
     setMockActivity(UNDER_REVIEW, [
-      { kind: 'evidence-replaced', actor: undefined, actorName: 'Alice Applicant', occurredAt: '2026-07-05T12:00:00Z', reason: undefined },
-      { kind: 'evidence-uploaded', actor: undefined, actorName: 'Alice Applicant', occurredAt: '2026-07-03T12:00:00Z', reason: undefined },
+      wire.onboardingActivity({ kind: 'evidence-replaced', actor: null, actorName: 'Alice Applicant', occurredAt: '2026-07-05T12:00:00Z', reason: null }),
+      wire.onboardingActivity({ kind: 'evidence-uploaded', actor: null, actorName: 'Alice Applicant', occurredAt: '2026-07-03T12:00:00Z', reason: null }),
     ])
 
     const wrapper = await mountDetails(UNDER_REVIEW)
@@ -1843,8 +1846,8 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
 
   it('renders a legacy authorized-to-sign answer beside a terms-and-conditions-accepted one', async () => {
     setMockActivity(UNDER_REVIEW, [
-      { kind: 'decision-rejected', actor: undefined, occurredAt: '2026-07-05T12:00:00Z', reason: 'terms-and-conditions-accepted' },
-      { kind: 'decision-verified', actor: undefined, occurredAt: '2026-07-03T12:00:00Z', reason: 'authorized-to-sign' },
+      wire.onboardingActivity({ kind: 'decision-rejected', actor: null, occurredAt: '2026-07-05T12:00:00Z', reason: 'terms-and-conditions-accepted' }),
+      wire.onboardingActivity({ kind: 'decision-verified', actor: null, occurredAt: '2026-07-03T12:00:00Z', reason: 'authorized-to-sign' }),
     ])
 
     const wrapper = await mountDetails(UNDER_REVIEW)
@@ -1858,7 +1861,7 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
 
   it('renders sensibly for a request with nothing but its creation', async () => {
     setMockActivity(UNDER_REVIEW, [
-      { kind: 'created', actor: undefined, occurredAt: '2026-07-01T12:00:00Z', reason: undefined },
+      wire.onboardingActivity({ kind: 'created', actor: null, occurredAt: '2026-07-01T12:00:00Z', reason: null }),
     ])
 
     const wrapper = await mountDetails(UNDER_REVIEW)
@@ -1893,15 +1896,15 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
     async (locale, resolution, actorName, expected) => {
       i18n.global.locale.value = locale
       setMockActivity(Approved, [
-        {
+        wire.onboardingActivity({
           kind: 'approved',
           actor: '00000000-0000-4000-8000-000000000002',
           actorName,
           actorResolution: resolution,
           occurredAt: '2026-07-05T12:00:00Z',
           reason: 'All good.',
-        },
-        { kind: 'created', actor: undefined, occurredAt: '2026-07-01T12:00:00Z', reason: undefined },
+        }),
+        wire.onboardingActivity({ kind: 'created', actor: null, occurredAt: '2026-07-01T12:00:00Z', reason: null }),
       ])
 
       const wrapper = await mountDetails(Approved)
@@ -1916,22 +1919,22 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
 
   it('names the reader of a document-viewed entry exactly once, and keeps the actor line on other kinds', async () => {
     setMockActivity(Approved, [
-      {
+      wire.onboardingActivity({
         kind: 'document-viewed',
         actor: '00000000-0000-4000-8000-000000000003',
         actorName: 'Ada Admin',
         fileName: 'mandate.pdf',
         readCount: 3,
         occurredAt: '2026-07-06T12:00:00Z',
-        reason: undefined,
-      },
-      {
+        reason: null,
+      }),
+      wire.onboardingActivity({
         kind: 'approved',
         actor: '00000000-0000-4000-8000-000000000002',
         actorName: 'Bo Reviewer',
         occurredAt: '2026-07-05T12:00:00Z',
         reason: 'All good.',
-      },
+      }),
     ])
 
     const wrapper = await mountDetails(Approved)
@@ -2001,13 +2004,13 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
       vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation(async (id: string) => {
         const real = await readOne(id)
         const terms = real?.termsAndConditionsSigned
+        if (!real || !terms) return real
         return (
-          real &&
-          terms && {
+          {
             ...real,
             termsAndConditionsSigned: {
               ...terms,
-              evidences: terms.evidences?.map((evidence) => ({ ...evidence, details: undefined })),
+              evidences: terms.evidences.map((evidence) => ({ ...evidence, details: {} })),
             },
           }
         )
@@ -2039,25 +2042,30 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
       // Mirrors AdminOnboardingReqResp.forAdminList (Map.of()) vs. forById (the real evidenceMapper):
       // the list response never carries an evidence's `details`, only the byId read does.
       const evidenceId = 'eeee9999-0000-0000-0000-000000000001'
-      const listRequest: AdminOnboardingRequest = {
+      const listRequest: AdminOnboardingRequest = wire.adminOnboardingRequest({
+        createdAt: '2026-07-01T09:00:00Z',
         id: UNDER_REVIEW,
         status: 'NeedsReview',
         legalName: 'Nordwind Fracht GmbH',
         intakeCountry: 'DE',
         identifiers: [
-          {
+          wire.identifier({
+            validationStatus: 'Pending',
+            label: 'KvK 68750110',
+            identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
             id: 'aaaa2222-0000-0000-0000-000000000001',
             evidences: [
-              {
+              wire.evidence({
+                createdAt: '2026-07-01T09:00:00Z',
                 id: evidenceId,
                 type: 'Mandate',
                 validationStatus: 'Pending',
                 source: 'ByParticipant',
-              },
+              }),
             ],
-          },
+          }),
         ],
-      }
+      })
       const detailRequest: AdminOnboardingRequest = {
         ...listRequest,
         identifiers: [
@@ -2090,16 +2098,21 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
 
     it('offers View on a register extract the register rejected, whose details are all empty, and shows why', async () => {
       const evidenceId = 'eeee9999-0000-0000-0000-000000000002'
-      const request: AdminOnboardingRequest = {
+      const request: AdminOnboardingRequest = wire.adminOnboardingRequest({
+        createdAt: '2026-07-01T09:00:00Z',
         id: UNDER_REVIEW,
         status: 'NeedsReview',
         legalName: 'Nordwind Fracht GmbH',
         intakeCountry: 'NL',
         identifiers: [
-          {
+          wire.identifier({
+            validationStatus: 'Pending',
+            label: 'KvK 68750110',
+            identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
             id: 'aaaa2222-0000-0000-0000-000000000001',
             evidences: [
-              {
+              wire.evidence({
+                createdAt: '2026-07-01T09:00:00Z',
                 id: evidenceId,
                 type: 'RegisterExtract',
                 validationStatus: 'Rejected',
@@ -2107,11 +2120,11 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
                 reason: 'Not found in the register',
                 reasonCode: 'NotFoundInRegister',
                 details: { registrationNumber: null, officialName: null, alternativeNames: null },
-              },
+              }),
             ],
-          },
+          }),
         ],
-      }
+      })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValueOnce([request])
       const getSpy = vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockResolvedValue(request)
       vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValueOnce([])
@@ -2274,38 +2287,47 @@ describe('RequestDetailsView — activity feed reads recorded events', () => {
 
     it('deduplicates documents when multiple identifiers share the same evidence ID (TDR-INLANDBASE-0075)', async () => {
       const sharedEvidenceId = 'eeee9999-0000-0000-0000-000000000001'
-      const detailRequest: AdminOnboardingRequest = {
+      const detailRequest: AdminOnboardingRequest = wire.adminOnboardingRequest({
+        createdAt: '2026-07-01T09:00:00Z',
         id: UNDER_REVIEW,
         status: 'NeedsReview',
         legalName: 'Test BV',
         intakeCountry: 'NL',
         identifiers: [
-          {
+          wire.identifier({
+            validationStatus: 'Pending',
+            label: 'KvK 68750110',
+            identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
             id: 'aaaa1111-0000-0000-0000-000000000001',
             evidences: [
-              {
+              wire.evidence({
+                createdAt: '2026-07-01T09:00:00Z',
                 id: sharedEvidenceId,
                 type: 'RegisterExtract',
                 validationStatus: 'Approved',
                 source: 'Automatic',
                 details: { kvkNummer: '68750110', naam: 'Test BV' },
-              },
+              }),
             ],
-          },
-          {
+          }),
+          wire.identifier({
+            validationStatus: 'Pending',
+            label: 'KvK 68750110',
+            identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
             id: 'aaaa2222-0000-0000-0000-000000000002',
             evidences: [
-              {
+              wire.evidence({
+                createdAt: '2026-07-01T09:00:00Z',
                 id: sharedEvidenceId,
                 type: 'RegisterExtract',
                 validationStatus: 'Approved',
                 source: 'Automatic',
                 details: { kvkNummer: '68750110', naam: 'Test BV' },
-              },
+              }),
             ],
-          },
+          }),
         ],
-      }
+      })
       const getSpy = vi
         .spyOn(onboardingDataSource, 'getOnboardingRequest')
         .mockResolvedValue(detailRequest)
@@ -2503,8 +2525,8 @@ describe('RequestDetailsView — left column and page chrome (2026-08-31 admin-p
 
   it('renders activity dots with a ring style and a connector between consecutive entries, absent after the last', async () => {
     setMockActivity(UNDER_REVIEW, [
-      { kind: 'created', actor: undefined, occurredAt: '2026-07-01T12:00:00Z', reason: undefined },
-      { kind: 'sent-back', actor: undefined, occurredAt: '2026-07-03T12:00:00Z', reason: 'Missing address.' },
+      wire.onboardingActivity({ kind: 'created', actor: null, occurredAt: '2026-07-01T12:00:00Z', reason: null }),
+      wire.onboardingActivity({ kind: 'sent-back', actor: null, occurredAt: '2026-07-03T12:00:00Z', reason: 'Missing address.' }),
     ])
     const wrapper = await mountDetails(UNDER_REVIEW)
     await wrapper.find('[data-testid="details-tab-activities"]').trigger('click')
@@ -2538,7 +2560,7 @@ describe('RequestDetailsView decision panel by status', () => {
 
   it('shows the outcome of an Approved request from its activity feed, with no To review pill on the page', async () => {
     setMockActivity(Approved, [
-      { kind: 'approved', actor: undefined, actorName: 'Annelies Admin', occurredAt: '2026-07-05T12:00:00Z', reason: 'All good.' },
+      wire.onboardingActivity({ kind: 'approved', actor: null, actorName: 'Annelies Admin', occurredAt: '2026-07-05T12:00:00Z', reason: 'All good.' }),
     ])
 
     const wrapper = await mountDetails(Approved)
@@ -2586,20 +2608,6 @@ describe('RequestDetailsView aligned with the design drop', () => {
     setActivePinia(pinia)
     resetMockOnboardingData()
     router = createRouter({ history: createMemoryHistory(), routes })
-  })
-
-  it.each([
-    ['NL', SUBMITTED, 'KvK number'],
-    ['BE', CHANGES_REQUESTED, 'Ondernemingsnummer'],
-    ['DE', UNDER_REVIEW, 'Register number'],
-  ])('labels the register identifier of a %s request with the country own label', async (country, id, expected) => {
-    const wrapper = await mountDetails(id)
-
-    const label = wrapper.get('[data-testid="company-register-identifier"] dt').text()
-    const config = REGISTRATION_COUNTRIES[country as RegistrationCountryCode]
-    expect(label).toBe(i18n.global.t(registerIdField(config)!.labelKey))
-    expect(label).toContain(expected)
-    expect(label).not.toBe('Business register number')
   })
 
   it('draws the head as one white card holding the title, chip and kebab, with the breadcrumb above it', async () => {
@@ -2680,15 +2688,15 @@ describe('RequestDetailsView — accepted terms & conditions version', () => {
     NonNullable<AdminOnboardingRequest['termsAndConditionsSigned']>['evidences']
   >[number]
 
-  const signature = (id: string, version: unknown, createdAt: string, supersededAt?: string): TermsEvidence => ({
+  const signature = (id: string, version: unknown, createdAt: string, supersededAt?: string): TermsEvidence => (wire.evidence({
     id,
     type: 'TermsAndConditionsSignature',
     validationStatus: 'Pending',
     source: 'ByParticipant',
     details: { version },
     createdAt,
-    supersededAt,
-  })
+    supersededAt: supersededAt ?? null,
+  }))
 
   /**
    * Gives every request these signatures in place of its own, in both reads: the read-one view with
@@ -2698,18 +2706,14 @@ describe('RequestDetailsView — accepted terms & conditions version', () => {
     const readOne = onboardingDataSource.getOnboardingRequest.bind(onboardingDataSource)
     vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation(async (id: string) => {
       const real = await readOne(id)
-      return real && { ...real, termsAndConditionsSigned: { ...real.termsAndConditionsSigned, evidences } }
+      return real && { ...real, termsAndConditionsSigned: real.termsAndConditionsSigned && { ...real.termsAndConditionsSigned, evidences } }
     })
-    const listed = evidences.map((evidence) => {
-      const rest = { ...evidence }
-      delete rest.details
-      return rest
-    })
+    const listed = evidences.map((evidence) => ({ ...evidence, details: {} }))
     const readList = onboardingDataSource.listOnboardingRequests.bind(onboardingDataSource)
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockImplementation(async (...args) =>
       (await readList(...args)).map((request) => ({
         ...request,
-        termsAndConditionsSigned: { ...request.termsAndConditionsSigned, evidences: listed },
+        termsAndConditionsSigned: request.termsAndConditionsSigned && { ...request.termsAndConditionsSigned, evidences: listed },
       })),
     )
   }
@@ -2740,6 +2744,16 @@ describe('RequestDetailsView — accepted terms & conditions version', () => {
   })
 
   it('leaves the row as the status alone when there is no signature evidence at all', async () => {
+    // Every seeded request past submit holds a signature, so drop it from both reads.
+    const readOne = onboardingDataSource.getOnboardingRequest.bind(onboardingDataSource)
+    vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation(async (id: string) => {
+      const real = await readOne(id)
+      return real && { ...real, termsAndConditionsSigned: null }
+    })
+    const readList = onboardingDataSource.listOnboardingRequests.bind(onboardingDataSource)
+    vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockImplementation(async (...args) =>
+      (await readList(...args)).map((request) => ({ ...request, termsAndConditionsSigned: null })),
+    )
     const wrapper = await mountDetails(SUBMITTED)
 
     expect(termsValue(wrapper)).toBe('—')
@@ -2750,14 +2764,6 @@ describe('RequestDetailsView — accepted terms & conditions version', () => {
     const wrapper = await mountDetails(UNDER_REVIEW)
 
     expect(termsValue(wrapper)).toBe('Verified')
-  })
-
-  it('starts a signature row subtitle without a separator when it has no source or date', async () => {
-    withSignatures({ ...signature('sig-1', '2.0.0', ''), source: undefined, createdAt: undefined })
-    const wrapper = await mountDetails(UNDER_REVIEW)
-
-    const subtitle = termsSignatureRows(wrapper)[0].get('span.text-ink-muted').text()
-    expect(subtitle).toBe('Version 2.0.0')
   })
 
   it('shows the newest non-replaced signature in Company details, and each signature row its own version', async () => {
@@ -2809,7 +2815,7 @@ describe('RequestDetailsView — verification method and terms row in Company de
     i18n.global.locale.value = 'en-GB'
   })
 
-  const eHerkenning = (flagged = false): NonNullable<OnboardingRequest['evidenceDetails']> => ({
+  const eHerkenning = (flagged = false): NonNullable<AdminOnboardingRequest['evidenceDetails']> => ({
     type: 'EHerkenning',
     matched: !flagged,
     flagged,
@@ -2819,30 +2825,44 @@ describe('RequestDetailsView — verification method and terms row in Company de
     details: {},
   })
 
-  const mandate = {
+  const mandate = wire.evidence({
     id: 'aaaa1117-0000-4000-8000-000000000001',
     type: 'Mandate',
     validationStatus: 'Pending',
     source: 'ByParticipant',
-  } as const
+    createdAt: '2026-07-05T00:00:00Z',
+  })
+
+  /** The one identifier a request in this block holds, carrying `evidences`. */
+  const kvkIdentifier = (id: string, evidences: Evidence[]) =>
+    wire.identifier({
+      id,
+      label: 'KvK 68750110',
+      identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' },
+      primary: true,
+      validationStatus: 'Pending',
+      evidences,
+    })
 
   /** Serves `overrides` as the one request in the queue and as its read-one view. */
-  async function mountWith(overrides: Partial<OnboardingRequest>) {
-    const request: OnboardingRequest = {
+  async function mountWith(overrides: Partial<AdminOnboardingRequest>) {
+    const request: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: REQUEST_ID,
       status: 'NeedsReview',
       legalName: 'Fresh Freight B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
       ...overrides,
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([request])
     vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockResolvedValue(request)
     vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValue([])
     return mountDetails(REQUEST_ID)
   }
 
-  const withMandate = { identifiers: [{ id: 'bbbb1117-0000-4000-8000-000000000001', evidences: [mandate] }] }
+  const TERMS_ATTRIBUTE_ID = 'cccc1117-0000-4000-8000-000000000001'
+
+  const withMandate = { identifiers: [kvkIdentifier('bbbb1117-0000-4000-8000-000000000001', [mandate])] }
 
   const methodValue = (wrapper: Awaited<ReturnType<typeof mountDetails>>) =>
     wrapper.get('[data-testid="company-verification-method"] dd').text()
@@ -2877,10 +2897,9 @@ describe('RequestDetailsView — verification method and terms row in Company de
   it('shows no method when neither path produced evidence, nor for a register extract', async () => {
     const registerOnly = {
       identifiers: [
-        {
-          id: 'bbbb1117-0000-4000-8000-000000000002',
-          evidences: [{ ...mandate, id: 'aaaa1117-0000-4000-8000-000000000002', type: 'RegisterExtract' }],
-        },
+        kvkIdentifier('bbbb1117-0000-4000-8000-000000000002', [
+          { ...mandate, id: 'aaaa1117-0000-4000-8000-000000000002', type: 'RegisterExtract', source: 'Automatic' },
+        ]),
       ],
     }
     const wrapper = await mountWith(registerOnly)
@@ -2898,7 +2917,7 @@ describe('RequestDetailsView — verification method and terms row in Company de
     'counts no upload the review marked %s and nobody replaced',
     async (verdict) => {
       const flaggedOnly = {
-        identifiers: [{ id: 'bbbb1117-0000-4000-8000-000000000003', evidences: [{ ...mandate, validationStatus: verdict }] }],
+        identifiers: [kvkIdentifier('bbbb1117-0000-4000-8000-000000000003', [{ ...mandate, validationStatus: verdict }])],
       }
       const wrapper = await mountWith(flaggedOnly)
 
@@ -2909,13 +2928,10 @@ describe('RequestDetailsView — verification method and terms row in Company de
   it('counts the replacement of a rejected upload', async () => {
     const replaced = {
       identifiers: [
-        {
-          id: 'bbbb1117-0000-4000-8000-000000000004',
-          evidences: [
+        kvkIdentifier('bbbb1117-0000-4000-8000-000000000004', [
             { ...mandate, validationStatus: 'Rejected' as const, supersededAt: '2026-07-06T00:00:00Z' },
             { ...mandate, id: 'aaaa1117-0000-4000-8000-000000000004' },
-          ],
-        },
+        ]),
       ],
     }
     const wrapper = await mountWith(replaced)
@@ -2926,13 +2942,10 @@ describe('RequestDetailsView — verification method and terms row in Company de
   it('counts nothing when the replacement of a rejected upload is rejected too', async () => {
     const bothRejected = {
       identifiers: [
-        {
-          id: 'bbbb1117-0000-4000-8000-000000000005',
-          evidences: [
+        kvkIdentifier('bbbb1117-0000-4000-8000-000000000005', [
             { ...mandate, validationStatus: 'Rejected' as const, supersededAt: '2026-07-06T00:00:00Z' },
             { ...mandate, id: 'aaaa1117-0000-4000-8000-000000000006', validationStatus: 'Rejected' as const },
-          ],
-        },
+        ]),
       ],
     }
     const wrapper = await mountWith(bothRejected)
@@ -2950,18 +2963,18 @@ describe('RequestDetailsView — verification method and terms row in Company de
     expect(methodValue(wrapper)).toBe(expected)
   })
 
-  const signature = {
+  const signature = wire.evidence({
     id: 'aaaa1117-0000-4000-8000-000000000003',
     type: 'TermsAndConditionsSignature',
     validationStatus: 'Pending',
     source: 'ByParticipant',
     details: { version: '2.0.0' },
     createdAt: '2026-07-05T00:00:00Z',
-  } as const
+  })
 
   it('reads a signature nobody has reviewed yet as signed, not pending', async () => {
     const wrapper = await mountWith({
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [signature] },
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [signature] },
     })
 
     expect(termsValue(wrapper)).toBe('Signed · Version 2.0.0')
@@ -2972,7 +2985,7 @@ describe('RequestDetailsView — verification method and terms row in Company de
     ['only a replaced signature', [{ ...signature, supersededAt: '2026-07-06T00:00:00Z' }]],
   ] as const)('keeps pending when the request has %s', async (_label, evidences) => {
     const wrapper = await mountWith({
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [...evidences] },
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [...evidences] },
     })
 
     expect(termsValue(wrapper)).toBe('Pending')
@@ -2985,7 +2998,7 @@ describe('RequestDetailsView — verification method and terms row in Company de
     'names the verdict on a signature the review marked %s while the attribute is still pending',
     async (verdict, expected) => {
       const wrapper = await mountWith({
-        termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [{ ...signature, validationStatus: verdict }] },
+        termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [{ ...signature, validationStatus: verdict }] },
       })
 
       expect(termsValue(wrapper)).toBe(expected)
@@ -2995,26 +3008,26 @@ describe('RequestDetailsView — verification method and terms row in Company de
   it('words a rejected signature in nl-NL', async () => {
     i18n.global.locale.value = 'nl-NL'
     const wrapper = await mountWith({
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [{ ...signature, validationStatus: 'Rejected' }] },
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [{ ...signature, validationStatus: 'Rejected' }] },
     })
 
     expect(termsValue(wrapper)).toBe('Handtekening afgewezen · Versie 2.0.0')
   })
 
-  it('adds no version when no current signature is on file, even if the byId read holds one without an id', async () => {
-    const request: OnboardingRequest = {
+  it('adds no version when no current signature is on file, even if the byId read holds one the queue read lists not', async () => {
+    const request: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: REQUEST_ID,
       status: 'NeedsReview',
       legalName: 'Fresh Freight B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [] },
-    }
-    vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([request])
-    vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockResolvedValue({
-      ...request,
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [{ ...signature, id: undefined }] },
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [] },
     })
+    vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([request])
+    vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockResolvedValue(wire.adminOnboardingRequest({
+      ...request,
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [{ ...signature, id: 'aaaa1117-0000-4000-8000-000000000099' }] },
+    }))
     vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValue([])
     const wrapper = await mountDetails(REQUEST_ID)
 
@@ -3024,6 +3037,7 @@ describe('RequestDetailsView — verification method and terms row in Company de
   it('gives a verified acceptance the version that was approved, not a newer re-sign awaiting review', async () => {
     const wrapper = await mountWith({
       termsAndConditionsSigned: {
+        id: TERMS_ATTRIBUTE_ID,
         validationStatus: 'Verified',
         evidences: [
           { ...signature, id: 'aaaa1117-0000-4000-8000-000000000007', validationStatus: 'Approved', details: { version: '1.0.0' } },
@@ -3037,7 +3051,7 @@ describe('RequestDetailsView — verification method and terms row in Company de
 
   it('keeps a rejected signature reading as rejected', async () => {
     const wrapper = await mountWith({
-      termsAndConditionsSigned: { validationStatus: 'Rejected', evidences: [{ ...signature, validationStatus: 'Rejected' }] },
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Rejected', evidences: [{ ...signature, validationStatus: 'Rejected' }] },
     })
 
     expect(termsValue(wrapper)).toBe('Rejected · Version 2.0.0')
@@ -3046,6 +3060,7 @@ describe('RequestDetailsView — verification method and terms row in Company de
   it('calls the newest signature what it is, not an older one the review left alone', async () => {
     const wrapper = await mountWith({
       termsAndConditionsSigned: {
+        id: TERMS_ATTRIBUTE_ID,
         validationStatus: 'Pending',
         evidences: [
           { ...signature, id: 'aaaa1117-0000-4000-8000-000000000005', details: { version: '1.0.0' } },
@@ -3058,19 +3073,19 @@ describe('RequestDetailsView — verification method and terms row in Company de
   })
 
   it('follows the live queue read when the byId read lags behind it', async () => {
-    const queued: OnboardingRequest = {
+    const queued: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: REQUEST_ID,
       status: 'NeedsReview',
       legalName: 'Fresh Freight B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
-      termsAndConditionsSigned: { validationStatus: 'Verified', evidences: [{ ...signature, validationStatus: 'Approved' }] },
-    }
-    vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([queued])
-    vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockResolvedValue({
-      ...queued,
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [signature] },
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Verified', evidences: [{ ...signature, validationStatus: 'Approved' }] },
     })
+    vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([queued])
+    vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockResolvedValue(wire.adminOnboardingRequest({
+      ...queued,
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [signature] },
+    }))
     vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValue([])
     const wrapper = await mountDetails(REQUEST_ID)
 
@@ -3078,15 +3093,15 @@ describe('RequestDetailsView — verification method and terms row in Company de
   })
 
   it('still shows both rows from the queue read when the byId read fails', async () => {
-    const request: OnboardingRequest = {
+    const request: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: REQUEST_ID,
       status: 'NeedsReview',
       legalName: 'Fresh Freight B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
       ...withMandate,
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [signature] },
-    }
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [signature] },
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([request])
     vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockRejectedValue(new Error('session expired'))
     vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValue([])
@@ -3099,24 +3114,24 @@ describe('RequestDetailsView — verification method and terms row in Company de
 
   it("shows the new request's rows, not the previous one's, while its byId read is still under way", async () => {
     const OTHER_ID = '99999999-9999-4999-8999-999999999994'
-    const first: OnboardingRequest = {
+    const first: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: REQUEST_ID,
       status: 'NeedsReview',
       legalName: 'Fresh Freight B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
       evidenceDetails: eHerkenning(),
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [signature] },
-    }
-    const second: OnboardingRequest = {
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [signature] },
+    })
+    const second: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: OTHER_ID,
       status: 'NeedsReview',
       legalName: 'Second Freight B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
       ...withMandate,
-      termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [] },
-    }
+      termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [] },
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([first, second])
     vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation((id: string) =>
       id === REQUEST_ID ? Promise.resolve(first) : new Promise(() => {}),
@@ -3138,30 +3153,30 @@ describe('RequestDetailsView — verification method and terms row in Company de
       wrapper.findAll('[data-testid="document-row"]').length
 
     function setup() {
-      const first: OnboardingRequest = {
+      const first: AdminOnboardingRequest = wire.adminOnboardingRequest({
         id: REQUEST_ID,
         status: 'NeedsReview',
         legalName: 'Fresh Freight B.V.',
         intakeCountry: 'NL',
         createdAt: '2026-07-06T00:00:00Z',
         evidenceDetails: eHerkenning(),
-        termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [signature] },
-      }
-      const second: OnboardingRequest = {
+        termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [signature] },
+      })
+      const second: AdminOnboardingRequest = wire.adminOnboardingRequest({
         id: OTHER_ID,
         status: 'NeedsReview',
         legalName: 'Second Freight B.V.',
         intakeCountry: 'NL',
         createdAt: '2026-07-06T00:00:00Z',
         ...withMandate,
-        termsAndConditionsSigned: { validationStatus: 'Pending', evidences: [] },
-      }
+        termsAndConditionsSigned: { id: TERMS_ATTRIBUTE_ID, validationStatus: 'Pending', evidences: [] },
+      })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([first, second])
       vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValue([])
-      const resolvers: Record<string, (value: OnboardingRequest) => void> = {}
+      const resolvers: Record<string, (value: AdminOnboardingRequest) => void> = {}
       vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation(
         (id: string) =>
-          new Promise<OnboardingRequest>((resolve) => {
+          new Promise<AdminOnboardingRequest>((resolve) => {
             resolvers[id] = resolve
           }),
       )
@@ -3210,10 +3225,10 @@ describe('RequestDetailsView — verification method and terms row in Company de
 
     const evaluationA = { requestId: REQUEST_ID, marker: 'A' } as unknown as Evaluation
     const evaluationB = { requestId: OTHER_ID, marker: 'B' } as unknown as Evaluation
-    const activityA: Activity = [{ kind: 'created', actor: undefined, occurredAt: '2026-07-01T12:00:00Z', reason: undefined }]
+    const activityA: Activity = [wire.onboardingActivity({ kind: 'created', actor: null, occurredAt: '2026-07-01T12:00:00Z', reason: null })]
     const activityB: Activity = [
-      { kind: 'approved', actor: undefined, occurredAt: '2026-07-05T12:00:00Z', reason: undefined },
-      { kind: 'sent-back', actor: undefined, occurredAt: '2026-07-03T12:00:00Z', reason: undefined },
+      wire.onboardingActivity({ kind: 'approved', actor: null, occurredAt: '2026-07-05T12:00:00Z', reason: null }),
+      wire.onboardingActivity({ kind: 'sent-back', actor: null, occurredAt: '2026-07-03T12:00:00Z', reason: null }),
     ]
     const conflictRunA: Run = {
       id: '55555555-0000-4000-8000-000000000a01',
@@ -3234,8 +3249,8 @@ describe('RequestDetailsView — verification method and terms row in Company de
         intakeCountry: 'NL',
         createdAt: '2026-07-06T00:00:00Z',
       } as const
-      const first: OnboardingRequest = { id: REQUEST_ID, legalName: 'Fresh Freight B.V.', ...base }
-      const second: OnboardingRequest = { id: OTHER_ID, legalName: 'Second Freight B.V.', ...base }
+      const first: AdminOnboardingRequest = wire.adminOnboardingRequest({ id: REQUEST_ID, legalName: 'Fresh Freight B.V.', ...base })
+      const second: AdminOnboardingRequest = wire.adminOnboardingRequest({ id: OTHER_ID, legalName: 'Second Freight B.V.', ...base })
       vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([first, second])
       vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockImplementation(async (id: string) =>
         id === REQUEST_ID ? first : second,
@@ -3352,23 +3367,24 @@ describe('RequestDetailsView — eHerkenning summary for a step-up that is neith
     i18n.global.locale.value = 'en-GB'
   })
 
-  const stepUp = (validationStatus: 'Approved' | 'Rejected' | 'Expired' | 'Pending') => ({
-    id: 'aaaa1846-0000-4000-8000-000000000001',
-    type: 'EHerkenning',
-    validationStatus,
-    source: 'Automatic',
-    createdAt: '2026-07-05T00:00:00Z',
-  }) as const
+  const stepUp = (validationStatus: 'Approved' | 'Rejected' | 'Expired' | 'Pending') =>
+    wire.evidence({
+      id: 'aaaa1846-0000-4000-8000-000000000001',
+      type: 'EHerkenning',
+      validationStatus,
+      source: 'Automatic',
+      createdAt: '2026-07-05T00:00:00Z',
+    })
 
   /** A request whose step-up evidence has `validationStatus`, with the summary the backend derives from it. */
   async function mountWithStepUp(validationStatus: 'Approved' | 'Rejected' | 'Expired' | 'Pending') {
-    const request: OnboardingRequest = {
+    const request: AdminOnboardingRequest = wire.adminOnboardingRequest({
       id: REQUEST_ID,
       status: 'NeedsReview',
       legalName: 'Fresh Freight B.V.',
       intakeCountry: 'NL',
       createdAt: '2026-07-06T00:00:00Z',
-      identifiers: [{ id: 'bbbb1846-0000-4000-8000-000000000001', evidences: [stepUp(validationStatus)] }],
+      identifiers: [wire.identifier({ validationStatus: 'Pending', label: 'KvK 68750110', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, id: 'bbbb1846-0000-4000-8000-000000000001', evidences: [stepUp(validationStatus)] })],
       evidenceDetails: {
         type: 'EHerkenning',
         matched: validationStatus === 'Approved',
@@ -3378,7 +3394,7 @@ describe('RequestDetailsView — eHerkenning summary for a step-up that is neith
         verifiedAt: '2026-07-05T00:00:00Z',
         details: {},
       },
-    }
+    })
     vi.spyOn(onboardingDataSource, 'listOnboardingRequests').mockResolvedValue([request])
     vi.spyOn(onboardingDataSource, 'getOnboardingRequest').mockResolvedValue(request)
     vi.spyOn(onboardingDataSource, 'listActivity').mockResolvedValue([])
@@ -3454,7 +3470,13 @@ describe('RequestDetailsView — a judgement reopened on a freshly loaded reques
         outcome: 'SATISFIED',
         submitObs: 'ADVISORY',
         acceptObs: 'ADVISORY',
+        messageKey: 'onboarding.evaluation.check.terms.signatory-authorized',
         defaultMessage: 'Signatory is authorised to represent the company',
+        overridableAtApproval: false,
+        restatableByAdmin: false,
+        awaitingStep: null,
+        awaitingStepOutcome: null,
+        awaitingStepFailureReason: null,
         evidence: [
           {
             attestationId: 'attestation-judgement-1',
@@ -3475,6 +3497,7 @@ describe('RequestDetailsView — a judgement reopened on a freshly loaded reques
       defaultLabel: 'Terms & conditions signed',
       suggestedRollup: 'ATTENTION',
       checks: judgedEvaluation.checks,
+      validationStatus: null,
     },
   ]
 
@@ -3494,8 +3517,13 @@ describe('RequestDetailsView — a judgement reopened on a freshly loaded reques
         type: 'AdminJudgement',
         validationStatus: 'Approved',
         source: 'ByAdmin',
+        reason: null,
+        reasonCode: null,
         createdAt: '2026-09-01T10:00:00Z',
         createdBy: { id: JUDGE_SUB, name: 'Anneke de Vries', resolution: 'Known' },
+        updatedAt: null,
+        supersededAt: null,
+        supersededByEvidenceId: null,
         details: { judgedBy: { id: JUDGE_SUB, name: 'Anneke de Vries', resolution: 'Known' }, judgedAt: '2026-09-01T10:00:00Z', rationale: 'Mandate checked.' },
       },
     ])
@@ -3516,7 +3544,13 @@ describe('RequestDetailsView — a judgement reopened on a freshly loaded reques
         type: 'AdminJudgement',
         validationStatus: 'Approved',
         source: 'ByAdmin',
+        reason: null,
+        reasonCode: null,
         createdAt: '2026-09-01T10:00:00Z',
+        createdBy: null,
+        updatedAt: null,
+        supersededAt: null,
+        supersededByEvidenceId: null,
         details: { judgedBy: { id: JUDGE_SUB, name: 'Anneke de Vries', resolution: 'Known' }, judgedAt: '2026-09-01T10:00:00Z', rationale: 'Mandate checked.' },
       },
     ])

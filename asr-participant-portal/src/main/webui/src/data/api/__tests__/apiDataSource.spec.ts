@@ -16,6 +16,7 @@ import {
 } from '@/data/api'
 import { ImportFileError, ImportValidationError } from '@/data'
 import type { OnboardingRequest } from '@/data'
+import * as wire from '@/data/mock/wire'
 import { createApiCtnOnboarding, type AnonymousIntake, type CtnOnboarding } from '@/data/ctnOnboarding'
 
 /**
@@ -25,13 +26,14 @@ import { createApiCtnOnboarding, type AnonymousIntake, type CtnOnboarding } from
  * behavior (returned values, thrown error types), never client internals.
  */
 
-const SUBMITTED_REQUEST: OnboardingRequest = {
+const SUBMITTED_REQUEST: OnboardingRequest = wire.onboardingRequest({
+  createdAt: '2026-07-01T09:00:00Z',
   id: '11111111-1111-1111-1111-111111111111',
   status: 'NeedsReview',
   legalName: 'Rotterdam Cargo Solutions B.V.',
   applicantName: 'Mia Visser',
   applicantEmail: 'mia@rcs.example',
-}
+})
 
 const ANON_NL_INTAKE = {
   country: 'NL',
@@ -1084,8 +1086,8 @@ describe('api data source — provider descriptor lookups', () => {
     expect(stub.request(0).url).toBe('http://bff.test/api/v1/onboarding/intake?country=DE')
   })
 
-  it('answers an empty fieldOptions map when the descriptor omits it entirely', async () => {
-    const stub = stubFetch(jsonResponse(200, { entryUrl: '/register/nl' }))
+  it('answers an empty fieldOptions map when the descriptor has no closed-set field', async () => {
+    const stub = stubFetch(jsonResponse(200, { entryUrl: '/register/nl', fieldOptions: {} }))
 
     const descriptor = await dataSource(stub).lookupIntakeDescriptor('NL')
 

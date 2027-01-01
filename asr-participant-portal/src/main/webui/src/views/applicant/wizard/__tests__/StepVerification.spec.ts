@@ -7,6 +7,7 @@ import { i18n } from '@/i18n'
 import { fullPageNavigate } from '@/lib/navigation'
 import { onboardingDataSource } from '@/data'
 import { STOCK_PREFIX } from '@/__tests__/responsiveContract'
+import * as wire from '@/data/mock/wire'
 
 /**
  * Wizard Step-2 verification UI (prototype frame m_eherk). These
@@ -285,7 +286,16 @@ describe('StepVerification', () => {
 
   it('offers no preview action for a document row with no document id, and never falls back to its own evidence id', async () => {
     const wrapper = mountStep({
-      documents: [{ id: 'ev-1', type: 'Mandate', details: { fileName: 'volmacht.pdf' } }],
+      documents: [
+        wire.evidence({
+          id: 'ev-1',
+          type: 'Mandate',
+          validationStatus: 'Pending',
+          source: 'ByParticipant',
+          createdAt: '2026-07-01T09:00:00Z',
+          details: { fileName: 'volmacht.pdf' },
+        }),
+      ],
     })
 
     const row = wrapper.get('[data-testid="evidence-document"]')
@@ -325,7 +335,16 @@ describe('StepVerification', () => {
 
   it('keeps offering another upload once documents are on file (append-only)', () => {
     const wrapper = mountStep({
-      documents: [{ id: 'ev-1', type: 'Mandate', details: { fileName: 'volmacht.pdf' } }],
+      documents: [
+        wire.evidence({
+          id: 'ev-1',
+          type: 'Mandate',
+          validationStatus: 'Pending',
+          source: 'ByParticipant',
+          createdAt: '2026-07-01T09:00:00Z',
+          details: { fileName: 'volmacht.pdf' },
+        }),
+      ],
     })
 
     expect(wrapper.find('[data-testid="evidence-file"]').exists()).toBe(true)
@@ -467,7 +486,16 @@ describe('StepVerification', () => {
 
     // The parent reloads the request; the document now on file arrives as a prop.
     await wrapper.setProps({
-      documents: [{ id: 'ev-1', type: 'Mandate', details: { fileName: 'volmacht.pdf' } }],
+      documents: [
+        wire.evidence({
+          id: 'ev-1',
+          type: 'Mandate',
+          validationStatus: 'Pending',
+          source: 'ByParticipant',
+          createdAt: '2026-07-01T09:00:00Z',
+          details: { fileName: 'volmacht.pdf' },
+        }),
+      ],
     })
 
     expect(wrapper.get('[data-testid="evidence-upload"]').attributes('disabled')).toBeDefined()

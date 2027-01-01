@@ -11,10 +11,15 @@ const REFS = {
 
 // The project's vite.config.ts is merged in, so stories get the portal-shared overlay and Tailwind.
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.ts'],
+  stories: ['../src/**/*.stories.ts', '../../../../../bdi-core/portal-shared/stories/**/*.stories.ts'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: '@storybook/vue3-vite',
   core: { disableTelemetry: true },
+  // Storybook has no backend: components that read data (notes, a document's preview) read the portal's mock data.
+  viteFinal: (viteConfig) => ({
+    ...viteConfig,
+    define: { ...viteConfig.define, 'import.meta.env.VITE_DATA_SOURCE': JSON.stringify('mock') },
+  }),
   refs: (_config, { configType }) => {
     const urls = configType === 'DEVELOPMENT' ? REFS.dev : REFS.site
     return {

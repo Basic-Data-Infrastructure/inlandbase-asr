@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 
-import Checkbox from '@basic-data-infrastructure/admin-portal/components/Checkbox.vue'
+import Checkbox from '@basic-data-infrastructure/core-ui/components/Checkbox.vue'
 
 describe('Checkbox', () => {
   afterEach(() => {

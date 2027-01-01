@@ -15,6 +15,7 @@ import {
   identifierValue,
   oldestEvidenceDate,
 } from '@/views/participant/profileRows'
+import * as wire from '@/data/mock/wire'
 
 const { t, te } = i18n.global
 
@@ -30,7 +31,7 @@ describe('profileRows — the shared row-list shape', () => {
 
     const rows = sections.flatMap((s) => s.rows)
     expect(rows.find((r) => r.key === 'legalName')?.value).toBe('North Sea Logistics B.V.')
-    expect(rows.find((r) => r.key === 'website')?.value).toBe('https://northsea-logistics.example')
+    expect(rows.find((r) => r.key === 'website')?.value).toBe('https://northsea.nl')
     expect(rows.every((r) => typeof r.label === 'string' && r.label.length > 0)).toBe(true)
 
     const generalKeys = sections[0].rows.map((r) => r.key)
@@ -45,7 +46,7 @@ describe('profileRows — the shared row-list shape', () => {
 
     const row = general.rows.find((r) => r.key === 'registrationNumber')
     expect(row?.label).toBe('KvK number')
-    expect(row?.value).toBe('49158372')
+    expect(row?.value).toBe('54888085')
   })
 
   it('basicsSections shows an Active participant since the stored admission date, not an evidence date', () => {
@@ -61,7 +62,7 @@ describe('profileRows — the shared row-list shape', () => {
   })
 
   it('basicsSections shows the bare status when the profile has no admission date', () => {
-    const withoutAdmission = { ...PARTICIPANT_PROFILE_FIXTURE, admittedAt: undefined }
+    const withoutAdmission = { ...PARTICIPANT_PROFILE_FIXTURE, admittedAt: null }
 
     const row = basicsSections(t, 'en-GB', withoutAdmission)[0].rows.find((r) => r.key === 'status')
     expect(row?.value).toBe('Active participant')
@@ -80,7 +81,7 @@ describe('profileRows — the shared row-list shape', () => {
   it('identifierRows gives an NL KvK identifier its scheme name and description', () => {
     const [kvk, lei] = identifierRows(t, PARTICIPANT_PROFILE_FIXTURE.identifiers ?? [])
 
-    expect(kvk.value).toBe('49158372')
+    expect(kvk.value).toBe('54888085')
     expect(kvk.schemeName).toBe('KvK-nummer')
     expect(kvk.description).toBe('Chamber of Commerce number, Netherlands')
     expect(lei.schemeName).toBe('LEI')
@@ -88,7 +89,7 @@ describe('profileRows — the shared row-list shape', () => {
   })
 
   it('identifierRows leaves an unknown scheme without a description rather than inventing one', () => {
-    const [row] = identifierRows(t, [{ id: 'x', identifierUri: 'urn:other:scheme:123' }])
+    const [row] = identifierRows(t, [wire.participantIdentifier({ id: 'x', identifierUri: 'urn:other:scheme:123', validationStatus: 'Pending' })])
 
     expect(row.value).toBe('123')
     expect(row.description).toBeUndefined()
@@ -96,13 +97,13 @@ describe('profileRows — the shared row-list shape', () => {
 
   it('contactRows produces one row per contact, empty for an empty collection', () => {
     expect(contactRows(t, [])).toEqual([])
-    expect(contactRows(t, PARTICIPANT_PROFILE_FIXTURE.contacts ?? [])).toHaveLength(2)
+    expect(contactRows(t, PARTICIPANT_PROFILE_FIXTURE.contacts ?? [])).toHaveLength(3)
   })
 
   // D1 is "the self-view shows EVERYTHING", so a contact recorded only as a
   // free-form line must not render as a blank row.
   it('contactRows includes a contact whose only recorded detail is the free-form line', () => {
-    const rows = contactRows(t, [{ contactType: 'Other', otherContact: 'Ask at the port office' }])
+    const rows = contactRows(t, [wire.contact({ contactType: 'Other', otherContact: 'Ask at the port office' })])
 
     expect(rows[0].value).toBe('Ask at the port office')
   })
@@ -127,21 +128,22 @@ describe('profileRows — the shared row-list shape', () => {
     return {
       ...PARTICIPANT_PROFILE_FIXTURE,
       identifiers: [
-        {
+        wire.participantIdentifier({
           id: 'id-test',
           identifierUri: 'urn:iso6523:0106:12345678',
-          validationStatus: 'Rejected' as const,
+          validationStatus: 'Rejected',
           evidence: [
-            {
+            wire.evidence({
               id: 'ev-test',
               type: 'RegisterExtract',
-              validationStatus: 'Rejected' as const,
-              source: 'Automatic' as const,
+              validationStatus: 'Rejected',
+              source: 'Automatic',
+              createdAt: '2026-07-01T09:00:00Z',
               reason,
-              reasonCode,
-            },
+              reasonCode: reasonCode ?? null,
+            }),
           ],
-        },
+        }),
       ],
     }
   }
@@ -203,7 +205,7 @@ describe('profileRows — the shared row-list shape', () => {
 
   it('identifierValue takes the human part of the URI, after the last colon', () => {
     const [first] = PARTICIPANT_PROFILE_FIXTURE.identifiers ?? []
-    expect(identifierValue(first)).toBe('49158372')
+    expect(identifierValue(first)).toBe('54888085')
   })
 
   it('documentRows folds the identifiers Document evidence and the T&C evidence into one list, identifiers first', () => {
@@ -235,7 +237,8 @@ describe('profileRows — the shared row-list shape', () => {
         ...PARTICIPANT_PROFILE_FIXTURE.termsAndConditions!,
         evidence: [
           signature,
-          {
+          wire.evidence({
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'unrelated-document',
             // Two unrelated entries, of DIFFERENT types, are both needed to pin an allow-list.
             // The 'Mandate' one alone rules out reusing the identifiers' `type === 'Mandate'`
@@ -245,14 +248,15 @@ describe('profileRows — the shared row-list shape', () => {
             validationStatus: 'Approved',
             source: 'ByParticipant',
             details: { documentId: 'unrelated-document-id' },
-          },
-          {
+          }),
+          wire.evidence({
+            createdAt: '2026-07-01T09:00:00Z',
             id: 'unrelated-check',
             type: 'KvkCheck',
             validationStatus: 'Approved',
             source: 'ByParticipant',
             details: { documentId: 'unrelated-check-id' },
-          },
+          }),
         ],
       },
     }
@@ -270,10 +274,10 @@ describe('profileRows — the shared row-list shape', () => {
       identifiers: [
         {
           ...PARTICIPANT_PROFILE_FIXTURE.identifiers![0],
-          evidence: [{ id: 'no-doc', type: 'Mandate', validationStatus: 'Pending', source: 'ByParticipant' }],
+          evidence: [wire.evidence({ createdAt: '2026-07-01T09:00:00Z', id: 'no-doc', type: 'Mandate', validationStatus: 'Pending', source: 'ByParticipant' })],
         },
       ],
-      termsAndConditions: undefined,
+      termsAndConditions: null,
     }
 
     const [row] = documentRows(t, te, noDocumentId)

@@ -40,17 +40,17 @@ describe('StatusChip', () => {
     ['SentBack', 'bg-status-sentback-soft', 'text-status-sentback'],
     ['Approved', 'bg-status-approved-soft', 'text-status-approved'],
     ['Declined', 'bg-status-rejected-soft', 'text-status-rejected'],
-    ['Cancelled', 'bg-surface-muted', 'text-ink-secondary'],
+    ['Cancelled', 'bg-status-cancelled-soft', 'text-status-cancelled'],
     // Created and InProgress reach their colours through the tone assignment
     // in requestQueue.ts's STATUS_META, so a remap there silently repaints
     // this chip; these two rows pin the colours that remap must not change.
-    ['Created', 'bg-surface-muted', 'text-ink-secondary'],
-    ['InProgress', 'bg-surface-muted', 'text-ink-secondary'],
+    ['Created', 'bg-accent-soft', 'text-accent'],
+    ['InProgress', 'bg-accent-soft', 'text-accent'],
     // 'Active'/'Archived' are presentation-only labels handled by
     // StatusChip's own toneOf, not by STATUS_META — pinned separately since
     // they aren't `OnboardingStatus` members.
     ['Active', 'bg-status-approved-soft', 'text-status-approved'],
-    ['Archived', 'bg-surface-muted', 'text-ink-secondary'],
+    ['Archived', 'bg-status-archived-soft', 'text-status-archived'],
     ['Suspended', 'bg-status-review-soft', 'text-status-review'],
   ] as const)('colors %s with its theme token pair', (status, bg, text) => {
     const classes = mountChip(status).classes()
@@ -71,6 +71,8 @@ describe('StatusChip', () => {
       style.textContent = await compiledUtilityCss([
         'bg-surface',
         'bg-surface-muted',
+        'bg-accent-soft',
+        'text-accent',
         'text-ink-secondary',
       ])
       document.head.appendChild(style)
@@ -78,7 +80,7 @@ describe('StatusChip', () => {
 
     afterAll(() => style.remove())
 
-    it('paints the neutral/active tone with a real fill, not nothing', () => {
+    it('paints the active tone with a real fill, not nothing', () => {
       const chip = mountChip('Created')
       document.body.appendChild(chip.element)
 

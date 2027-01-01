@@ -1,14 +1,26 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, toRefs } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import ehLogo from '@/assets/logos/eherkenning.png'
 import { fullPageNavigate } from '@/lib/navigation'
-import DocumentPreviewModal from '@/components/DocumentPreviewModal.vue'
-import RegisterExtractUpload from '@/components/RegisterExtractUpload.vue'
-import { PDF_MIME_TYPE, usePdfPicker } from '@/lib/pdfPicker'
-import { documentFileName } from '@/lib/documentName'
-import { isFlaggedEvidence } from '@/lib/wizardVerification'
+import { isMockBuild } from '@/data/dataSource'
+import { matchMockEherkenning } from '@/data/mock'
+import ControlButton from '@/components/ControlButton.vue'
+import DocumentTile from '@/components/DocumentTile.vue'
+import LucideIcon from '@/components/icons/LucideIcon.vue'
+import VerificationDocuments from '@/components/VerificationDocuments.vue'
 import type { Evidence, IntakeCountry } from '@/data'
+import { applicantDocumentTypes } from '@/lib/documentTypes'
+import SignatoryChoice from './SignatoryChoice.vue'
+import {
+  createVerificationDraft,
+  documentScope,
+  documentTags,
+  hasIdentityDocument,
+  type VerificationDraft,
+  type VerificationMethod,
+} from './verificationDraft'
 
 /**
  * Wizard Step 2 "Verification" (COMP-262, prototype frame m_eherk). Offers the
@@ -19,11 +31,11 @@ import type { Evidence, IntakeCountry } from '@/data'
  *     dance owns the page; a fetch/XHR could not follow the Keycloak redirects.
  *     On return the BFF 302s back to Step 2 with `stepup=matched|mismatch|
  *     abandoned|insufficient-assurance|missing-kvk`, which the parent passes in as {@link stepUpOutcome}.
- *   - document upload — the volmacht/manual-review branch: the applicant picks a
+ *   - document upload — the manual-review branch (no volmacht): the applicant picks a
  *     file and the parent posts it to the existing evidence endpoint (emitted
  *     as `upload`), after which the request reports a document on file.
  *
- * The two paths are option tiles (eHerkenning marked RECOMMENDED) and one panel
+ * The two paths are option tiles and one panel
  * shows at a time, but both stay reachable in EVERY state (COMP-329): a step-up
  * match does not retire the upload path, and uploaded documents do not retire
  * the step-up — an applicant may verify with eHerkenning AND still attach
@@ -39,17 +51,13 @@ import type { Evidence, IntakeCountry } from '@/data'
  * The eHerkenning path is offered only for NL onboarding, where the broker
  * federation exists; every other country (`country !== 'NL'`) drops the
  * eHerkenning card and document upload is the sole path.
- *
- * A BE request with a KBO number also gets a register-extract upload aimed at
- * that identifier (emitted as `uploadRegisterExtract`). It evidences the
- * register entry, not the applicant, so it never counts towards `verified`.
  */
 const props = defineProps<{
   requestId: string
   /** The onboarding's country; gates the eHerkenning path (NL only). */
   country: IntakeCountry
   /** The organisation's legal name, named in the could-not-match return. */
-  organisation?: string
+  organisation?: string | null
   /** The identifier a document is uploaded against; the upload control hides without it. */
   identifierId?: string
   /** The step-up result the BFF returned, read from the route query by the parent. */
@@ -57,108 +65,155 @@ const props = defineProps<{
   /** The request itself carries a matched eHerkenning verification; the address parameter alone never says so. */
   matched?: boolean
   /** eHerkenning assurance level (EHx) to show on a match, when the backend reports one. */
-  assuranceLevel?: string
+  assuranceLevel?: string | null
   /** The verification documents already uploaded against the request (Document evidences). */
   documents?: Evidence[]
+  /** The viewer is the invited signatory: they sign themselves, so "who signs" is not asked. */
+  asSignatory?: boolean
+  /** The requestor confirmed "Ik teken zelf" on the status page, handed to "who signs". */
+  signSelf?: boolean
   /** A save/upload round-trip is in flight; the upload control disables. */
   uploading?: boolean
   /** Whether verification is on file (eHerkenning match or uploaded document), letting Next advance (TDR-CORE-0057). */
   verified?: boolean
   /** Say that verification comes before the terms can be signed again (a sent-back applicant arriving from the terms line). */
   verifyFirst?: boolean
-  /** The KBO identifier a register extract is uploaded against; the register-extract card hides without it. */
-  registerExtractIdentifierId?: string
-  /** The register extracts already uploaded against the request. */
-  registerExtracts?: Evidence[]
 }>()
 
 const emit = defineEmits<{
   next: []
   previous: []
   upload: [file: File]
-  uploadRegisterExtract: [file: File]
+  /** MOCK: the step-up came back matched without leaving the page. */
+  mockStepUp: []
 }>()
 
 const { t } = useI18n()
 
 /** Full-page navigation to the BFF step-up start for THIS request (COMP-261). */
 function startStepUp() {
+  // MOCK DESIGN: no eHerkenning broker in the mock, so the step-up comes straight back matched, as if it worked.
+  if (isMockBuild(import.meta.env)) {
+    matchMockEherkenning(props.requestId)
+    emit('mockStepUp')
+    return
+  }
   fullPageNavigate(`/link/${props.requestId}`)
 }
 
-/** The documents on file, newest last; empty until the applicant uploads one. */
-const documents = computed(() => props.documents ?? [])
+/**
+ * MOCK DESIGN: the NFC + selfie check runs at an external verification service whose provider is not chosen yet
+ *, so its start goes nowhere. Like eHerkenning, it will leave the page and come back to this step.
+ */
+function startIdCheck() {}
 
-const { fileInput, selectedFile, invalidFileName, onFileChange, clearSelection } = usePdfPicker(
-  () => documents.value.length,
+/** The documents on file for this step, newest last; Step 1's organisation documents stay on Step 1. */
+const documents = computed(() =>
+  (props.documents ?? []).filter(
+    (document) =>
+      !removed.value.has(keyOf(document)) && documentScope(verificationDraft.value, keyOf(document)) === 'signatory',
+  ),
 )
 
-function uploadDocument() {
-  if (selectedFile.value) emit('upload', selectedFile.value)
-}
-
-/** A document's own file name, falling back to a generic label if none was stored. */
-function documentName(document: Evidence): string {
-  return documentFileName(document) ?? t('applicant.apply.verification.document.unnamed')
+/** A document row's stable key: the evidence id, else its stored document id. */
+function keyOf(document: Evidence): string {
+  return document.id ?? documentId(document)
 }
 
 /**
- * Documents on file are previewable in place rather than only ever downloaded.
- * `details.documentId` is where the upload response and the read-back path both carry the
- * backing document id; the evidence's own id addresses a different resource (the evidence row
- * itself, not its document) and is never a legal substitute — an evidence row with no stored
- * document has no `documentId` at all, and {@link hasDocument} below is what gates the preview
- * action on that.
+ * The type the applicant tagged each document with, by row key. MOCK DESIGN: held
+ * for this wizard visit only; the backend stores the document categories per document (backend ask), and the administrator
+ * can change them or add more later.
  */
-const previewDocument = ref<Evidence | null>(null)
+const verificationDraft = defineModel<VerificationDraft>('verificationDraft', { default: createVerificationDraft })
+const { removed, signer, invitation, method } = toRefs(verificationDraft.value)
+const types = computed(() => applicantDocumentTypes(props.country))
+
+/** The row's picked types, an empty list until the applicant picks one. */
+function tagsOf(document: Evidence): string[] {
+  return documentTags(verificationDraft.value, keyOf(document), document, types.value.map((type) => type.id))
+}
+
+/** Who signs, asked of the requestor before the tiles. MOCK DESIGN: held for this wizard visit, like the tags. */
+const signatoryChoice = ref<InstanceType<typeof SignatoryChoice> | null>(null)
+/** Whether Next was pressed before "who signs" had a full answer. */
+const signatoryAttempted = ref(false)
+
+/**
+ * Whether this visit verifies anyone: the invited signatory always, the requestor only when they sign themselves. A
+ * requestor who invited someone else verifies nothing; the invitation is all Step 2 asks of them.
+ */
+const verifiesSigner = computed(() => props.asSignatory || signer.value === 'self')
+
+/** The signer's ID copy, a document tagged as one on the upload path; Next was pressed without it. */
+const documentsCard = ref<InstanceType<typeof VerificationDocuments> | null>(null)
+const hasIdCopy = computed(() => hasIdentityDocument(verificationDraft.value, props.documents ?? []))
+const idCopyAttempted = ref(false)
+
+/** The drop card hands over each accepted file; the parent posts it and the request's documents list it. */
+function uploadOne(file: File) {
+  emit('upload', file)
+}
 
 function documentId(document: Evidence): string {
   return (document.details as { documentId?: string } | undefined)?.documentId ?? ''
 }
 
-/** Whether this document row has a stored document id to preview at all. */
-function hasDocument(document: Evidence): boolean {
-  return documentId(document) !== ''
-}
-
-function openPreview(document: Evidence) {
-  previewDocument.value = document
-}
-
-function closePreview() {
-  previewDocument.value = null
-}
-
-/** Why the Upload button cannot act yet — shown instead of an unexplained grey button. */
-const uploadHint = computed(() => {
-  if (!props.identifierId) return t('applicant.apply.verification.document.noIdentifier')
-  if (!selectedFile.value) return t('applicant.apply.verification.document.chooseFirst')
-  return ''
-})
-
-/** The inline error for the last rejected non-PDF selection, naming the file. */
-const invalidFileError = computed(() =>
-  invalidFileName.value
-    ? t('applicant.apply.verification.document.invalidFile', { fileName: invalidFileName.value })
-    : '',
-)
-
 /** eHerkenning is only wired up for NL onboarding. */
 const showEherkenning = computed(() => props.country === 'NL')
 
-/** Upload guidance per country; only NL's mentions eHerkenning, matching {@link showEherkenning}. */
-const DOCUMENT_DESCRIPTION_KEY: Record<IntakeCountry, string> = {
-  NL: 'applicant.apply.verification.document.description.nl',
-  BE: 'applicant.apply.verification.document.description.be',
-  DE: 'applicant.apply.verification.document.description.de',
-}
-const documentDescription = computed(() => t(DOCUMENT_DESCRIPTION_KEY[props.country]))
+/** Whether Next was pressed with a document still untagged; each untagged row then says so. */
+const untaggedAttempted = ref(false)
+const untagged = computed(() => documents.value.filter((document) => tagsOf(document).length === 0))
+const documentList = ref<HTMLElement | null>(null)
 
 /** Whether Next was pressed without verification; the message shows from then until verified. */
 const nextAttempted = ref(false)
 const verificationOptions = ref<HTMLElement | null>(null)
 
+/** Brings one document's row into view: the sent-back notice's "go to the document" lands on the one to replace. */
+async function revealDocument(evidenceId: string | undefined) {
+  if (!evidenceId) return
+  method.value = 'document'
+  await nextTick()
+  documentList.value
+    ?.querySelector<HTMLElement>(`[data-evidence-id="${CSS.escape(evidenceId)}"]`)
+    ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
+/**
+ * Every way on to Step 3 (Next, the step rail, Submit) stops while a document has no type: says so on the row and
+ * focuses it. True when it stopped.
+ */
+async function stopIfUntagged(): Promise<boolean> {
+  if (!untagged.value.length) return false
+  untaggedAttempted.value = true
+  method.value = 'document'
+  await nextTick()
+  documentList.value?.querySelector<HTMLElement>('[data-untagged="true"] [data-testid="evidence-type-tag"]')?.focus()
+  return true
+}
+/** Whether a document still has no type: Step 3 waits for it. */
+const hasUntagged = () => untagged.value.length > 0
+defineExpose({ revealDocument, stopIfUntagged, hasUntagged })
+
 async function onNext() {
+  if (!props.asSignatory && signatoryChoice.value && !signatoryChoice.value.complete) {
+    signatoryAttempted.value = true
+    signatoryChoice.value.focusMissing()
+    return
+  }
+  signatoryAttempted.value = false
+  if (!verifiesSigner.value) {
+    emit('next')
+    return
+  }
+  if (await stopIfUntagged()) return
+  if (activeMethod.value === 'document' && !hasIdCopy.value) {
+    idCopyAttempted.value = true
+    documentsCard.value?.focus()
+    return
+  }
+  idCopyAttempted.value = false
   if (props.verified) {
     nextAttempted.value = false
     emit('next')
@@ -169,15 +224,26 @@ async function onNext() {
   verificationOptions.value?.focus()
 }
 
-/** The path whose panel is open; eHerkenning (the recommended one) first where it exists. */
-const method = ref<'eherkenning' | 'document'>('eherkenning')
-const activeMethod = computed(() => (showEherkenning.value ? method.value : 'document'))
+/**
+ * The paths offered, in tile order: eHerkenning first where it exists (NL), then the NFC +
+ * selfie check, then document upload as the fallback the register team reviews by hand.
+ */
+const tileOrder = computed<VerificationMethod[]>(() =>
+  showEherkenning.value ? ['eherkenning', 'nfc', 'document'] : ['nfc', 'document'],
+)
+
+/** MOCK DESIGN, milestone 1.1: only document upload works yet; the other tiles show, greyed out. */
+const unavailableMethods: ReadonlySet<VerificationMethod> = new Set(['eherkenning', 'nfc'])
+
+/** The path whose panel is open; outside NL, or while a path is unavailable, upload opens first. */
+const activeMethod = computed<VerificationMethod>(() =>
+  tileOrder.value.includes(method.value) && !unavailableMethods.has(method.value) ? method.value : 'document',
+)
 
 const organisationName = computed(
   () => props.organisation?.trim() || t('applicant.apply.verification.yourOrganisation'),
 )
 
-const tileOrder = ['eherkenning', 'document'] as const
 const tiles = ref<HTMLElement | null>(null)
 
 /**
@@ -188,7 +254,8 @@ async function onTilesKeydown(event: KeyboardEvent) {
   const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
   if (step === undefined) return
   event.preventDefault()
-  const next = tileOrder[(tileOrder.indexOf(activeMethod.value) + step + tileOrder.length) % tileOrder.length]
+  const order = tileOrder.value.filter((m) => !unavailableMethods.has(m))
+  const next = order[(order.indexOf(activeMethod.value) + step + order.length) % order.length]!
   method.value = next
   await nextTick()
   tiles.value?.querySelector<HTMLElement>(`[data-method="${next}"]`)?.focus()
@@ -198,6 +265,40 @@ const mismatch = computed(() => props.stepUpOutcome === 'mismatch')
 const insufficientAssurance = computed(() => props.stepUpOutcome === 'insufficient-assurance')
 const missingKvk = computed(() => props.stepUpOutcome === 'missing-kvk')
 const abandoned = computed(() => props.stepUpOutcome === 'abandoned')
+
+/** The step-up's outcome as the eHerkenning card shows it, or null before any step-up. */
+const eherkenningOutcome = computed(() => {
+  if (props.matched) return 'matched'
+  if (mismatch.value) return 'mismatch'
+  if (insufficientAssurance.value) return 'insufficient-assurance'
+  if (missingKvk.value) return 'missing-kvk'
+  if (abandoned.value) return 'abandoned'
+  return null
+})
+
+const eherkenningTitle = computed(() => {
+  const base = 'applicant.apply.verification'
+  switch (eherkenningOutcome.value) {
+    case 'matched': return t(`${base}.outcome.matched.title`)
+    case 'mismatch':
+    case 'missing-kvk': return t(`${base}.outcome.mismatch.title`, { org: organisationName.value })
+    case 'insufficient-assurance': return t(`${base}.outcome.insufficientAssurance.title`)
+    case 'abandoned': return t(`${base}.outcome.abandoned.title`)
+    default: return t(`${base}.eherkenning.title`)
+  }
+})
+
+const eherkenningText = computed(() => {
+  const base = 'applicant.apply.verification'
+  switch (eherkenningOutcome.value) {
+    case 'matched': return t(`${base}.eherkenning.descriptionAgain`)
+    case 'mismatch':
+    case 'missing-kvk': return t(`${base}.outcome.mismatch.detail`, { org: organisationName.value })
+    case 'insufficient-assurance': return t(`${base}.outcome.insufficientAssurance.detail`)
+    case 'abandoned': return t(`${base}.outcome.abandoned.detail`)
+    default: return t(`${base}.eherkenning.description`)
+  }
+})
 </script>
 
 <template>
@@ -210,101 +311,33 @@ const abandoned = computed(() => props.stepUpOutcome === 'abandoned')
       {{ t('applicant.apply.verification.verifyFirst') }}
     </p>
 
-    <!-- A successful step-up: the KvK-number-confirmed state, carrying the EHx level. -->
-    <div
-      v-if="matched"
-      data-testid="stepup-matched"
-      class="mb-6 rounded-card border border-status-approved-soft bg-status-approved-soft p-6"
-    >
-      <h2 class="text-panel-title font-semibold text-status-approved">
-        {{ t('applicant.apply.verification.outcome.matched.title') }}
-      </h2>
-      <p v-if="assuranceLevel" class="mt-1 text-body-sm text-ink-secondary">
-        {{ t('applicant.apply.verification.outcome.matched.detail', { level: assuranceLevel }) }}
-      </p>
-    </div>
+    <!-- Who signs, first: only the person who signs verifies themselves. The invited signatory is never asked. -->
+    <SignatoryChoice
+      v-if="!asSignatory"
+      ref="signatoryChoice"
+      v-model:signer="signer"
+      v-model:invitation="invitation"
+      class="mb-4"
+      :organisation="organisationName"
+      :missing="signatoryAttempted"
+      :sign-self="signSelf"
+    />
 
-    <!-- A flagged step-up: the details did not match this registration. -->
+    <template v-if="verifiesSigner">
+    <!-- Every path stays reachable: a match never retires the upload path, and a document on file never retires
+         the step-up. The option tiles choose which panel shows: eHerkenning (NL only), the NFC + selfie
+         check, and document upload, as on the onboarding flowchart. -->
     <div
-      v-if="mismatch"
-      data-testid="stepup-mismatch"
-      class="mb-6 rounded-card border border-status-rejected-soft bg-status-rejected-soft p-6"
-    >
-      <h2 class="text-panel-title font-semibold text-status-rejected">
-        {{ t('applicant.apply.verification.outcome.mismatch.title', { org: organisationName }) }}
-      </h2>
-      <p class="mt-1 text-body-sm text-ink-secondary">
-        {{ t('applicant.apply.verification.outcome.mismatch.detail', { org: organisationName }) }}
-      </p>
-    </div>
-
-    <!-- A refused step-up: the eHerkenning account's assurance level is below substantial. No retry:
-         while the broker's SSO session is still alive, a retry can silently re-link the same level-2
-         account. -->
-    <div
-      v-if="insufficientAssurance"
-      data-testid="stepup-insufficient-assurance"
-      class="mb-6 rounded-card border border-status-rejected-soft bg-status-rejected-soft p-6"
-    >
-      <h2 class="text-panel-title font-semibold text-status-rejected">
-        {{ t('applicant.apply.verification.outcome.insufficientAssurance.title') }}
-      </h2>
-      <p class="mt-1 text-body-sm text-ink-secondary">
-        {{ t('applicant.apply.verification.outcome.insufficientAssurance.detail') }}
-      </p>
-    </div>
-
-    <!-- A refused step-up: the verified round carried no KvK number, so there was nothing to match. Worded and
-         styled as a mismatch, and with no retry for the same reason as the assurance refusal. -->
-    <div
-      v-if="missingKvk"
-      data-testid="stepup-missing-kvk"
-      class="mb-6 rounded-card border border-status-rejected-soft bg-status-rejected-soft p-6"
-    >
-      <h2 class="text-panel-title font-semibold text-status-rejected">
-        {{ t('applicant.apply.verification.outcome.mismatch.title', { org: organisationName }) }}
-      </h2>
-      <p class="mt-1 text-body-sm text-ink-secondary">
-        {{ t('applicant.apply.verification.outcome.mismatch.detail', { org: organisationName }) }}
-      </p>
-    </div>
-
-    <!-- An abandoned step-up: offer a straight retry back into the /link flow. -->
-    <div
-      v-if="abandoned"
-      data-testid="stepup-abandoned"
-      class="mb-6 rounded-card border border-line-strong bg-surface p-6"
-    >
-      <h2 class="text-panel-title font-semibold text-ink">
-        {{ t('applicant.apply.verification.outcome.abandoned.title') }}
-      </h2>
-      <p class="mb-4 mt-1 text-body-sm text-ink-secondary">
-        {{ t('applicant.apply.verification.outcome.abandoned.detail') }}
-      </p>
-      <button
-        type="button"
-        data-testid="stepup-retry"
-        class="h-[40px] rounded-[9px] border border-line-strong px-[18px] text-[13.5px] font-medium text-ink"
-        @click="startStepUp"
-      >
-        {{ t('applicant.apply.verification.outcome.abandoned.retry') }}
-      </button>
-    </div>
-
-    <!-- Both paths stay reachable: a match never retires the upload path, and a
-         document on file never retires the step-up (COMP-329). Two option tiles
-         choose which panel shows (NL only: elsewhere upload is the sole path). -->
-    <div
-      v-if="showEherkenning"
       role="radiogroup"
       :aria-label="t('applicant.apply.verification.lead')"
       ref="tiles"
       data-testid="verification-tiles"
-      class="mb-4 grid gap-4 desktop:grid-cols-2"
+      class="mb-4 grid gap-4"
+      :class="tileOrder.length === 3 ? 'desktop:grid-cols-3' : 'desktop:grid-cols-2'"
       @keydown="onTilesKeydown"
     >
       <button
-        v-for="tile in ['eherkenning', 'document'] as const"
+        v-for="tile in tileOrder"
         :key="tile"
         type="button"
         role="radio"
@@ -312,22 +345,25 @@ const abandoned = computed(() => props.stepUpOutcome === 'abandoned')
         :data-method="tile"
         :aria-checked="activeMethod === tile ? 'true' : 'false'"
         :tabindex="activeMethod === tile ? 0 : -1"
-        class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-[14px] border p-5 text-left"
+        :disabled="unavailableMethods.has(tile)"
+        :aria-disabled="unavailableMethods.has(tile) ? 'true' : undefined"
+        class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-[14px] border p-5 text-left aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
         :class="
-          activeMethod === tile ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-line-strong'
+          activeMethod === tile
+            ? 'border-accent bg-accent-soft'
+            : unavailableMethods.has(tile)
+              ? 'border-line bg-surface'
+              : 'border-line bg-surface hover:border-line-strong'
         "
         @click="method = tile"
       >
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-icon bg-accent-soft text-accent mb-1">
-          <template v-if="tile === 'eherkenning'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg></template>
-          <template v-else><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" /><path d="M14 3v5h5" /><path d="M12 17v-5" /><path d="M9.5 14.5L12 12l2.5 2.5" /></svg></template>
+        <!-- eHerkenning shows its own logo, on the same tile the admin portal uses for it. -->
+        <DocumentTile v-if="tile === 'eherkenning'" :logo="ehLogo" class="mb-1" />
+        <span v-else-if="tile === 'nfc'" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-icon bg-accent-soft text-accent mt-1 mb-2">
+          <LucideIcon name="id-card" :size="20" />
         </span>
-        <span
-          v-if="tile === 'eherkenning'"
-          data-testid="verification-recommended"
-          class="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[10.5px] font-semibold tracking-wide text-accent"
-        >
-          {{ t('applicant.apply.verification.tiles.recommended') }}
+        <span v-else class="flex h-10 w-10 shrink-0 items-center justify-center rounded-icon bg-accent-soft text-accent mt-1 mb-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" /><path d="M14 3v5h5" /><path d="M12 17v-5" /><path d="M9.5 14.5L12 12l2.5 2.5" /></svg>
         </span>
         <span class="w-full text-[15px] font-semibold text-ink">
           {{ t(`applicant.apply.verification.tiles.${tile}.title`) }}
@@ -345,233 +381,148 @@ const abandoned = computed(() => props.stepUpOutcome === 'abandoned')
       data-testid="verification-cards"
       class="grid gap-4 focus:outline-none"
     >
-      <!-- Path 1: eHerkenning full-page step-up (NL only). -->
+      <!-- Path 1: eHerkenning full-page step-up (NL only). The step-up's outcome shows in this card itself, never as
+           a box above the tiles: green with the EHx level on a match, red when refused, plain when abandoned. -->
       <div
         v-if="showEherkenning"
         v-show="activeMethod === 'eherkenning'"
         data-testid="verification-eherkenning"
-        class="flex flex-col items-center rounded-[14px] border border-line bg-surface p-6 text-center"
+        :data-outcome="eherkenningOutcome ?? undefined"
+        class="flex flex-col items-center rounded-[14px] border p-5 desktop:p-6 text-center"
+        :class="
+          eherkenningOutcome === 'matched'
+            ? 'border-status-approved bg-status-approved-soft'
+            : eherkenningOutcome && eherkenningOutcome !== 'abandoned'
+              ? 'border-status-rejected bg-status-rejected-soft'
+              : 'border-line bg-surface'
+        "
       >
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-icon bg-accent-soft text-accent mb-3">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
-        </span>
-        <h2 class="text-[15px] font-semibold text-ink">
-          {{ t('applicant.apply.verification.eherkenning.title') }}
+        <DocumentTile :logo="ehLogo" class="mb-3" />
+        <h2
+          :data-testid="eherkenningOutcome ? `stepup-${eherkenningOutcome}` : undefined"
+          class="text-[15px] font-semibold"
+          :class="
+            eherkenningOutcome === 'matched'
+              ? 'text-status-approved'
+              : eherkenningOutcome && eherkenningOutcome !== 'abandoned'
+                ? 'text-status-rejected'
+                : 'text-ink'
+          "
+        >
+          {{ eherkenningTitle }}
         </h2>
-        <p class="mb-5 mt-1 flex-1 text-[13px] text-ink-secondary">
-          {{
-            matched
-              ? t('applicant.apply.verification.eherkenning.descriptionAgain')
-              : t('applicant.apply.verification.eherkenning.description')
-          }}
+        <p v-if="matched && assuranceLevel" data-testid="stepup-level" class="mt-1 text-body-sm font-semibold text-ink">
+          {{ t('applicant.apply.verification.outcome.matched.detail', { level: assuranceLevel }) }}
         </p>
-        <button
-          type="button"
-          data-testid="eherkenning-start"
-          class="h-[44px] rounded-[9px] border border-line-strong bg-white px-[22px] text-[14px] font-semibold text-ink"
+        <p class="mb-5 mt-1 flex-1 text-[13px] text-ink-secondary">
+          {{ eherkenningText }}
+        </p>
+        <ControlButton
+          :data-testid="abandoned ? 'stepup-retry' : 'eherkenning-start'"
+          variant="secondary"
+          size="lg"
           @click="startStepUp"
         >
           {{
-            matched
-              ? t('applicant.apply.verification.eherkenning.again')
-              : t('applicant.apply.verification.eherkenning.start')
+            abandoned
+              ? t('applicant.apply.verification.outcome.abandoned.retry')
+              : matched
+                ? t('applicant.apply.verification.eherkenning.again')
+                : t('applicant.apply.verification.eherkenning.start')
           }}
-        </button>
+        </ControlButton>
       </div>
 
-      <!-- Path 2: document upload (volmacht / manual review) — append-only, so
-           what is on file is listed and another upload is always offered. -->
+      <!-- Path 2: the NFC + selfie check at an external verification service (provider not chosen yet). -->
       <div
-        v-show="activeMethod === 'document'"
-        data-testid="verification-document"
-        class="flex flex-col rounded-[14px] border border-line bg-surface p-6"
+        v-show="activeMethod === 'nfc'"
+        data-testid="verification-nfc"
+        class="flex flex-col items-center rounded-[14px] border border-line bg-surface p-5 desktop:p-6 text-center"
       >
+        <span class="mb-3 flex h-12 w-12 items-center justify-center rounded-icon bg-accent-soft text-accent">
+          <LucideIcon name="id-card" :size="24" />
+        </span>
         <h2 class="text-[15px] font-semibold text-ink">
-          {{ t('applicant.apply.verification.document.title') }}
+          {{ t('applicant.apply.verification.nfc.title') }}
         </h2>
-        <p class="mb-3 mt-1 text-[13px] text-ink-secondary">
-          {{ documentDescription }}
+        <p class="mb-5 mt-1 flex-1 text-[13px] text-ink-secondary">
+          {{ t('applicant.apply.verification.nfc.description') }}
         </p>
-        <!-- Recency + volmacht-applicability guidance, and the template download
-             (COMP-427). Additive only — the eHerkenning/upload choice above is
-             untouched. -->
-        <div
-          data-testid="evidence-guidance"
-          class="mb-5 rounded-[10px] border border-line bg-canvas px-4 py-3 text-[12.5px] text-ink-secondary"
+        <ControlButton
+          data-testid="nfc-start"
+          variant="secondary"
+          size="lg"
+          @click="startIdCheck"
         >
-          <p>{{ t('applicant.apply.verification.document.guidance.recency') }}</p>
-          <p class="mt-1">
-            {{ t('applicant.apply.verification.document.guidance.volmachtCondition') }}
-          </p>
-          <!-- The linked file is a PLACEHOLDER (its own text says so) -- download
-               mechanics are done, but nobody has supplied the real,
-               legally-reviewed volmacht template yet. Do not treat this link as
-               done-for-production until that template replaces the placeholder
-               at public/templates/volmacht-template.pdf (COMP-427). -->
-          <a
-            data-testid="evidence-volmacht-template"
-            href="/templates/volmacht-template.pdf"
-            download
-            class="mt-2 inline-block font-medium text-accent underline"
-          >
-            {{ t('applicant.apply.verification.document.guidance.downloadTemplate') }}
-          </a>
-        </div>
-        <div
-          v-if="documents.length"
-          data-testid="evidence-uploaded"
-          class="mb-4 rounded-[10px] border border-status-approved-soft bg-status-approved-soft px-4 py-3 text-[13px] text-status-approved"
-        >
-          <p>{{ t('applicant.apply.verification.document.uploaded', documents.length) }}</p>
-          <ul class="mt-2 list-disc pl-4">
-            <li
-              v-for="(document, index) in documents"
-              :key="document.id ?? index"
-              class="flex items-center gap-2"
-              :class="{
-                'rounded-[8px] border border-status-review/40 bg-status-review-soft px-2 py-1':
-                  isFlaggedEvidence(document),
-              }"
-            >
-              <button
-                v-if="hasDocument(document)"
-                type="button"
-                data-testid="evidence-document"
-                class="cursor-pointer text-left underline underline-offset-2"
-                @click="openPreview(document)"
-              >
-                {{ documentName(document) }}
-              </button>
-              <span v-else data-testid="evidence-document" class="text-left">
-                {{ documentName(document) }}
-              </span>
-              <span
-                v-if="isFlaggedEvidence(document)"
-                data-testid="evidence-document-flag"
-                class="rounded-full border border-status-review/40 bg-status-review-soft px-2 py-0.5 text-[11.5px] font-medium text-status-review"
-              >
-                {{ t('applicant.apply.verification.document.needsReplacing') }}
-              </span>
-            </li>
-          </ul>
-        </div>
-        <!-- The native file input is never the visible control: a bare
-             "no file chosen" row does not read as something to click. The button
-             below drives it, matching the bulk-upload picker. -->
-        <input
-          ref="fileInput"
-          data-testid="evidence-file"
-          type="file"
-          :accept="PDF_MIME_TYPE"
-          class="hidden"
-          @change="onFileChange"
+          {{ t('applicant.apply.verification.nfc.start') }}
+        </ControlButton>
+      </div>
+
+      <!-- Path 3: document upload. The applicant drops any number of files, the ID copy among them, and says for each
+           what it IS; what it proves follows from that type, so they never sort files into the register team's review
+           steps. With the register vouching, the ID copy is all it asks. -->
+      <div v-show="activeMethod === 'document'" ref="documentList">
+        <VerificationDocuments
+          ref="documentsCard"
+          v-model:verification-draft="verificationDraft"
+          data-testid="verification-document"
+          scope="signatory"
+          :documents="props.documents ?? []"
+          :country="country"
+          :disabled="!identifierId || uploading"
+          :untagged-attempted="untaggedAttempted"
+          @upload="uploadOne"
         />
-        <button
-          type="button"
-          data-testid="evidence-choose"
-          class="mb-3 inline-flex h-[40px] cursor-pointer items-center gap-[9px] self-start rounded-[9px] border border-line-strong bg-white px-[18px] text-[13.5px] font-semibold text-ink"
-          @click="fileInput?.click()"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-          </svg>
-          {{
-            documents.length
-              ? t('applicant.apply.verification.document.chooseAnother')
-              : t('applicant.apply.verification.document.choose')
-          }}
-        </button>
-        <!-- Static format/size guidance, shown alongside the contextual hint below
-             in every state (COMP-1020) — not a substitute for it. -->
-        <p data-testid="evidence-hint-static" class="mb-2 text-[12.5px] text-ink-secondary">
-          {{ t('applicant.apply.verification.document.hintStatic') }}
-        </p>
-        <!-- A rejected non-PDF selection (COMP-1020): names the file and blocks
-             it from ever reaching `selectedFile`. -->
-        <p
-          v-if="invalidFileError"
-          data-testid="evidence-file-error"
-          class="mb-2 text-[12.5px] text-status-rejected"
-        >
-          {{ invalidFileError }}
-        </p>
-        <!-- The chosen-but-not-yet-uploaded file, so it is obvious what Upload will send. -->
-        <div
-          v-if="selectedFile"
-          data-testid="evidence-selected"
-          class="mb-3 flex items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-canvas px-[14px] py-[10px] text-[13px] text-ink"
-        >
-          <span class="truncate">{{ selectedFile.name }}</span>
-          <button
-            type="button"
-            data-testid="evidence-clear"
-            class="shrink-0 cursor-pointer text-[12.5px] font-medium text-ink-secondary underline"
-            @click="clearSelection"
-          >
-            {{ t('applicant.apply.verification.document.remove') }}
-          </button>
-        </div>
-        <button
-          type="button"
-          data-testid="evidence-upload"
-          :disabled="!identifierId || !selectedFile || uploading"
-          class="h-[44px] cursor-pointer rounded-[9px] bg-accent px-[22px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-          @click="uploadDocument"
-        >
-          {{
-            uploading
-              ? t('applicant.apply.verification.document.uploading')
-              : t('applicant.apply.verification.document.upload')
-          }}
-        </button>
-        <!-- Say WHY the button cannot act yet; a bare greyed-out button reads as broken. -->
-        <p
-          v-if="uploadHint"
-          data-testid="evidence-upload-hint"
-          class="mt-2 text-[12.5px] text-ink-secondary"
-        >
-          {{ uploadHint }}
-        </p>
       </div>
     </div>
 
-    <RegisterExtractUpload
-      v-if="registerExtractIdentifierId"
-      class="mt-4"
-      :documents="registerExtracts"
-      :uploading="uploading"
-      @upload="(file) => emit('uploadRegisterExtract', file)"
-    />
+    </template>
 
     <div class="mt-6 flex flex-col gap-2">
       <div class="flex justify-between">
-        <button
-          type="button"
+        <ControlButton
           data-testid="wizard-prev"
-          class="h-[44px] rounded-[9px] border border-line-strong px-[22px] text-[14px] font-medium text-ink"
+          variant="secondary"
+          size="lg"
           @click="emit('previous')"
         >
           {{ t('applicant.apply.previous') }}
-        </button>
-        <button
-          type="button"
+        </ControlButton>
+        <ControlButton
           data-testid="wizard-next"
-          class="h-[44px] rounded-[9px] bg-accent px-[22px] text-[14px] font-semibold text-white"
+          variant="primary"
+          size="lg"
           @click="onNext"
         >
           {{ t('applicant.apply.next') }}
-        </button>
+        </ControlButton>
       </div>
       <p
-        v-if="nextAttempted && !props.verified"
+        v-if="untaggedAttempted && untagged.length"
+        data-testid="wizard-untagged-hint"
+        role="alert"
+        class="self-end text-label text-status-rejected"
+      >
+        {{ t('applicant.apply.verification.document.tagging.untaggedHint') }}
+      </p>
+      <p
+        v-else-if="signatoryAttempted && signatoryChoice && !signatoryChoice.complete"
+        data-testid="wizard-signatory-hint"
+        role="alert"
+        class="self-end text-label text-status-rejected"
+      >
+        {{ t('applicant.apply.verification.signatory.hint') }}
+      </p>
+      <p
+        v-else-if="idCopyAttempted && !hasIdCopy"
+        data-testid="wizard-id-copy-hint"
+        role="alert"
+        class="self-end text-label text-status-rejected"
+      >
+        {{ t('applicant.apply.verification.signatory.errors.idMissing') }}
+      </p>
+      <p
+        v-else-if="verifiesSigner && nextAttempted && !props.verified"
         data-testid="wizard-verification-required-hint"
         role="alert"
         class="self-end text-[12.5px] text-status-rejected"
@@ -580,11 +531,5 @@ const abandoned = computed(() => props.stepUpOutcome === 'abandoned')
       </p>
     </div>
 
-    <DocumentPreviewModal
-      v-if="previewDocument"
-      :document-id="documentId(previewDocument)"
-      :file-name="documentName(previewDocument)"
-      @close="closePreview"
-    />
   </section>
 </template>

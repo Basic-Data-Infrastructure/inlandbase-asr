@@ -444,7 +444,8 @@ const stepDot = (active: boolean) =>
           aria-hidden="true"
         >
           <circle cx="12" cy="12" r="9" />
-          <path d="M12 8v4M12 16h.01" />
+          <path d="M12 8v4" stroke-linecap="round" />
+          <circle cx="12" cy="16" r="1.25" class="fill-status-rejected" stroke="none" />
         </svg>
         <div>
           <div data-testid="file-rejected-title" class="text-meta font-semibold text-status-rejected">
@@ -489,8 +490,8 @@ const stepDot = (active: boolean) =>
           class="mx-auto mb-4 flex h-[52px] w-[52px] items-center justify-center rounded-card bg-accent-soft"
           aria-hidden="true"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="stroke-accent" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="stroke-accent" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 13v8" /><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2" /><path d="m8 17 4-4 4 4" />
           </svg>
         </div>
         <div class="mb-1 text-panel-title font-bold tracking-[-0.01em]">
@@ -511,8 +512,8 @@ const stepDot = (active: boolean) =>
             class="inline-flex h-11 cursor-pointer items-center gap-[9px] rounded-control bg-accent px-[22px] text-[14px] font-semibold text-white"
             @click="fileInput?.click()"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 13v8" /><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2" /><path d="m8 17 4-4 4 4" />
             </svg>
             {{ t('bulk.chooseFile') }}
           </button>
@@ -624,7 +625,8 @@ const stepDot = (active: boolean) =>
         <div class="flex items-center gap-[11px] px-4 py-[13px]">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" class="shrink-0 stroke-status-review" stroke-width="2.2" aria-hidden="true">
             <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-            <path d="M12 9v4M12 17h.01" />
+            <path d="M12 9v4" stroke-linecap="round" />
+            <circle cx="12" cy="17" r="1.25" class="fill-status-review" stroke="none" />
           </svg>
           <span class="text-[13px] font-semibold text-status-review">{{
             t('bulk.warningsTitle', { count: warningRowCount }, warningRowCount)

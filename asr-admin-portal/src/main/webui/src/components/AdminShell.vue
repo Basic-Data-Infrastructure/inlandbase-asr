@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import AdminNav from '@/components/AdminNav.vue'
+import AppVersions from '@/components/AppVersions.vue'
 import ImportProgressPill from '@/components/ImportProgressPill.vue'
 import { reauthenticateOnce } from '@/auth/sessionRecovery'
 import { useAdminAccess } from '@/composables/useAdminAccess'
@@ -35,6 +36,16 @@ const auth = useAuthStore()
 
 const access = useAdminAccess()
 
+// The canvas scrolls, not the window, so the router cannot reset it: another page would open halfway down.
+const canvas = useTemplateRef<HTMLElement>('canvas')
+watch(
+  () => route.path,
+  () => {
+    if (canvas.value) canvas.value.scrollTop = 0
+  },
+  { flush: 'post' },
+)
+
 onMounted(async () => {
   try {
     await auth.ensureLoaded()
@@ -56,7 +67,7 @@ onUnmounted(() => keepAlive.stop())
 <template>
   <div
     v-if="access === 'no-access'"
-    class="flex min-h-screen items-center justify-center bg-canvas p-12"
+    class="relative flex min-h-screen items-center justify-center bg-canvas p-12"
   >
     <div
       data-testid="forbidden-card"
@@ -78,10 +89,13 @@ onUnmounted(() => keepAlive.stop())
         {{ t('forbidden.signOut') }}
       </a>
     </div>
+    <footer class="absolute inset-x-0 bottom-0 px-4 pb-4">
+      <AppVersions class="justify-center" />
+    </footer>
   </div>
   <div v-else data-testid="app-shell" class="flex h-dvh overflow-hidden">
     <AdminNav />
-    <main class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-canvas">
+    <main ref="canvas" class="relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-canvas">
       <div v-if="access === 'admin'" class="min-w-0 flex-1">
         <RouterView />
       </div>

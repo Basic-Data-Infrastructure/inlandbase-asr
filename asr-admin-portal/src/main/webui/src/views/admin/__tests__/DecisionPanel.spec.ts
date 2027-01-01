@@ -20,6 +20,7 @@ import { resetMockOnboardingData } from '@/data/mock'
 import { useAuthStore } from '@/stores/auth'
 import { legalEvidenceVerdicts, type EvidenceValidationStatus } from '@/lib/evidenceVocabulary'
 import { formatDateTime } from '@/lib/format'
+import * as wire from '@/data/mock/wire'
 
 /** One attestation a check read, naming the evidence row the modal resolves by `evidenceId`. */
 function attestationRead(evidenceId: string, evidenceType: string): AttestationRead {
@@ -40,7 +41,15 @@ function attestationRead(evidenceId: string, evidenceType: string): AttestationR
 const REQUEST_ID = '11111111-1111-1111-1111-111111111111'
 const LEGAL_NAME = 'Nordwind Fracht GmbH'
 const IDENTIFIER_ID = '33333333-3333-3333-3333-333333333333'
-const PENDING_IDENTIFIERS: Identifier[] = [{ id: IDENTIFIER_ID, validationStatus: 'Pending' }]
+const PENDING_IDENTIFIERS: Identifier[] = [
+  wire.identifier({
+    id: IDENTIFIER_ID,
+    label: 'HRB 88221 (Amtsgericht Hamburg)',
+    identifierUri: { scheme: { value: 'urn:xoev:hrb' }, value: 'HRB88221' },
+    primary: true,
+    validationStatus: 'Pending',
+  }),
+]
 
 /**
  * A group as the evaluation response states it: the decision, the
@@ -55,65 +64,67 @@ function evaluation(rollup: Rollup, checks: CheckResult[], groups: Group[]): Eva
   return {
     rollup,
     checks,
-    attributeRequirements: groups.map((group) => ({
-      id: group.id,
-      labelKey: `onboarding.evaluation.decision.${group.id}`,
-      defaultLabel: group.defaultLabel,
-      suggestedRollup: group.suggestedRollup,
-      checks: group.checkIds
-        .map((checkId) => checks.find((check) => check.checkId === checkId))
-        .filter((check): check is CheckResult => check !== undefined),
-    })),
+    attributeRequirements: groups.map((group) =>
+      wire.attributeRequirement({
+        id: group.id,
+        labelKey: `onboarding.evaluation.decision.${group.id}`,
+        defaultLabel: group.defaultLabel,
+        suggestedRollup: group.suggestedRollup ?? null,
+        checks: group.checkIds
+          .map((checkId) => checks.find((check) => check.checkId === checkId))
+          .filter((check): check is CheckResult => check !== undefined),
+      }),
+    ),
   }
 }
 
 const NL_CHECKS: CheckResult[] = [
-  {
+  wire.checkResult({
     checkId: 'registry.identifier',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'BLOCKS',
     overridableAtApproval: true,
     defaultMessage: 'Business registration number is present',
-  },
-  {
+  }),
+  wire.checkResult({
     checkId: 'identifier.verified',
     outcome: 'MISSING',
     submitObs: 'ADVISORY',
     acceptObs: 'BLOCKS',
     overridableAtApproval: true,
     defaultMessage: 'Registration number is verified',
-  },
-  {
+  }),
+  wire.checkResult({
     checkId: 'identifier.available',
     outcome: 'FAILED',
     submitObs: 'ADVISORY',
     acceptObs: 'BLOCKS_TECHNICAL',
     messageKey: 'onboarding.evaluation.identifier.available',
     defaultMessage: 'This company is not yet a participant',
-  },
+  }),
   // The check the many-to-many test below hands to two decisions at once.
-  {
+  wire.checkResult({
     checkId: 'register.active',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Company is active in the business register',
-  },
-  {
+  }),
+  wire.checkResult({
     checkId: 'terms.signed',
     outcome: 'AWAITING_JUDGEMENT',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Terms and conditions are signed',
-  },
-  {
+  }),
+  wire.checkResult({
     checkId: 'terms.signatory-authorized',
     outcome: 'AWAITING_JUDGEMENT',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Signatory is authorised to represent the company',
-  },
+  }),
 ]
 
 const NL_GROUPS: Group[] = [
@@ -156,21 +167,21 @@ const NL_EVALUATION_APPROVABLE: Evaluation = evaluation(
 const BE_EVALUATION: Evaluation = evaluation(
   'GREEN',
   [
-    {
+    wire.checkResult({
       checkId: 'registry.enterpriseNumber',
       outcome: 'SATISFIED',
       submitObs: 'ADVISORY',
       acceptObs: 'BLOCKS',
       overridableAtApproval: true,
       defaultMessage: 'Valid enterprise number',
-    },
-    {
+    }),
+    wire.checkResult({
       checkId: 'register.vatValid',
       outcome: 'SATISFIED',
       submitObs: 'ADVISORY',
       acceptObs: 'ADVISORY',
       defaultMessage: 'VAT number valid',
-    },
+    }),
   ],
   [
     {
@@ -300,17 +311,10 @@ async function answer(wrapper: ReturnType<typeof mountPanel>, decisionId: string
   }
 }
 
-/**
- * Ticks every waiver the open Accept dialog offers (COMP-913). Approve is
- * refused while a standing overridable block goes un-waived, so any spec that
- * means to reach a successful approve has to make that judgement explicitly —
- * exactly as the admin does.
- */
-async function waiveAll() {
-  for (const box of inBody().findAll('[data-testid="modal-waive"]')) {
-    await box.setValue(true)
-  }
-}
+/** A register extract on the request. */
+const WAIVER_POOL: Evidence[] = [
+  wire.evidence({ id: 'waiver-extract', type: 'RegisterExtract', validationStatus: 'Approved', source: 'Automatic', createdAt: '2026-11-01T00:00:00Z', details: { fileName: 'kvk-extract.pdf' } }),
+]
 
 function rowFor(wrapper: ReturnType<typeof mountPanel>, label: string) {
   const row = wrapper.findAll('[data-testid="decision-row"]').find((candidate) => candidate.text().includes(label))
@@ -356,13 +360,13 @@ describe('DecisionPanel', () => {
   })
 
   it('hides checks enforced at submission time from the decision checklist (option A)', () => {
-    const submitBlockCheck: CheckResult = {
+    const submitBlockCheck: CheckResult = wire.checkResult({
       checkId: 'address.line1-present',
       outcome: 'SATISFIED',
       submitObs: 'BLOCKS',
       acceptObs: 'BLOCKS',
       defaultMessage: 'Registered office address is present',
-    }
+    })
     const evalWithSubmit = evaluation('WAITING', [submitBlockCheck, ...NL_CHECKS], [
       {
         id: 'valid-registered-company',
@@ -380,42 +384,48 @@ describe('DecisionPanel', () => {
 
   it('orders checks in the decision card according to the canonical admin presentation order', () => {
     const checks: CheckResult[] = [
-      {
+      wire.checkResult({
         checkId: 'custom.other',
         outcome: 'SATISFIED',
         submitObs: 'ADVISORY',
+        acceptObs: 'ADVISORY',
         defaultMessage: 'Some other check',
-      },
-      {
+      }),
+      wire.checkResult({
         checkId: 'register.name-match',
         outcome: 'SATISFIED',
         submitObs: 'ADVISORY',
+        acceptObs: 'ADVISORY',
         defaultMessage: 'Company name matches the register',
-      },
-      {
+      }),
+      wire.checkResult({
         checkId: 'identifier.euid.verified',
         outcome: 'SATISFIED',
         submitObs: 'ADVISORY',
+        acceptObs: 'ADVISORY',
         defaultMessage: 'EUID is verified',
-      },
-      {
+      }),
+      wire.checkResult({
         checkId: 'register.active',
         outcome: 'SATISFIED',
         submitObs: 'ADVISORY',
+        acceptObs: 'ADVISORY',
         defaultMessage: 'Company is active in the business register',
-      },
-      {
+      }),
+      wire.checkResult({
         checkId: 'register.entry-present',
         outcome: 'SATISFIED',
         submitObs: 'ADVISORY',
+        acceptObs: 'ADVISORY',
         defaultMessage: 'Company entry is present in the business register',
-      },
-      {
+      }),
+      wire.checkResult({
         checkId: 'identifier.available',
         outcome: 'SATISFIED',
         submitObs: 'ADVISORY',
+        acceptObs: 'ADVISORY',
         defaultMessage: 'This company is not yet a participant',
-      },
+      }),
     ]
     const evalData = evaluation('WAITING', checks, [
       {
@@ -469,7 +479,7 @@ describe('DecisionPanel', () => {
     const approveSpy = vi.spyOn(onboardingDataSource, 'approve')
     const rejectSpy = vi.spyOn(onboardingDataSource, 'reject')
     const sendBackSpy = vi.spyOn(onboardingDataSource, 'sendBack')
-    const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
+    const wrapper = mountPanel(NL_EVALUATION_APPROVABLE, true, undefined, WAIVER_POOL)
     await openDecisionMenus(wrapper)
 
     await wrapper.find('[data-testid="decision-yes-valid-registered-company"]').trigger('click')
@@ -480,9 +490,8 @@ describe('DecisionPanel', () => {
     expect(sendBackSpy).not.toHaveBeenCalled()
 
     await wrapper.find('[data-testid="action-approve"]').trigger('click')
-    await inBody().find('[data-testid="modal-note"]').setValue('All checks satisfied.')
-    await waiveAll()
-    await inBody().find('[data-testid="modal-confirm"]').trigger('click')
+    await wrapper.find('[data-testid="modal-note"]').setValue('All checks satisfied.')
+    await wrapper.find('[data-testid="modal-confirm"]').trigger('click')
 
     // The answers ride on their own rows, not on this body: approve takes the
     // request id, the one reason, and the per-check waivers — and nothing else.
@@ -526,7 +535,7 @@ describe('DecisionPanel', () => {
   it.each(['approve', 'reject'] as const)(
     'demands a non-empty reason before %s can be confirmed',
     async (decision) => {
-      const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
+      const wrapper = mountPanel(NL_EVALUATION_APPROVABLE, true, undefined, WAIVER_POOL)
       await openDecisionMenus(wrapper)
       const testId =
         decision === 'approve'
@@ -540,18 +549,19 @@ describe('DecisionPanel', () => {
       // Accept has a second condition beyond the reason — the waivers — so tick
       // them here to isolate what this spec is about. Their own gate is pinned
       // by the waiver specs below.
-      await waiveAll()
-      expect(inBody().find('[data-testid="modal-confirm"]').attributes('disabled')).toBeUndefined()
+      expect(wrapper.find('[data-testid="modal-confirm"]').attributes('disabled')).toBeUndefined()
     },
   )
 
-  it.each(['', '   '])('allows sendBack to be confirmed with the note %j and omits the required marker', async (typed) => {
+  it.each(['', '   '])('allows sendBack to be confirmed with the optional note %j', async (typed) => {
     const sendBackSpy = vi.spyOn(onboardingDataSource, 'sendBack')
     const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
     await openDecisionMenus(wrapper)
     await wrapper.find('[data-testid="action-send-back"]').trigger('click')
 
-    expect(inBody().find('[data-testid="modal-note-required"]').exists()).toBe(false)
+    const note = inBody().get('[data-testid="modal-note"]')
+    expect(note.attributes('required')).toBeUndefined()
+    expect(note.element.closest('label')?.textContent).toContain('(optional)')
     await inBody().find('[data-testid="modal-note"]').setValue(typed)
     expect(inBody().find('[data-testid="modal-confirm"]').attributes('disabled')).toBeUndefined()
 
@@ -563,18 +573,17 @@ describe('DecisionPanel', () => {
 
   describe('confirm modal styling', () => {
     it.each([
-      'action-approve',
-      'action-reject',
-      'action-send-back',
-    ])('renders a 48px action-coloured icon badge and a 40rem modal for %s', async (trigger) => {
+      ['action-approve', 'approve', 'max-w-modal'],
+      ['action-reject', 'reject', 'max-w-modal'],
+      ['action-send-back', 'sendBack', 'max-w-modal'],
+    ] as const)('renders a 48px action-coloured icon badge and the right width for %s', async (trigger, decision, widthClass) => {
       const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
       await openDecisionMenus(wrapper)
 
       await wrapper.find(`[data-testid="${trigger}"]`).trigger('click')
 
-      const badge = inBody().get('[data-testid="modal-icon-badge"]')
-      expect(badge.classes()).toContain('h-[48px]')
-      expect(badge.classes()).toContain('w-[48px]')
+      const badge = wrapper.get('[data-testid="modal-icon-badge"]')
+      expect(badge.classes()).toContain('size-12')
       expect(badge.find('svg').exists()).toBe(true)
 
       expect(inBody().get('[data-testid="decision-confirm-modal"]').classes()).toContain('max-w-modal')
@@ -591,24 +600,24 @@ describe('DecisionPanel', () => {
       expect(confirm.classes()).toContain('text-white')
     })
 
-    it('marks the required reason label with a coloured asterisk', async () => {
+    it('keeps the reason required with a plain label', async () => {
       const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
       await openDecisionMenus(wrapper)
 
       await wrapper.find('[data-testid="action-approve"]').trigger('click')
 
-      const marker = inBody().get('[data-testid="modal-note-required"]')
-      expect(marker.text()).toBe('*')
-      expect(marker.classes()).toContain('text-status-rejected')
+      const note = inBody().get('[data-testid="modal-note"]')
+      expect(note.attributes('required')).toBeDefined()
+      expect(note.element.closest('label')?.textContent?.trim()).toBe('Decision note')
     })
 
-    it('uses 0.45 opacity on the disabled confirm button', async () => {
+    it('uses the shared disabled opacity on the confirm button', async () => {
       const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
       await openDecisionMenus(wrapper)
 
       await wrapper.find('[data-testid="action-approve"]').trigger('click')
 
-      expect(inBody().get('[data-testid="modal-confirm"]').classes()).toContain('disabled:opacity-[0.45]')
+      expect(wrapper.get('[data-testid="modal-confirm"]').classes()).toContain('disabled:opacity-50')
     })
 
     it('makes the three decision buttons 42px high', () => {
@@ -616,7 +625,7 @@ describe('DecisionPanel', () => {
 
       for (const testId of ['action-approve', 'action-reject', 'action-send-back']) {
         const classes = wrapper.get(`[data-testid="${testId}"]`).classes()
-        expect(classes).toContain('h-[42px]')
+        expect(classes).toContain('h-10.5')
         expect(classes).not.toContain('h-10')
       }
     })
@@ -730,13 +739,13 @@ describe('DecisionPanel — Approve is hard-blocked by acceptObs, never by check
   const SANCTIONS_EVALUATION: Evaluation = evaluation(
     'RED',
     [
-      {
+      wire.checkResult({
         checkId: 'sanctions.clear',
         outcome: 'FAILED',
         submitObs: 'ADVISORY',
         acceptObs: 'BLOCKS_TECHNICAL',
         defaultMessage: 'The organisation appears on a sanctions list',
-      },
+      }),
     ],
     [
       {
@@ -798,20 +807,20 @@ describe('DecisionPanel — Approve is hard-blocked by acceptObs, never by check
     evaluation(
       outcome === 'SATISFIED' ? 'GREEN' : 'RED',
       [
-        {
+        wire.checkResult({
           checkId: 'identifier.alias-scheme',
           outcome,
           submitObs: 'BLOCKS',
           acceptObs: 'BLOCKS_TECHNICAL',
           defaultMessage: 'Valid registration number for the intake country',
-        },
-        {
+        }),
+        wire.checkResult({
           checkId: 'register.active',
           outcome: 'SATISFIED',
           submitObs: 'ADVISORY',
           acceptObs: 'ADVISORY',
           defaultMessage: 'Company is active in the business register',
-        },
+        }),
       ],
       [
         {
@@ -898,17 +907,16 @@ describe('DecisionPanel — Approve is hard-blocked by acceptObs, never by check
 
   it('leaves Approve clickable when the only failures are overridable acceptObs=BLOCKS or ADVISORY', async () => {
     const approveSpy = vi.spyOn(onboardingDataSource, 'approve')
-    const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
+    const wrapper = mountPanel(NL_EVALUATION_APPROVABLE, true, undefined, WAIVER_POOL)
 
     const approve = wrapper.find('[data-testid="action-approve"]')
     expect(approve.attributes('aria-disabled')).toBe('false')
     expect(wrapper.find('[data-testid="approve-blocked"]').exists()).toBe(false)
 
     await approve.trigger('click')
-    expect(inBody().find('[role="dialog"]').exists()).toBe(true)
-    await inBody().find('[data-testid="modal-note"]').setValue('Overriding the unverified KvK number knowingly.')
-    await waiveAll()
-    await inBody().find('[data-testid="modal-confirm"]').trigger('click')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+    await wrapper.find('[data-testid="modal-note"]').setValue('Overriding the unverified KvK number knowingly.')
+    await wrapper.find('[data-testid="modal-confirm"]').trigger('click')
 
     // "Knowingly" is now the literal shape of the call: the waived check is
     // named in the body rather than left for the service to refuse.
@@ -943,8 +951,8 @@ describe('DecisionPanel — Approve is hard-blocked by acceptObs, never by check
   // one makes the request unfixable — Decline is the only way out.
   it('does not offer Send back when any identifier is rejected, and says why', () => {
     const wrapper = mountPanel(BE_EVALUATION, true, [
-      { id: IDENTIFIER_ID, validationStatus: 'Verified' },
-      { id: '44444444-4444-4444-4444-444444444444', validationStatus: 'Rejected' },
+      wire.identifier({ label: 'KvK 68750110', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, id: IDENTIFIER_ID, validationStatus: 'Verified' }),
+      wire.identifier({ label: 'KvK 68750110', identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '68750110' }, id: '44444444-4444-4444-4444-444444444444', validationStatus: 'Rejected' }),
     ])
 
     expect(wrapper.find('[data-testid="action-send-back"]').exists()).toBe(false)
@@ -964,13 +972,13 @@ describe('DecisionPanel — Approve is hard-blocked by acceptObs, never by check
   it('names a hard-blocking check by its id when the payload states no message for it', () => {
     // A check can reach the GUI before the register has any prose for it, and
     // the banner must still name it rather than trail off after the colon.
-    const nameless: CheckResult = {
+    const nameless: CheckResult = wire.checkResult({
       checkId: 'future.unmapped-check',
       outcome: 'FAILED',
       submitObs: 'ADVISORY',
       acceptObs: 'BLOCKS_TECHNICAL',
       defaultMessage: '',
-    }
+    })
     const wrapper = mountPanel(
       evaluation('RED', [nameless], [
         { id: 'valid-registered-company', defaultLabel: 'Valid, registered company', suggestedRollup: 'RED', checkIds: ['future.unmapped-check'] },
@@ -986,19 +994,21 @@ describe('DecisionPanel — Approve is hard-blocked by acceptObs, never by check
   })
 
   it('joins a named and a nameless hard check without a dangling separator', () => {
-    const named: CheckResult = {
+    const named: CheckResult = wire.checkResult({
       checkId: 'sanctions.clear',
       outcome: 'FAILED',
       submitObs: 'ADVISORY',
       acceptObs: 'BLOCKS_TECHNICAL',
       defaultMessage: 'The organisation appears on a sanctions list',
-    }
-    const nameless: CheckResult = {
+    })
+    const nameless: CheckResult = wire.checkResult({
       checkId: 'future.unmapped-check',
       outcome: 'FAILED',
       submitObs: 'ADVISORY',
       acceptObs: 'BLOCKS_TECHNICAL',
-    }
+      // The contract always sends a message; a check from a newer service may still send a blank one.
+      defaultMessage: '',
+    })
     const wrapper = mountPanel(
       evaluation('RED', [named, nameless], [
         { id: 'valid-registered-company', defaultLabel: 'Valid, registered company', suggestedRollup: 'RED', checkIds: ['sanctions.clear', 'future.unmapped-check'] },
@@ -1053,20 +1063,20 @@ describe('DecisionPanel — company registration decision and scheme checks', ()
     const schemeEvaluation = evaluation(
       'WAITING',
       [
-        {
+        wire.checkResult({
           checkId: 'identifier.kvk.verified',
           outcome: 'SATISFIED',
           submitObs: 'ADVISORY',
           acceptObs: 'BLOCKS',
           defaultMessage: 'KvK number is verified',
-        },
-        {
+        }),
+        wire.checkResult({
           checkId: 'identifier.vat-valid',
           outcome: 'PENDING',
           submitObs: 'ADVISORY',
           acceptObs: 'ADVISORY',
           defaultMessage: 'VAT number is valid',
-        },
+        }),
       ],
       [
         {
@@ -1102,14 +1112,14 @@ describe('DecisionPanel — one reason, and the card names what it overrides', (
   const ALL_GREEN: Evaluation = evaluation(
     'GREEN',
     [
-      {
+      wire.checkResult({
         checkId: 'registry.identifier',
         outcome: 'SATISFIED',
         submitObs: 'ADVISORY',
         acceptObs: 'BLOCKS',
         overridableAtApproval: true,
         defaultMessage: 'Business registration number is present',
-      },
+      }),
     ],
     [
       {
@@ -1125,7 +1135,7 @@ describe('DecisionPanel — one reason, and the card names what it overrides', (
   it.each(['approve', 'reject'] as const)(
     'shows exactly one reason input on the %s card, and confirm stays disabled until it is non-blank',
     async (decision) => {
-      const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
+      const wrapper = mountPanel(NL_EVALUATION_APPROVABLE, true, undefined, WAIVER_POOL)
       await openDecisionMenus(wrapper)
 
       await wrapper.find(`[data-testid="action-${decision}"]`).trigger('click')
@@ -1137,20 +1147,18 @@ describe('DecisionPanel — one reason, and the card names what it overrides', (
       await inBody().find('[data-testid="modal-note"]').setValue('   ')
       expect(inBody().find('[data-testid="modal-confirm"]').attributes('disabled')).toBeDefined()
 
-      await inBody().find('[data-testid="modal-note"]').setValue('The register agrees.')
-      await waiveAll()
-      expect(inBody().find('[data-testid="modal-confirm"]').attributes('disabled')).toBeUndefined()
+      await wrapper.find('[data-testid="modal-note"]').setValue('The register agrees.')
+      expect(wrapper.find('[data-testid="modal-confirm"]').attributes('disabled')).toBeUndefined()
     },
   )
 
   it('carries the typed reason through to approve', async () => {
     const approveSpy = vi.spyOn(onboardingDataSource, 'approve')
-    const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
+    const wrapper = mountPanel(NL_EVALUATION_APPROVABLE, true, undefined, WAIVER_POOL)
 
     await wrapper.find('[data-testid="action-approve"]').trigger('click')
-    await inBody().find('[data-testid="modal-note"]').setValue('  Spoke to the KvK by phone.  ')
-    await waiveAll()
-    await inBody().find('[data-testid="modal-confirm"]').trigger('click')
+    await wrapper.find('[data-testid="modal-note"]').setValue('  Spoke to the KvK by phone.  ')
+    await wrapper.find('[data-testid="modal-confirm"]').trigger('click')
 
     // Trimmed once, and the same trimmed reason rides each waiver: there is one
     // judgement here, not one per check.
@@ -1174,9 +1182,9 @@ describe('DecisionPanel — one reason, and the card names what it overrides', (
   // says is now `evaluateReview`'s own rule, proven purely in
   // `reviewDecision.spec.ts` with no mounting at all. What is left here is the
   // wiring: that the panel actually renders `evaluateReview`'s overridden set
-  // into the override card, on both Approve and Reject, and shows none when
-  // there is nothing to show.
-  it.each(['approve', 'reject'] as const)(
+  // into the override card on Approve, and shows none when there is nothing
+  // to show.
+  it.each(['approve'] as const)(
     'renders the overridden decisions evaluateReview computes into the %s card',
     async (decision) => {
       const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
@@ -1185,10 +1193,10 @@ describe('DecisionPanel — one reason, and the card names what it overrides', (
 
       const overridden = inBody().findAll('[data-testid="modal-overridden-decision"]')
       expect(overridden).toHaveLength(2)
-      expect(overridden.some((card) => card.text().includes('Company registration is valid'))).toBe(true)
-      expect(overridden.some((card) => card.text().includes('Terms & conditions signed'))).toBe(true)
-      // Each card also carries its own negative evidence text, not just its label.
-      expect(inBody().find('[data-testid="modal-overridden"]').text()).toContain('Registration number is verified')
+      expect(overridden.map((card) => card.text())).toEqual([
+        'Step 1 approved by hand, not every check passed.',
+        'Step 3 approved by hand, not every check passed.',
+      ])
     },
   )
 
@@ -1199,6 +1207,15 @@ describe('DecisionPanel — one reason, and the card names what it overrides', (
 
     expect(inBody().find('[data-testid="modal-overridden"]').exists()).toBe(false)
     expect(inBody().findAll('[data-testid="modal-overridden-decision"]')).toHaveLength(0)
+  })
+
+  it('shows no override block on Decline — the steps already show what is not good', async () => {
+    const wrapper = mountPanel(NL_EVALUATION_APPROVABLE)
+
+    await wrapper.find('[data-testid="action-reject"]').trigger('click')
+
+    expect(wrapper.find('[data-testid="modal-overridden"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="modal-note"]')).toHaveLength(1)
   })
 
   it('leaves Send back alone — it decides nothing, so it overrides nothing', async () => {
@@ -1729,8 +1746,8 @@ describe('DecisionPanel — whole-card click target', () => {
     expect(done.text()).toBe('Close')
     expect(inBody().get('[data-testid="evidence-modal-close"]').attributes('aria-label')).toBe('Close')
 
-    const note = inBody().get('[data-testid="evidence-modal-logged"]')
-    expect(note.text()).toBe('Every review decision is logged.')
+    const note = wrapper.get('[data-testid="evidence-modal-logged"]')
+    expect(note.text()).toBe('Every decision is recorded in the audit trail.')
     expect(note.element.parentElement).toBe(done.element.parentElement)
   })
 
@@ -1801,7 +1818,7 @@ describe('DecisionPanel — whole-card click target', () => {
     expect(pill.classes().some((c) => /^border-status-\w+$/.test(c))).toBe(true)
     expect(pill.classes()).not.toContain('uppercase')
     expect(pill.classes()).not.toContain('font-mono')
-    expect(pill.classes()).toContain('text-[11.5px]')
+    expect(pill.classes()).toContain('text-hint')
     expect(pill.classes()).toContain('font-semibold')
   })
 
@@ -1890,15 +1907,15 @@ describe('DecisionPanel — the evidence modal', () => {
     setActivePinia(pinia)
   })
 
-  const CHECK_A: CheckResult = {
+  const CHECK_A: CheckResult = wire.checkResult({
     checkId: 'terms.signed',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Terms and conditions are signed',
     evidence: [attestationRead('evidence-a', 'terms.signature')],
-  }
-  const CHECK_B: CheckResult = {
+  })
+  const CHECK_B: CheckResult = wire.checkResult({
     checkId: 'terms.signatory-authorized',
     outcome: 'AWAITING_JUDGEMENT',
     submitObs: 'ADVISORY',
@@ -1906,7 +1923,7 @@ describe('DecisionPanel — the evidence modal', () => {
     defaultMessage: 'Signatory is authorised to represent the company',
     restatableByAdmin: true,
     evidence: [attestationRead('evidence-b', 'kvk.extract')],
-  }
+  })
   const TWO_CHECK_EVALUATION: Evaluation = evaluation('ATTENTION', [CHECK_A, CHECK_B], [
     {
       id: 'terms-and-conditions-accepted',
@@ -1916,8 +1933,8 @@ describe('DecisionPanel — the evidence modal', () => {
     },
   ])
   const EVIDENCE_POOL: Evidence[] = [
-    { id: 'evidence-a', type: 'terms.signature', validationStatus: 'Approved', details: { signedAt: '2026-01-01' } },
-    { id: 'evidence-b', type: 'kvk.extract', validationStatus: 'Pending', details: { extractNumber: 'KVK-1' } },
+    wire.evidence({ id: 'evidence-a', type: 'terms.signature', validationStatus: 'Approved', source: 'ByParticipant', createdAt: '2026-01-01T00:00:00Z', details: { signedAt: '2026-01-01' } }),
+    wire.evidence({ id: 'evidence-b', type: 'kvk.extract', validationStatus: 'Pending', source: 'Automatic', createdAt: '2026-01-01T00:00:00Z', details: { extractNumber: 'KVK-1' } }),
   ]
 
   async function openEvidenceModal(wrapper: ReturnType<typeof mountPanel>, decisionId: string) {
@@ -1949,7 +1966,7 @@ describe('DecisionPanel — the evidence modal', () => {
     const MANDATE_EVALUATION: Evaluation = evaluation('ATTENTION', [MANDATE_CHECK], [
       { id: 'terms-and-conditions-accepted', defaultLabel: 'Terms & conditions signed', suggestedRollup: 'ATTENTION', checkIds: [MANDATE_CHECK.checkId!] },
     ])
-    const MANDATE_POOL: Evidence[] = [{ id: 'evidence-m', type: 'Mandate', validationStatus: 'Pending' }]
+    const MANDATE_POOL: Evidence[] = [wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'evidence-m', type: 'Mandate', validationStatus: 'Pending' })]
 
     function mountWith(representative: { name?: string; role?: string } | undefined, pool: Evidence[]) {
       const wrapper = mount(DecisionPanel, {
@@ -1992,7 +2009,7 @@ describe('DecisionPanel — the evidence modal', () => {
     })
 
     it('does not show it on evidence that is not a mandate', async () => {
-      const wrapper = mountWith({ name: 'Jan de Vries' }, [{ id: 'evidence-m', type: 'RegisterExtract', validationStatus: 'Pending' }])
+      const wrapper = mountWith({ name: 'Jan de Vries' }, [wire.evidence({ source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: 'evidence-m', type: 'RegisterExtract', validationStatus: 'Pending' })])
       await openEvidenceModal(wrapper, 'terms-and-conditions-accepted')
       expect(inBody().find('[data-testid="modal-check-named-representative"]').exists()).toBe(false)
     })
@@ -2010,13 +2027,13 @@ describe('DecisionPanel — the evidence modal', () => {
     expect(inBody().find('[data-testid="evidence-modal"]').exists()).toBe(false)
   })
 
-  it('renders the 620px / 88vh envelope (2026-08-31 design drop)', async () => {
+  it('renders the evidence list at the dialog width, capped at 88vh', async () => {
     const wrapper = mountPanel(TWO_CHECK_EVALUATION, true, undefined, EVIDENCE_POOL)
     await openEvidenceModal(wrapper, 'terms-and-conditions-accepted')
 
-    const modal = inBody().get('[data-testid="evidence-modal"]')
-    expect(modal.classes()).toContain('max-w-[620px]')
-    expect(modal.classes()).toContain('max-h-[88vh]')
+    const modal = wrapper.get('[data-testid="evidence-modal"]')
+    expect(modal.classes()).toContain('max-w-modal')
+    expect(modal.classes()).toContain('max-h-(--check-evidence-modal-max-h)')
   })
 
   // dismissable-mask (index.mjs onMaskMouseDown/onMaskMouseUp): PrimeVue judges
@@ -2082,12 +2099,14 @@ describe('DecisionPanel — the evidence modal', () => {
     ['FormerUser', null, 'former user (usr-12345)'],
     ['Unavailable', null, 'name currently unavailable (usr-12345)'],
   ] as const)('names the signer of the terms as %s', async (resolution, name, expected) => {
-    const termsEvidence: Evidence = {
+    const termsEvidence: Evidence = wire.evidence({
+      source: 'ByParticipant',
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'terms-evidence',
       type: 'TermsAndConditionsSignature',
       validationStatus: 'Approved',
       details: { version: '1.0.0', signerUserId: 'usr-12345', signedBy: { id: 'usr-12345', name, resolution } },
-    }
+    })
     const checkWithTerms: CheckResult = {
       ...CHECK_A,
       evidence: [attestationRead('terms-evidence', 'TermsAndConditionsSignature')],
@@ -2111,13 +2130,15 @@ describe('DecisionPanel — the evidence modal', () => {
   })
 
   it('lists no judge row at all when the judge cannot be named', async () => {
-    const termsEvidence: Evidence = {
+    const termsEvidence: Evidence = wire.evidence({
+      source: 'ByParticipant',
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'terms-evidence',
       type: 'TermsAndConditionsSignature',
       validationStatus: 'Approved',
       // An older or mocked payload: an actor with no name and no reason why.
       details: { version: '1.0.0', signedBy: { id: 'usr-12345', name: null, resolution: 'Known' } },
-    }
+    })
     const checkWithTerms: CheckResult = {
       ...CHECK_A,
       evidence: [attestationRead('terms-evidence', 'TermsAndConditionsSignature')],
@@ -2138,7 +2159,9 @@ describe('DecisionPanel — the evidence modal', () => {
   })
 
   it('renders translated field labels for evidence details', async () => {
-    const termsEvidence: Evidence = {
+    const termsEvidence: Evidence = wire.evidence({
+      source: 'ByParticipant',
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'terms-evidence',
       type: 'TermsAndConditionsSignature',
       validationStatus: 'Approved',
@@ -2149,7 +2172,7 @@ describe('DecisionPanel — the evidence modal', () => {
         documentId: 'doc-67890',
         fileName: 'terms.pdf',
       },
-    }
+    })
     const checkWithTerms: CheckResult = {
       ...CHECK_A,
       evidence: [attestationRead('terms-evidence', 'TermsAndConditionsSignature')],
@@ -2180,7 +2203,9 @@ describe('DecisionPanel — the evidence modal', () => {
 
   it('renders Dutch labels for the register extract fields of the check evidence modal', async () => {
     i18n.global.locale.value = 'nl-NL'
-    const extract: Evidence = {
+    const extract: Evidence = wire.evidence({
+      source: 'Automatic',
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'extract-evidence',
       type: 'RegisterExtract',
       validationStatus: 'Approved',
@@ -2192,7 +2217,7 @@ describe('DecisionPanel — the evidence modal', () => {
         registrationStartDate: '2020-01-01',
         registrationEndDate: '2030-01-01',
       },
-    }
+    })
     const check: CheckResult = { ...CHECK_A, evidence: [attestationRead('extract-evidence', 'RegisterExtract')] }
     const wrapper = mountPanel(
       evaluation('ATTENTION', [check], [
@@ -2212,14 +2237,16 @@ describe('DecisionPanel — the evidence modal', () => {
   })
 
   it('shows the translated reason code above the fields, and field values verbatim', async () => {
-    const termsEvidence: Evidence = {
+    const termsEvidence: Evidence = wire.evidence({
+      source: 'ByParticipant',
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'terms-evidence',
       type: 'TermsAndConditionsSignature',
       validationStatus: 'Rejected',
       reason: 'Not found in the register',
       reasonCode: 'NotFoundInRegister',
       details: { signedBy: 'evidence.type.KvkCheck' },
-    }
+    })
     const checkWithTerms: CheckResult = {
       ...CHECK_A,
       evidence: [attestationRead('terms-evidence', 'TermsAndConditionsSignature')],
@@ -2242,13 +2269,13 @@ describe('DecisionPanel — the evidence modal', () => {
   })
 
   it('shows which register checked automatic evidence, and when', async () => {
-    const leiEvidence: Evidence = {
+    const leiEvidence: Evidence = wire.evidence({
       id: 'lei-evidence',
       type: 'LeiCheck',
       source: 'Automatic',
       validationStatus: 'Approved',
       createdAt: '2026-10-12T08:04:00Z',
-    }
+    })
     const checkWithLei: CheckResult = { ...CHECK_A, evidence: [attestationRead('lei-evidence', 'LeiCheck')] }
     const testEvaluation: Evaluation = evaluation('ATTENTION', [checkWithLei], [
       {
@@ -2268,7 +2295,7 @@ describe('DecisionPanel — the evidence modal', () => {
   })
 
   it('says a check that reads no evidence is computed live by ASR from its own records', async () => {
-    const computedCheck: CheckResult = { ...CHECK_A, evidence: undefined }
+    const computedCheck: CheckResult = { ...CHECK_A, evidence: null }
     const testEvaluation: Evaluation = evaluation('ATTENTION', [computedCheck], [
       {
         id: 'terms-and-conditions-accepted',
@@ -2302,14 +2329,14 @@ describe('DecisionPanel — the evidence modal', () => {
   })
 
   it('shows no meta line on an admin judgement, whose recorded line already names who and when', async () => {
-    const judgement: Evidence = {
+    const judgement: Evidence = wire.evidence({
       id: 'judgement-evidence',
       type: 'AdminJudgement',
       source: 'ByAdmin',
       validationStatus: 'Approved',
       createdAt: '2026-10-12T08:04:00Z',
       details: { rationale: 'Confirmed by phone.' },
-    }
+    })
     const judgedCheck: CheckResult = { ...CHECK_A, evidence: [attestationRead('judgement-evidence', 'AdminJudgement')] }
     const testEvaluation: Evaluation = evaluation('ATTENTION', [judgedCheck], [
       {
@@ -2327,13 +2354,15 @@ describe('DecisionPanel — the evidence modal', () => {
 
   it('omits the reason row when the evidence details already show that text', async () => {
     const rationale = 'Confirmed by phone with the chamber.'
-    const judgement: Evidence = {
+    const judgement: Evidence = wire.evidence({
+      source: 'ByAdmin',
+      createdAt: '2026-07-01T09:00:00Z',
       id: 'judgement-evidence',
       type: 'AdminJudgement',
       validationStatus: 'Approved',
       reason: rationale,
       details: { rationale },
-    }
+    })
     const judgedCheck: CheckResult = {
       ...CHECK_A,
       evidence: [attestationRead('judgement-evidence', 'AdminJudgement')],
@@ -2460,19 +2489,19 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
     vi.restoreAllMocks()
   })
 
-  const CHECK_A: CheckResult = {
+  const CHECK_A: CheckResult = wire.checkResult({
     checkId: 'terms.signed',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Terms and conditions are signed',
     evidence: [attestationRead('evidence-a', 'terms.signature')],
-  }
+  })
   /// REQUEST_ID's own seeded evidence (fixtures.ts), Pending — so the real mock
   /// transitions it rather than rejecting on an id it does not carry.
   const SEEDED_EVIDENCE_ID = 'eeee1111-0000-0000-0000-000000000001'
 
-  const CHECK_B: CheckResult = {
+  const CHECK_B: CheckResult = wire.checkResult({
     checkId: 'terms.signatory-authorized',
     outcome: 'AWAITING_JUDGEMENT',
     submitObs: 'ADVISORY',
@@ -2480,7 +2509,7 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
     defaultMessage: 'Signatory is authorised to represent the company',
     restatableByAdmin: true,
     evidence: [attestationRead(SEEDED_EVIDENCE_ID, 'RegisterExtract')],
-  }
+  })
   const TWO_CHECK_EVALUATION: Evaluation = evaluation('ATTENTION', [CHECK_A, CHECK_B], [
     {
       id: 'terms-and-conditions-accepted',
@@ -2490,12 +2519,12 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
     },
   ])
   const PENDING_EVIDENCE_POOL: Evidence[] = [
-    { id: 'evidence-a', type: 'terms.signature', validationStatus: 'Approved', details: { signedAt: '2026-01-01' } },
-    { id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending', details: { extractNumber: 'KVK-1' } },
+    wire.evidence({ id: 'evidence-a', type: 'terms.signature', validationStatus: 'Approved', source: 'ByParticipant', createdAt: '2026-01-01T00:00:00Z', details: { signedAt: '2026-01-01' } }),
+    wire.evidence({ source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending', details: { extractNumber: 'KVK-1' } }),
   ]
   const APPROVED_EVIDENCE_POOL: Evidence[] = [
     PENDING_EVIDENCE_POOL[0]!,
-    { id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Approved', details: { extractNumber: 'KVK-1' } },
+    wire.evidence({ source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Approved', details: { extractNumber: 'KVK-1' } }),
   ]
 
   async function openEvidenceModal(wrapper: ReturnType<typeof mountPanel>, decisionId: string) {
@@ -2576,7 +2605,7 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
 
   describe('the T&C signature verdict', () => {
     const TERMS_SIGNATURE = 'eeee1111-0000-0000-0000-000000000002'
-    const SIGNATURE_ACCEPTED: CheckResult = {
+    const SIGNATURE_ACCEPTED: CheckResult = wire.checkResult({
       checkId: 'terms.signature-accepted',
       outcome: 'AWAITING_JUDGEMENT',
       submitObs: 'ADVISORY',
@@ -2584,7 +2613,7 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
       defaultMessage: 'Terms and conditions signature is accepted',
       restatableByAdmin: true,
       evidence: [attestationRead(TERMS_SIGNATURE, 'TermsAndConditionsSignature')],
-    }
+    })
     const SIGNATURE_EVALUATION: Evaluation = evaluation('ATTENTION', [SIGNATURE_ACCEPTED], [
       {
         id: 'terms-accepted',
@@ -2594,7 +2623,7 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
       },
     ])
     const PENDING_SIGNATURE_POOL: Evidence[] = [
-      { id: TERMS_SIGNATURE, type: 'TermsAndConditionsSignature', validationStatus: 'Pending', source: 'ByParticipant' },
+      wire.evidence({ createdAt: '2026-07-01T09:00:00Z', id: TERMS_SIGNATURE, type: 'TermsAndConditionsSignature', validationStatus: 'Pending', source: 'ByParticipant' }),
     ]
 
     it('an Approve click sends the signature to approveEvidence(requestId, evidenceId)', async () => {
@@ -2638,7 +2667,7 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
     const evaluationSeeded = evaluation('ATTENTION', [check], [
       { id: 'terms-and-conditions-accepted', defaultLabel: 'Terms & conditions signed', suggestedRollup: 'ATTENTION', checkIds: [check.checkId!] },
     ])
-    const pool: Evidence[] = [{ id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending' }]
+    const pool: Evidence[] = [wire.evidence({ source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending' })]
     const rejectSpy = vi.spyOn(onboardingDataSource, 'rejectEvidence')
     const addNoteSpy = vi.spyOn(onboardingDataSource, 'addNote')
     const wrapper = mountPanel(evaluationSeeded, true, undefined, pool)
@@ -2677,7 +2706,7 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
       { id: 'terms-and-conditions-accepted', defaultLabel: 'Terms & conditions signed', suggestedRollup: 'ATTENTION', checkIds: [check.checkId!] },
     ])
     const pool: Evidence[] = [
-      { id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending' },
+      wire.evidence({ source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending' }),
     ]
     const wrapper = mountPanel(evaluationSeeded, true, undefined, pool)
     await openEvidenceModal(wrapper, 'terms-and-conditions-accepted')
@@ -2722,7 +2751,7 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
     const evaluationSeeded = evaluation('ATTENTION', [check], [
       { id: 'terms-and-conditions-accepted', defaultLabel: 'Terms & conditions signed', suggestedRollup: 'ATTENTION', checkIds: [check.checkId!] },
     ])
-    const pool: Evidence[] = [{ id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending' }]
+    const pool: Evidence[] = [wire.evidence({ source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending' })]
     const wrapper = mountPanel(evaluationSeeded, true, undefined, pool)
     await openEvidenceModal(wrapper, 'terms-and-conditions-accepted')
 
@@ -2796,8 +2825,8 @@ describe('DecisionPanel — recording an evidence verdict from the modal', () =>
       { id: 'terms-and-conditions-accepted', defaultLabel: 'Terms & conditions signed', suggestedRollup: 'ATTENTION', checkIds: [twoEvidenceCheck.checkId!] },
     ])
     const pool: Evidence[] = [
-      { id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending' },
-      { id: 'eeee1111-0000-0000-0000-000000000002', type: 'Mandate', validationStatus: 'Pending' },
+      wire.evidence({ source: 'Automatic', createdAt: '2026-07-01T09:00:00Z', id: SEEDED_EVIDENCE_ID, type: 'RegisterExtract', validationStatus: 'Pending' }),
+      wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'eeee1111-0000-0000-0000-000000000002', type: 'Mandate', validationStatus: 'Pending' }),
     ]
     const wrapper = mountPanel(evaluationTwo, true, undefined, pool)
     await openEvidenceModal(wrapper, 'terms-and-conditions-accepted')
@@ -2848,8 +2877,15 @@ describe('DecisionPanel — the evidence modal offers exactly the verdicts the D
 
   // The modal leaves `expire` to the Documents tab, so it offers the helper's verdicts minus that one.
   it.each(CASES)('$type, $validationStatus, superseded at $supersededAt', async ({ validationStatus, type, supersededAt }) => {
-    const evidence: Evidence = { id: EVIDENCE_ID, type, validationStatus, supersededAt }
-    const check: CheckResult = {
+    const evidence: Evidence = wire.evidence({
+      id: EVIDENCE_ID,
+      type,
+      validationStatus,
+      source: type === 'RegisterExtract' ? 'Automatic' : 'ByParticipant',
+      createdAt: '2026-01-01T00:00:00Z',
+      supersededAt: supersededAt ?? null,
+    })
+    const check: CheckResult = wire.checkResult({
       checkId: 'terms.signatory-authorized',
       outcome: 'AWAITING_JUDGEMENT',
       submitObs: 'ADVISORY',
@@ -2857,7 +2893,7 @@ describe('DecisionPanel — the evidence modal offers exactly the verdicts the D
       defaultMessage: 'Signatory is authorised to represent the company',
       restatableByAdmin: true,
       evidence: [attestationRead(EVIDENCE_ID, type)],
-    }
+    })
     const wrapper = mountPanel(
       evaluation('ATTENTION', [check], [
         { id: 'terms-accepted', defaultLabel: 'Terms accepted', suggestedRollup: 'ATTENTION', checkIds: [check.checkId!] },
@@ -2886,21 +2922,21 @@ describe('DecisionPanel — the evidence modal\'s judgement action', () => {
     vi.restoreAllMocks()
   })
 
-  const ADMIN_DECIDED_CHECK: CheckResult = {
+  const ADMIN_DECIDED_CHECK: CheckResult = wire.checkResult({
     checkId: 'terms.signatory-authorized',
     outcome: 'AWAITING_JUDGEMENT',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Signatory is authorised to represent the company',
     evidence: [attestationRead('kvk-extract', 'kvk.extract')],
-  }
-  const REGISTER_COMPUTED_CHECK: CheckResult = {
+  })
+  const REGISTER_COMPUTED_CHECK: CheckResult = wire.checkResult({
     checkId: 'register.active',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Company is active in the business register',
-  }
+  })
   const JUDGEMENT_EVALUATION: Evaluation = evaluation('ATTENTION', [ADMIN_DECIDED_CHECK, REGISTER_COMPUTED_CHECK], [
     {
       id: 'terms-and-conditions-accepted',
@@ -2910,7 +2946,7 @@ describe('DecisionPanel — the evidence modal\'s judgement action', () => {
     },
   ])
   const EVIDENCE_POOL: Evidence[] = [
-    { id: 'kvk-extract', type: 'kvk.extract', validationStatus: 'Pending', details: { extractNumber: 'KVK-9' } },
+    wire.evidence({ id: 'kvk-extract', type: 'kvk.extract', validationStatus: 'Pending', source: 'Automatic', createdAt: '2026-01-01T00:00:00Z', details: { extractNumber: 'KVK-9' } }),
   ]
   const JUDGE_SUB = '3f1b7c22-0000-4000-8000-00000000abcd'
 
@@ -3010,6 +3046,7 @@ describe('DecisionPanel — the evidence modal\'s judgement action', () => {
       rationale: 'Checked by phone.',
       judgedBy: JUDGE_SUB,
       judgedAt: '2026-09-01T10:00:00Z',
+      examinedEvidenceId: null,
     })
     const wrapper = mountPanel(JUDGEMENT_EVALUATION, true, undefined, EVIDENCE_POOL)
     await openEvidenceModal(wrapper, 'terms-and-conditions-accepted')
@@ -3086,7 +3123,9 @@ describe('DecisionPanel — the evidence modal\'s judgement action', () => {
       },
     ])
     const pool: Evidence[] = [
-      {
+      wire.evidence({
+        source: 'ByAdmin',
+        createdAt: '2026-07-01T09:00:00Z',
         id: 'judgement-1',
         type: 'AdminJudgement',
         validationStatus: 'Approved',
@@ -3095,7 +3134,7 @@ describe('DecisionPanel — the evidence modal\'s judgement action', () => {
           judgedAt: '2026-09-01T10:00:00Z',
           rationale: 'Confirmed the mandate by phone.',
         },
-      },
+      }),
     ]
     const wrapper = mountPanel(judgedEvaluation, true, undefined, pool)
     await openEvidenceModal(wrapper, 'terms-and-conditions-accepted')
@@ -3126,7 +3165,9 @@ describe('DecisionPanel — the evidence modal\'s judgement action', () => {
       },
     ])
     const pool: Evidence[] = [
-      {
+      wire.evidence({
+        source: 'ByAdmin',
+        createdAt: '2026-07-01T09:00:00Z',
         id: 'judgement-1',
         type: 'AdminJudgement',
         validationStatus: 'Approved',
@@ -3135,7 +3176,7 @@ describe('DecisionPanel — the evidence modal\'s judgement action', () => {
           judgedAt: '2026-09-01T10:00:00Z',
           rationale: 'Confirmed the mandate by phone.',
         },
-      },
+      }),
     ]
     const wrapper = mountPanel(judgedEvaluation, true, undefined, pool)
     await openEvidenceModal(wrapper, 'terms-and-conditions-accepted')
@@ -3175,14 +3216,14 @@ describe('DecisionPanel — the evidence modal settles the signatory mandate pat
     vi.restoreAllMocks()
   })
 
-  const MANDATE_CHECK: CheckResult = {
+  const MANDATE_CHECK: CheckResult = wire.checkResult({
     checkId: 'terms.signatory-authorized.mandate',
     outcome: 'AWAITING_JUDGEMENT',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Signatory is authorised to represent the company through a mandate',
     evidence: [attestationRead('mandate-1', 'Mandate')],
-  }
+  })
   const MANDATE_EVALUATION: Evaluation = evaluation('ATTENTION', [MANDATE_CHECK], [
     {
       id: 'terms-and-conditions-accepted',
@@ -3192,7 +3233,7 @@ describe('DecisionPanel — the evidence modal settles the signatory mandate pat
     },
   ])
   const MANDATE_POOL: Evidence[] = [
-    { id: 'mandate-1', type: 'Mandate', validationStatus: 'Pending', details: { fileName: 'mandate.pdf' } },
+    wire.evidence({ source: 'ByParticipant', createdAt: '2026-07-01T09:00:00Z', id: 'mandate-1', type: 'Mandate', validationStatus: 'Pending', details: { fileName: 'mandate.pdf' } }),
   ]
 
   it('offers the judgement form on the mandate row, approve disabled until a rationale is entered', async () => {
@@ -3241,14 +3282,14 @@ describe('DecisionPanel — the evidence modal settles the signatory mandate pat
   function signingEvaluation(mandateOutcome: CheckResult['outcome'], parentOutcome: CheckResult['outcome']) {
     const checks: CheckResult[] = [
       { ...MANDATE_CHECK, outcome: mandateOutcome },
-      {
+      wire.checkResult({
         checkId: 'terms.signatory-authorized',
         outcome: parentOutcome,
         submitObs: 'ADVISORY',
         acceptObs: 'BLOCKS',
         overridableAtApproval: true,
         defaultMessage: 'Signatory is authorised to represent the company',
-      },
+      }),
     ]
     return evaluation('ATTENTION', checks, [
       {
@@ -3290,20 +3331,20 @@ describe('DecisionPanel — the evidence modal shows the identifier value a chec
     setActivePinia(pinia)
   })
 
-  const KBO_CHECK: CheckResult = {
+  const KBO_CHECK: CheckResult = wire.checkResult({
     checkId: 'identifier.kbo.verified',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'KBO/BCE number is verified',
-  }
-  const EUID_CHECK: CheckResult = {
+  })
+  const EUID_CHECK: CheckResult = wire.checkResult({
     checkId: 'identifier.euid.verified',
     outcome: 'AWAITING_JUDGEMENT',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'EUID is verified',
-  }
+  })
   const IDENTIFIER_EVALUATION: Evaluation = evaluation('ATTENTION', [KBO_CHECK, EUID_CHECK], [
     {
       id: 'valid-registered-company',
@@ -3312,18 +3353,24 @@ describe('DecisionPanel — the evidence modal shows the identifier value a chec
       checkIds: ['identifier.kbo.verified', 'identifier.euid.verified'],
     },
   ])
-  const KBO_IDENTIFIER: Identifier = {
+  const KBO_IDENTIFIER: Identifier = wire.identifier({
+    validationStatus: 'Pending',
+    label: 'KBO 0314595873',
     id: 'identifier-kbo',
     identifierUri: { scheme: { value: 'urn:iso6523:0208' }, value: '0314595873' },
-  }
-  const EUID_IDENTIFIER: Identifier = {
+  })
+  const EUID_IDENTIFIER: Identifier = wire.identifier({
+    validationStatus: 'Pending',
+    label: 'FRPARIS123456789',
     id: 'identifier-euid',
     identifierUri: { scheme: { value: 'urn:bdi:legal-id:euid' }, value: 'FRPARIS123456789' },
-  }
-  const UNMATCHED_IDENTIFIER: Identifier = {
+  })
+  const UNMATCHED_IDENTIFIER: Identifier = wire.identifier({
+    validationStatus: 'Pending',
+    label: 'UNMATCHED-VALUE',
     id: 'identifier-unmatched',
     identifierUri: { scheme: { value: 'urn:bdi:legal-id:unknown-scheme' }, value: 'UNMATCHED-VALUE' },
-  }
+  })
   /**
    * RSIN's scheme IS in the modal's own `CHECK_SUFFIX_BY_SCHEME` map, but no
    * `identifier.rsin.verified` check exists anywhere in asr-service (it is KvK-derived, not its
@@ -3332,10 +3379,12 @@ describe('DecisionPanel — the evidence modal shows the identifier value a chec
    * decision actually renders would drop this identifier's value on the floor instead of
    * routing it to the unmatched block.
    */
-  const RSIN_IDENTIFIER: Identifier = {
+  const RSIN_IDENTIFIER: Identifier = wire.identifier({
+    validationStatus: 'Pending',
+    label: '001234567',
     id: 'identifier-rsin',
     identifierUri: { scheme: { value: 'urn:bdi:legal-id:rsin' }, value: '001234567' },
-  }
+  })
 
   async function openEvidenceModal(wrapper: ReturnType<typeof mountPanel>, decisionId: string) {
     await wrapper.get(`[data-testid="decision-view-evidence-${decisionId}"]`).trigger('click')
@@ -3355,17 +3404,19 @@ describe('DecisionPanel — the evidence modal shows the identifier value a chec
   })
 
   it('shows a LEI under urn:iso6523:0199 on the identifier.lei.verified check row', async () => {
-    const leiCheck: CheckResult = {
+    const leiCheck = wire.checkResult({
       checkId: 'identifier.lei.verified',
       outcome: 'SATISFIED',
       submitObs: 'ADVISORY',
       acceptObs: 'ADVISORY',
       defaultMessage: 'LEI is verified',
-    }
-    const leiIdentifier: Identifier = {
+    })
+    const leiIdentifier = wire.identifier({
+      label: '529900T8BM49AURSDO55',
+      validationStatus: 'Verified',
       id: 'identifier-lei',
       identifierUri: { scheme: { value: 'urn:iso6523:0199' }, value: '529900T8BM49AURSDO55' },
-    }
+    })
     const wrapper = mountPanel(
       evaluation('ATTENTION', [leiCheck], [
         {
@@ -3412,13 +3463,13 @@ describe('DecisionPanel — the evidence modal shows the identifier value a chec
 
   // COMP-1208: two identifiers sharing one scheme resolve to the SAME check id
   // (identifier.kvk.verified) — the collision `Record<checkId, Identifier>` used to overwrite.
-  const KVK_CHECK: CheckResult = {
+  const KVK_CHECK: CheckResult = wire.checkResult({
     checkId: 'identifier.kvk.verified',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'KvK number is verified',
-  }
+  })
   const KVK_EVALUATION: Evaluation = evaluation('GREEN', [KVK_CHECK], [
     {
       id: 'valid-registered-company',
@@ -3427,14 +3478,18 @@ describe('DecisionPanel — the evidence modal shows the identifier value a chec
       checkIds: ['identifier.kvk.verified'],
     },
   ])
-  const KVK_IDENTIFIER_ONE: Identifier = {
+  const KVK_IDENTIFIER_ONE: Identifier = wire.identifier({
+    validationStatus: 'Pending',
+    label: 'KvK 12345678',
     id: 'identifier-kvk-one',
     identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '12345678' },
-  }
-  const KVK_IDENTIFIER_TWO: Identifier = {
+  })
+  const KVK_IDENTIFIER_TWO: Identifier = wire.identifier({
+    validationStatus: 'Pending',
+    label: 'KvK 87654321',
     id: 'identifier-kvk-two',
     identifierUri: { scheme: { value: 'urn:iso6523:0106' }, value: '87654321' },
-  }
+  })
 
   it('shows every identifier a scheme matches, not just the last one, when two share one check row', async () => {
     const wrapper = mountPanel(KVK_EVALUATION, true, [KVK_IDENTIFIER_ONE, KVK_IDENTIFIER_TWO])
@@ -3470,13 +3525,13 @@ describe('DecisionPanel — the evidence modal shows the identifier value a chec
 
 describe('DecisionPanel — the approve-blocked banner never names a check the panel hides', () => {
   it('renders a submit-enforced BLOCKS-tier approval blocker inside its decision card, labelled as the applicant\'s own act', () => {
-    const dualRegistered: CheckResult = {
+    const dualRegistered: CheckResult = wire.checkResult({
       checkId: 'terms.signed',
       outcome: 'MISSING',
       submitObs: 'BLOCKS',
       acceptObs: 'BLOCKS',
       defaultMessage: 'Terms and conditions are signed',
-    }
+    })
     const withDualRegisteredBlocker = evaluation('RED', [dualRegistered], [
       {
         id: 'terms-and-conditions-accepted',
@@ -3507,14 +3562,14 @@ describe('DecisionPanel — a pending check names the enrichment step it waits f
   })
 
   function pendingRegisterCheck(awaitingStep: string | undefined): Evaluation {
-    const check: CheckResult = {
+    const check: CheckResult = wire.checkResult({
       checkId: 'register.active',
       outcome: 'PENDING',
       submitObs: 'ADVISORY',
       acceptObs: 'ADVISORY',
       defaultMessage: 'Company is active in the business register',
       awaitingStep,
-    }
+    })
     return evaluation('ATTENTION', [check], [
       {
         id: 'valid-registered-company',
@@ -3566,16 +3621,18 @@ describe('DecisionPanel — a failed check says why its evidence failed', () => 
   // What a register 404 leaves behind: a rejected register extract carrying the
   // NotFoundInRegister code beside its English readable reason, read by a FAILED
   // register.entry-present.
-  const notFoundExtract: Evidence = {
+  const notFoundExtract: Evidence = wire.evidence({
+    source: 'Automatic',
+    createdAt: '2026-07-01T09:00:00Z',
     id: 'ev-register-extract',
     type: 'RegisterExtract',
     validationStatus: 'Rejected',
     reason: 'Not found in the register',
     reasonCode: 'NotFoundInRegister',
-  }
+  })
 
   function entryPresentCheck(outcome: CheckResult['outcome']): Evaluation {
-    const check: CheckResult = {
+    const check: CheckResult = wire.checkResult({
       checkId: 'register.entry-present',
       outcome,
       submitObs: 'ADVISORY',
@@ -3590,7 +3647,7 @@ describe('DecisionPanel — a failed check says why its evidence failed', () => 
           support: 'Unsupported',
         },
       ],
-    }
+    })
     return evaluation('ATTENTION', [check], [
       {
         id: 'valid-registered-company',
@@ -3650,7 +3707,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
   it('renders the outcome of an Approved request with its actor, date and note, and no To review pill', () => {
     const wrapper = mountForStatus('Approved', {
       lastDecisionNote: 'All documents check out.',
-      activities: [{ kind: 'approved', actorName: 'Annelies Admin', occurredAt: OCCURRED_AT }],
+      activities: [wire.onboardingActivity({ kind: 'approved', actorName: 'Annelies Admin', occurredAt: OCCURRED_AT })],
     })
 
     const outcome = wrapper.get('[data-testid="decision-outcome"]')
@@ -3665,8 +3722,8 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
   it('reads the latest matching event when the feed holds several', () => {
     const wrapper = mountForStatus('Declined', {
       activities: [
-        { kind: 'declined', actorName: 'First Admin', occurredAt: '2026-09-01T10:00:00Z' },
-        { kind: 'declined', actorName: 'Second Admin', occurredAt: '2026-09-10T10:00:00Z' },
+        wire.onboardingActivity({ kind: 'declined', actorName: 'First Admin', occurredAt: '2026-09-01T10:00:00Z' }),
+        wire.onboardingActivity({ kind: 'declined', actorName: 'Second Admin', occurredAt: '2026-09-10T10:00:00Z' }),
       ],
     })
 
@@ -3679,7 +3736,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
     ['Archived', 'archived', /Archived by Dana Admin on /],
   ] as const)('renders the %s outcome line', (status, kind, expected) => {
     const wrapper = mountForStatus(status, {
-      activities: [{ kind, actorName: 'Dana Admin', occurredAt: OCCURRED_AT }],
+      activities: [wire.onboardingActivity({ kind, actorName: 'Dana Admin', occurredAt: OCCURRED_AT })],
     })
 
     expect(wrapper.get('[data-testid="decision-outcome"]').text()).toMatch(expected)
@@ -3693,48 +3750,10 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
     expect(wrapper.find('[data-testid="decision-outcome-note"]').exists()).toBe(false)
   })
 
-  it('renders the WAITING FOR checklist for an In progress request and sends a reminder through the data source', async () => {
-    const remind = vi.spyOn(onboardingDataSource, 'sendReminder').mockResolvedValue(undefined)
-    const wrapper = mountForStatus('InProgress')
+  it('keeps the Review title and the review-guide link in the card of the outcome panel', () => {
+    const wrapper = mountForStatus('Approved')
 
-    const waiting = wrapper.get('[data-testid="decision-waiting"]')
-    expect(waiting.text()).toContain('Waiting for')
-    expect(waiting.findAll('[data-testid="decision-waiting-item"]').length).toBeGreaterThan(0)
-    expect(wrapper.text()).not.toContain('To review')
-    expect(wrapper.find('[data-testid="decision-row"]').exists()).toBe(false)
-
-    await wrapper.get('[data-testid="decision-send-reminder"]').trigger('click')
-    await flushPromises()
-
-    expect(remind).toHaveBeenCalledExactlyOnceWith(REQUEST_ID)
-    expect(wrapper.find('[data-testid="decision-reminder-sent"]').exists()).toBe(true)
-  })
-
-  it.each(['Created', 'SentBack'] as const)('offers the reminder on a %s request too', (status) => {
-    const wrapper = mountForStatus(status)
-
-    expect(wrapper.find('[data-testid="decision-waiting"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="decision-send-reminder"]').exists()).toBe(true)
-  })
-
-  it('surfaces a failed reminder as an error event', async () => {
-    vi.spyOn(onboardingDataSource, 'sendReminder').mockRejectedValue(new Error('boom'))
-    const wrapper = mountForStatus('InProgress')
-
-    await wrapper.get('[data-testid="decision-send-reminder"]').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.emitted('error')).toHaveLength(1)
-    expect(wrapper.find('[data-testid="decision-reminder-sent"]').exists()).toBe(false)
-  })
-
-  it.each([
-    ['outcome', 'Approved' as const],
-    ['waiting', 'InProgress' as const],
-  ])('keeps the Review title and the review-guide link in the card of the %s panel', (_mode, status) => {
-    const wrapper = mountForStatus(status)
-
-    const panel = wrapper.get(`[data-testid="${_mode === 'outcome' ? 'decision-outcome' : 'decision-waiting'}"]`)
+    const panel = wrapper.get('[data-testid="decision-outcome"]')
     const card = panel.element.closest('section')
     expect(card).not.toBeNull()
     expect(card!.querySelector('h3')?.textContent).toBe('Review')
@@ -3744,11 +3763,11 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
   it.each([
     ['Approved', 'approved', 'bg-status-approved-soft'],
     ['Declined', 'declined', 'bg-status-rejected-soft'],
-    ['Cancelled', 'cancelled', 'bg-status-sentback-soft'],
-    ['Archived', 'archived', 'bg-status-sentback-soft'],
+    ['Cancelled', 'cancelled', 'bg-surface-muted'],
+    ['Archived', 'archived', 'bg-surface-muted'],
   ] as const)('fills the %s outcome panel with %s', (status, kind, token) => {
     const wrapper = mountForStatus(status, {
-      activities: [{ kind, actorName: 'Dana Admin', occurredAt: OCCURRED_AT }],
+      activities: [wire.onboardingActivity({ kind, actorName: 'Dana Admin', occurredAt: OCCURRED_AT })],
     })
 
     const panel = wrapper.get('[data-testid="decision-outcome-status"]')
@@ -3770,7 +3789,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
     ] as const)('names the holder decline in the %s shape and not a withdrawal', (_shape, activities, tail) => {
       const wrapper = mountForStatus('Cancelled', {
         cancellationReason: 'HolderDeclined',
-        activities: [...activities],
+        activities: activities.map((activity) => wire.onboardingActivity(activity)),
       })
 
       const line = wrapper.get('[data-testid="decision-outcome-line"]').text()
@@ -3785,7 +3804,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
       ['on', [{ kind: 'cancelled', occurredAt: OCCURRED_AT }], /on .*2026/],
       ['plain', [], /applicant$/],
     ] as const)('names the withdrawal in the %s shape and not a holder decline', (_shape, activities, tail) => {
-      const wrapper = mountForStatus('Cancelled', { activities: [...activities] })
+      const wrapper = mountForStatus('Cancelled', { activities: activities.map((activity) => wire.onboardingActivity(activity)) })
 
       const line = wrapper.get('[data-testid="decision-outcome-line"]').text()
       expect(line).toMatch(WITHDRAWAL)
@@ -3799,7 +3818,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
     ['Unavailable', /^Approved by name currently unavailable \(user-7f3a\) on /],
   ] as const)('names an actor who did not resolve in the outcome line as %s', (resolution, expected) => {
     const wrapper = mountForStatus('Approved', {
-      activities: [{ kind: 'approved', actor: 'user-7f3a', actorResolution: resolution, occurredAt: OCCURRED_AT }],
+      activities: [wire.onboardingActivity({ kind: 'approved', actor: 'user-7f3a', actorResolution: resolution, occurredAt: OCCURRED_AT })],
     })
 
     expect(wrapper.get('[data-testid="decision-outcome-line"]').text()).toMatch(expected)
@@ -3807,7 +3826,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
 
   it('puts the time next to the date in the outcome line', () => {
     const wrapper = mountForStatus('Approved', {
-      activities: [{ kind: 'approved', actorName: 'Dana Admin', occurredAt: OCCURRED_AT }],
+      activities: [wire.onboardingActivity({ kind: 'approved', actorName: 'Dana Admin', occurredAt: OCCURRED_AT })],
     })
 
     expect(wrapper.get('[data-testid="decision-outcome-line"]').text()).toMatch(
@@ -3817,7 +3836,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
 
   it('falls back to "on {date}", never to the raw actor id, when the event has no actor name', () => {
     const wrapper = mountForStatus('Declined', {
-      activities: [{ kind: 'declined', actor: 'user-7f3a-raw-id', occurredAt: OCCURRED_AT }],
+      activities: [wire.onboardingActivity({ kind: 'declined', actor: 'user-7f3a-raw-id', occurredAt: OCCURRED_AT })],
     })
 
     const line = wrapper.get('[data-testid="decision-outcome-line"]').text()
@@ -3828,7 +3847,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
   it('sets the note under an Evaluation note eyebrow in a grey panel', () => {
     const wrapper = mountForStatus('Declined', {
       lastDecisionNote: 'Register extract too old.',
-      activities: [{ kind: 'declined', actorName: 'Dana Admin', occurredAt: OCCURRED_AT }],
+      activities: [wire.onboardingActivity({ kind: 'declined', actorName: 'Dana Admin', occurredAt: OCCURRED_AT })],
     })
 
     const eyebrow = wrapper.get('[data-testid="decision-outcome-note-label"]')
@@ -3862,8 +3881,8 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
   it('names the date and actor of the latest sent-back event in the Sent back lead', () => {
     const wrapper = mountForStatus('SentBack', {
       activities: [
-        { kind: 'sent-back', actorName: 'First Admin', occurredAt: '2026-09-01T10:00:00Z' },
-        { kind: 'sent-back', actorName: 'Dana Admin', occurredAt: OCCURRED_AT },
+        wire.onboardingActivity({ kind: 'sent-back', actorName: 'First Admin', occurredAt: '2026-09-01T10:00:00Z' }),
+        wire.onboardingActivity({ kind: 'sent-back', actorName: 'Dana Admin', occurredAt: OCCURRED_AT }),
       ],
     })
 
@@ -3877,7 +3896,7 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
 
   it('drops the actor from the Sent back lead when the event has no actor name', () => {
     const wrapper = mountForStatus('SentBack', {
-      activities: [{ kind: 'sent-back', actor: 'user-7f3a-raw-id', occurredAt: OCCURRED_AT }],
+      activities: [wire.onboardingActivity({ kind: 'sent-back', actor: 'user-7f3a-raw-id', occurredAt: OCCURRED_AT })],
     })
 
     const lead = wrapper.get('[data-testid="decision-waiting-lead"]').text()
@@ -3918,7 +3937,6 @@ describe('DecisionPanel on a request that is not awaiting review', () => {
     expect(wrapper.findAll('[data-testid="decision-row"]').length).toBe(3)
     expect(wrapper.findAll('[data-testid^="decision-menu-toggle-"]').length).toBe(3)
     expect(wrapper.find('[data-testid="decision-outcome"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="decision-waiting"]').exists()).toBe(false)
   })
 
   it('never renders a bare "(pending)" for a criterion with no checks', () => {
@@ -3950,50 +3968,82 @@ describe('DecisionPanel decision buttons', () => {
   })
 })
 
-describe('DecisionPanel — the waive list reads in the reader\'s language', () => {
+describe('DecisionPanel — the decision bar follows the steps', () => {
   beforeEach(() => {
     resetMockOnboardingData()
     pinia = createPinia()
     setActivePinia(pinia)
-    i18n.global.locale.value = 'nl-NL'
   })
 
-  afterEach(() => {
-    i18n.global.locale.value = 'en-GB'
-  })
+  const STEPS_EVALUATION: Evaluation = {
+    rollup: 'ATTENTION',
+    checks: [],
+    attributeRequirements: [
+      wire.attributeRequirement({ id: 'valid-registered-company', labelKey: 'onboarding.evaluation.decision.valid-registered-company', defaultLabel: 'Company', checks: [], validationStatus: 'Verified' }),
+    ],
+  }
 
-  const waivable = (checkId: string, defaultMessage: string, messageKey?: string): CheckResult => ({
-    checkId,
-    outcome: 'FAILED',
-    submitObs: 'ADVISORY',
-    acceptObs: 'BLOCKS',
-    overridableAtApproval: true,
-    messageKey,
-    defaultMessage,
-  })
+  function mountBar(canApprove: boolean, canSendBack: boolean, evaluationProp: Evaluation = STEPS_EVALUATION) {
+    const wrapper = mount(DecisionPanel, {
+      props: {
+        requestId: REQUEST_ID,
+        legalName: LEGAL_NAME,
+        evaluation: evaluationProp,
+        decidable: true,
+        evidencePool: WAIVER_POOL,
+        variant: 'actions',
+        canApprove,
+        canSendBack,
+      },
+      global: { plugins: [pinia, i18n, PrimeVue], stubs: { transition: false } },
+      attachTo: document.body,
+    })
+    mountedPanels.push(wrapper)
+    return wrapper
+  }
 
-  it('renders the Dutch catalog text for each waivable check, whatever messageKey the payload carries', async () => {
-    const checks = [
-      waivable('register.entry-present', 'Company entry is present in the business register'),
-      // A payload whose key names a namespace the catalog does not have still resolves by check id.
-      waivable('terms.signature-accepted', 'Terms and conditions signature is accepted', 'checks.terms.signature-accepted'),
-      waivable('terms.signatory-authorized', 'Signatory is authorised to represent the company'),
-    ]
-    const wrapper = mountPanel(
-      evaluation('ATTENTION', checks, [
-        {
-          id: 'valid-registered-company',
-          defaultLabel: 'Company registration is valid',
-          suggestedRollup: 'ATTENTION',
-          checkIds: checks.map((check) => check.checkId!),
-        },
-      ]),
+  const shown = (wrapper: ReturnType<typeof mountBar>) =>
+    ['action-approve', 'action-reject', 'action-send-back'].filter((id) =>
+      wrapper.find(`[data-testid="${id}"]`).exists(),
     )
+
+  it('offers Approve and Reject, and greys Send back out in its place, once every check is accepted', () => {
+    const wrapper = mountBar(true, false)
+    expect(shown(wrapper)).toEqual(['action-approve', 'action-reject', 'action-send-back'])
+    expect(wrapper.find('[data-testid="action-send-back"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('offers Reject and Send back, and no Approve, while a check is open or rejected', () => {
+    const wrapper = mountBar(false, true)
+    expect(shown(wrapper)).toEqual(['action-approve', 'action-reject', 'action-send-back'])
+    expect(wrapper.get('[data-testid="action-approve"]').attributes('aria-disabled')).toBe('true')
+  })
+
+  it('approves with the note alone: the dialog asks for no documents', async () => {
+    const approveSpy = vi.spyOn(onboardingDataSource, 'approve')
+    const wrapper = mountBar(true, false)
     await wrapper.get('[data-testid="action-approve"]').trigger('click')
 
-    const shown = inBody().get('[data-testid="modal-waivers"]').text()
-    expect(shown).toContain('Bedrijf staat ingeschreven in het handelsregister')
-    expect(shown).toContain('Ondertekening van de algemene voorwaarden is geaccepteerd')
-    expect(shown).toContain('Ondertekenaar is bevoegd om het bedrijf te vertegenwoordigen')
+    expect(wrapper.find('[data-testid="document-picker"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="modal-note"]').setValue('All checks accepted.')
+    expect(wrapper.get('[data-testid="modal-confirm"]').attributes('disabled')).toBeUndefined()
+    await wrapper.get('[data-testid="modal-confirm"]').trigger('click')
+    await flushPromises()
+    expect(approveSpy).toHaveBeenCalledWith(REQUEST_ID, 'All checks accepted.', [])
+  })
+
+  it('keeps Approve away, and says why, when the service still reports a check unmet', () => {
+    const unmet = wire.checkResult({
+      checkId: 'register.entry-present',
+      outcome: 'FAILED',
+      submitObs: 'ADVISORY',
+      acceptObs: 'BLOCKS',
+      overridableAtApproval: true,
+      defaultMessage: 'Company entry is present in the business register',
+    })
+    const wrapper = mountBar(true, false, { ...STEPS_EVALUATION, checks: [unmet] })
+
+    expect(wrapper.find('[data-testid="action-approve"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="decision-blocked"]').exists()).toBe(true)
   })
 })

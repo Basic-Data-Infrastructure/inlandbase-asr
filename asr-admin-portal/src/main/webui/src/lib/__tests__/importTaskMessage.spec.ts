@@ -67,6 +67,7 @@ describe('import task messages', () => {
       label: 't1.xlsx',
       total: 3,
       startedAt: '2026-10-26T10:00:00Z',
+      finishedAt: '2026-10-26T10:05:00Z',
       state,
       // A key from an asr-service newer than this portal's contract: outside the generated union by definition.
       outcome: { key: 'bulkImport.somethingNew' } as unknown as TaskOutcome,

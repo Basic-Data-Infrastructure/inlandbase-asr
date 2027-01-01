@@ -8,6 +8,7 @@ import {
   collectE2eTestIds,
   E2E_DIR,
   collectFrontendTestIds,
+  frontendTestIdsFromSources,
   enumeratedInterpolationOf,
   interpolationOf,
   isTemplateLive,
@@ -201,6 +202,79 @@ describe('data-testid matching rules', () => {
   })
 })
 
+describe('data-testid source parsing', () => {
+  const parse = (source: string) => frontendTestIdsFromSources(new Map([['/synthetic/Review.vue', source]]))
+
+  it('resolves only returned values of the rendered computed binding', () => {
+    const frontend = parse(`
+      <script setup lang="ts">
+      const unrelated = 'not-rendered'
+      const shellTestId = computed(() => {
+        const noise = 'css-class'
+        if (route.name === 'route-name') return 'applicant-shell'
+        return ready ? 'participant-shell' : 'app-shell'
+      })
+      </script>
+      <template><div :data-testid="shellTestId" /></template>
+    `)
+    expect([...frontend.literals].sort()).toEqual(['app-shell', 'applicant-shell', 'participant-shell'])
+    expect([...frontend.computedLiterals].sort()).toEqual(['app-shell', 'applicant-shell', 'participant-shell'])
+  })
+
+  it('does not harvest a prop binding or arbitrary called function as a local computation', () => {
+    const frontend = parse(`
+      <script setup lang="ts">
+      defineProps<{ testId: string }>()
+      const arbitrary = lookup('not-an-output')
+      const unused = 'not-rendered'
+      </script>
+      <template><div :data-testid="testId" /><div :data-testid="arbitrary" /></template>
+    `)
+    expect([...frontend.literals]).toEqual([])
+    expect([...frontend.computedLiterals]).toEqual([])
+  })
+
+  it('reads explicit forwarded id props and per-control maps without unrelated attributes', () => {
+    const frontend = parse(`
+      <ConfirmModal test-id="confirm-dialog"
+        :test-ids="{ note: 'suspend-reason-input', confirm: 'suspend-participant-confirm', cancel: dynamicId }"
+        title="not-an-id" :description="{ note: 'not-a-control' }" />
+      <DocumentDropField testid="review-documents" />
+      <CredentialRow value-test-id="credential-value" copy-test-id="credential-copy" />
+      <ReasonVerdict field-testid="review-reason" :accept-testid="'review-accept'" reject-testid="review-reject" />
+    `)
+    expect([...frontend.literals].sort()).toEqual([
+      'confirm-dialog', 'credential-copy', 'credential-value', 'review-accept', 'review-documents', 'review-reason', 'review-reject',
+      'suspend-participant-confirm', 'suspend-reason-input',
+    ])
+  })
+
+  it('rejects renamed map ids and unresolved forwarding instead of trusting neighbouring strings', () => {
+    const frontend = parse(`
+      <script setup lang="ts">const unrelated = 'suspend-reason-input'</script>
+      <ConfirmModal :test-ids="{ note: 'renamed-reason-input' }" />
+      <DocumentDropField :testid="parentId" />
+    `)
+    expect(isDefined('suspend-reason-input', frontend)).toBe(false)
+    expect([...frontend.literals]).toEqual(['renamed-reason-input'])
+  })
+
+  it('follows constant aliases and fallbacks but stops cycles', () => {
+    const frontend = parse(`
+      <script setup lang="ts">
+      const original = 'real-field'
+      const alias = original
+      const first = second
+      const second = first
+      </script>
+      <div :data-testid="alias" />
+      <div :data-testid="props.testId ?? 'fallback-field'" />
+      <div :data-testid="first" />
+    `)
+    expect([...frontend.literals].sort()).toEqual(['fallback-field', 'real-field'])
+  })
+})
+
 /**
  * Guards the `data-testid` contract between the SPA and the Playwright lookups
  * in `test-automation/`.
@@ -332,16 +406,11 @@ describe('e2e data-testid contract', () => {
     expect(frontend.prefixes.length, 'no interpolated testid definitions found — has src/ moved?').toBeGreaterThan(5)
   })
 
-  it('admits only real testids through the computed-binding fallback', () => {
-    // A file that binds :data-testid to a LOCAL identifier computes the id from
-    // its own literals, so those literals are admitted wholesale. Asserting the
-    // result keeps that concession the size of the concession: it once carried
-    // 93 strings that were not testids at all — route names, css classes, import
-    // specifiers — each of which could satisfy any lookup anywhere (COMP-825).
+  it('admits only returned ids from same-file computed bindings', () => {
     expect(
       [...frontend.computedLiterals].sort(),
-      'a file computing its own data-testid admits these literals — narrow the binding, or accept the entry here',
-    ).toEqual(['app-shell', 'applicant-shell', 'participant-shell', 'signing-in'])
+      'computed bindings must contribute only their returned ids, never unrelated file strings',
+    ).toEqual(['app-shell', 'applicant-shell', 'participant-shell'])
   })
 
   it('looks up only ids the SPA can render', () => {

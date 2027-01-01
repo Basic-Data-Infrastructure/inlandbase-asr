@@ -6,6 +6,7 @@ import DecisionPanel from '@basic-data-infrastructure/admin-portal/views/admin/D
 import ReviewGuideDrawer from '@basic-data-infrastructure/admin-portal/views/admin/ReviewGuideDrawer.vue'
 import { i18n } from '@/i18n'
 import type { Evaluation } from '@/data'
+import * as wire from '@/data/mock/wire'
 
 /**
  * Both popovers render through `Teleport to="body"`, so they land in the real document rather
@@ -35,13 +36,13 @@ const EVALUATION: Evaluation = {
   rollup: 'ATTENTION',
   checks: [],
   attributeRequirements: [
-    {
+    wire.attributeRequirement({
       id: 'test-decision',
       labelKey: 'test.label',
       defaultLabel: 'Test Decision',
       suggestedRollup: 'ATTENTION',
       checks: []
-    }
+    })
   ]
 }
 
@@ -102,9 +103,9 @@ describe('DecisionPanel Popovers v2', () => {
 
     const popup = teleportedPopup('how-review-works-popup')!
 
-    // Acceptance criteria header
+    // Steps header
     const headers = popup.findAll('h5')
-    expect(headers[0].text().toUpperCase()).toBe('ACCEPTANCE CRITERIA')
+    expect(headers[0].text().toUpperCase()).toBe('STEPS')
 
     // Your decision header
     expect(headers[1].text().toUpperCase()).toBe('YOUR DECISION')

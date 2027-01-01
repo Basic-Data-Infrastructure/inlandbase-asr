@@ -13,6 +13,9 @@ export default mergeConfig(
       exclude: [...configDefaults.exclude, 'e2e/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),
       setupFiles: ['./src/__tests__/setup.ts'],
+      // vitest empties every CSS import by default, `?raw` included. asrPreset.ts reads its brand scale from
+      // tokens.css?raw, so that one file is left to Vite, which returns its text as in the build.
+      css: { include: [/portal-shared\/src\/theme\/tokens\.css/] },
       // JUnit XML next to the Maven reports, so CI's test-results report covers the frontend too;
       // 'default' keeps the console output unchanged.
       reporters: ['default', 'junit'],

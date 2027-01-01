@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { CheckResult, Evaluation, Rollup } from '@/data'
 import { evaluateReview } from '@basic-data-infrastructure/admin-portal/lib/reviewDecision.ts'
+import * as wire from '@/data/mock/wire'
 
 /**
  * COMP-776: the review rules `DecisionPanel.vue` reads, proven through the pure `evaluateReview`
@@ -16,11 +17,11 @@ function evaluation(rollup: Rollup, checks: CheckResult[], groups: Group[]): Eva
   return {
     rollup,
     checks,
-    attributeRequirements: groups.map((group) => ({
+    attributeRequirements: groups.map((group) => wire.attributeRequirement({
       id: group.id,
       labelKey: `onboarding.evaluation.decision.${group.id}`,
       defaultLabel: group.defaultLabel,
-      suggestedRollup: group.suggestedRollup,
+      suggestedRollup: group.suggestedRollup ?? null,
       checks: group.checkIds
         .map((checkId) => checks.find((check) => check.checkId === checkId))
         .filter((check): check is CheckResult => check !== undefined),
@@ -29,43 +30,43 @@ function evaluation(rollup: Rollup, checks: CheckResult[], groups: Group[]): Eva
 }
 
 const NL_CHECKS: CheckResult[] = [
-  {
+  wire.checkResult({
     checkId: 'registry.identifier',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'BLOCKS',
     overridableAtApproval: true,
     defaultMessage: 'Business registration number is present',
-  },
-  {
+  }),
+  wire.checkResult({
     checkId: 'identifier.verified',
     outcome: 'MISSING',
     submitObs: 'ADVISORY',
     acceptObs: 'BLOCKS',
     overridableAtApproval: true,
     defaultMessage: 'Registration number is verified',
-  },
-  {
+  }),
+  wire.checkResult({
     checkId: 'identifier.available',
     outcome: 'FAILED',
     submitObs: 'ADVISORY',
     acceptObs: 'BLOCKS_TECHNICAL',
     defaultMessage: 'This company is not yet a participant',
-  },
-  {
+  }),
+  wire.checkResult({
     checkId: 'register.active',
     outcome: 'SATISFIED',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Company is active in the business register',
-  },
-  {
+  }),
+  wire.checkResult({
     checkId: 'terms.signed',
     outcome: 'AWAITING_JUDGEMENT',
     submitObs: 'ADVISORY',
     acceptObs: 'ADVISORY',
     defaultMessage: 'Terms and conditions are signed',
-  },
+  }),
 ]
 
 const NL_GROUPS: Group[] = [
@@ -206,13 +207,13 @@ describe('evaluateReview', () => {
 
   describe('reconciling approveBlockers with what the panel actually renders', () => {
     it('names a dual-registered BLOCKS check in approveBlockers when it is enforced at submission too', () => {
-      const dualRegistered: CheckResult = {
+      const dualRegistered: CheckResult = wire.checkResult({
         checkId: 'terms.signed',
         outcome: 'MISSING',
         submitObs: 'BLOCKS',
         acceptObs: 'BLOCKS',
         defaultMessage: 'Terms and conditions are signed',
-      }
+      })
       const withDualRegisteredBlocker = evaluation('RED', [...NL_CHECKS, dualRegistered], [
         {
           id: 'terms-and-conditions-accepted',
@@ -229,13 +230,13 @@ describe('evaluateReview', () => {
 
   describe('filtering submit-enforced checks (option A)', () => {
     it('excludes checks enforced at submission time from negative evidence', () => {
-      const submitBlockCheck: CheckResult = {
+      const submitBlockCheck: CheckResult = wire.checkResult({
         checkId: 'identifier.present',
         outcome: 'FAILED',
         submitObs: 'BLOCKS',
         acceptObs: 'BLOCKS_TECHNICAL',
         defaultMessage: 'Business registration number is present',
-      }
+      })
       const evalWithSubmitCheck = evaluation(
         'WAITING',
         [submitBlockCheck, ...NL_CHECKS],
@@ -264,13 +265,13 @@ describe('evaluateReview', () => {
     })
 
     it('still excludes a submit-enforced check from negative evidence once it stops blocking approval', () => {
-      const resolvedSubmitCheck: CheckResult = {
+      const resolvedSubmitCheck: CheckResult = wire.checkResult({
         checkId: 'identifier.present',
         outcome: 'SATISFIED',
         submitObs: 'BLOCKS',
         acceptObs: 'BLOCKS_TECHNICAL',
         defaultMessage: 'Business registration number is present',
-      }
+      })
       const evalWithResolvedCheck = evaluation(
         'WAITING',
         [resolvedSubmitCheck, ...NL_CHECKS],
